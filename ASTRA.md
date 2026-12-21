@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.50.1
+## Start her · Kirkereisen 0.51.0
 
-Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://github.com/Zneip/Kirkereisen/tree/main) og [fisketoppen og iPhone i 0.50.1](#fisketoppen-og-iphone-i-0501). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe. Skill endringer under arbeid fra siste publiserte versjon.
+Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://github.com/Zneip/Kirkereisen/tree/main) og [Nesvatnet og plenklipping i 0.51.0](#nesvatnet-og-plenklipping-i-0510). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,9 +14,16 @@ Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://git
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.50.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.51.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 **Kjent avvik fra 0.49.2 som fortsatt gjelder.** [Samlingen](src/collection.js) sender 57 sauer når alle er funnet, inkludert diamantsauen. Både [resultatkontrollen](src/rankings.js) og [skjemaet hos here.now](src/site-data.json) tillater høyst 56. Det hindrer innsending av hele resultatet. Ved retting må begge grenser og testen av full samling følge hverandre.
+
+### Nesvatnet og plenklipping i 0.51.0
+
+- [Prøv bursdagsjakten](dist/kontroll/Nesvatnet-51.html) eller finn Sabine og Gudlaug gjennom **Samling → Oppdrag**. [Lokale oppdrag](src/local-jobs.js) håndterer to figurer med samme samtale. [Blender-skriptet](blender/lokale.py) lager figurene, gavene og felles portrett i siste rute av `lokale.webp`. Ta med `lokale.glb`, portrettet, [oppdragsdata](src/oppdrag.json), [tekstene](src/oppdrag-tekst.json) og [dagsvariantene](src/daily-spots.json). [Områdenavnet](src/journey.js) er Nesvatnet.
+- [Prøv plenen](dist/kontroll/Plen-51.html). [Styringen](src/game.js) bruker vanlig bevegelse med klipperen hele veien. [Plenen](src/lawn.js) starter jobben når klipperen treffer gresset. [Per](src/errands.js) og Bjørn gir 20 for funnet og 20 ved ferdig plen. Se [spillveiledningen](README.md#bursdagsjakt-og-plenklipping-i-0510) og [reglene for dagsoppdrag](OPPDRAG.md#dagsoppdrag).
+- [Samlingen](src/collection.js) lagrer gavene i `jobs.birthday.found`. [Dagsoppdragene](src/daily.js) bevarer `firstFind` og samler datoene i `finds` uten duplikater ved sammenslåing. Eldre påbegynte klippejobber godskrives for funnet. Allerede utbetalte jobber beholder beløpet sitt.
+- [Mobiltestene](tests/touch.test.mjs), [lokale oppdrag](tests/lokale.test.mjs), [lagring og lønn](tests/daily.test.mjs) og [terrengtestene](tests/activities.test.mjs) dekker blant annet alle 130 gaveplasseringer og begge utbetalingene. `npm.cmd test` besto 248 tester. `npm.cmd run build` besto tre nettkontroller. Førsterundene og alle tolv dagsvariantene ble simulert for de tre oppdragene. Prøvd i Chrome og simulert liggende mobilformat. Ingen fysisk mobiltest. Nettbygget ligger tett på filgrensene med 999 616 byte i spillfilen og 396 677 i startfilen.
 
 ### Fisketoppen og iPhone i 0.50.1
 

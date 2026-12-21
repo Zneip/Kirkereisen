@@ -20,7 +20,7 @@ På veien til Vera får spilleren 50 ekstra mynter å lete etter mellom Vuku og 
 
 Peter står ved inngangen til Vuku kirke. Når spilleren finner den store kirkenøkkelen, viser spillet et nærbilde med smijernsbuer og kors. Spilleren kan finne de tre nøklene i hvilken rekkefølge som helst, og får 20 mynter når alle tre er tilbake hos Peter.
 
-Gule utropstegn markerer [elleve lokale oppdrag](OPPDRAG.md). Spilleren kan hjelpe folk ved åtte kirker, verftet, papirfabrikken og ved Skogn. Leting, spyling, montering, fiskelevering og plenklipping gir til sammen 220 mynter. Den første kollektmynten utløser fortsatt Solgunns fortelling.
+Gule utropstegn markerer [fjorten lokale oppdrag](OPPDRAG.md). Ved Nesvatnet står Sabine prest og Gudlaug organist sammen. De har bursdag på samme dag og deler én gavejakt med ti pakker. Hvert oppdrag gir 20 mynter, og et klipperfunn gir 20 ekstra. Den første kollektmynten utløser fortsatt Solgunns fortelling.
 
 Spilleren kan avbryte turen underveis og komme tilbake på samme sted. **Min reise** under tannhjulet tilbyr en fast privat reisekode på åtte tegn og en QR-kode for å fortsette på en annen enhet. Ved bytte vises kallenavn hvis det finnes, nærmeste sted, tidspunkt og antall kirker, mynter og sauer. Spilleren bekrefter før byttet. Samme kode kan brukes flere ganger, og tidligere lagringer kan hentes fram. Prøver er fortsatt midlertidige. Styring, grafikk og lyd velges på hver enhet.
 
@@ -30,13 +30,13 @@ En tur på fjellet eller langs vannet kan avsluttes hos gullsmeden eller fiskeha
 
 Solgunn tilbyr spilleren å bli med på topplistene med et valgfritt kallenavn ved første mynt. I samlingen kan spilleren se flest opptjente mynter, mest gitt i kollekt, flest sauer og tyngste fangst av hver art. Prøveturer teller aldri.
 
-Spilleren kan trykke på roterende symboler over hodet for å snakke med Per, spørre hva bjørnen vil, hente og levere klipperen, spørre om plenjobben og hente de 20 myntene. Teksten ved symbolet og E-tasten utløser samme handling.
+Spilleren kan trykke på roterende symboler over hodet for å snakke med folk, plukke opp en gave, hente en gressklipper eller få lønn. Teksten ved symbolet og E-tasten utløser samme handling.
 
 Kirkesymbolet nederst til venstre åpner prøvemenyen. I nettutgaven kreves en sekssifret adminkode. Spilleren kan bytte oppgave og gå tilbake til den vanlige reisen. Funn og belønninger i prøvene er midlertidige.
 
 En brunbjørn vokter dalen ved Vera. Den stanser spilleren både på veien og i terrenget. Spilleren leter etter tre blåbærbusker inne i skogen og trenger bare å finne én av dem. Når bjørnen får en neve bær, løper den av gårde fra møtestedet. Spilleren kan deretter gå fritt gjennom dalen.
 
-Ved porten til Verdalsøra kapell står Per kirketjener med riva si. Oppdraget hans er frivillig. Spilleren kan lytte etter en gressklipper som kjører i ring i en lysning. Lyden følger klipperen. Spilleren må komme nær nok til å hente den mens den passerer. Teksthint beskriver også hvor godt motoren høres. Kompasset viser nord med rød spiss. Spilleren kjører klipperen til Per og ser et spor i gresset. Per roser innsatsen og tilbyr 20 mynter for å klippe plenen øst for kapellet. Vanlig spillkamera følger spilleren, og kameraknappen viser hele plenen ovenfra. Spilleren kan rygge langs samme stripe. Kjøring i striper tar omtrent ett minutt. Når plenen er ferdig, kan spilleren hente lønna hos Per. Begge oppdrag kan følges i samlingen.
+Ved porten til Verdalsøra kapell står Per kirketjener med riva si. Spilleren kan følge motorlyden og hente gressklipperen når den passerer. Funnet gir 20 mynter. Pila peker rett til plenen. Fart og styring er de samme hele veien, og kameraknappen viser hele plenen ovenfra. Etter klippingen betaler Per 20 mynter til. De samme reglene gjelder for Bjørn ved Okkenhaug kirke og i dagsoppdragene.
 
 Blåbærsymbolet over hodet brukes både til å plukke bær og til å gi bjørnen mat. Et glimt i en stein betyr at den inneholder gull. Det er mest gull i høyden. Første stein gir en forklaring. Deretter vises kun hakka når spilleren stopper ved et nytt funn. Ett trykk starter en serie slag. Det gnistrer og klinger for hvert treff. Steinen knuses og gir plass til å gå videre. Ett gullmerke viser antall klumper fra steinen. Et funn gir 5–25 klumper, og små funn er vanligst. Gullsmeden gir én mynt per klump.
 

@@ -1124,9 +1124,14 @@ test('Lønn for hvert lokalt oppdrag utbetales én gang og følger lagringen', a
   const pack = loadBag()
   for (const j of jobs) {
     pack.s.jobs[j.id] = { stage: 'active' }
-    if (j.kind === 'row') {
+    if (['row', 'camp', 'mow'].includes(j.kind)) {
       pack.payJob(j.id, $('errand'))
       assert.equal(pack.s.jobs[j.id].stage, 'active')
+      if (j.kind === 'mow') {
+        pack.pickupMower(j.id)
+        pack.payJob(j.id, $('errand'))
+        assert.equal(pack.s.jobs[j.id].stage, 'found')
+      }
       pack.s.jobs[j.id].stage = 'finished'
     }
     pack.payJob(j.id, $('errand'))
@@ -1134,9 +1139,28 @@ test('Lønn for hvert lokalt oppdrag utbetales én gang og følger lagringen', a
   }
   const restored = loadBag()
   for (const j of jobs) restored.payJob(j.id, $('errand'))
-  assert.equal(totalCoins(restored.s), 240)
-  assert.equal(pops.length, 12)
-  assert.equal(giftsReady(restored.s), 4)
+  assert.equal(totalCoins(restored.s), 300)
+  assert.equal(pops.length, 15)
+  assert.equal(giftsReady(restored.s), 6)
+})
+
+test('Finnerlønn utløser kollekt og kan ikke hentes to ganger før eller etter omlasting', async (t) => {
+  const { loadBag, $, pops } = await testPack(t, { coins: Array.from({ length: 30 }, (_, i) => i) })
+  const pack = loadBag()
+  pack.pickupMower('per')
+  assert.ok($('offering').open)
+  $('later').onclick()
+  pack.pickupMower('per')
+  pack.payPer($('errand'))
+  const restored = loadBag()
+  restored.pickupMower('per')
+  assert.equal(totalCoins(restored.s), 50)
+  assert.deepEqual(pops, ['purse'])
+  restored.s.per = 'finished'
+  restored.payPer($('errand'))
+  restored.payPer($('errand'))
+  assert.equal(totalCoins(loadBag().s), 70)
+  assert.deepEqual(pops, ['purse', 'purse'])
 })
 
 test('Mule-bonusen kan bare hentes én gang per spill, også etter omlasting', async (t) => {
@@ -1501,8 +1525,34 @@ test('Gangbar gruve, ti unike gullsteiner, utvinning og gjenopptak', async () =>
 
 import layouts from '../src/daily-spots.json' with { type: 'json' }
 
+test('Begge bursdagsbarna og alle 130 gjemmestedene er tilgjengelige til fots ved Nesvatnet', () => {
+  const j = jobs.find(j => j.id === 'birthday')
+  const [x,z] = j.at
+  assert.equal(lakeAt(x,z-4)?.[0], 'Nesvatnet')
+  const trial = trials.flat().find(t => t.title === j.name)
+  assert.equal(district(trial.pos), 'Nesvatnet')
+  assert.ok(distance(trial.pos, j.at) < talkRange)
+  assert.ok(free(x-.78,z) && free(x+.78,z))
+  const route = [[-264,270]]
+  const seen = new Set()
+  for (const [a,b] of route) {
+    if (a < -290 || a > -234 || b < 224 || b > 288 || seen.has(a+','+b) || !free(a,b)) continue
+    seen.add(a+','+b)
+    for (const [dx,dz] of [[0,1],[0,-1],[1,0],[-1,0]])
+      if (free(a+dx*.5, b+dz*.5)) route.push([a+dx,b+dz])
+  }
+  assert.ok(seen.has(x+','+(z+1.5)))
+  const spots = [j.items, ...layouts.birthday].flat()
+  assert.equal(new Set(spots.map(String)).size, 130)
+  for (const p of spots) {
+    assert.ok(seen.has(String(p)), 'Mangler adkomst til ' + p)
+    assert.ok(shoreDistance(...p) < -1 && roadDistance(...p) > 1.6)
+    assert.ok([...places.coins, ...places.sheep].every(other => distance(p,other) > 3))
+  }
+})
+
 test('Alle letevariantene har ledig plass, kjørbare runder og robåt innen rekkevidde fra land', () => {
-  assert.equal(Object.keys(layouts).length, 9)
+  assert.equal(Object.keys(layouts).length, 10)
   for (const [id, pool] of Object.entries(layouts)) {
     assert.equal(pool.length, 12)
     const job = jobs.find(j => j.id === id)
@@ -1535,18 +1585,19 @@ test('Dagslønn fra Per og bjørnen følger reisen og kan gis i kollekt', async 
   assert.ok(pack.round('per','start'))
   assert.ok(pack.round('bear','start'))
   pack.s.bear = 'carrying'
+  pack.pickupMower('per')
   pack.s.per = 'finished'
   pack.payBear($('errand'))
   pack.payBear($('errand'))
   assert.ok(pack.round('per','pause'))
   pack = loadBag()
-  assert.equal(totalCoins(pack.s), 40)
+  assert.equal(totalCoins(pack.s), 60)
   assert.ok(pack.round('per','resume'))
   pack.payPer($('errand'))
   pack.payPer($('errand'))
-  assert.equal(pops.length, 2)
+  assert.equal(pops.length, 3)
   pack = loadBag()
-  assert.equal(totalCoins(pack.s), 60)
+  assert.equal(totalCoins(pack.s), 80)
   assert.equal(giftsReady(pack.s), 1)
   assert.ok(!pack.round('per','start'))
   assert.ok(!pack.round('bear','start'))

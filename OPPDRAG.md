@@ -1,6 +1,6 @@
 # Lokale oppdrag i Kirkereisen
 
-Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til personen og trykk på portrettet over spilleren. Du kan også trykke **E**. Det er mulig å ha flere oppdrag i gang. Hvert oppdrag i tabellen gir 20 mynter. Per Steinar betaler i tillegg per stokk. Mynter og fisk har bare verdi i spillet.
+Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til personen og trykk på portrettet over spilleren. Du kan også trykke **E**. Det er mulig å ha flere oppdrag i gang. Hvert oppdrag i tabellen gir 20 mynter. Du får også 20 mynter for å finne en gressklipper hos Per eller Bjørn. Per Steinar betaler i tillegg per stokk. Mynter og fisk har bare verdi i spillet.
 
 | Hvor | Hvem | Slik hjelper du |
 | --- | --- | --- |
@@ -10,24 +10,35 @@ Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til pe
 | Levanger kirke | Gudrun | Finn ti salmebøker ved kirka og mellom trehusene i sentrum. Lever samlingen til Gudrun. |
 | Aker Solutions Verdal | Bob | Finn hammer, fastnøkkel, tang, skrutrekker og drill ved verftet. Snakk med Bob for å høre hva som mangler. |
 | Norske Skog Skogn | Kåre | Papirmaskinen trenger fire tannhjul og tre reimer. Sammenlign antall tenner og lengdene i centimeter. |
-| Okkenhaug kirke | Bjørn | Finn klipperen, kjør den tilbake og snakk med Bjørn. Følg pila til plenen øst for kirka. Klipp i striper og hent lønna hos Bjørn. |
+| Okkenhaug kirke | Bjørn | Hent gressklipperen og følg pila rett til plenen øst for kirka. Hent lønna hos Bjørn når du er ferdig. |
 | Ytterøy kirke | Stian | Ta med minst fem usolgte fisk. Ved bekreftelse leverer du fem. Fiskerekordene og resten av fangsten blir igjen. |
 | Vinne kirke | Anne | Spyl mose av hellene på nord- og vestsiden av kirka. Framdriftsmåleren gjelder begge stiene til sammen. |
 | Vuku kirke | Peter | Se etter tre nøkler og lytt etter klirring. Snakk med Peter om du trenger flere hint. Lever alle tre til ham ved kirka. |
 | Skogn | Sunniva og Ricky | Finn seks hundekjeks et stykke ut fra veien mot Markabygda. Når Ricky bjeffer og pilen forsvinner, stopp og se hvor han peker med snuten. Ta med kjeksene tilbake til Sunniva. |
 | Hovatnet | Dag Petter | Finn robåten, øs ut fem bøtter vann og ta årene. Ro tilbake, legg til ved hytta og snakk med Dag Petter. |
 | Olskjelda i Sul | Einar | Tenn bålet med tre stokker. Bruk én fisk fra kurven. Trykk på grønt for å snu fisken og deretter for å ta den av grillen. Server den til Einar. Første gang får du også pilegrimsmerket. |
+| Nesvatnet | Sabine og Gudlaug | Finn ti bursdagsgaver langs veien ved vannet. Lever alle ti til presten og organisten sammen. |
+
+## Bursdag ved Nesvatnet
+
+Velg **Samling → Oppdrag → Finn Sabine og Gudlaug**. De står sammen mellom veien og sørbredden. Begge har bursdag på samme dag, og vennene har gjemt fem pakker til hver. Let på begge sider av veien fra sørenden og videre nordover. Trykk på pakken eller **E** når du er nær. Telleren gjelder alle ti gavene samlet. Pila viser den siste pakken og deretter veien tilbake.
+
+## Plenklipping hos Per og Bjørn
+
+Hent klipperen når den passerer. Du får **20 mynter for funnet** og kan kjøre direkte til plenen. Du kan også snakke med Per eller Bjørn først. Plenene ligger øst for Verdalsøra kapell og Okkenhaug kirke.
+
+Fortsett med samme styring som på turen dit. Klippingen starter automatisk ved plenkanten. Kameraknappen eller **V** gir oversikt. Pila peker på de siste gresstustene når du har klippet 80 prosent. Fra 95 prosent regnes plenen som ferdig. Gå til oppdragsgiveren for å få **20 mynter for klippingen**.
 
 ## Dagsoppdrag
 
-Når du har fullført et oppdrag, åpner neste runde ved midnatt norsk tid. I eldre lagringer uten dato kan du gjøre en ny runde med en gang. De 13 oppdragene i tabellen, Per ved Verdalsøra kapell og bjørnen på veien til Vera gir til sammen **15 dagsoppdrag**. Med 20 mynter per runde kan du få **300 mynter** på én dag. Veien forblir åpen når du har gitt bjørnen blåbær første gang.
+Når du har fullført et oppdrag, åpner neste runde ved midnatt norsk tid. I eldre lagringer uten dato kan du gjøre en ny runde med en gang. De 14 oppdragene i tabellen, Per ved Verdalsøra kapell og bjørnen på veien til Vera gir til sammen **16 dagsoppdrag**. Med 20 mynter per jobb og 20 ekstra for hver av de to gressklipperne kan du få **360 mynter** på én dag. Veien forblir åpen når du har gitt bjørnen blåbær første gang.
 
 - **Start** i **Samling → Oppdrag** eller ta en ny runde hos oppdragsgiveren. **Sett kurs** viser veien dit.
 - **Utsett** tar vare på plasseringene, funnene og arbeidet du allerede har gjort. Velg **Fortsett** når du vil ta opp tråden, også en annen dag.
-- **Gi opp** ber om bekreftelse og nullstiller den pågående runden. Du beholder tidligere belønninger og kan prøve igjen samme dag.
+- **Gi opp** ber om bekreftelse og nullstiller den pågående runden. Du beholder tidligere belønninger og kan prøve igjen samme dag. Har du fått lønn for å finne en klipper, får du bare lønn for klippingen hvis du starter på nytt samme dag.
 - Det er dagen du får lønn som teller. Fullfører du gårsdagens oppdrag i dag, åpner neste runde ved neste midnatt. Reisekoden tar vare på dagsoppdragene. Ved sammenslåing telles hver dagslønn bare én gang per oppdrag.
 
-De ni leteoppdragene har tolv sett med plasseringer hver. Etter noen fullførte runder roterer spillet mellom de vanskeligste variantene. Ricky, lydene og hintene følger dagens plasseringer. Hos Dag Petter kan du fortsatt velge **Lån båten**. Legg til ved hytta før du starter et nytt leteoppdrag mens du er på lånetur.
+De ti leteoppdragene har tolv sett med plasseringer hver. Etter noen fullførte runder roterer spillet mellom de vanskeligste variantene. Ricky, lydene og hintene følger dagens plasseringer. Hos Dag Petter kan du fortsatt velge **Lån båten**. Legg til ved hytta før du starter et nytt leteoppdrag mens du er på lånetur.
 
 ## Båten er borte. Igjen!
 
@@ -51,9 +62,13 @@ Begge vaskejobbene krever omtrent 46 sekunder med strålen rettet mot skitt. Med
 
 Vanlige reiser lagrer oppdragene i samlingen. Feltet `jobs` inneholder oppdrags-ID og stadium. Funn, monterte deler, klippestriper og flekker identifiseres med indeks. Etter utbetaling blir bare statusen `paid` stående. Fiskekurven inneholder antall og samlet vekt per art. Stian tar først av artene med lavest gjennomsnittsvekt. Ved dellevering beregnes vekten forholdsmessig.
 
+Sabine og Gudlaug deler én liste med gaveindekser i `jobs.birthday.found`. For Per og Bjørn viser oppdragsstadiet om du har funnet klipperen første gang. Når du får lønn for plenen, beholder `daily.per` og `daily.bjorn` denne opplysningen i `firstFind`. Feltet `finds` inneholder datoene for betalte klipperfunn i dagsoppdrag. Ferdige oppdrag fra eldre spill beholder beløpene sine.
+
 Plantene lagres i `grove.plots` med koordinater, tidspunkt og treslag. Manglende treslag betyr gran. Reisekoden tar med disse opplysningene. `grove.sold` og `grove.harvested` teller solgte stokker og hogde, egenplantede trær.
 
 ## Modellene
+
+Sabine har prestekrage og kors. Gudlaug holder en notemappe. Figurene, det felles portrettet og de to gavepakkene er fritt utformet i [lokale.py](blender/lokale.py).
 
 [Fjellmodellene](blender/fjell.py) bygges fra [lokale.py](blender/lokale.py). Hytta på Hovatnet og Dag Petter er modellert etter bildene fra prosjekteieren. Bare spillmodellene og portrettet av spillfiguren følger med spillet.
 

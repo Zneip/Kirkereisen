@@ -5,7 +5,7 @@ import { wood, seeds, sellTimber, loadGrove } from './timber.js'
 export { wood } from './timber.js'
 import { market, loadBasket, soldCoins, shops, oreTotal, coinText } from './market.js'
 import { rankings } from './rankings.js'
-import { gameDay, changeRound, complete, readDaily, repeatCoins } from './daily.js'
+import { gameDay, changeRound, complete, readDaily, repeatCoins, firstFindCoins, takeMower } from './daily.js'
 import { dailyPanel } from './daily-panel.js'
 import { jobs, jobCoins, jobPay, jobStatus, readJobs, jobById } from './jobs.js'
 import { cells, mownPercent } from './lawn.js'
@@ -41,7 +41,7 @@ const bonuses = (s) =>
   (Number(!!s.borge) + Number(!!s.daily?.per || s.per === 'paid')) * bonus +
   goldCoins(s) +
   soldCoins(s) +
-  jobCoins(s) + repeatCoins(s) +
+  jobCoins(s) + firstFindCoins(s) + repeatCoins(s) +
   summitCoins(s) +
   (s.grove?.sold ?? 0)
 export const totalCoins = (s) => s.coins.length + bonuses(s)
@@ -319,6 +319,7 @@ export function collection(scene, assets, ui) {
     cue('reward')
     pop('purse', 'Kollektpenger', amount, dialog)
     if (!giftDue(s, amount)) return
+    if (!dialog) return showGift()
     // The sale and receipt share a dialog. Its first close event can arrive
     // after the receipt has opened, so wait until the player dismisses that too.
     const afterReceipt = () => {
@@ -350,9 +351,15 @@ export function collection(scene, assets, ui) {
     if (!complete(s, 'per')) return
     rewardAtDialog(bonus, dialog)
   }
+  function pickupMower(id) {
+    const paid = takeMower(s, id)
+    if (paid) rewardAtDialog(jobPay)
+    else save()
+    note((paid ? 'Klipper funnet! +20 mynter. ' : '') + 'Følg pila rett til plenen.')
+  }
   function payJob(id, dialog) {
     if (!Object.hasOwn(jobById, id) || !s.jobs[id] || s.jobs[id].stage === 'paid') return
-    if ((id === 'dagpetter' || id === 'pilgrim') && s.jobs[id].stage !== 'finished') return
+    if (['dagpetter', 'pilgrim', 'bjorn'].includes(id) && s.jobs[id].stage !== 'finished') return
     if (!complete(s, id)) return
     rewardAtDialog(jobPay, dialog)
   }
@@ -434,7 +441,7 @@ export function collection(scene, assets, ui) {
       .map((j) => j.name + ' · ' + j.place + ' — ' + jobStatus(s, j))
     if (!s.daily.per && s.per === 'search')
       tasks.push('Let etter Pers gressklipper nordøst for Verdalsøra kapell. Lytt etter motoren.')
-    if (!s.daily.per && s.per === 'found') tasks.push('Ta med klipperen til Per ved Verdalsøra kapell.')
+    if (!s.daily.per && s.per === 'found') tasks.push('Kjør rett til plenen øst for Verdalsøra kapell.')
     if (!s.daily.per && s.per === 'done') tasks.push('✓ Klipperen er tilbake. Spør Per om plenjobben.')
     if (!s.daily.per && s.per === 'mowing')
       tasks.push('Klipp plenen øst for kapellet · ' + mownPercent(s.lawn.length) + ' % klippet')
@@ -445,6 +452,7 @@ export function collection(scene, assets, ui) {
     const { active, ready: dailyReady, held } = dailyPanel(ui, s, round, opening || book.open)
     $('firstJobHint').hidden = Object.keys(s.daily).length === jobs.length + 2
     $('routesunniva').hidden = !!s.daily.sunniva
+    $('routebirthday').hidden = !!s.daily.birthday
     $('routedagpetter').hidden = !!s.daily.dagpetter
     $('routepilgrim').hidden = !!s.daily.pilgrim
     $('pilgrimBadge').hidden = !s.daily.pilgrim
@@ -468,6 +476,7 @@ export function collection(scene, assets, ui) {
     $('bonusCoins').textContent = [
       s.borge && '+ 20 fra Børge',
       s.daily.per && '+ 20 fra Per',
+      firstFindCoins(s) && '+ ' + firstFindCoins(s) + ' for klipperfunn',
       repeatCoins(s) && '+ ' + repeatCoins(s) + ' fra dagsoppdrag',
       jobCoins(s) && '+ ' + jobCoins(s) + ' fra lokale oppdrag',
       summitCoins(s) && '+ ' + summitCoins(s) + ' fra Ti på topp',
@@ -636,6 +645,7 @@ export function collection(scene, assets, ui) {
     s,
     save,
     knock,
+    pickupMower,
     payPer,
     payBear,
     round,

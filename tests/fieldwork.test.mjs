@@ -43,7 +43,7 @@ test('Høyden øker gullforekomsten. 25 er det sjeldneste av 21 mulige beløp', 
   assert.equal(totalCoins(saved), 70)
 })
 
-test('Kun nytt gress teller. Lagret deljobb kan klippes ferdig på rundt ett minutt totalt', () => {
+test('Kun nytt gress teller. Lagret deljobb kan fullføres i samme fart som på vei tilbake', () => {
   const s = inventory({ per: 'mowing', lawn: [-1, 0, 0, cells] })
   assert.deepEqual(s.lawn, [0])
   let plot = cutting(s.lawn),
@@ -65,7 +65,7 @@ test('Kun nytt gress teller. Lagret deljobb kan klippes ferdig på rundt ett min
     }
   }
   assert.equal(mownPercent(s.lawn.length), 100)
-  assert.ok(seconds > 58 && seconds < 61)
+  assert.ok(seconds > 28 && seconds < 30)
 })
 
 test('Begge håndflatene holder i styret under gange og i svinger', async () => {

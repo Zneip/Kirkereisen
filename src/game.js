@@ -6,7 +6,8 @@ import { oreBeds, underground, gate, falls } from './verdalen.js'
 import towerBytes from '../blender/klokketarn.glb'
 import * as T from 'three'
 import { trialMenu } from './trials.js'
-import { lawnCamera, mowStep } from './mowing.js'
+import { mowerSpeed } from './lawn.js'
+import { lawnCamera } from './mowing.js'
 import { followCamera } from './camera.js'
 import { graphics, resolution } from './graphics.js'
 import { journeySave } from './journey-save.js'
@@ -159,9 +160,6 @@ async function play() {
     if (cutting) {
       release()
       lawnView.setWide(!lawnView.wide)
-      if (!lawnView.wide && rig.steering) {
-        rig.restore({ ...rig.snapshot(), yaw: Math.PI - hero.root.rotation.y })
-      }
     } else rig.toggle()
     showView()
   }
@@ -171,11 +169,7 @@ async function play() {
     if (cutting) {
       restoreOverview = rig.overview
       if (restoreOverview) rig.toggle()
-      // Start facing the field when Per hands over the mower at the chapel.
-      if (pos[0] < tasks.center[0] - 9) {
-        hero.root.rotation.y = Math.PI / 2
-        rig.face(Math.PI / 2)
-      }
+      lawnView.setWide(restoreOverview && !rig.steering)
     } else {
       lawnView.setWide(false)
       if (restoreOverview && !rig.overview) rig.toggle()
@@ -310,7 +304,7 @@ async function play() {
       ui.changed?.()
     },
   })
-  for (const j of [buyer, jobById.sunniva, jobById.dagpetter, jobById.pilgrim]) {
+  for (const j of [buyer, jobById.sunniva, jobById.birthday, jobById.dagpetter, jobById.pilgrim]) {
     $('route' + j.id).onclick = () => {
       $('satchel').close()
       grove.cancel()
@@ -773,13 +767,7 @@ async function play() {
       skiff.step(dx, dz, dt)
       return false
     }
-    if (cutting) {
-      mowerHeading = null
-      const [dx, dz] = lawnView.wide ? [side, forward] : rig.walkInput(side, forward, dt)
-      const facing = !lawnView.wide && rig.steering ? rig.facing : null
-      return mowStep(pos, hero.root, dx, dz, dt, clearForMower, facing)
-    }
-    let [dx, dz] = rig.walkInput(side, forward, dt)
+    let [dx, dz] = lawnView.wide && !rig.steering ? [side, forward] : rig.walkInput(side, forward, dt)
     if (rig.steering) hero.root.rotation.y = rig.facing
     const k = Math.hypot(dx, dz)
     if (k < 0.1) {
@@ -796,12 +784,12 @@ async function play() {
       mowerHeading += T.MathUtils.clamp(Math.atan2(Math.sin(delta), Math.cos(delta)), -maxTurn, maxTurn)
       hero.root.rotation.y = mowerHeading
     } else mowerHeading = null
-    const pace = tasks.driving ? tasks.speed : speed * boost
+    const pace = tasks.driving ? mowerSpeed : speed * boost
     dx *= (dt * pace) / Math.max(k, 1)
     dz *= (dt * pace) / Math.max(k, 1)
     // Check the valley boundary even on player-built bridges.
-    if (dx && !tasks.blocks(pos[0] + dx, pos[1]) && free(pos[0] + dx, pos[1])) pos[0] += dx
-    if (dz && !tasks.blocks(pos[0], pos[1] + dz) && free(pos[0], pos[1] + dz)) pos[1] += dz
+    if (dx && clearForMower(pos[0] + dx, pos[1])) pos[0] += dx
+    if (dz && clearForMower(pos[0], pos[1] + dz)) pos[1] += dz
     return rig.steering && forward > 0
   }
   // Enforce the same rule on the actual move as on the map controls.
@@ -1219,7 +1207,7 @@ async function play() {
     hero.root.position.set(x, floor + 0.025, z)
     hero.root.scale.setScalar(travel ? 0.72 : 1)
     if (travel) hero.root.translateZ(-4.94)
-    if (hero.update(now, dt, walking && !rowing, backing, tasks.driving ? Math.sqrt(tasks.speed / speed) : boost))
+    if (hero.update(now, dt, walking && !rowing, backing, tasks.driving ? Math.sqrt(mowerSpeed / speed) : boost))
       sound.step(pos, forest.deck)
     const camera = house.plot?.camera ?? (lawnView.wide
       ? lawnView.update(pos, hero.root.rotation.y, dt, tasks.center)

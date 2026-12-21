@@ -35,7 +35,7 @@ export const buyer = {
 export const residents = [...jobs, buyer]
 // Keep the portrait sheet independent of quest order. Cell 12 holds the Vuku key.
 const portraits = ['Ole', 'Henning', 'Selmar', 'Gudrun', 'Bob', 'Kaare', 'Bjorn', 'Stian',
-  'Anne', 'Peter', 'Sunniva', 'PerSteinar', 'VukuKey', 'DagPetter', 'Pilgrim']
+  'Anne', 'Peter', 'Sunniva', 'PerSteinar', 'VukuKey', 'DagPetter', 'Pilgrim', 'Sabine']
 export function portraitPosition(model) {
   const index = portraits.indexOf(model)
   const offset = (cell, count) => (((cell + 0.5) * 320 - 85.5) / (count * 320 - 171)) * 100 + '%'
@@ -124,7 +124,7 @@ export function jobStatus(s, j) {
       ? 'Tilbake til ' + j.name
       : t.found.length + ' / ' + j.items.length + ' · ' + j.hint
   if (j.kind === 'fish') return Math.min(quote(s).count, 5) + ' / 5 fisk i kurven'
-  if (t.stage === 'found') return 'Kjør klipperen til Bjørn'
+  if (t.stage === 'found') return 'Kjør rett til plenen øst for kirka'
   if (t.stage === 'mowing') return mownPercent(t.lawn.length) + ' % klippet øst for kirka'
   if (t.stage === 'finished') return 'Hent lønn hos Bjørn'
   if (j.kind === 'repair') return j.hint + ' · ' + t.fixed.length + ' / ' + partCount(j.id)

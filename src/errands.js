@@ -12,9 +12,10 @@ import {
   driving,
 } from './errand-sites.js'
 import { localJobs } from './local-jobs.js'
-import { available } from './daily.js'
+import { available, canTakeMower, offerPay } from './daily.js'
+import messages from './oppdrag-tekst.json' with { type: 'json' }
 import { spots, bearing } from './daily-places.js'
-import { bjornCenter, lawn, lawnCenter, onLawn, mownPercent, mowerSpeed } from './lawn.js'
+import { bjornCenter, lawn, lawnCenter, lawnGuide, mownPercent } from './lawn.js'
 import { figures } from './errand-figures.js'
 
 export function errands(scene, library, pack, ui, pos, blockedByUI, free, localModels) {
@@ -57,7 +58,7 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
     const held = s.daily[id].run?.held
     show(id, held ? 'Fortsette der du slapp?' : title,
       (held ? 'Du har et utsatt oppdrag her.' : text) +
-      ' Du får 20 mynter for jobben. Du kan ta en pause under Samling → Oppdrag.',
+      offerPay(s, id) + ' ' + messages.pause,
       held ? 'Fortsett' : 'Start ny runde', () => pack.round(id, held ? 'resume' : 'start'), true)
   }
   function askBear() {
@@ -75,14 +76,13 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
     )
   }
   function askPer() {
-    if (available(s, 'per')) return repeat('per', 'Gresset gror igjen!',
-      'Kan du finne klipperen og ta en ny runde på plenen? Lytt etter motoren.')
+    if (available(s, 'per')) return repeat('per', 'Gresset gror igjen!', messages.per.again)
     if (s.per === 'idle') stage('per', 'later')
     if (s.per === 'finished') {
       show(
         'per',
         'For en fin plen!',
-        'Så jevnt og fint du har klippet! Tusen takk for hjelpen. Her er de 20 myntene jeg lovet deg.',
+        messages.per.thanks,
         'Takk, Per!',
       )
       pack.payPer(story)
@@ -95,10 +95,10 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
       show(
         'per',
         returned ? 'Der er den jo! Godt jobbet!' : 'Vil du klippe plenen?',
-        'Vil du hjelpe meg å klippe det lange gresset mellom de hvite merkene øst for kapellet? Du får 20 mynter for jobben!',
+        messages.per.mow,
         'Ja, jeg klipper!',
         () => {
-          stage('per', 'mowing')
+          grass.begin()
           note('Følg pila. Trykk på kameraet for å se hele plenen.')
         },
         true,
@@ -108,14 +108,14 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
         'per',
         'Hører du motoren?',
         s.daily?.per ? 'Lytt etter motoren mot ' + bearing(per, spots(s, 'per')[0]) + ' fra kapellet.'
-          : 'Gå forbi trærne bak kapellet og fortsett mot nordøst. Den kan ha kjørt et godt stykke på egen hånd!',
+          : messages.per.hint,
         'Jeg leter videre!',
       )
     } else {
       show(
         'per',
         'Har du sett klipperen min?',
-        'Jeg skulle bare hente riva, og nå finner jeg ikke igjen gressklipperen! Den sto og gikk bak kapellet. Vil du hjelpe meg å lete?',
+        messages.per.ask + offerPay(s, 'per'),
         'Jeg skal hjelpe deg!',
         () => stage('per', 'search'),
         true,
@@ -134,11 +134,6 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
     else stage('bear', 'fed')
     cue('bear')
     note('Bjørnen er mett. Veien til Vera er åpen!')
-  }
-  function takeMower() {
-    stage('per', 'found')
-    cue('wood')
-    note('Du fant klipperen! Styr som vanlig og kjør tilbake til Per.')
   }
   // Recheck the same offer on press. The mower can move out of reach
   // between seeing its icon and touching the screen.
@@ -159,7 +154,7 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
   const pickBerries = offer('berries', 'Plukk blåbær', 'En neve til bjørnen', takeBerries)
   const feedBear = offer('berries', 'Gi blåbær', 'Mat bjørnen', giveBerries, true)
   const ask = offer('bear', 'Hva vil bjørnen?', 'Veien til Vera · E', askBear)
-  const pickup = offer('mower', 'Hent gressklipperen', 'Kjør tilbake til Per · E', takeMower)
+  const pickup = offer('mower', 'Hent gressklipperen', 'Kjør rett til plenen · E', () => pack.pickupMower('per'))
   const talk = offer('per', 'Snakk med Per', 'Kirketjener · E', askPer)
   const atPer = {
     idle: talk,
@@ -173,7 +168,7 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
   function nearby() {
     if (s.bear === 'search' && (spots(s, 'bear') ?? patches).some((p) => distance(pos, p) < 2.1)) return pickBerries
     if ((s.bear !== 'fed' || available(s, 'bear')) && distance(pos, guard) < 5.35) return s.bear === 'carrying' ? feedBear : ask
-    if (s.per === 'search' && distance(pos, actors.location) < 2.7) return pickup
+    if (distance(pos, actors.location) < 2.7 && canTakeMower(s, 'per')) return pickup
     if (distance(pos, per) < perRange) return available(s, 'per') ? talk : atPer[s.per] ?? null
     return null
   }
@@ -236,16 +231,10 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
         }
       }
     }
-    if (distance(pos, per) < 45 && s.per === 'mowing') {
-      const percent = mownPercent(s.lawn.length)
-      const near = onLawn(pos, 3)
-      return {
-        point: !near ? lawnCenter : percent >= 80 ? hint : null,
-        title: 'Pers plen · ' + percent + ' %',
-        label: !near ? 'Til plenen' : percent >= 80 ? 'Siste gresstuster' : 'Klipp i striper',
-        progress: percent,
-      }
-    }
+    if (s.per === 'found' && driving(s, pos))
+      return { point: lawnCenter, title: 'Gressklipper funnet', label: 'Til Pers plen' }
+    if (distance(pos, per) < 45 && s.per === 'mowing')
+      return lawnGuide(pos, lawnCenter, 'Pers plen', s.lawn.length, hint)
     const closer = local?.guide(distance(pos, per))
     if (closer) return closer
     if (distance(pos, per) < 88 && s.per === 'finished')
@@ -262,8 +251,6 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
               : 'Svak motordur'
         return { point: null, title: 'Pers gressklipper', label }
       }
-      if (s.per === 'found')
-        return { point: per, title: 'Gressklipper funnet', label: 'Tilbake til Per' }
     }
     return local?.guide() ?? null
   }
@@ -297,9 +284,6 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
     mowerPosition: actors.location,
     get driving() {
       return driving(s, pos) || !!local?.driving
-    },
-    get speed() {
-      return this.cutting ? mowerSpeed : 4.35
     },
     guide,
     reset,

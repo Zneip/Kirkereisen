@@ -1,0 +1,34 @@
+{
+  "daily": {
+    "per": "Finn klipperen og klipp plenen",
+    "bear": "Plukk blåbær til bjørnen",
+    "ole": "Finn tre robotklippere",
+    "henning": "Vask bilen",
+    "selmar": "Reparer drivverket",
+    "gudrun": "Finn ti salmebøker",
+    "bob": "Finn fem verktøy",
+    "kaare": "Reparer papirmaskinen",
+    "bjorn": "Finn klipperen og klipp plenen",
+    "stian": "Lever fem fisk",
+    "anne": "Spyl stiene",
+    "peter": "Finn tre nøkler",
+    "sunniva": "Finn seks kjeks med Ricky",
+    "dagpetter": "Hent robåten",
+    "birthday": "Finn ti bursdagsgaver",
+    "pilgrim": "Tenn bål og grill en fisk"
+  },
+  "help": "Hver jobb gir 20 mynter. Per og Bjørn gir også 20 hver for å finne klipperen. Ny runde fra midnatt norsk tid. Utsatte oppdrag beholder fremdriften.",
+  "pause": "Du kan ta en pause under Samling → Oppdrag.",
+  "lawnOffer": "Du får 20 mynter når du finner klipperen og 20 til når plenen er klippet.",
+  "lawnDone": "Du har fått 20 mynter for funnet. Du får 20 til for å klippe plenen.",
+  "per": {
+    "ask": "Jeg skulle bare hente riva, og nå er klipperen borte! Kan du finne den og klippe plenen øst for kapellet?",
+    "again": "Kan du finne klipperen og ta en ny runde på plenen? Lytt etter motoren.",
+    "hint": "Gå forbi trærne bak kapellet og fortsett mot nordøst. Den kan ha kjørt et godt stykke på egen hånd!",
+    "mow": "Vil du klippe det lange gresset mellom de hvite merkene øst for kapellet? Du får 20 mynter for klippingen.",
+    "thanks": "Så jevnt og fint du har klippet! Tusen takk for hjelpen. Her er de 20 myntene for klippingen."
+  },
+  "bjorn": {
+    "mow": "Flott jobbet! Vil du klippe plenen mellom de hvite merkene øst for kirka? Jeg betaler 20 mynter for klippingen."
+  }
+}

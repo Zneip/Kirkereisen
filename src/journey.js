@@ -17,6 +17,7 @@ const districts = [
   ['Tautramoloen', -827, 414, 24],
   ['Frosta', -695, 409, 135],
   ['Hammervatnet', -370, 336, 69],
+  ['Nesvatnet', -266, 255, 35],
   ['Hoklingen', -213, 328, 82],
   ['Movatnet', -99, 339, 52],
   ['Markabygda', -43, 300, 42],

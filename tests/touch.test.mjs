@@ -1,6 +1,8 @@
 import { sites, roads, landing, speed, start as origin } from '../src/world.js'
 import { shops } from '../src/market.js'
 import { rotateInput } from '../src/camera.js'
+import { mowerSpeed } from '../src/lawn.js'
+import { jobById } from '../src/jobs.js'
 import { launchCourse, stranded, mooring } from '../src/rowboat.js'
 import { trials } from '../src/trials.js'
 import { wood } from '../src/timber.js'
@@ -885,7 +887,7 @@ test('Lagrede besøk åpner hurtigreise til egne interessepunkter og ingen andre
 
 test('Et pass fra 0.4 beholder 18 funn og får to nye industribesøk i tillegg til kapellet', async () => {
   const original = sites.filter((s) => s.id !== 'verdalsora').map((s) => s.id)
-  const { get, tick, rotate, follow, pose, bag, key } = await startGame(original)
+  const { get, tick, rotate, follow, pose, bag } = await startGame(original)
   rotate()
   get('count').onclick()
   assert.equal(get('progress').textContent, '18 av 21 besøkt')
@@ -953,15 +955,12 @@ test('Et pass fra 0.4 beholder 18 funn og får to nye industribesøk i tillegg t
   assert.equal(get('mowerTitle').textContent, 'Hent gressklipperen')
   get('mowerIcon').onclick()
   assert.equal(bag().per, 'found')
-  follow([...trip].reverse(), 4.35)
-  assert.ok(!get('mowerIcon').hidden)
-  assert.equal(get('mowerTitle').textContent, 'Vis klipperen til Per')
-  key('e', true)
-  key('e', false)
-  assert.ok(get('errand').open)
-  assert.equal(bag().per, 'done')
-  get('questYes').onclick()
-  tick(200)
+  assert.equal(get('purse').textContent, bag().coins.length + 20 + ' / 520')
+  tick(2)
+  assert.equal(get('next').textContent, 'Til Pers plen')
+  follow(trip.slice(3).reverse(), mowerSpeed)
+  assert.equal(bag().per, 'mowing')
+  assert.ok(!get('errand').open && get('lawnMeter').value > 0)
   assert.ok(get('perIcon').hidden && get('mowerIcon').hidden)
   get('count').onclick()
   get('clear').onclick()
@@ -1506,15 +1505,14 @@ test('Gullsteinen forklares én gang, veksles hos gullsmeden og kan ikke tømmes
   assert.ok(!next.get('goldStory').open && !next.get('pickIcon').hidden)
 })
 
-test('Plenjobben kan fullføres ved å kjøre i striper og gir 20 mynter bare én gang', async () => {
-  const { get, tick, rotate, bag, follow, pose, deck, camera } = await startGame(
+test('Pers plen klippes med vanlig gange. Funnet og klippingen gir 20 mynter hver', async () => {
+  const { get, tick, rotate, bag, follow, pose, camera } = await startGame(
     [],
     { per: 'done', coins: [0] },
     {},
     [255, -130.9],
   )
   rotate()
-  get('view').onclick()
   tick(2)
   assert.ok(!get('lawnIcon').hidden)
   assert.equal(get('lawnTitle').textContent, 'Spør om plenjobben')
@@ -1531,20 +1529,17 @@ test('Plenjobben kan fullføres ved å kjøre i striper og gir 20 mynter bare é
   tick(2)
   assert.ok(camera().isOrthographicCamera)
   const here = () => pose().slice(0, 2)
-  follow([deck(), [263, -131], [267, -129.5], [269, -129.9]], 2.1)
-  const drive = (x, z) => follow([deck(), [x, z]], 2.1)
-  let elapsed = 0
+  follow([here(), [263, -131], [267, -129.5], [269, -128.5]], mowerSpeed)
+  const drive = (x, z) => follow([here(), [x, z]], mowerSpeed)
   for (let j = 0; j < 9 && bag().per === 'mowing'; j++) {
     const x = 269 + j,
-      end = j % 2 ? -130 : -144.2
-    if (j > 0) drive(x, deck()[1])
+      end = j % 2 ? -128.5 : -146.5
+    if (j > 0) drive(x, here()[1])
     drive(x, end)
-    elapsed += (14.2 + Number(j > 0)) / 2.1
     if (j === 2) assert.ok(get('lawnMeter').value > 20 && get('lawnMeter').value < 55)
   }
-  if (bag().per === 'mowing') drive(267.5, -143.8)
   assert.equal(bag().per, 'finished', 'Klippet ' + get('lawnMeter').value + ' % ved ' + here())
-  assert.ok(elapsed >= 50 && elapsed < 75)
+  assert.equal(get('purse').textContent, bag().coins.length + 20 + ' / 520')
   assert.deepEqual(bag().lawn, [])
   follow([here(), [270, -138], [269, -136], [263, -131], [255, -131]])
   tick(3)
@@ -1552,12 +1547,12 @@ test('Plenjobben kan fullføres ved å kjøre i striper og gir 20 mynter bare é
   assert.equal(get('payTitle').textContent, 'Hent 20 mynter')
   get('payIcon').onclick()
   assert.equal(bag().per, 'paid')
-  assert.equal(get('purse').textContent, bag().coins.length + 20 + ' / 520')
+  assert.equal(get('purse').textContent, bag().coins.length + 40 + ' / 540')
   get('questYes').onclick()
   tick(30)
   assert.ok(get('payIcon').hidden && get('lawnMeter').hidden)
   get('payIcon').onclick()
-  assert.equal(get('purse').textContent, bag().coins.length + 20 + ' / 520')
+  assert.equal(get('purse').textContent, bag().coins.length + 40 + ' / 540')
 })
 
 test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reisen', async () => {
@@ -1627,10 +1622,11 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
   click('view')
   tick(2)
   assert.ok(camera().isPerspectiveCamera)
-  const beforeTurn = pose()[2]
+  const [x, z, beforeTurn] = pose()
   walk(1, 0, 30)
   assert.ok(Math.abs(pose()[2] - beforeTurn) > 0.7)
-  assert.ok(Math.hypot(deck()[0] - start[0], deck()[1] - start[1]) < 0.1)
+  assert.ok(Math.hypot(pose()[0] - x, pose()[1] - z) < 0.01)
+  assert.ok(Math.hypot(deck()[0] - start[0], deck()[1] - start[1]) > 1)
   for (let i = 0; i < 3; i++)
     for (let j = Number(i === 0); j < 6; j++) {
       choose(i, j)
@@ -2337,6 +2333,27 @@ test('Per Steinar kjøper stokkene. Spilleren kan plante, vente og hogge samme t
   assert.equal(later.bag().grove.harvested, 1)
   assert.equal(later.bag().grove.plots.length, 0)
   assert.equal(Number(later.get('timber').textContent), 1)
+})
+
+test('Nesvatnet på mobil viser begge navnene, lar deg velge oppdraget og teller gaven', async () => {
+  const { pos, bag: initial } = trials.flat().find(t => t.title === 'Sabine og Gudlaug')
+  const { get, rotate, tick, follow, bag } = await startGame([], initial, {}, pos)
+  rotate(844, 390)
+  tick(3)
+  assert.equal(get('area').textContent, 'Nesvatnet')
+  assert.equal(get('localTitle').textContent, 'Sabine og Gudlaug')
+  get('localIcon').onclick()
+  assert.equal(get('jobPortrait')['aria-label'], 'Sabine og Gudlaug')
+  get('questYes').onclick()
+  tick(3)
+  assert.match(get('direction').textContent, /0 \/ 10/)
+  follow([pos, jobById.birthday.items[3]])
+  tick(3)
+  assert.equal(get('localTitle').textContent, 'Hent bursdagsgave')
+  get('localIcon').onclick()
+  tick(3)
+  assert.deepEqual(bag().jobs.birthday.found, [3])
+  assert.match(get('direction').textContent, /1 \/ 10/)
 })
 
 test('Dagsoppdrag på mobil kan startes, utsettes, gjenopptas og avbrytes uten mynttap', async () => {

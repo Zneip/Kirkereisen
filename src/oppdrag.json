@@ -90,7 +90,7 @@
     "at": [195,65.25],
     "kind": "mow",
     "ask": "Klipperen er borte!",
-    "message": "Jeg hører en motordur langt mot nordøst. Kan du finne gressklipperen og kjøre den tilbake til meg? Så trenger jeg hjelp på plenen øst for kirka.",
+    "message": "Jeg hører en motordur langt mot nordøst. Kan du finne klipperen og klippe plenen øst for kirka?",
     "hint": "Lytt etter motoren mot nordøst",
     "thanks": "Så flott det ble! Takk for at du både fant klipperen og klippet plenen."
   },
@@ -162,5 +162,23 @@
     "message": "Jeg var så sikker på at jeg hadde knytt den fast denne gangen. Kan du finne robåten min på Hovatnet og ro den tilbake til hytta?",
     "hint": "Finn robåten på Hovatnet",
     "thanks": "Der er jo båten min! Og så tørr den er blitt. Nå skal jeg knyte en dobbel knute!"
+  },
+  {
+    "id": "birthday",
+    "name": "Sabine og Gudlaug",
+    "role": "Prest og organist",
+    "model": "Sabine",
+    "partner": "Gudlaug",
+    "place": "Nesvatnet",
+    "at": [-263,263.5],
+    "kind": "find",
+    "ask": "To bursdagsbarn på samme dag!",
+    "message": "Jeg heter Sabine og er prest. Dette er Gudlaug, organisten vår. Vi har bursdag på samme dag! Vennene våre har gjemt ti gaver langs veien ved Nesvatnet. Kan du finne dem for oss?",
+    "again": "Har du lyst på en ny gavejakt? Vi har gjemt ti pakker på nye steder langs veien ved Nesvatnet.",
+    "hint": "Let på begge sider av veien langs Nesvatnet",
+    "thanks": "Alle ti! Fem til hver. Nå skal Gudlaug spille bursdagssangen, og så skal vi åpne pakkene. Tusen takk for hjelpen!",
+    "items": [[-278,276],[-271,267],[-265,276],[-257,266],[-252,261],[-245,258],[-246,247],[-256,244],[-246,235],[-259,233]],
+    "models": ["RoseGift","BlueGift","RoseGift","BlueGift","RoseGift","BlueGift","RoseGift","BlueGift","RoseGift","BlueGift"],
+    "labels": ["Bursdagsgave","Bursdagsgave","Bursdagsgave","Bursdagsgave","Bursdagsgave","Bursdagsgave","Bursdagsgave","Bursdagsgave","Bursdagsgave","Bursdagsgave"]
   }
 ]

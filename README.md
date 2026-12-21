@@ -12,9 +12,15 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.50.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.51.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
+
+### Bursdagsjakt og plenklipping i 0.51.0
+
+**Sabine og Gudlaug** feirer bursdag på samme dag. Velg **Samling → Oppdrag → Finn Sabine og Gudlaug** for å finne presten og organisten ved Nesvatnet. Let etter ti pakker på begge sider av veien. Når én gjenstår, viser pila vei til den. Lever alle ti og få 20 mynter. [Prøv gavejakten](dist/kontroll/Nesvatnet-51.html).
+
+**Per og Bjørn** gir 20 mynter når du henter klipperen. Kjør rett til plenen og fortsett med samme styring. Hent 20 mynter til hos oppdragsgiveren når du er ferdig. Dette gjelder også i dagsoppdragene. [Prøv plenklippingen](dist/kontroll/Plen-51.html).
 
 ### Fisketoppen i 0.50.1
 
@@ -75,7 +81,7 @@ Ved **Leksdalsvatnet** kan du følge land rundt nordenden fra den ene bredden ti
 
 ### Nytt i 0.46.0 · Dagsoppdrag
 
-Gå til **Samling → Oppdrag** eller snakk med en du har hjulpet før. De tolv lokale oppdragene, Per og bjørnen kan gi 20 mynter hver per dag. Leterundene får nye gjemmesteder og større leteområder etter hvert. Velg **Utsett** for å beholde fremdriften eller **Gi opp** for å starte runden på nytt. Du finner også en egen prøve under **Oppdrag → Dagsoppdrag**.
+Gå til **Samling → Oppdrag** eller snakk med en du har hjulpet før. Du kan tjene opptil 360 mynter på de 16 dagsoppdragene. Leterundene får nye gjemmesteder og større leteområder etter hvert. Velg **Utsett** for å beholde fremdriften eller **Gi opp** for å starte runden på nytt. Du finner også en egen prøve under **Oppdrag → Dagsoppdrag**.
 
 Se [slik fungerer dagsoppdragene](OPPDRAG.md#dagsoppdrag) for regler om døgnskifte og reisekoder.
 
@@ -237,7 +243,7 @@ I skogen kan du skimte en gammel gruvegang. Følg skinnene og se etter gullglimt
 
 ## Prøvemeny
 
-Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 47 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Under **Lokale** kan du starte ved Dag Petter, Sunniva, Per Steinar eller de ti andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler** og **Plukk bringebær**. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
+Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 56 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Under **Lokale** kan du starte ved Sabine og Gudlaug eller en av de andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler** og **Plukk bringebær**. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
 
 Mens du prøver, har kirken gul bakgrunn. Trykk på den igjen for å bytte prøve eller velge **Tilbake til reisen**. Da kommer du tilbake til samme sted med samlingen, besøkene og oppdragene du hadde. Prøvefunn forsvinner når du bytter prøve eller går tilbake. Lyd og innstillinger er felles. Koden sjekkes i nettleseren og er bare en snarvei til prøvefunksjonene.
 
@@ -245,7 +251,7 @@ Mens du prøver, har kirken gul bakgrunn. Trykk på den igjen for å bytte prøv
 
 Ved **Vuku kirke** har kirketjener Peter fått hull i lomma. Han savner to små nøkler og den store kirkenøkkelen med kors og buer. Se etter glimt og lytt etter klirring. Snakker du med Peter igjen, får du hint om nøklene som gjenstår. Du kan også starte rett ved Peter fra **Lokale** i prøvemenyen.
 
-Se etter et gult utropstegn. Gå bort og trykk på portrettet over spilleren eller bruk **E**. Under **Samling** ser du hvordan det går med oppdragene du har startet. Hvert av de tolv oppdragene gir 20 mynter én gang. Per Steinar betaler per stokk hver gang. [Se hvem som trenger hjelp og hvordan oppdragene fungerer](OPPDRAG.md).
+Se etter et gult utropstegn. Gå bort og trykk på portrettet over spilleren eller bruk **E**. Under **Samling** ser du hvordan det går med oppdragene du har startet. En fullført jobb gir 20 mynter. Du får også 20 for hver av de to gressklipperne du finner. Per Steinar betaler per stokk hver gang. [Se hvem som trenger hjelp og hvordan oppdragene fungerer](OPPDRAG.md).
 
 ## Gull, bjørnen og Pers plen
 
@@ -257,9 +263,9 @@ På veien til **Vera** venter en sulten brunbjørn. Prøver du å ta en snarvei 
 
 Trykk på symbolet eller teksten **over hodet på spilleren**, eller bruk **E**. Bjørnen og Per har hvert sitt roterende portrett. Den røde klipperen vises både når du kan hente den, og når du kan levere den til Per. Gress og en blomst markerer plenjobben. Gullmynten viser at du kan hente lønna.
 
-Ved **Verdalsøra kapell** trenger Per kirketjener hjelp med å finne gressklipperen. Velger du **Senere**, kan du gå tilbake til Per og spørre på nytt. Klipperen kjører i ring i en lysning et godt stykke unna. Følg kompasset mot nordøst, mellom N og Ø, og lytt etter motoren. Den røde spissen viser nord. Gå nær den når den passerer, hent den og kjør den tilbake til Per. Styr som når du går. Se etter klippesporet bak deg.
+Ved **Verdalsøra kapell** trenger Per hjelp med å finne gressklipperen. Første gang kjører den i ring i en lysning mot nordøst. Lytt etter motoren og trykk på klipperen når den passerer. Du kan hente den selv om du ikke har snakket med Per. Det samme gjelder hos Bjørn ved **Okkenhaug kirke**.
 
-**Klipp plenen for Per** når du har levert klipperen. Har du levert den tidligere, kan du spørre Per om jobben. Du starter med vanlig spillkamera. Dra for å se deg rundt. Trykk på kameraet nederst til høyre for å se alle stripene ovenfra. Trykk igjen for å gå tilbake. På PC kan du også bytte med **V**. I oversikten er nord alltid opp, og du styrer rett på skjermen med spaken, WASD eller piltastene. Kjør i striper mellom de fire hvite merkene øst for kapellet. Du kan rygge uten å snu klipperen. Når mesteparten er klippet, peker pila mot det som er igjen. Gå tilbake til Per for å hente de 20 myntene. Se i **Samling** for å huske hva du holder på med. Trykk på handlingsknappene eller bruk **E** i spillverdenen.
+**Følg pila rett til plenen.** Gresset klippes automatisk når klipperen kommer innenfor de hvite merkene. Du beholder farten og styringen fra turen dit. Kjør i striper, og bruk kameraknappen eller **V** for å se hele plenen ovenfra. Når mesteparten er klippet, peker pila mot resten. Gå til Per eller Bjørn for å hente lønna.
 
 ## Funn og fortellinger i 0.19
 

@@ -8,7 +8,7 @@ const step = 0.25,
 export const cells = columns * rows
 export const lawnCenter = [273, -137.5]
 export const bjornCenter = [215, 65]
-export const mowerSpeed = 2.1
+export const mowerSpeed = 4.35
 const radius = 0.61
 const finish = Math.ceil(cells * 0.95) // Spare the player the last isolated tufts.
 export const mownPercent = (n) => (n >= finish ? 100 : Math.floor((n * 100) / cells))
@@ -19,6 +19,17 @@ const point = (id, center) => [
 export const onLawn = ([x, z], margin = 0, center = lawnCenter) =>
   Math.abs(x - center[0]) < (columns * step) / 2 + margin &&
   Math.abs(z - center[1]) < (rows * step) / 2 + margin
+
+export function lawnGuide(pos, center, title, count, hint) {
+  const percent = mownPercent(count)
+  const near = onLawn(pos, 3, center)
+  return {
+    point: !near ? center : percent >= 80 ? hint : null,
+    title: title + ' · ' + percent + ' %',
+    label: !near ? 'Til plenen' : percent >= 80 ? 'Siste gresstuster' : 'Klipp i striper',
+    progress: percent,
+  }
+}
 
 // Sweep the cutting deck, not the hiker. Revisiting a cell doesn't count twice.
 export function cutting(saved, onCut = () => {}, center = lawnCenter) {
@@ -237,8 +248,15 @@ export function lawn(scene, s, save, center = lawnCenter) {
     if (turf) turf.plot.visible = false
     trail?.reset()
   }
+  function begin() {
+    // The meadow can have loaded before the player picked up the mower.
+    cut = null
+    s.per = 'mowing'
+    save()
+  }
   function update(time, pos, deck) {
     if (deck) {
+      if (s.per === 'found' && onLawn(deck, radius, center)) begin()
       trail ??= track(scene, center)
       trail.add(deck)
     } else trail?.add(null)
@@ -286,5 +304,5 @@ export function lawn(scene, s, save, center = lawnCenter) {
     last[1] = deck[1]
     return false
   }
-  return { update, reset, nearest: (pos) => cut?.nearest(pos) }
+  return { update, reset, begin, nearest: (pos) => cut?.nearest(pos) }
 }

@@ -50,7 +50,7 @@ export function currentJob(s, j) {
     if (j.id === 'ole') job.message = 'Alle tre robotklipperne er på tur igjen! Følg lyden av pip rundt kirka.'
     if (j.id === 'bjorn') {
       job.hint = 'Lytt etter motoren mot ' + bearing(j.at, items[0])
-      job.message = job.hint + '. Kjør klipperen tilbake til meg, så kan vi ta plenen.'
+      job.message = job.hint + '. Kjør rett til plenen øst for kirka.'
     }
     if (j.id === 'dagpetter') job.hint = 'Let langs bredden mot ' + bearing(j.at, items[0])
     variants.set(items, job)

@@ -2,25 +2,18 @@ import { available, gameDay } from './daily.js'
 import { currentJob, bearing, spots } from './daily-places.js'
 import { per, bear } from './errand-sites.js'
 import { mownPercent } from './lawn.js'
-import { jobById, jobPay, jobStatus } from './jobs.js'
+import { jobById, jobStatus } from './jobs.js'
+import messages from './oppdrag-tekst.json' with { type: 'json' }
 
 const givers = {
   ...jobById,
   per: { name: 'Per', place: 'Verdalsøra kapell', at: per },
   bear: { name: 'Bjørnen', place: 'Veien til Vera', at: bear },
 }
-const descriptions = {
-  per: 'Finn klipperen og klipp plenen', bear: 'Plukk blåbær til bjørnen',
-  ole: 'Finn tre robotklippere', henning: 'Vask bilen', selmar: 'Reparer drivverket',
-  gudrun: 'Finn ti salmebøker', bob: 'Finn fem verktøy', kaare: 'Reparer papirmaskinen',
-  bjorn: 'Finn klipperen og klipp plenen', stian: 'Lever fem fisk', anne: 'Spyl stiene',
-  peter: 'Finn tre nøkler', sunniva: 'Finn seks kjeks med Ricky', dagpetter: 'Hent robåten',
-  pilgrim: 'Tenn bål og grill en fisk',
-}
 function status(s, id) {
   if (id === 'per') return {
     search: 'Lytt etter motoren mot ' + bearing(per, spots(s, id)[0]),
-    found: 'Ta med klipperen tilbake til Per', done: 'Spør Per om plenjobben',
+    found: 'Kjør rett til plenen øst for kapellet', done: 'Spør Per om plenjobben',
     mowing: mownPercent(s.lawn.length) + ' % klippet', finished: 'Hent lønn hos Per',
   }[s.per]
   if (id === 'bear') return s.bear === 'carrying' ? 'Gi blåbærene til bjørnen' : 'Se i skogen mellom vannene'
@@ -45,8 +38,8 @@ export function dailyPanel(ui, s, round, visible) {
   const held = ids.filter(id => order(id) === 1).length
   if (!visible) return { active, ready, held }
   if (ids.length) {
-    const heading = node('h3', 'Dagsoppdrag · ' + jobPay + ' mynter per jobb')
-    const help = node('p', 'Én lønn per oppdrag per dag. Ny runde fra midnatt norsk tid. Utsatte oppdrag beholder fremdriften.')
+    const heading = node('h3', 'Dagsoppdrag')
+    const help = node('p', messages.help)
     root.replaceChildren(heading, help, ...ids.map(id => {
       const { name, place, at } = givers[id], state = order(id)
       const row = node('div', '', 'dailyRow daily' + state)
@@ -54,7 +47,7 @@ export function dailyPanel(ui, s, round, visible) {
       const info = node('div')
       const blocked = ui.roundBlocked?.(id)
       const detail = blocked && state !== 3 ? 'Legg til ved hytta først' :
-        state === 0 ? status(s, id) : (state === 1 ? 'Utsatt · ' : '') + descriptions[id]
+        state === 0 ? status(s, id) : (state === 1 ? 'Utsatt · ' : '') + messages.daily[id]
       info.replaceChildren(node('b', name + ' · ' + place), node('small', detail))
       const controls = node('div', '', 'dailyActions')
       function button(label, action, style) {

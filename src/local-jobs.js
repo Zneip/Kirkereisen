@@ -1,5 +1,6 @@
 import { campfire } from './camp.js'
-import { available } from './daily.js'
+import { available, canTakeMower, offerPay } from './daily.js'
+import messages from './oppdrag-tekst.json' with { type: 'json' }
 import { currentJob, spots } from './daily-places.js'
 import * as T from 'three'
 import { companion, scent, onTrail } from './ricky.js'
@@ -23,7 +24,7 @@ import {
 } from './jobs.js'
 import { mowerAt, motorSignal } from './errand-sites.js'
 import { exclamation, moveMower } from './errand-figures.js'
-import { bjornCenter, lawn, onLawn, mownPercent } from './lawn.js'
+import { bjornCenter, lawn, lawnGuide, mownPercent } from './lawn.js'
 import { quote } from './market.js'
 import { workshop } from './workshop.js'
 import { washStation, pathAt } from './wash.js'
@@ -42,6 +43,9 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
     {
       get per() {
         return cut()
+      },
+      set per(stage) {
+        s.jobs.bjorn.stage = stage
       },
       get lawn() {
         return s.jobs.bjorn?.lawn ?? []
@@ -74,8 +78,12 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
   const camp = campfire(model, pack, ui, pos, show)
   const skiff = rowboat(scene, library, pack, ui, pos)
   const people = residents.map((j) => {
-    const actor = model(j.model, j.at),
-      mark = exclamation(scene)
+    // One conversation and one set of finds, even when two people share a job.
+    const [x, z] = j.at
+    const actors = j.partner
+      ? [model(j.model, [x - 0.78, z]), model(j.partner, [x + 0.78, z])]
+      : [model(j.model, j.at)]
+    const mark = exclamation(scene)
     const finds =
       j.items?.map((p, i) => {
         let glint
@@ -86,8 +94,9 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
         }
         return { item: model(j.models[i], p), p: [...p], glint }
       }) ?? []
-    return { j, actor, mark, finds }
+    return { j, actors, mark, finds }
   })
+  const bodies = people.flatMap(({ actors }) => actors.map(actor => actor.position))
   let nearest = null,
     robot = null,
     keySignal = null,
@@ -110,7 +119,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
         ? 'Per Steinar · Stiklestad'
         : j.place +
           ' · ' +
-          (j.id === 'sunniva' ? 'Sunniva og Ricky' : (j.role ?? 'Kirketjener') + ' ' + j.name)
+          (j.id === 'sunniva' ? 'Sunniva og Ricky' : j.partner ? j.name : (j.role ?? 'Kirketjener') + ' ' + j.name)
     $('errandTitle').textContent = title
     $('errandText').textContent = text
     $('questLater').hidden = !accept
@@ -215,8 +224,8 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       } else if (again) {
         show(j, resume ? 'Fortsette der du slapp?' : j.ask,
           (resume ? 'Jeg har tatt vare på det du har gjort.' :
-            j.id === 'ole' ? 'Tre robotklippere på rømmen igjen! Lytt etter pip rundt kirka.' : j.message) +
-          ' Du får 20 mynter for jobben. Du kan ta en pause under Samling → Oppdrag.', label, start)
+            j.id === 'ole' ? 'Tre robotklippere på rømmen igjen! Lytt etter pip rundt kirka.' : j.again ?? j.message) +
+          offerPay(s, j.id) + ' ' + messages.pause, label, start)
       }
       return
     }
@@ -237,7 +246,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       show(
         j,
         j.ask,
-        j.message + ' Du får ' + jobPay + ' mynter for jobben.',
+        j.message + offerPay(s, j.id),
         j.kind === 'wash' ? 'Start vasken' : j.kind === 'repair' ? 'Åpne maskinen' : 'Jeg hjelper deg!',
         () => begin(j),
       )
@@ -245,13 +254,10 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       show(
         j,
         'Der var klipperen!',
-        'Flott jobbet! Vil du klippe plenen mellom de hvite merkene øst for kirka? Jeg betaler 20 mynter.',
+        messages.bjorn.mow,
         'Ja, jeg klipper!',
         () => {
-          // The meadow may have loaded before the player accepted this job.
-          grass.reset()
-          t.stage = 'mowing'
-          save()
+          grass.begin()
           note('Følg pila østover til plenen.')
         },
       )
@@ -333,37 +339,35 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       tip = grass.nearest(location)
       hintTime = time + 0.35
     }
-    if (cut() === 'active' && distance(pos, location) < 2.75)
+    if (distance(pos, location) < 2.75 && canTakeMower(s, 'bjorn'))
       nearest = {
         icon: 'mower',
         text: 'Hent klipperen',
-        detail: 'Kjør til Bjørn · E',
+        detail: 'Kjør rett til plenen · E',
         run() {
-          if (distance(pos, location) >= 2.75 || cut() !== 'active') return
-          row.stage = 'found'
-          save()
-          cue('wood')
-          note('Kjør gressklipperen tilbake til Bjørn.')
+          if (distance(pos, location) >= 2.75 || !canTakeMower(s, 'bjorn')) return
+          pack.pickupMower('bjorn')
         },
       }
-    for (const { j: base, actor, mark, finds } of people) {
+    for (const { j: base, actors, mark, finds } of people) {
       const j = currentJob(s, base)
       const d = distance(pos, j.at),
         t = s.jobs[j.id],
         paid = t?.stage === 'paid',
         again = paid && available(s, j.id)
-      actor.visible = d < 52
-      mark.visible = actor.visible && (!paid || again) && t?.stage !== 'mowing'
-      if (actor.visible) {
-        const desired = d < 8 ? Math.atan2(pos[0] - j.at[0], pos[1] - j.at[1]) : 0.22
+      for (const actor of actors) {
+        actor.visible = d < 52
+        if (!actor.visible) continue
+        const desired = d < 8 ? Math.atan2(pos[0] - actor.position.x, pos[1] - actor.position.z) : 0.22
         const diff = desired - actor.rotation.y
         actor.rotation.y += Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 6))
         if (j.kind === 'camp') camp.faceFire(actor, time)
-        if (mark.visible) {
-          mark.position.copy(actor.position)
-          mark.position.y += (j.kind === 'camp' ? 2.42 : 2.92) + 0.09 * Math.sin(time * 3)
-          mark.quaternion.copy(camera.quaternion)
-        }
+      }
+      mark.visible = d < 52 && (!paid || again) && t?.stage !== 'mowing'
+      if (mark.visible) {
+        mark.position.set(j.at[0], actors[0].position.y, j.at[1])
+        mark.position.y += (j.kind === 'camp' ? 2.42 : 2.92) + 0.09 * Math.sin(time * 3)
+        mark.quaternion.copy(camera.quaternion)
       }
       const canBorrow = paid && j.kind === 'row'
       if (d < talkRange && (!paid || canBorrow || again) && t?.stage !== 'mowing' && !nearest) {
@@ -374,7 +378,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
             ? 'Vis klipperen til Bjørn'
             : ready
               ? j.kind === 'camp' ? 'Server fisken' : 'Hent ' + jobPay + ' mynter'
-              : 'Snakk med ' + j.name
+              : j.partner ? j.name : 'Snakk med ' + j.name
         nearest = {
           icon: ready && j.kind !== 'camp' ? 'pay' : 'local',
           model: ready && j.kind === 'camp' ? 'GrillFish' : j.model,
@@ -476,16 +480,10 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
   function guide(range = 81) {
     const lake = skiff.guide()
     if (lake) return lake
-    if (driving() && cut() === 'mowing') {
-      const percent = mownPercent(s.jobs.bjorn.lawn.length),
-        near = onLawn(pos, 3, bjornCenter)
-      return {
-        point: !near ? bjornCenter : percent >= 80 ? tip : null,
-        title: 'Bjørns plen · ' + percent + ' %',
-        label: !near ? 'Til plenen' : percent >= 80 ? 'Siste gresstuster' : 'Klipp i striper',
-        progress: percent,
-      }
-    }
+    if (driving() && cut() === 'found')
+      return { point: bjornCenter, title: 'Gressklipper funnet', label: 'Til Bjørns plen' }
+    if (driving() && cut() === 'mowing')
+      return lawnGuide(pos, bjornCenter, 'Bjørns plen', s.jobs.bjorn.lawn.length, tip)
     let closest = Math.min(81, range),
       result = null
     for (const base of jobs) {
@@ -514,7 +512,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
         point = last ? missing[0] : null
         title = j.name + ' · ' + t.found.length + ' / ' + j.items.length
         label = last
-          ? 'Siste ' + (j.id === 'gudrun' ? 'salmebok' : j.id === 'ole' ? 'robotklipper' : 'verktøy')
+          ? 'Siste ' + (j.id === 'birthday' ? 'bursdagsgave' : j.id === 'gudrun' ? 'salmebok' : j.id === 'ole' ? 'robotklipper' : 'verktøy')
           : j.hint
         if (j.clues) {
           const next = j.items.indexOf(missing[0])
@@ -565,8 +563,8 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       return driving() && cut() === 'mowing'
     },
     get motor() {
-      return distance(pos, bjorn.at) < 118 && cut()
-        ? { stage: cut(), location, driving: driving() }
+      return distance(pos, bjorn.at) < 118
+        ? { stage: cut() ?? 'active', location, driving: driving() }
         : null
     },
     get keySignal() {
@@ -577,9 +575,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
     },
     blocks(x, z) {
       if (Math.abs(x - vehicleAt[0]) < 1.21 && Math.abs(z - vehicleAt[1]) < 2.61) return true
-      return residents.some(
-        (j) => Math.abs(x - j.at[0]) < 0.48 && Math.hypot(x - j.at[0], z - j.at[1]) < 0.48,
-      )
+      return bodies.some(p => Math.abs(x - p.x) < 0.48 && Math.hypot(x - p.x, z - p.z) < 0.48)
     },
     reset(id) {
       nearest = robot = keySignal = tip = null

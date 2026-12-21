@@ -154,14 +154,29 @@ village()
 ricky()
 equipment()
 
+# Two colours, one shared birthday hunt. The origin sits at box centre.
+for name,paper,lid,ribbon in [('RoseGift','BD2250','F34167','FFD44E'),('BlueGift','057893','12B3BD','FFF0AB')]:
+    box(paper,(0,-.04,0),(.71,.56,.63),.052,n=2)
+    box(lid,(0,.24,0),(.759,.142,.669),.037,n=2)
+    box(ribbon,(0,-.003,0),(.118,.65,.643),.014)
+    box(ribbon,(0,-.003,0),(.723,.65,.118),.014)
+    box(ribbon,(0,.249,0),(.118,.148,.684),.012)
+    box(ribbon,(0,.249,0),(.772,.148,.118),.012)
+    for s in sides:
+        path(ribbon,[(s*x,y,s*z) for x,y,z in [(0,.36,0),(.145,.55,.033),(.253,.53,.049),(.266,.434,.05),(.191,.374,.022),(0,.36,0)]],.038)
+        box(ribbon,(s*.109,.336,-s*.109),(.292,.025,.078),.01,(0,.79,0))
+    ball(ribbon,(0,.39,0),(.086,.081,.09))
+    end(name)
+
 # Local caretakers. Caps, hardhats, work jackets and different hair silhouettes.
 for i,(name,coat,hair) in enumerate([
  ('Ole','3A806A','D79B55'),('Henning','386193','72422A'),
  ('Selmar','B64C32','BFAFA0'),('Gudrun','813669','683A2D'),
  ('Bob','FF7A10','8C503C'),('Kaare','146778','DEDFD7'),
  ('Bjorn','A04332','54382B'),('Stian','3F6686','BB7136'),('Anne','367E6B','D89246'),
- ('Peter','254E5B','705044'),('Sunniva','DEDAD2','A47654'),('PerSteinar','286457','A65A35')]):
-    woman=i in (3,8,10)
+ ('Peter','254E5B','705044'),('Sunniva','DEDAD2','A47654'),('PerSteinar','286457','A65A35'),
+ ('Sabine','493565','48302B'),('Gudlaug','087970','BD552D')]):
+    woman=i in (3,8,10,12,13)
     hard=i in (4,5)
     skin=['F0AA78','C58663','E8A977'][i%3]
     for s in sides:
@@ -179,8 +194,9 @@ for i,(name,coat,hair) in enumerate([
     box('2E4056',(0,.94,0),(.52,.246,.339),.092)
     rod(coat,(0,.941,0),(0,1.477,0),.29,.319,14)
     ball(coat,(0,1.44,0),(.371,.157,.314))
-    rod(white,(0,.995,.296),(0,1.553,.303),.016)
-    box('F5EFE1',(.146,1.35,.286),(.118,.086,.021))
+    if name not in ('Sabine','Gudlaug'):
+        rod(white,(0,.995,.296),(0,1.553,.303),.016)
+        box('F5EFE1',(.146,1.35,.286),(.118,.086,.021))
     for s in sides:
         if hard:rod('FCF399',(s*.13,1.054,.259),(s*.199,1.507,.246),.029)
         else:rod('214252',(s*.031,1.458,.301),(s*.147,1.567,.22),.024)
@@ -200,7 +216,7 @@ for i,(name,coat,hair) in enumerate([
         ball(ink,(s*.129,1.918,.367),(.041,.056,.019))
         ball(white,(s*.12,1.937,.386),.011,n=6)
         rod(hair,(s*.064,2.014,.357),(s*.213,2.037,.301),.022)
-        if i in (2,3,5):
+        if i in (2,3,5,12):
             path(ink,[(x*s,y,.38) for x,y in [(.004,1.965),(.046,1.96),(.071,1.831),(.217,1.837),(.243,1.981),(.049,1.98)]],.012)
     ball(skin,(0,1.827,.366),(.054,.059,.055))
     path('78322A',[(-.098,1.758,.341),(-.051,1.722,.359),(.043,1.722,.359),(.089,1.753,.34)],.012)
@@ -212,6 +228,26 @@ for i,(name,coat,hair) in enumerate([
     else:
         for k in range(6):
             ball(hair,((k-2.5)*.092,2.174-.04*cos(k),.211),(.103,.129,.096))
+    if name=='Sabine':
+        # Clerical shirt, white tab and pendant cross.
+        rod(ink,(0,1.482,0),(0,1.617,0),.253,.192,16)
+        box(white,(0,1.58,.226),(.132,.077,.054),.007)
+        for s in sides:
+            rod(gold,(s*.148,1.517,.222),(0,1.298,.33),.009)
+            ball('F2D289',(s*.351,1.789,.095),.037)
+        box(gold,(0,1.229,.337),(.031,.167,.023),.006)
+        box(gold,(0,1.258,.337),(.117,.03,.023),.006)
+    if name=='Gudlaug':
+        # A warm scarf and a music folder with beamed notes.
+        rod('F4AC32',(0,1.481,0),(0,1.574,0),.305,.255,16)
+        for s in sides:
+            ball(hair,(s*.298,1.774,-.067),(.111,.253,.167))
+        box('47253D',(.269,1.026,.336),(.391,.46,.07),.026,(0,0,-.13))
+        box('FFF2D0',(.27,1.244,.334),(.354,.027,.047),.007,(0,0,-.13))
+        for x,y in [(.221,.981),(.352,1.016)]:
+            ball(gold,(x-.025,y,.376),(.054,.035,.015))
+            rod(gold,(x+.012,y,.378),(x+.012,y+.147,.378),.013)
+        rod(gold,(.233,1.119,.378),(.364,1.154,.378),.024)
     if name=='Peter':
         # A folded wool hat, a golden neck warmer and an empty belt clip.
         ball('A44828',(0,2.185,-.019),(.389,.273,.355))
@@ -248,6 +284,13 @@ for i,name in enumerate(['Ole','Henning','Selmar','Gudrun','Bob','Kaare','Bjorn'
         obj.scale=(.96,)*3
     else:
         obj.rotation_euler.z=.17 if i%2 else -.14
+# The friends share the last portrait cell and one conversation.
+for s,name in [(-1,'Sabine'),(1,'Gudlaug')]:
+    obj=parts[name]
+    obj.hide_render=False
+    obj.scale=(.81,)*3
+    obj.location=axes((4.125+s*.316,-4.125-1.526,0))
+    obj.rotation_euler.z=-s*.15
 def aim(o):
     o.rotation_euler=(-o.location).to_track_quat('-Z','Y').to_euler()
 scene.world=bpy.data.worlds.new('Lys')
@@ -265,6 +308,10 @@ bpy.ops.object.light_add(type='AREA',location=(-1.6,-3,-3.3))
 fill=bpy.context.object
 fill.data.energy,fill.data.size=95,2
 fill.rotation_euler=(axes((-1.38,-4.12,0))-fill.location).to_track_quat('-Z','Y').to_euler()
+bpy.ops.object.light_add(type='AREA',location=(4.12,-2,-3.9))
+friends=bpy.context.object
+friends.data.energy,friends.data.size=72,1.5
+friends.rotation_euler=(axes((4.12,-4.12,0))-friends.location).to_track_quat('-Z','Y').to_euler()
 cam.data.type='ORTHO'
 cam.data.ortho_scale=11
 scene.render.engine='CYCLES'

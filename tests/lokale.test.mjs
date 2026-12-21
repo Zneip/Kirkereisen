@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Scene, PerspectiveCamera } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { changeRound, complete, gameDay } from '../src/daily.js'
+import { changeRound, complete, gameDay, takeMower } from '../src/daily.js'
 import { spots } from '../src/daily-places.js'
 import { inventory, totalCoins } from '../src/collection.js'
 import { localJobs } from '../src/local-jobs.js'
@@ -50,6 +50,7 @@ function game() {
   const pack = {
     s,
     save() {},
+    pickupMower(id) { takeMower(s, id) },
     round(id, action) { return changeRound(s, id, action) },
     tradeWood(n) {
       return sellTimber(s, n)
@@ -84,6 +85,47 @@ function game() {
   }
   return { local, visit, talk, s, $, reload }
 }
+
+test('Sabine og Gudlaug deler ti pakker, siste pil og én lønn ved Nesvatnet', () => {
+  const { local, visit, talk, s, $, reload } = game()
+  const j = jobById.birthday
+  const [x, z] = j.at
+  assert.ok(local.blocks(x - .78, z) && local.blocks(x + .78, z))
+  assert.equal(visit(j.items[0]), null)
+  visit([x - .78, z + 1]).run()
+  assert.match($('errandFrom').textContent, /Nesvatnet · Sabine og Gudlaug/)
+  assert.match($('errandText').textContent, /Sabine.*prest.*Gudlaug.*organist.*samme dag.*ti gaver/)
+  $('questYes').onclick()
+  assert.equal(j.items.length, 10)
+  for (const [i,p] of j.items.entries()) {
+    const a = visit(p)
+    assert.equal(a.text, 'Hent bursdagsgave')
+    assert.equal(a.model, j.models[i])
+    a.run()
+    a.run()
+    assert.equal(visit(p), null)
+    assert.equal(s.jobs.birthday.found.length, i+1)
+    if (i === 4) {
+      reload()
+      talk(j)
+      assert.equal(totalCoins(s), 0)
+      assert.equal(s.jobs.birthday.found.length, 5)
+    }
+    if (i === 8) {
+      assert.equal(local.guide().label, 'Siste bursdagsgave')
+      assert.deepEqual(local.guide().point, j.items[9])
+    }
+  }
+  assert.deepEqual(local.guide().point, j.at)
+  const pay = visit([x + .78, z + 1])
+  assert.equal(pay.icon, 'pay')
+  pay.run()
+  assert.equal(totalCoins(s), 20)
+  $('questYes').onclick()
+  reload()
+  assert.equal(visit(j.at), null)
+  assert.equal(totalCoins(s), 20)
+})
 
 test('Oles robotklippere, Gudruns salmebøker og Bobs fem ulike verktøy', () => {
   const { local, visit, talk, s, reload } = game()
@@ -135,18 +177,20 @@ test('Pers motor høres fra begge sider ved 40 enheter og slår seg av etter lev
   assert.equal(motorSignal([0, 0], 0, { per: 'paid' }, [3, 0]), null)
 })
 
-test('Bjørn får igjen klipperen og plenen kan klippes ferdig etter omlasting uten å endre Pers plen', () => {
+test('Bjørn betaler for funnet med én gang. Kjør rett på plenen og klipp ferdig etter omlasting', () => {
   const { visit, talk, s, reload, local } = game(),
     j = jobById.bjorn
   talk(j)
   visit(mowerAt(0, [], secondMower)).run()
   assert.equal(s.jobs.bjorn.stage, 'found')
-  talk(j)
-  assert.ok(local.cutting)
+  assert.equal(totalCoins(s), 20)
+  assert.deepEqual(local.guide().point, [215, 65])
+  reload()
   let t = 0
   for (let x = 211; x <= 219; x++) {
     for (let z = 56.5; z <= 70.5; z += 0.23) visit([x, z], (t += 0.1))
     if (x === 213) {
+      assert.ok(local.cutting)
       const n = s.jobs.bjorn.lawn.length
       assert.ok(n > 520)
       reload()
@@ -154,8 +198,11 @@ test('Bjørn får igjen klipperen og plenen kan klippes ferdig etter omlasting u
     }
   }
   assert.equal(s.jobs.bjorn.stage, 'finished')
+  assert.equal(totalCoins(s), 20)
   talk(j)
   assert.equal(s.jobs.bjorn.stage, 'paid')
+  reload()
+  assert.equal(totalCoins(s), 40)
   assert.equal(s.per, 'idle')
   assert.equal(s.lawn.length, 0)
 })
@@ -456,7 +503,7 @@ test('Tømmerhandel, bru og frø deler lager gjennom omlasting, ny hogst og gjen
 
 test('Fra oppdragsgiver til nye funn i terrenget, med ny lønn bare én gang', () => {
   const { s, $, visit, talk, reload } = game()
-  for (const [i, id] of ['ole', 'gudrun', 'peter', 'bob', 'sunniva'].entries()) {
+  for (const [i, id] of ['ole', 'gudrun', 'peter', 'bob', 'sunniva', 'birthday'].entries()) {
     const j = jobById[id]
     s.jobs[id] = { stage: 'paid' }
     reload()

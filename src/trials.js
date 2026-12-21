@@ -28,7 +28,7 @@ export const trials = [
     ['Bjørnen', 'På vei til Vera', 'bear', [1182, -125.25], 1.57, {}],
     ['Plukk blåbær', 'Finn en neve', 'berry', [1174, -102.5], -0.4, { bear: 'search' }],
     ['Gi blåbær', 'Åpne veien', 'bear', [1187.4, -126.8], 1.56, { bear: 'carrying' }],
-    ['Dagsoppdrag', '15 klare i Samling', 'per', beside(per), 0, {
+    ['Dagsoppdrag', jobs.length + 2 + ' klare i Samling', 'per', beside(per), 0, {
       per: 'paid', bear: 'fed', jobs: Object.fromEntries(jobs.map(j => [j.id, { stage: 'paid' }])),
     }],
   ],
@@ -100,6 +100,7 @@ export const trials = [
           ? [-160.02, 462.34]
         : j.id === 'sunniva'
           ? [-122.5, 123.75]
+          : j.partner ? beside(j.at, 2.35)
           : j.role
             ? [j.at[0], j.at[1] + 2.1]
             : beside(j.at, j.id === 'henning' ? 2.47 : -2.47),

@@ -300,7 +300,10 @@ test('Posisjon, mål, fjelltur, ferjekai og trygg plass etter kartendring', () =
   ])
     assert.equal(resume(invalid, free), null)
   assert.throws(() => unbox({ ...trip(), version: 2 }))
-  assert.match(summary(trip()), /1 kirke +· +1 mynt +· +1 sau$/)
+  const journey = trip()
+  assert.match(summary(journey), /1 kirke +· +21 mynter +· +1 sau$/)
+  journey.bag.per = 'search'
+  assert.match(summary(journey), /1 kirke +· +1 mynt +· +1 sau$/)
 })
 test('Kryptert overføring tar med topplisteidentiteten, bare siste og tre tidligere utgaver beholdes', async () => {
   const { objects, requests, connect } = mock()
