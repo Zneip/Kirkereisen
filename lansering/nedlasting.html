@@ -22,6 +22,11 @@ button[aria-pressed=true]{background:#fff6df;color:#113732}
 video{background:#052824;display:block;margin:auto;box-shadow:0 10px 28px #001a1855;border-radius:13px;width:100%;aspect-ratio:16/9}
 video.tall{aspect-ratio:9/16;width:min(83%,25vh,295px);width:min(83%,25svh,295px)}
 .downloads{display:grid;gap:10px}
+.guide{padding:16px;border-radius:14px;color:#113932;background:#fff6df;overflow-wrap:anywhere}
+.guide p{margin:0 0 12px}
+.guide label{display:block;font-size:14px;font-weight:600}
+.guide input{display:block;width:100%;margin-top:5px;border:1px solid #82a798;border-radius:7px;padding:10px;background:white;color:#113932;font:inherit}
+#status:not(:empty){margin-top:14px;color:#ffdc79;font-weight:600}
 a{display:flex;align-items:center;gap:14px;color:#113932;text-decoration:none;background:#fff9ea;border-radius:14px;padding:13px 16px;line-height:1.32;min-height:66px}
 a:first-child{background:#ffdb78}
 a svg{height:24px;width:24px;flex-shrink:0;margin-left:auto}
@@ -29,7 +34,8 @@ a strong{display:block;font-size:17px}
 small{display:block;font-size:14px;margin-top:3px}
 a:active,button:active{transform:scale(.98)}
 :focus-visible{outline:3px solid #87c9fc;outline-offset:3px}
-footer{font-size:14px;color:#c7ded6;margin:18px 0 0}
+footer{font-size:14px;color:#c7ded6;margin:16px 0 0}
+footer p{margin:8px 0}
 footer strong{color:#fff8e9}
 @media(min-width:755px),(orientation:landscape) and (min-width:610px){
  main{width:min(100%,924px);padding-inline:max(26px,env(safe-area-inset-left),env(safe-area-inset-right))}
@@ -53,16 +59,49 @@ footer strong{color:#fff8e9}
 </section>
 <section aria-labelledby="heading">
  <h2 id="heading">Last ned filmen</h2>
+ <div id="preview-guide" class="guide" hidden>
+  <p>Du er i en forhåndsvisning. Nedlasting er bare tilgjengelig på selve filmsiden.</p>
+  <p id="editor-tip" hidden>Klikk på <strong id="site-name"></strong> øverst i editoren, ved siden av oppdateringspilen. Velg deretter filmen i den nye fanen.</p>
+  <label>Du kan også kopiere adressen til en ny fane
+   <input id="site-url" type="url" readonly aria-label="Adresse til filmsiden">
+  </label>
+ </div>
+ <div id="files">
  <div class="downloads">
   <a href="Kirkereisen-lansering-9x16.mp4" download="Kirkereisen-lansering-9x16.mp4"><span><strong>Stående · Reels og TikTok</strong><small>1080 × 1920 · MP4 · 41 MB</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
   <a href="Kirkereisen-lansering-1080p.mp4" download="Kirkereisen-lansering-1080p.mp4"><span><strong>Liggende · Full HD</strong><small>1920 × 1080 · MP4 · 56 MB</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
   <a href="Kirkereisen-lansering-720p.mp4" download="Kirkereisen-lansering-720p.mp4"><span><strong>Liggende · Mindre fil</strong><small>1280 × 720 · MP4 · 15 MB</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg></a>
  </div>
- <footer>På iPhone kan du åpne filmen i <strong>Filer</strong> etter nedlasting og velge <strong>Del → Lagre video</strong> for å få den i Bilder.</footer>
+ <div id="status" role="status"></div>
+ <footer>
+  <p><strong>På PC</strong> kan du se nedlastingene med <strong>Ctrl + J</strong>. Du kan også høyreklikke på ønsket format og velge «Lagre lenke som …».</p>
+  <p><strong>På iPhone</strong> kan du åpne filmen i <strong>Filer</strong> etter nedlasting og velge <strong>Del → Lagre video</strong> for å få den i Bilder.</p>
+ </footer>
+ </div>
 </section>
 </div>
 </main>
 <script>
+ // Faner åpnet fra editorens forhåndsvisning arver også nedlastingssperren.
+ if(window.self!==window.top){
+   const site=new URL('/',location.href)
+   if(site.hostname.startsWith('draft--') && site.hostname.endsWith('.here.now')){
+     site.hostname=site.hostname.slice('draft--'.length)
+     document.getElementById('site-name').textContent=site.host+'/'
+     document.getElementById('editor-tip').hidden=false
+   }
+   const address=document.getElementById('site-url')
+   address.value=site.href
+   address.addEventListener('click',()=>address.select())
+   document.getElementById('files').hidden=true
+   document.getElementById('preview-guide').hidden=false
+ }else{
+   for(const link of document.querySelectorAll('.downloads a[download]')){
+     link.addEventListener('click',()=>{
+       document.getElementById('status').textContent='Se etter «'+link.download+'» i nettleserens nedlastinger.'
+     })
+   }
+ }
  const player=document.getElementById('player')
  const switches=document.querySelectorAll('.switch button')
  for(const button of switches)button.addEventListener('click',()=>{

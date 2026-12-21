@@ -19,4 +19,15 @@ Kjør `verifiser.py` for å kontrollere lengde, bildeformat, bevegelse og lydspo
 
 `bygg-staende.ps1` bruker kamerainnstillingene i `portrait.js` og tar opp 1 200 bilder i 1440 × 2560. Under `cache/game-0.41.1` ligger `src` og GLB-filene fra `blender` i 0.41.1-arkivet. Dette bevarer samme spillversjon som i den liggende filmen. `eksporter-staende.ps1` lager en stående MP4 i 1080 × 1920 med en kopi av lydsporet fra den liggende Full HD-filen. Flytt den forrige stående filmen hvis du vil lage en ny.
 
-`nedlasting.html` er siden med tre nedlastinger. `test-nedlasting.cjs` bruker en lokal prøve i `cache/nedlasting` med siden lagret som `index.html`, begge forsidebildene og alle tre filmene. Testen kontrollerer videobytte, dimensjoner, lenker og mobilbredder.
+## Nedlastingssiden
+
+Åpne filmsiden i en egen fane via adressen øverst i here.now-editoren. Forhåndsvisningen i editoren sperrer nedlasting og viser derfor en veiviser.
+
+For å teste lokalt, legg begge forsidebildene og de tre MP4-filene i `cache/nedlasting`. Kjør fra denne mappen i PowerShell.
+
+```powershell
+Copy-Item -LiteralPath nedlasting.html -Destination cache/nedlasting/index.html
+node node_modules/electron/cli.js test-nedlasting.cjs
+```
+
+Testen laster ned hver film fra en lokal tjener og sammenligner innholdet med originalen. Den kontrollerer også forhåndsvisningen, videobytte og layout på mobil og PC.
