@@ -1,6 +1,6 @@
 # Lokale oppdrag i Kirkereisen
 
-Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til personen og trykk på portrettet over spilleren. Du kan også trykke **E**. Det er mulig å ha flere oppdrag i gang. Belønningen er 20 mynter for hvert av de tolv oppdragene. Per Steinar betaler i tillegg per stokk. Mynter og fisk har bare verdi i spillet.
+Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til personen og trykk på portrettet over spilleren. Du kan også trykke **E**. Det er mulig å ha flere oppdrag i gang. Hvert oppdrag i tabellen gir 20 mynter. Per Steinar betaler i tillegg per stokk. Mynter og fisk har bare verdi i spillet.
 
 | Hvor | Hvem | Slik hjelper du |
 | --- | --- | --- |
@@ -16,10 +16,11 @@ Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til pe
 | Vuku kirke | Peter | Se etter tre nøkler og lytt etter klirring. Snakk med Peter om du trenger flere hint. Lever alle tre til ham ved kirka. |
 | Skogn | Sunniva og Ricky | Finn seks hundekjeks et stykke ut fra veien mot Markabygda. Når Ricky bjeffer og pilen forsvinner, stopp og se hvor han peker med snuten. Ta med kjeksene tilbake til Sunniva. |
 | Hovatnet | Dag Petter | Finn robåten, øs ut fem bøtter vann og ta årene. Ro tilbake, legg til ved hytta og snakk med Dag Petter. |
+| Olskjelda i Sul | Einar | Tenn bålet med tre stokker. Bruk én fisk fra kurven. Trykk på grønt for å snu fisken og deretter for å ta den av grillen. Server den til Einar. Første gang får du også pilegrimsmerket. |
 
 ## Dagsoppdrag
 
-Når du har fullført et oppdrag, åpner neste runde ved midnatt norsk tid. I eldre lagringer uten dato kan du gjøre en ny runde med en gang. Du får **20 mynter** per dagsoppdrag, opptil **280 mynter** på én dag. De tolv lokale oppdragene i tabellen, Per ved Verdalsøra kapell og bjørnen på veien til Vera er med. Veien forblir åpen når du har gitt bjørnen blåbær første gang.
+Når du har fullført et oppdrag, åpner neste runde ved midnatt norsk tid. I eldre lagringer uten dato kan du gjøre en ny runde med en gang. De 13 oppdragene i tabellen, Per ved Verdalsøra kapell og bjørnen på veien til Vera gir til sammen **15 dagsoppdrag**. Med 20 mynter per runde kan du få **300 mynter** på én dag. Veien forblir åpen når du har gitt bjørnen blåbær første gang.
 
 - **Start** i **Samling → Oppdrag** eller ta en ny runde hos oppdragsgiveren. **Sett kurs** viser veien dit.
 - **Utsett** tar vare på plasseringene, funnene og arbeidet du allerede har gjort. Velg **Fortsett** når du vil ta opp tråden, også en annen dag.
@@ -42,7 +43,7 @@ Stopp båten og velg **Fisk fra båten** eller trykk **F**. Bruk **Avslutt fiske
 
 ## Tømmer til vikingbyen
 
-Velg **Samlingen min → Veien til kultursenteret → Per Steinar**. Han står på tunet ved Stiklestad Nasjonale Kultursenter. For hvert tre får du én mynt og ett trefrø. Du kan selge ett tre eller hele lageret. Med frø i sekken får du en treknapp til venstre for kameraet. Trykk på den og flytt deg til ringen blir grønn. Trykk på spiren over spilleren. Etter to minutter kan grana hogges og brukes til bruer eller mer tømmerhandel.
+Per Steinar står på tunet ved Stiklestad Nasjonale Kultursenter. For hvert tre får du én mynt og ett trefrø. Du kan selge ett tre eller hele lageret. Med frø i sekken får du en treknapp til venstre for kameraet. Velg gran, furu, bjørk, rogn eller juletre. Flytt deg til ringen blir grønn og trykk på spiren over spilleren. Etter to minutter kan treet hogges og brukes til bruer eller mer tømmerhandel.
 
 ## Tid og lagring
 
@@ -50,7 +51,7 @@ Begge vaskejobbene krever omtrent 46 sekunder med strålen rettet mot skitt. Med
 
 Vanlige reiser lagrer oppdragene i samlingen. Feltet `jobs` inneholder oppdrags-ID og stadium. Funn, monterte deler, klippestriper og flekker identifiseres med indeks. Etter utbetaling blir bare statusen `paid` stående. Fiskekurven inneholder antall og samlet vekt per art. Stian tar først av artene med lavest gjennomsnittsvekt. Ved dellevering beregnes vekten forholdsmessig.
 
-Plantene lagres i `grove.plots` med koordinater og tidspunkt, også på en reise som gjenopptas med reisekode. `grove.sold` og `grove.harvested` teller solgte stokker og hogde, egenplantede trær.
+Plantene lagres i `grove.plots` med koordinater, tidspunkt og treslag. Manglende treslag betyr gran. Reisekoden tar med disse opplysningene. `grove.sold` og `grove.harvested` teller solgte stokker og hogde, egenplantede trær.
 
 ## Modellene
 

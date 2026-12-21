@@ -2,6 +2,76 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
+## Start her · Kirkereisen 0.49.2
+
+[Nettspillet](https://reise.kirkepass.no/) og [kildekoden for 0.49.2](https://github.com/Zneip/Kirkereisen/commit/5c527c3d9713779324e46b59877385fefdf7b409) er kontrollert mot hverandre. Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe. Skill endringer under arbeid fra siste publiserte versjon.
+
+| Når du skal … | Begynn her |
+|---|---|
+| Prøve spillet eller se hva spilleren får | [README.md](README.md) og [prøvemenyen](src/trials.js) |
+| Endre oppdrag eller belønninger | [OPPDRAG.md](OPPDRAG.md), [oppdragsdata](src/oppdrag.json) og [dagsoppdrag](src/daily.js) |
+| Flytte veier, elver, bruer eller funn | [KART.md](KART.md), [veinettet](src/world.js) og [generatoren for funn](kart/funn.mjs) |
+| Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
+| Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
+
+I 0.49.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+**Kjent avvik i 0.49.2.** [Samlingen](src/collection.js) sender 57 sauer når alle er funnet, inkludert diamantsauen. Både [resultatkontrollen](src/rankings.js) og [skjemaet hos here.now](src/site-data.json) tillater høyst 56. Det hindrer innsending av hele resultatet. Ved retting må begge grenser og testen av full samling følge hverandre.
+
+### Ved neste levering
+
+- Oppdater «Start her» og legg et kort avsnitt om den nye versjonen øverst i historikken. Ta med hvilke filer som styrer endringen, hvordan den prøves og hva som skjer med eldre lagringer. Sammenlign versjonsnummeret med README.md, package.json og src/index.html.
+- Kjør `npm.cmd test` og `npm.cmd run build` i prosjektmappen på Windows. Se [Modell og bygg](#modell-og-bygg) ved endringer i Blender. Prøv de berørte delene på PC og i liggende mobilformat.
+- Ved [publisering](#publisering-fra-0241) på here.now skal samme testede versjon til [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Kontroller at versjonen på [reise.kirkepass.no](https://reise.kirkepass.no/) og filene som er publisert, stemmer med kildene. Hold nøkler, lagringer og genererte bygg utenfor Git.
+
+## Admin og felles topplister i 0.49.2
+
+Åpne kirkesymbolet nederst til venstre i nettspillet, tast den sekssifrede koden og velg **Topplister**. Søk etter navn og sammenlign kort ID og poeng før du bekrefter **Fjern**. **Fjernet → Gjenopprett** angrer. Alle ser endringen ved neste oppdatering av listene. Også nye resultater fra samme profil skjules. Lagrede reiser og den offentlige resultathistorikken beholdes.
+
+- [Prøvemenyen](src/trials.js) har 55 prøvevalg. Lokale bygg åpner prøvene uten nett og har ingen adminfane. I nettspillet glemmer menyen adminøkten ved lukking. Prøvespill er midlertidig.
+- [Adminpanelet](src/rank-admin.js) trenger ingen nøkkelfil. [Cloudflare Worker](cloud/admin.mjs) kontrollerer koden og signerer endringer på `/admin`. Økten varer i høyst 15 minutter. Grensene for feilforsøk håndheves på serveren. Kun økthasher, utløp og tidspunkt for feilforsøk ligger i R2-objektet `admin/access-v1`. Reisekodene bruker fortsatt `/v1`.
+- Hold Worker-hemmelighetene `ADMIN_PIN`, `ADMIN_SIGNING_KEY` og `CODE_KEY` utenfor Git, spillbygg og dokumentasjon. Behold også den tidligere offentlige nøkkelen i [score-store.js](src/score-store.js) når nøkler byttes. Ellers kan gamle fjerninger miste virkning. [Signaturformatet](src/moderation-protocol.js) er felles for klient og server.
+- Kjør `node --test tests/moderation.test.mjs tests/travel.test.mjs`. Testene bruker egne nøkler og spillere. Kontroller to like kallenavn, nye poeng etter fjerning og gjenoppretting fra en annen klient.
+
+## Juletre, Levanger og Vinne i 0.49.1
+
+**Lokale → Så trefrø** gir en prøvesekk. Velg juletre og sjekk at lys, stjerne og treslag består etter omlasting av en vanlig reise. [Spilledåsen](src/carol.js) følger det nærmeste juletreet. [Lydmotoren](src/sound.js) spiller én melodi selv ved flere trær. Prøv å gå bort og hogge treet. Testene ligger i [sound.test.mjs](tests/sound.test.mjs) og [touch.test.mjs](tests/touch.test.mjs).
+
+I Levanger krysser elva hovedgata mellom fiskehandelen og krysset ved blomsterbutikken. Sjekk at rekkverkene holder alle fire veier åpne. Ved «Sul 28» tilpasser [landskapet](src/art.js) åkerkanten etter at veien er lagt inn. Kontroller både jord og korn. De tolv opprinnelige lokale oppdragene ligger fra denne versjonen i [oppdrag.json](src/oppdrag.json). [jobs.js](src/jobs.js) legger til Einar og kobler oppdragene til portrettene.
+
+## Jämtlandsvegen, Einar og elvene i 0.49.0
+
+[Jämtlandsvegen](src/jamtland.json) går fra Vinne via Sul og Sandvika til svenskegrensa. [Sul](src/sul.js) definerer avstikkeren til Olskjelda, bautaen, Einar og bålet. [De 50 nye myntene](kart/sul-coins.json) bruker indeks 450–499. Gullsauen ved grensa har indeks 55. Prøv **På tur → Svenskegrensa** og **Lokale → Einar**.
+
+Prøven hos Einar starter med nok ved og fisk. [Bålet](src/camp.js) bruker tre stokker ved opptenning. Snu fisken i det grønne feltet og ta den av ved neste treff. Først da trekkes én fisk fra kurven. Servering gir 20 mynter og første gang også pilegrimsmerket. Kontroller `campLogs`, fiskekurven og utbetalingen ved [sammenslåing](src/merge-journey.js). [Pilegrimen](blender/pilegrim.py) bygges via [lokale.py](blender/lokale.py).
+
+[Elveløpene](kart/elvelop.json) går nedstrøms. Kjør [kartoppskriften](KART.md#bygg-kartet-på-nytt) i rekkefølge, særlig `kart/vann.py` før `kart/elver.py`. Behold det opprinnelige vannlaget for gamle treplasseringer. Kontroller Grønningselva, utløpene ved Tverråsjøan, navnet Skardstjønna og gangbrua ved Hovatnet. Kjør `node --test tests/routes.test.mjs tests/activities.test.mjs tests/water.test.mjs` etter endringer.
+
+## Hyttetun, planting og Stiklestad i 0.48.0–0.48.2
+
+- **0.48.0.** [Trevalget](src/planting.js) bruker rekkefølgen i [timber.js](src/timber.js). `grove.plots` lagrer `[x, z, tidspunkt, treslag]`. Eldre rader uten treslag betyr gran. Vekst tar 120 sekunder. Gran, furu, bjørk og rogn kom først, juletre ble lagt sist i 0.49.1.
+- **0.48.0.** [Hytta](src/home.js) har seks tilvalg. [home-data.js](src/home-data.js) definerer prisene og `cabin.extras`. En frittstående gjenstand lagres som `[x, z, dreining]` på tunet og som `true` når den er pakket. Terrassen følger hytta. Ved flytting kan du plassere kjøpt tilbehør gratis. Robåten kommer tilbake med brygga. Fra 0.49.0 forklares dette ved flytting.
+- **0.48.1.** [Plassering](src/yard-placement.js) bruker eget nordvendt kamera. Test trykk, dra, piltaster, 45 graders rotasjon og avbrudd. [Stiklestadmonumentet](src/stiklestad.js) står til høyre og litt bak kirka sett fra veien. **På tur → Stiklestad 2030** åpner prøven. Bekreft at jubileumsteksten kan åpnes med trykk og **E**.
+- **0.48.2.** [Hyttetomten](src/home-site.js) og [tilbehøret](src/yard-sites.js) tillater større høydeforskjeller. Sjekk trapp, grunnmur, stolper, fri adkomst og at brygga når åpent vann. Bruk **Lokale → Hyttetun** og `node --test tests/home.test.mjs tests/touch.test.mjs`.
+
+## Okkenhaug, Leksdalsvatnet og Kåre i 0.47.0–0.47.1
+
+**0.47.0.** [Veiene](src/tomtvatnet.js) forbinder Mule og Markabygd med Okkenhaug. [Myntene](kart/tomtvatnet-coins.json) har indeks 400–449, først ti fra Mule og så førti fra Markabygd. [Kartgeneratoren](kart/generer.py) åpner land rundt nordenden av Leksdalsvatnet. Gå fra bredd til bredd uten å bygge bru. Kontroller også veiviserne i [signs.js](src/signs.js).
+
+**0.47.1.** Kåre ved Norske Skog ber om hjelp med Papirmaskin 1 og sammenligner den med PM2. Kontroller begge replikkene under **Lokale → Kåre**. Teksten ligger nå i [oppdrag.json](src/oppdrag.json).
+
+## Dagsoppdrag i 0.46.0
+
+[Dagsoppdrag](src/daily.js) følger kalenderen i `Europe/Oslo`. Det er utbetalingsdagen som teller. En fullført runde gir 20 mynter. De 14 opprinnelige oppdragene ble 15 med Einar i 0.49.0, opptil 300 mynter per dag. [De ni leteoppdragene](src/daily-places.js) har [tolv sett med plasseringer hver](src/daily-spots.json).
+
+Prøv **Oppdrag → Dagsoppdrag** og åpne **Samling → Oppdrag**. **Utsett** legger framdriften i `run.held`. **Gi opp** nullstiller den aktive runden og beholder tidligere lønn. Ved synkronisering teller en utbetaling én gang per oppdrags-ID og dato. Sjekk døgnskifte, utsatt oppdrag og to enheter med `node --test tests/daily.test.mjs tests/travel.test.mjs`. [Spillerveiledningen](OPPDRAG.md#dagsoppdrag) forklarer valgene.
+
+## Stokkvola og lysninger i 0.45.1–0.45.3
+
+- **0.45.1.** Etter besøket på Stokkvola kan spilleren åpne kikkerten ved varden med handlingssymbolet eller **E**. Første besøk på hver topp gir 10 mynter. Alle ti gir gullmedalje og 100 ekstra mynter, totalt 200.
+- **0.45.2.** [Kikkerten](src/telescope.js) lar spilleren sette kurs mot valgt topp. **Lukk** beholder forrige mål. Kompass og retningsviser står øverst til venstre, kirkeknappen nederst til venstre.
+- **0.45.3.** [Lysningene](src/landmarks.js) holder trekroner unna alle ti vardene. `loadGrove` utelater gamle plantinger i lysningene slik at spilleren får frøene tilbake. Test med **Funn → Ti på topp** og [aktivitetstestene](tests/activities.test.mjs).
+
 ## Ti på topp i 0.45.0
 
 [Stedene](src/landmarks.js) deler koordinater med kart, kikkert, veiviser og kollisjoner. [Blender-skriptet](blender/landemerker.py) lager ti modeller. Sjekk register og grensemerke, og at kikkertens knapper også virker i liggende mobilformat. [Prøven på Stokkvola](dist/kontroll/Ti-pa-topp-45.html) starter med ni besøk.
@@ -36,7 +106,7 @@ Kjør `npm run build` og åpne [prøven ved hytta](dist/kontroll/Hovatnet-43.htm
 
 [Prøvemenyen](src/rank-admin.js) administrerer aktive og fjernede spillere i nettutgaven. [Signerte endringer](src/score-store.js) lagres i en egen samling `moderation` i here.now Site Data. Bruk alltid nyeste gyldige revisjon per offentlig spiller-ID når du lager topplister. Historikken i `scores` forblir offentlig. Et fjernet resultat er derfor ingen sletting av persondata.
 
-Fra 0.49.2 kontrollerer [Cloudflare Worker](cloud/admin.mjs) PIN-koden og signerer endringer på /admin. Behold Worker-hemmelighetene ADMIN_PIN og ADMIN_SIGNING_KEY utenfor repoet og spillet. R2-objektet admin/access-v1 inneholder tidspunkter for feilforsøk og inntil åtte økthasher med 15 minutters varighet. Vanlige reiser bruker fortsatt /v1. Ved nøkkelbytte må også eldre offentlige verifikasjonsnøkler i src/score-store.js beholdes, slik at tidligere fjerninger gjelder. Kjør `node --test tests/moderation.test.mjs` med engangsnøkler og lokale data.
+Se [Admin og felles topplister](#admin-og-felles-topplister-i-0492) for dagens løsning.
 
 ## Veivisere i 0.40.5
 
@@ -102,7 +172,7 @@ Velg **På tur** i prøvemenyen. Prøv **Skjækerfossen** og **Gruvegangen**. Sj
 
 ## Første økt
 
-1. Sjekk hva som finnes i mappen, inkludert eventuelle manuelt redigerte modeller. Inspiser installert Blender, Python og Node. Spillet kjører uten konto, appserver, kart-API eller produksjonsdata.
+1. Sjekk hva som finnes i mappen, inkludert eventuelle manuelt redigerte modeller. Inspiser installert Blender, Python og Node. Du kan spille lokalt uten konto eller nett. Reisekoder, felles topplister og admin krever nettutgaven.
 2. Åpne det ferdige spillet om det finnes. Med Node tilgjengelig gir `node dev.mjs` en lokal HTTP-visning av den ferdige filen på [127.0.0.1](http://127.0.0.1:5173/). Serveren lytter kun på maskinen og betjener bare spillsiden. Stopp den med Ctrl+C før du bruker `npm run dev` på samme port.
 3. Kjør den komplette arbeidsflyten fra denne mappen med `py -3 astra.py` i Windows eller `python3 astra.py` i macOS/Linux. Verifisert med Python 3.12, Node.js 24, npm og Blender 4.3.2 på Linux. Ved første bygg installeres npm-avhengigheter fra låsefilen hvis de mangler. Det krever nettilgang til npm.
 4. Kontroller testresultatet og prøv spillet. Vis brukeren hva som faktisk ble endret med et skjermbilde. Prøv både Levanger, Frosta og Vera og kontroller overgangen fra by til åker og skog.
@@ -198,7 +268,7 @@ Måleren følger føttene i begge kameravinkler. `ResizeObserver` sjekker om tit
 
 `src/market.js` deler seks dørpunkter mellom butikkfasader, veiviser, kart og prøvevalg. `basket` lagrer antall og gram per art siden siste salg. `soldGrams` gir utbetalte mynter i hele kilo og restvekten til neste handel. `fish` beholder personlige rekorder. `gold` holder alle utvunne steiner borte, og `ore` inneholder bare usolgte ID-er. Tidligere betalte funn beholder verdien sin. Gavene beregnes av innsamlede mynter, lønn og utførte salg.
 
-`src/rankings.js` bruker [here.now Site Data](https://here.now/docs#sitedata). Nettbygget kopierer `src/site-data.json` til `dist/nett/.herenow/data.json`. Ta med denne filen fra byggelista ved publisering. Unngå å publisere rotmappens lokale .herenow-innstillinger. Bare nettstedets eier kan endre og slette rader. Følg med på antallet rader og fjern eventuelle upassende navn via eierens databasevisning i here.now.
+`src/rankings.js` bruker [here.now Site Data](https://here.now/docs#sitedata). Nettbygget kopierer `src/site-data.json` til `dist/nett/.herenow/data.json`. Ta med denne filen fra byggelista ved publisering. Hold rotmappens lokale .herenow-innstillinger private. Bare nettstedets eier kan endre og slette rader. Bruk [Admin](#admin-og-felles-topplister-i-0492) for å skjule en profil på alle topplistene.
 
 Spilleren velger deling med kallenavn. Spillet signerer målinger med en nøkkel i nettleseren og sender kallenavn, offentlig nøkkel, signatur, tre tellere og gramrekorder for åtte arter. Spillet henter sidene ved visning, verifiserer signaturer og bruker beste verdi per spiller. Flere kan ha samme navn. Signaturen binder målingen til nøkkelen. Lokal spillprogresjon kan manipuleres, så bruk listene til uformell konkurranse. Ved stor trafikk bør spørring og aggregering flyttes til en egen server. Test handel, deling og signering med `node --test tests/market.test.mjs`.
 
@@ -345,6 +415,6 @@ Kjør `npm test` for å kjøre alle testene. Den simulerte turen tok 417,9 sekun
 
 ## Kontroll før neste levering
 
-Prøv både tastatur og berøring. Besøk Levanger kirke, kapellet, kaia og Ytterøy. Gå om bord i begge retninger. Test alle A–E, at et gjenbesøk teller én gang, omlasting, avbrutt nullstilling og fullført ny start. Spillet er prøvd over lokal HTTP i Chrome på Windows. Gjenstående kontroller er direkte åpning av den utpakkede filen uten nett, fysisk mobil og endelig maskinytelse.
+Prøv både tastatur og berøring. Besøk Levanger kirke, kapellet, kaia og Ytterøy. Gå om bord i begge retninger. Test alle sju interessepunkter. Sjekk at gjenbesøk teller én gang og at omlasting, avbrutt nullstilling og fullført ny start virker. Skill mellom det som er testet med automatiserte prøver, i nettleser og på fysisk mobil.
 
 Ved ny overlevering, pakk kildene, kartfilene, den aktuelle HTML-filen og en redigerbar Blender-kopi av hver modell. Utelat `node_modules`, eldre bygg og private data. Behold Three.js-lisensen i HTML-filen. Spillet har ingen kobling til besøk i Kirkepass.
