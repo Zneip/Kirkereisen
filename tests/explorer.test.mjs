@@ -121,6 +121,7 @@ test('Modell og tekst deler én knapp per handling over spilleren i oversiktsvis
   }
   // Simulate a flex row with different widths for the three captions.
   $('tools').offsetWidth = 446
+  $('toast').hidden = true
   Object.assign($('hudHeader'), { offsetTop: 12, offsetHeight: 56 })
   $('workIcon').offsetLeft = 0
   $('bridgeIcon').offsetLeft = 136
@@ -214,9 +215,9 @@ test('Modell og tekst deler én knapp per handling over spilleren i oversiktsvis
     assert.equal(pressed.at(-1), name)
   }
   // Empty entries in the action map are common while standing still.
-  const church = { hasAttribute: (k) => k === 'data-church' }
+  const church = { classList: { contains: (k) => k === 'named' } }
   const coin = {
-    hasAttribute: () => false,
+    classList: { contains: () => false },
     toggleAttribute(k, v) {
       this[k] = v
     },
@@ -258,6 +259,31 @@ test('Modell og tekst deler én knapp per handling over spilleren i oversiktsvis
   $('pickups').childElementCount = 0
   icons.render(renderer, camera, head, talk, 6, 568, 320)
   assert.equal($('tools').style.transform, 'translate(180px,' + top + 'px)')
+  // The notice stays between the header and the player's head. Even a
+  // grouped action row must leave both the notice and the face clear.
+  renderer.render = () => {}
+  Object.assign($('toast'), { hidden: false, offsetHeight: 34 })
+  for (const [w, h, row] of [[568, 272, 247], [667, 320, 272], [844, 390, 330], [1280, 720, 378]]) {
+    Object.assign($('hudHeader'), { offsetLeft: 10, offsetWidth: w - 20 })
+    $('tools').offsetWidth = row
+    icons.render(renderer, camera, head, { bridge: actions.bridge, cast: actions.cast }, 7, w, h)
+    const [x, y] = $('tools').style.transform.match(/-?[\d.]+/g).map(Number)
+    const notice = parseInt($('toast').style.top)
+    const bottom = notice + $('toast').offsetHeight
+    assert.ok(notice >= $('hudHeader').offsetTop + $('hudHeader').offsetHeight)
+    assert.ok(bottom < h * 0.41 && bottom < y)
+    assert.ok(x + row <= w - 8 && y + parseInt($('tools').style.fontSize) < h)
+    if (h <= 320) assert.ok(x > w / 2 + h * 0.06)
+  }
+  icons.render(renderer, camera, head, {}, 8, 568, 272)
+  assert.ok($('tools').hidden && parseInt($('toast').style.top) < 100)
+  $('pickups').childElementCount = 2
+  icons.render(renderer, camera, head, {}, 9, 844, 390)
+  const nameTop = parseInt($('pickups').style.top) - $('pickups').offsetHeight / 2
+  assert.ok(nameTop > parseInt($('toast').style.top) + $('toast').offsetHeight)
+  $('toast').hidden = true
+  icons.render(renderer, camera, head, {}, 10, 844, 390)
+  assert.equal($('pickups').style.top, '')
   icons.hide()
   assert.ok($('tools').hidden && $('workIcon').hidden && $('ferryIcon').hidden)
 })

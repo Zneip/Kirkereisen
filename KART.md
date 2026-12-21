@@ -90,7 +90,9 @@ Bekreft de to tårnenes posisjoner med fellesrådet før presis plassering. Oppd
 
 Fra Ekne kirke følger rute 13 en forenklet utgave av fylkesvei 6818 i N50-laget `Nummererte_veger`. Veien møter hovedveien øst for Frosta kirke. Se også [Visit Frosta om adkomst via Ekne](https://visitfrosta.no/besok-oss/). Hovedruten gjennom Levanger går østover gjennom trehusbyen. I spillkoordinater står Levanger kapell ved (42, 13,4) sør for veien. Inngangen vender nordover. Avstanden er utvidet for å gi plass til butikkene. Originalkoordinatene ligger fortsatt i GeoJSON. Vera kirke har oppdatert navn i 14-målsutgaven.
 
-Hårskallen bruker trigonometrisk punkt 327377,26 øst og 7062891,20 nord fra Kartverkets N50-lag `Hoydepunkter` på 735 moh. [Funnkartet](kart/funn.mjs) sjekker tilgjengelighet fra veinettet. 154 mynter ligger på eller langs veibanen, 94 et stykke unna og 52 ute i terrenget. Generatoren sjekker også gangveien fra hver av de 15 kirkene og kapellene til en sau utenfor kirkegården.
+Hårskallen bruker trigonometrisk punkt 327377,26 øst og 7062891,20 nord fra Kartverkets N50-lag `Hoydepunkter` på 735 moh. [Funnkartet](kart/funn.mjs) sjekker tilgjengelighet fra veinettet. Av 500 mynter ligger 322 på eller langs veibanen, 128 et stykke unna og 50 minst 25 spillenheter fra veien.
+
+Starten i Levanger og alle variantene av Gudruns leteområde er fri for mynter og sauer. Ti mynter er flyttet ut på veiene mot Skogn, Mule og Okkenhaug. De to sauene står ved innfartsveiene fra Skogn og Mule. Funnene beholder plassene sine i lagrede spill. Ved de øvrige kirkene og kapellene finnes det fortsatt en sau i nærheten av kirkegården.
 
 ### Hermannssnasa
 

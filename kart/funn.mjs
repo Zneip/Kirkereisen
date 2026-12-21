@@ -323,6 +323,22 @@ sheep[33] = [307, -51]
 sheep[45] = [866.59, -173.3]
 sheep.push([1238, 211])
 coins.push(...JSON.parse(readFileSync('kart/sul-coins.json', 'utf8')))
+// Keep the start and all of Gudrun's search routes clear. Move only these
+// save slots after generation so other finds keep their original positions.
+Object.assign(coins, {
+  0: [-30, 48],
+  31: [-42, 51],
+  138: [-56, 58],
+  1: [58, -14.5],
+  2: [67.2, -16.5],
+  3: [86, -18.4],
+  4: [51.4, 26.5],
+  5: [63, 31.5],
+  139: [87, 52],
+  140: [101, 52],
+})
+sheep[12] = [-43, 60] // Towards Skogn
+sheep[24] = [69, -26] // Towards Mule
 if (coins.length !== 500 || sheep.length !== 56) throw Error('Check item counts')
 console.log(
   'Coins by distance',

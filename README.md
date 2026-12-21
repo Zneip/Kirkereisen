@@ -4,7 +4,15 @@ En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og 
 
 ## Spill først
 
-Åpne [Kirkereisen 0.49.2 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Velg **Vis meg** når spillet spør om du vil ha spillehjelp. Tre korte steg viser hvordan du beveger deg, velger et mål på kartet og snakker med Gudrun ved Levanger kirke. Tipsene følger styringen du har valgt og tilpasses berøringsskjerm eller tastatur og mus.
+
+Spillet står på pause mens du leser. Velg **Spill selv** for å hoppe over, eller lukk med krysset eller **Esc** når som helst. Nettleseren husker valget når lokal lagring er tilgjengelig. Du kan alltid åpne **Innstillinger → Spillehjelp** via tannhjulet nederst til høyre.
+
+Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for første mynt og første sau. Følg veiene ut av sentrum for å finne dem. I nettutgaven kan du velge et kallenavn ved første mynt eller senere i **Samling → Topplister → Bli med**.
+
+Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
+
+Åpne [Kirkereisen 0.50.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -300,7 +308,7 @@ Trær beholder fargene når du går mot dem. Du kan se gjennom treet mens selve 
 
 En husvegg som skjuler spilleren blir gjennomsiktig til du har fri sikt. Kameraet beholder avstanden og vinkelen du valgte. Terrenget setter fortsatt en nedre grense for høyden.
 
-[Samlingen](dist/kontroll/Samling-13.jpg) viser 500 kollektmynter og 56 sauer. Det finnes minst én sau et lite stykke fra hver kirke og hvert kapell, også ved Logtun. Se bak hus, mellom trær og på baksiden av kirkegårdsmurene. Tidligere funn og gaver er med videre når du bruker samme nettleser og spilladresse.
+[Samlingen](dist/kontroll/Samling-13.jpg) viser 500 kollektmynter og 56 sauer. Se bak hus, mellom trær og på baksiden av kirkegårdsmurene. I Levanger finner du sauene langs veiene mot Skogn og Mule. Tidligere funn og gaver er med videre når du bruker samme nettleser og spilladresse.
 
 ## Kirkegårder og Ytterøy i 0.12
 
@@ -379,6 +387,7 @@ Se etter fisk som hopper. Når ringen rundt fiskestanga blir grønn, får du ras
 | Handling | Styring |
 |---|---|
 | Velg styring | Tannhjulet → Fri bevegelse eller Sving og gå |
+| Åpne spillehjelpen igjen | Tannhjulet → Spillehjelp |
 | Gå | Piltaster, WASD eller dra på venstre skjermhalvdel på mobil |
 | Se rundt | Dra med musen eller på høyre skjermhalvdel. Dra mot høyre for å se mot høyre, mot venstre for å se mot venstre. J og L vrir kameraet. Rullehjulet justerer avstanden |
 | Sentrer bak figuren | Q |

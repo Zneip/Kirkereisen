@@ -31,6 +31,7 @@ import {
   near,
   surface,
   terrain,
+  start,
   summit,
   sites,
   ground,
@@ -60,6 +61,7 @@ import {
   give,
 } from '../src/collection.js'
 import places from '../src/funn.json' with { type: 'json' }
+import dailySpots from '../src/daily-spots.json' with { type: 'json' }
 const load = async (name) =>
   (
     await new GLTFLoader().parseAsync(
@@ -499,9 +501,9 @@ test('Alle ti vardene har kollisjon, fri topp og bakoverkompatible toppminner', 
 test('Mule og Markabygd har farbar vei til samme kryss og 10 + 40 nye mynter', () => {
   assert.deepEqual(fromMule.at(-1), fromMarkabygd.at(-1))
   assert.deepEqual(places.coins.slice(400, 450), JSON.parse(readFileSync('kart/tomtvatnet-coins.json', 'utf8')))
-  // Save files refer to the original coins by their array index.
+  // Includes the ten relocated Levanger coins at their original save indices.
   assert.equal(createHash('sha256').update(JSON.stringify(places.coins.slice(0, 400))).digest('hex'),
-    'abd6d03979aae3595d50ada77d75544f625fc7cf67728a6b74ce0707a2ed50dc')
+    '5fb37cbe4febbbc24eeb8ffa51429de832d5546d993407534a2a2e5a42a06f7e')
   for (const [path, coins] of [[fromMule, places.coins.slice(400, 410)], [fromMarkabygd, places.coins.slice(410, 450)]]) {
     assert.ok(roads.includes(path))
     const samples = []
@@ -515,6 +517,26 @@ test('Mule og Markabygd har farbar vei til samme kryss og 10 + 40 nye mynter', (
       }
     }
     for (const p of coins) assert.ok(samples.some(q => distance(p, q) < 3.2), String(p))
+  }
+})
+
+test('Starten og hele leteområdet til Gudrun er fritt for mynter og sauer', () => {
+  const gudrun = jobs.find(j => j.id === 'gudrun')
+  const search = [start, gudrun.at, ...gudrun.items, ...dailySpots.gudrun.flat()]
+  const xs = search.map(p => p[0]), zs = search.map(p => p[1])
+  for (const [x, z] of [...places.coins, ...places.sheep]) {
+    const dx = Math.max(0, Math.min(...xs) - x, x - Math.max(...xs))
+    const dz = Math.max(0, Math.min(...zs) - z, z - Math.max(...zs))
+    assert.ok(Math.hypot(dx, dz) > 5, 'For nær leteområdet: ' + [x, z])
+  }
+  for (const id of [0, 1, 2, 3, 4, 5, 31, 138, 139, 140]) {
+    assert.ok(roadDistance(...places.coins[id]) < 1.6, 'Mynt ' + id + ' må kunne plukkes opp på veien')
+  }
+  // Both sheep can be reached by walking straight from their respective approach roads.
+  for (const [id, x, z] of [[12, -45.18, 52.14], [24, 70.16, -16.16]]) {
+    const [a, b] = places.sheep[id]
+    assert.ok(roadDistance(x, z) < 0.1 && distance([x, z], [a, b]) < 12)
+    for (let i = 0; i <= 60; i++) assert.ok(free(x + (a - x) * i / 60, z + (b - z) * i / 60))
   }
 })
 
@@ -532,6 +554,7 @@ test('Alle de 500 myntene, 56 sauene, diamantsauen og fiskeplassene er forskjell
   for (const p of sheep.slice(3)) assert.ok(roadDistance(...p) > 8)
   for (const p of sheep.slice(18, 24)) assert.ok(roadDistance(...p) > 32)
   for (const s of sites.filter((s) => !s.poi || s.id === 'logtun')) {
+    if (s.id === 'levanger') continue // Its two sheep now flank the approach roads.
     assert.ok(
       sheep.some(
         (p) =>
@@ -849,9 +872,10 @@ test('520 mynter gir ti gaver og 20 til overs, også etter omlasting', () => {
 
 test('0.12 beholder alle funn, medaljer og valgte gaver', () => {
   const base = JSON.parse(readFileSync('kart/funn-012.json', 'utf8'))
-  assert.deepEqual(places.coins.slice(0, 100), base.coins)
-  // Same save slot. The old spot is now inside Stiklestad's culture centre.
-  assert.deepEqual(places.sheep.slice(0, 18), base.sheep.with(1, peaks[1].sheep).with(6, [324, -144]))
+  const moved = base.coins.flatMap((p, i) => distance(p, places.coins[i]) > 0 ? [i] : [])
+  assert.deepEqual(moved, [0, 1, 2, 3, 4, 5, 31])
+  assert.deepEqual(places.sheep.slice(0, 18),
+    base.sheep.with(1, peaks[1].sheep).with(6, [324, -144]).with(12, [-43, 60]))
   assert.deepEqual(places.fishing, base.fishing)
   const old = inventory({
     coins: base.coins.map((_, i) => i),

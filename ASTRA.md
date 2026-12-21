@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.49.2
+## Start her · Kirkereisen 0.50.0
 
-[Nettspillet](https://reise.kirkepass.no/) og [kildekoden for 0.49.2](https://github.com/Zneip/Kirkereisen/commit/5c527c3d9713779324e46b59877385fefdf7b409) er kontrollert mot hverandre. Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe. Skill endringer under arbeid fra siste publiserte versjon.
+Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://github.com/Zneip/Kirkereisen/tree/main) og [spillehjelpen i 0.50.0](#spillehjelp-og-beskjeder-i-0500). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe. Skill endringer under arbeid fra siste publiserte versjon.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,15 +14,22 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.49.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.50.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
-**Kjent avvik i 0.49.2.** [Samlingen](src/collection.js) sender 57 sauer når alle er funnet, inkludert diamantsauen. Både [resultatkontrollen](src/rankings.js) og [skjemaet hos here.now](src/site-data.json) tillater høyst 56. Det hindrer innsending av hele resultatet. Ved retting må begge grenser og testen av full samling følge hverandre.
+**Kjent avvik fra 0.49.2 som fortsatt gjelder.** [Samlingen](src/collection.js) sender 57 sauer når alle er funnet, inkludert diamantsauen. Både [resultatkontrollen](src/rankings.js) og [skjemaet hos here.now](src/site-data.json) tillater høyst 56. Det hindrer innsending av hele resultatet. Ved retting må begge grenser og testen av full samling følge hverandre.
 
 ### Ved neste levering
 
 - Oppdater «Start her» og legg et kort avsnitt om den nye versjonen øverst i historikken. Ta med hvilke filer som styrer endringen, hvordan den prøves og hva som skjer med eldre lagringer. Sammenlign versjonsnummeret med README.md, package.json og src/index.html.
 - Kjør `npm.cmd test` og `npm.cmd run build` i prosjektmappen på Windows. Se [Modell og bygg](#modell-og-bygg) ved endringer i Blender. Prøv de berørte delene på PC og i liggende mobilformat.
 - Ved [publisering](#publisering-fra-0241) på here.now skal samme testede versjon til [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Kontroller at versjonen på [reise.kirkepass.no](https://reise.kirkepass.no/) og filene som er publisert, stemmer med kildene. Hold nøkler, lagringer og genererte bygg utenfor Git.
+
+## Spillehjelp og beskjeder i 0.50.0
+
+- [Spillehjelpen](src/tutorial.js) tilpasser rådene til styring og enhet. [Spillet](src/game.js) tar pause mens dialogen i [startfilen](src/index.html) er åpen. Nettleseren husker valget i `kirkereisen.spillehjelp.v1`. Det følger ikke med reisekoden. Se [Spill først](README.md#spill-først) for å åpne hjelpen igjen.
+- [Kartgeneratoren](kart/funn.mjs) flytter ti mynter og to sauer vekk fra [leteområdet i Levanger](KART.md#eknefrosta-og-levanger). De har samme indekser i lagringen. [Myntprøvene](src/trials.js) følger plasseringen av mynt 0. Valgfritt kallenavn ved første mynt vises i vanlig nettspill uten lagret profil.
+- [Handlingsknappene](src/actions.js) gir plass til viktige beskjeder over hodet. Test **Bygg bru** uten trevirke ved en fiskeplass i liggende mobilformat. Bruprøven starter med nok trevirke, så [mobiltesten](tests/touch.test.mjs) starter på samme sted med tom sekk.
+- Kjør `npm.cmd test` og `npm.cmd run build`. [Karttestene](tests/activities.test.mjs) dekker alle variantene av Gudruns leteområde. [Figurtestene](tests/explorer.test.mjs) sjekker plasseringen av meldinger. [Nettbygget](web-build.mjs) fjerner innrykk i HTML for å holde startfilen liten.
 
 ## Admin og felles topplister i 0.49.2
 

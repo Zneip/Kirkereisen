@@ -97,6 +97,7 @@ export async function buildWeb(template, license) {
   parts.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
   const page = template
     .replace(/<style>[\s\S]*?<\/style>/g, css => css.replace(/^[ \t]+/gm, ''))
+    .replace(/^[ \t]+(?=<)/gm, '')
     .replace(
       '<link rel="icon" href="data:," />',
       `<link rel="manifest" href="manifest.json" />

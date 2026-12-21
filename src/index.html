@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.49.2" />
+    <meta name="application-name" content="Kirkereisen 0.50.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -127,9 +127,13 @@
         z-index: 3;
         left: 50%;
         transform: translateX(-50%);
-        max-width: 92vw;
+        max-width: min(92vw, 36em);
         top: 22%;
-        font-size: 19px;
+        font-size: clamp(15px, 2.6vh, 19px);
+        line-height: 1.3;
+        padding: 9px 16px;
+        text-wrap: balance;
+        pointer-events: none;
         animation: pop 0.3s ease-out;
       }
       @keyframes pop {
@@ -412,7 +416,8 @@
           width: 20px;
         }
         #toast {
-          font-size: 16px;
+          font-size: clamp(14px, 4vh, 16px);
+          padding: 6px 12px;
         }
       }
       @media (max-width: 460px) {
@@ -1384,23 +1389,6 @@
       #tools[data-grouped='true'] button:is(:hover, :focus-visible) {
         outline-offset: -3px;
       }
-      #pickups:has([data-church]) ~ #hud #toast,
-      #hud:has(#tools:not([hidden])) #toast {
-        transform: none;
-        left: max(var(--inset), env(safe-area-inset-left));
-        top: auto;
-        bottom: calc(62px + max(var(--inset), env(safe-area-inset-bottom)));
-        max-width: min(40vw, 300px);
-        font-size: clamp(12px, 1.85vw, 17px);
-        padding: 9px 11px;
-      }
-      @media (max-width: 575px) {
-        #pickups:has([data-church]) ~ #hud #toast,
-        #hud:has(#tools:not([hidden])) #toast {
-          left: calc(70px + max(var(--inset), env(safe-area-inset-left)));
-          max-width: calc(100vw - 100px);
-        }
-      }
       @media (max-width: 410px) {
         #tools[data-grouped='true'] button {
           padding-inline: 0.93em 0.1em;
@@ -1716,7 +1704,7 @@
         padding: 9px 21px;
         border-radius: 14px;
       }
-      @media (max-width: 935px) {
+      @media (max-width: 935px), (pointer: coarse) {
         #help {
           display: none;
         }
@@ -1860,18 +1848,15 @@
         100% { transform: translateY(-1.65em) scale(.97); opacity: 0; }
       }
       #pickups:has(.named) {
-        top: max(95px, 29%);
+        left: 50%;
+        top: max(101px, 29%);
         gap: 0;
       }
       #pickups:has(.named) > .pickup:not(.named) {
         position: absolute;
         left: calc(100% + 2em);
       }
-      /* Church names stay full size above the player. Other pickups can move aside. */
-      #pickups:has([data-church]) {
-        left: 50%;
-        top: max(101px, 29%);
-      }
+      /* Keep names centred. Only small counters move aside for messages and actions. */
       .named[data-church] .legend strong { font-size: 1.15em; }
       #pickups:has([data-docked]):not(:has(.named, [href="#found-fish"])) {
         left: 82%;
@@ -1879,22 +1864,6 @@
         gap: 1.2em;
         font-size: clamp(15px, 3.1vh, 24px);
       }
-      #pickups:has(.named[data-docked]) {
-        top: auto;
-        bottom: max(14px, env(safe-area-inset-bottom));
-        left: max(14px, env(safe-area-inset-left));
-        transform: none;
-      }
-      .named[data-docked] {
-        font-size: clamp(14px, 2.7vh, 22px);
-        max-width: max(148px, calc(50vw - 70px - env(safe-area-inset-left)));
-      }
-      .named[data-docked] .inscription {
-        grid-template-columns: 2.03em minmax(0, auto) .96em;
-        white-space: normal;
-        overflow-wrap: anywhere;
-      }
-      body:has(#pickups .named[data-docked]) :is(#trialOpen, #help) { visibility: hidden; }
       .story-medal {
         display: flex;
         justify-content: center;
@@ -2334,7 +2303,123 @@
         #trialCards:has(>button:nth-child(8)){grid-template-columns:repeat(4,minmax(0,1fr))}
         #trialCards:has(>button:nth-child(8)) button{gap:6px;font-size:13px;padding-inline:5px}
       }
-      #journeyOpen{margin-left:auto;color:#163e36;background:#ffdc88;min-height:44px}
+      #tutorialOpen { margin-left: auto; background: #2b574b; color: white; min-height: 44px }
+      #journeyOpen{color:#163e36;background:#ffdc88;min-height:44px}
+      @media (max-width: 450px) {
+        #settings header { flex-wrap: wrap }
+        #settings header .line { flex: 1 0 70% }
+        #settingsClose { order: 1 }
+        #settings header :is(#tutorialOpen, #journeyOpen) { order: 2; flex: 1; text-align: center }
+      }
+      #tutorial {
+        width: min(624px, 94vw);
+        padding: 0;
+        border: 3px solid #fffef5;
+        background: #fff9e9;
+        box-shadow: 0 6px 0 #143d3633, 0 16px 60px #0b2d3659;
+        overflow: auto;
+        touch-action: pan-y;
+      }
+      #tutorial::backdrop { background: #102f3778 }
+      #tutorial[open] {
+        display: grid;
+        grid-template-columns: 33% minmax(0, 1fr);
+      }
+      .tutorialArt {
+        position: relative;
+        overflow: hidden;
+        background: linear-gradient(#70c6e6, #e1f5dc 60%, #93c960 60%);
+      }
+      .tutorialArt > svg:first-child {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+      }
+      .tutorialArt > :not(:first-child) {
+        position: absolute;
+        left: 50%;
+        transform: translateX(-50%);
+        display: none;
+      }
+      #tutorial[data-step="1"]:not([data-touch]) .keyDiagram,
+      #tutorial[data-step="1"][data-touch] .touchDiagram,
+      #tutorial[data-step="2"] .routeDiagram,
+      #tutorial[data-step="3"] .tutorialPortrait { display: block }
+      .keyDiagram, .touchDiagram { width: 86%; bottom: 6% }
+      .routeDiagram { width: 32%; bottom: 9% }
+      .tutorialPortrait {
+        width: 62%;
+        aspect-ratio: 1;
+        bottom: 9%;
+        border: 4px solid #ffdf7a;
+        border-radius: 50%;
+        background: #ffefbc;
+        box-shadow: 0 4px 0 #143d3640;
+      }
+      #tutorialFace { border-radius: inherit }
+      .tutorialPortrait b {
+        position: absolute;
+        top: -8%;
+        right: -7%;
+        display: grid;
+        place-items: center;
+        width: 34%;
+        aspect-ratio: 1;
+        background: #ffcf38;
+        border: 2px solid #fff9da;
+        border-radius: 50%;
+        font: 900 clamp(19px, 4vw, 28px)/1 system-ui;
+      }
+      .tutorialCopy {
+        padding: 17px 26px 25px;
+        display: flex;
+        flex-direction: column;
+        min-height: min(300px, 85dvh);
+      }
+      #tutorialClose {
+        position: absolute;
+        right: 10px;
+        top: 10px;
+        border-radius: 50%;
+        width: 44px;
+        min-height: 44px;
+        padding: 10px;
+      }
+      #tutorialProgress {
+        display: block;
+        color: #905019;
+        margin: 6px 34px 14px 0;
+        font-size: 14px;
+      }
+      #tutorial p {
+        margin-top: 10px;
+        line-height: 1.45;
+        font-weight: 500;
+        text-wrap: pretty;
+      }
+      #tutorial[data-step="0"] #tutorialTip { color: #47635c; font-size: 14px }
+      #tutorial footer { margin-top: auto; padding-top: 20px }
+      #tutorial footer button {
+        flex: 1;
+        min-height: 46px;
+        border-radius: 14px;
+        font-size: 16px;
+        text-align: center;
+      }
+      @media (max-height: 360px), (max-width: 610px) {
+        #tutorial[open] { grid-template-columns: 30% minmax(0, 1fr) }
+        .tutorialCopy { padding: 9px 18px 15px; min-height: min(242px, 85dvh) }
+        #tutorialClose { top: 4px; right: 5px }
+        #tutorialProgress { font-size: 13px; margin-bottom: 9px }
+        #tutorial h2 { font-size: 24px }
+        #tutorial p { font-size: 14px; margin-top: 6px; line-height: 1.35 }
+        #tutorial footer { padding-top: 12px }
+        #tutorial footer button { min-height: 44px; padding: 6px; font-size: 14px }
+      }
+      @media (max-width: 470px) {
+        #tutorial[open] { display: block }
+        .tutorialArt { display: none }
+      }
       #myJourney{width:min(604px,94vw);max-height:94dvh;overscroll-behavior:contain}
       #journeyBody{padding:14px 19px 17px;font:500 15px/1.42 system-ui;overflow-wrap:anywhere}
       #journeyBody strong,#travelForm label{font-weight:750}
@@ -3181,12 +3266,96 @@
       <button class="green paper" id="reel">Dra inn</button
       ><button id="fishQuit" class="paper">Avslutt fiske</button>
     </section>
+    <dialog id="tutorial" aria-labelledby="tutorialTitle" aria-describedby="tutorialText tutorialTip">
+      <div class="tutorialArt" aria-hidden="true">
+        <svg viewBox="0 0 210 300" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <g id="tutorialFir">
+              <path fill="#795031" d="M-3 0v-28h6V0Z"/>
+              <path fill="#19554b" d="M0-95l15 35H9l14 24H13l15 27h-56l15-27h-10l14-24h-6Z"/>
+              <path fill="#338262" d="M0-95V-9h-28l15-27h-10l14-24h-6Z"/>
+            </g>
+          </defs>
+          <circle cx="151" cy="57" r="25" fill="#fff6bd"/>
+          <path fill="#fffef1" d="M-4 70q3-10 17-10 18-30 36-2 14 0 19 12ZM137 81q7-11 20-10 16-28 35-4 16-2 22 14Z"/>
+          <path fill="none" stroke="#387070" stroke-width="2.5" stroke-linecap="round"
+            d="M46 35q7-2 12 5 1-8 9-10M99 25q5-1 8 4 1-6 7-7"/>
+          <path fill="#80b3ae" d="M0 127 43 91l71 39 48-34 48 28v59H0Z"/>
+          <path fill="#538e76" d="M0 115l82 40 54-34 24 11 50-26v65H0Z"/>
+          <path fill="#6ebfc2" d="M0 152h210v44H0Z"/>
+          <path fill="#98c960" d="M0 176Q94 151 210 193v107H0Z"/>
+          <use href="#tutorialFir" transform="translate(161 172) scale(.55)"/>
+          <use href="#tutorialFir" transform="translate(180 176) scale(.8)"/>
+          <path fill="#f7efd9" d="M65 131h76v43l-76-4Z"/>
+          <path fill="#325651" d="M57 136l29-32 45 4 18 30Z"/>
+          <path fill="#fffbea" d="M54 170V95l21-16 21 16v76Z"/>
+          <path fill="#cfdecb" d="M87 170V94l9 1v76Z"/>
+          <path fill="#194b48" d="M48 100 70 45l30 57-29-13Z"/>
+          <path stroke="#87532a" stroke-width="3" d="M70 52V34m-7 7h14"/>
+          <path fill="#47706b" d="M65 124v-15l5-5 5 5v15ZM104 160v-13l5-5 5 5v13ZM122 160v-13l5-5 5 5v13Z"/>
+          <path fill="#ad482e" d="M61 171v-23q9-16 18 0v23Z"/>
+          <path fill="#abcf62" d="M0 175q75-15 166 4l44 14v65H0Z"/>
+          <path fill="#ffdc99" d="M62 169Q10 192 108 211T71 300h92q58-80-37-96T79 169Z"/>
+          <path fill="#71a64d" d="M0 203q65 16 97 97H0ZM210 208q-22 23-58 92h58Z"/>
+          <use href="#tutorialFir" transform="translate(21 198) scale(.92)"/>
+          <use href="#tutorialFir" transform="translate(41 207) scale(.52)"/>
+          <use href="#tutorialFir" transform="translate(202 241) scale(1.2)"/>
+          <use href="#tutorialFir" transform="translate(177 258) scale(.73)"/>
+          <use href="#tutorialFir" transform="translate(17 303) scale(1.2)"/>
+        </svg>
+        <svg class="keyDiagram" viewBox="0 0 180 100">
+          <defs><rect id="tutorialKey" width="36" height="36" rx="8" fill="#fff9e9" stroke="#17483d" stroke-width="3"/></defs>
+          <use href="#tutorialKey" x="43" y="13"/><use href="#tutorialKey" x="3" y="53"/>
+          <use href="#tutorialKey" x="43" y="53"/><use href="#tutorialKey" x="83" y="53"/>
+          <g fill="#17483d" font-family="system-ui" font-size="20" font-weight="800" text-anchor="middle">
+            <text x="61" y="38">W</text><text x="21" y="78">A</text>
+            <text x="61" y="78">S</text><text x="101" y="78">D</text>
+          </g>
+          <g stroke="#17483d" stroke-width="3">
+            <rect x="133" y="28" width="42" height="61" rx="21" fill="#fff9e9"/>
+            <path d="M154 28v25h-21q-1-25 21-25Z" fill="#ffcf45"/>
+            <path d="M154 53h21"/>
+          </g>
+        </svg>
+        <svg class="touchDiagram" viewBox="0 0 180 100">
+          <rect x="3" y="3" width="174" height="94" rx="17" fill="#fff9e9" stroke="#17483d" stroke-width="5"/>
+          <path stroke="#698d80" stroke-dasharray="5 4" stroke-width="2" d="M90 9v82"/>
+          <circle cx="49" cy="55" r="27" fill="#cee5c4" stroke="#17483d" stroke-width="3"/>
+          <circle cx="49" cy="41" r="15" fill="#ffcf45" stroke="#17483d" stroke-width="3"/>
+          <g stroke="#17483d" stroke-width="3.5" stroke-linejoin="round" fill="none">
+            <path d="M106 51q25-37 52 0-27 36-52 0Z"/>
+            <circle cx="132" cy="51" r="10" fill="#ffcf45"/>
+          </g>
+        </svg>
+        <svg class="routeDiagram" viewBox="0 0 64 64">
+          <circle cx="32" cy="32" r="30" fill="#143d36" stroke="#fff9e9" stroke-width="3"/>
+          <path fill="#ffd368" d="M32 10 51 51 32 42 13 51Z"/>
+        </svg>
+        <div class="tutorialPortrait"><span id="tutorialFace" class="localFace"></span><b>!</b></div>
+      </div>
+      <div class="tutorialCopy">
+        <button id="tutorialClose" class="dismiss" aria-label="Lukk spillehjelp" title="Lukk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+        <div aria-live="polite" aria-atomic="true">
+          <small id="tutorialProgress"></small>
+          <h2 id="tutorialTitle"></h2>
+          <p id="tutorialText"></p>
+          <p id="tutorialTip"></p>
+        </div>
+        <footer>
+          <button id="tutorialBack"></button>
+          <button id="tutorialNext" class="green" autofocus></button>
+        </footer>
+      </div>
+    </dialog>
     <dialog id="settings" aria-labelledby="settingsTitle">
       <header>
         <div class="line">
           <svg width="26" height="26" aria-hidden="true" viewBox="0 0 32 32"><use href="#cog" /></svg>
           <h2 id="settingsTitle">Innstillinger</h2>
         </div>
+        <button id="tutorialOpen" aria-haspopup="dialog" aria-controls="tutorial">Spillehjelp</button>
         <button id="journeyOpen" aria-haspopup="dialog" aria-controls="myJourney">Min reise</button>
         <button id="settingsClose" class="dismiss" aria-label="Lukk" title="Lukk">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>

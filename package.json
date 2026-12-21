@@ -1,7 +1,7 @@
 {
   "name": "kirkereisen",
   "private": true,
-  "version": "0.49.2",
+  "version": "0.50.0",
   "type": "module",
   "scripts": {
     "build": "node build.mjs && node --test tests/web-check.mjs",

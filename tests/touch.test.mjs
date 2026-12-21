@@ -14,6 +14,8 @@ import { runInNewContext } from 'node:vm'
 import { build } from 'esbuild'
 import * as THREE from 'three'
 
+const beforeCoin = trials.flat().find(t => t.title === 'Første mynt').pos
+
 // Exercise the game's event handlers and frame loop without a browser or a real player's save.
 // Three.js still loads the GLB and builds the actual scenery. Only the renderer and UI are stubs.
 class Element extends EventTarget {
@@ -30,6 +32,9 @@ class Element extends EventTarget {
   }
   get childElementCount() {
     return this.children?.length ?? 0
+  }
+  get classList() {
+    return { contains: (name) => this.className.split(' ').includes(name) }
   }
   style = {}
   firstElementChild = {
@@ -79,16 +84,21 @@ class Element extends EventTarget {
   }
 }
 
-async function startGame(visited = [], bag = {}, preferences = {}, spawn = null, checkpoint = null, network = {}) {
+async function startGame(
+  visited = [], bag = {}, preferences = {}, spawn = null, checkpoint = null,
+  { firstVisit = false, ...network } = {},
+) {
   const saves = new Map([
     ['kirkereisen.sted.v1', JSON.stringify(checkpoint)],
     ['kirkereisen.local.v1', JSON.stringify(visited)],
     ['kirkereisen.samling.v1', JSON.stringify(bag)],
     ['kirkereisen.innstillinger.v1', JSON.stringify(preferences)],
   ])
+  if (!firstVisit) saves.set('kirkereisen.spillehjelp.v1', '1')
   const html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8')
   const elements = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, new Element(id)]))
   const get = (id) => elements.get(id)
+  get('toast').hidden = true
   const pickups = get('pickups')
   pickups.getElementsByClassName = (name) => ({
     get length() {
@@ -169,6 +179,7 @@ async function startGame(visited = [], bag = {}, preferences = {}, spawn = null,
       },
     },
     document: {
+      addEventListener: window.addEventListener.bind(window),
       createElement: (tag) =>
         tag === 'canvas' ? Object.assign(canvas, { getContext: () => null }) : new Element(),
       body: { prepend() {} },
@@ -189,10 +200,9 @@ async function startGame(visited = [], bag = {}, preferences = {}, spawn = null,
   function tick(count) {
     for (let i = 0; i < count; i++) frame((time += 1000 / 60))
   }
-  function rotate() {
-    const { innerWidth, innerHeight } = context
-    context.innerWidth = innerHeight
-    context.innerHeight = innerWidth
+  function rotate(width = context.innerHeight, height = context.innerWidth) {
+    context.innerWidth = width
+    context.innerHeight = height
     window.emit('resize')
     tick(1)
   }
@@ -259,10 +269,120 @@ async function startGame(visited = [], bag = {}, preferences = {}, spawn = null,
     leave: () => window.emit('pagehide', {}),
     pointSaved: () => JSON.parse(saves.get('kirkereisen.sted.v1')),
     preferences: () => JSON.parse(saves.get('kirkereisen.innstillinger.v1')),
+    helpSeen: () => saves.get('kirkereisen.spillehjelp.v1'),
     visits: () => JSON.parse(saves.get('kirkereisen.local.v1')),
     bag: () => JSON.parse(saves.get('kirkereisen.samling.v1')),
   }
 }
+
+test('Spillehjelp venter på landskapet, pauser styringen og viser berøringstips', async () => {
+  const { get, tick, rotate, hold, pose, key, renders, helpSeen } = await startGame([], {}, {}, null, null, {
+    firstVisit: true,
+    matchMedia: (q) => ({ matches: q === '(pointer: coarse)' }),
+  })
+  tick(3)
+  const dialog = get('tutorial')
+  assert.ok(get('rotate').open && !dialog.open)
+  rotate()
+  assert.ok(renders() > 0 && !dialog.open)
+  tick(1)
+  assert.ok(dialog.open)
+  assert.match(get('tutorialTitle').textContent, /spillehjelp/)
+  assert.match(get('tutorialProgress').textContent, /Berøringsskjerm/)
+  const initial = pose(), frames = renders()
+  key('w', true)
+  key('m', true)
+  hold(1, 0)
+  tick(10)
+  assert.equal(renders(), frames)
+  assert.ok(!get('journal').open)
+  get('tutorialNext').onclick()
+  assert.match(get('tutorialText').textContent, /venstre side/)
+  assert.match(get('tutorialTip').textContent, /høyre side/)
+  rotate()
+  assert.ok(dialog.open && get('rotate').open)
+  rotate(568, 272)
+  assert.equal(renders(), frames + 1, 'Tegn bakgrunnen på nytt når lerretet endrer størrelse')
+  tick(3)
+  assert.equal(renders(), frames + 1, 'Spillet skal fortsatt stå på pause')
+  get('tutorialNext').onclick()
+  assert.match(get('tutorialTitle').textContent, /gule pila/)
+  get('tutorialNext').onclick()
+  assert.match(get('tutorialText').textContent, /Levanger kirke/)
+  assert.match(get('tutorialText').textContent, /portrettet/)
+  assert.match(get('tutorialTip').textContent, /mynten/)
+  get('tutorialBack').onclick()
+  assert.match(get('tutorialProgress').textContent, /2 av 3/)
+  get('tutorialClose').onclick()
+  assert.equal(helpSeen(), '1')
+  tick(10)
+  assert.ok(!dialog.open && renders() > frames + 1)
+  assert.deepEqual(pose(), initial)
+})
+
+test('Spillehjelp kan hoppes over og åpnes igjen med valgt styring og inndata', async () => {
+  const { get, rotate, tick, helpSeen } = await startGame([], {}, {}, null, null, { firstVisit: true })
+  rotate()
+  tick(1)
+  assert.match(get('tutorialProgress').textContent, /Tastatur og mus/)
+  get('tutorialBack').onclick()
+  assert.equal(helpSeen(), '1')
+  tick(2)
+  assert.ok(!get('tutorial').open)
+  get('gear').onclick()
+  get('tutorialOpen').onclick({ pointerType: 'mouse' })
+  assert.match(get('tutorialText').textContent, /piltastene/)
+  assert.match(get('tutorialTip').textContent, /museknappen/)
+  get('tutorialClose').onclick()
+  assert.ok(get('settings').open)
+  get('turnAround').onchange()
+  get('tutorialOpen').onclick({ pointerType: 'touch' })
+  assert.match(get('tutorialText').textContent, /Dra til siden for å svinge/)
+  get('tutorialClose').onclick()
+  get('tutorialOpen').onclick({ pointerType: 'mouse' })
+  assert.match(get('tutorialText').textContent, /Sving med A og D/)
+  get('tutorialNext').onclick()
+  assert.match(get('tutorialTip').textContent, /med M/)
+  get('tutorialNext').onclick()
+  assert.match(get('tutorialText').textContent, /Trykk E/)
+  get('tutorialNext').onclick()
+  assert.ok(!get('tutorial').open && !get('settings').open)
+})
+
+test('Fra spillehjelpen til Gudrun uten avbrudd, så valgfritt kallenavn på første mynt på nett', async () => {
+  const { get, rotate, tick, follow, key, walk, bag } = await startGame([], {}, {}, null, null, {
+    firstVisit: true,
+    location: { protocol: 'https:', origin: 'https://reise.kirkepass.no' },
+    crypto: globalThis.crypto,
+  })
+  rotate()
+  tick(1)
+  assert.ok(get('tutorial').open)
+  for (let i = 0; i < 4; i++) get('tutorialNext').onclick()
+  const path = [origin, [-3.6, 19], [0, 8], [-6, 8]]
+  follow(path)
+  tick(25)
+  key('e', true)
+  key('e', false)
+  assert.ok(get('errand').open)
+  assert.match(get('errandFrom').textContent, /Gudrun/)
+  get('questYes').onclick()
+  follow([[-6, 8], [-8, 8], [-8, 5]])
+  for (const z of [5, -6]) {
+    if (z < 0) follow([[-8, 5], [-8, z]])
+    assert.equal(get('localTitle').textContent, 'Hent salmebok')
+    get('localIcon').onclick()
+  }
+  follow([[-8, -6], [-8, 8], ...path.toReversed()])
+  assert.equal(bag().jobs.gudrun.found.length, 2)
+  assert.deepEqual(bag().coins, [])
+  assert.deepEqual(bag().sheep, [])
+  follow([origin, [-3.6, 30], [-8, 34], [-14, 38], [-20, 38], [-27, 45]])
+  walk(-1, 1, 35)
+  assert.ok(get('firstCoin').open)
+  assert.equal(get('coinName').hidden, false)
+  assert.deepEqual(bag().coins, [0])
+})
 
 test('Berøring fra Levanger til Ytterøy og tilbake med skjermrotasjon underveis', async () => {
   const { get, tick, rotate, point, hold, follow, renders } = await startGame()
@@ -271,6 +391,8 @@ test('Berøring fra Levanger til Ytterøy og tilbake med skjermrotasjon undervei
   assert.equal(renders(), 0)
   rotate()
   assert.equal(get('next').textContent, 'Levanger kirke')
+  tick(2)
+  assert.ok(!get('tutorial').open, 'Ikke gjenta tilbudet når nettleseren har husket det')
 
   // Look right with the right thumb, then turn back towards the church.
   point('pointerdown', 500, 160, 2)
@@ -333,6 +455,7 @@ test('Berøring fra Levanger til Ytterøy og tilbake med skjermrotasjon undervei
   ])
   assert.equal(get('mainCount').textContent, '2 / 14')
   follow([[42, 8], [26, 8], [9, 8], [-8, 8], landing(0)])
+  assert.match(get('pack')['aria-label'], /Kollektpenger 0 av 500, 0 av 56 sauer/)
   const ferry = get('ferryIcon')
   assert.equal(get('action'), undefined)
   assert.ok(ferry.hidden)
@@ -873,9 +996,9 @@ test('Reiseboka viser én aktiv fane og lukker hele boka fra topplisten', async 
 })
 
 test('Mynt 50, utsatt gave, fiskelykke ved kaia og full nullstilling på mobil', async () => {
-  const { get, tick, rotate, follow, walk, bag, key } = await startGame([], {
+  const { get, tick, rotate, follow, walk, bag, key, pose } = await startGame([], {
     coins: Array.from({ length: 49 }, (_, i) => 21 + i),
-  })
+  }, {}, beforeCoin)
   rotate()
   walk(0, -1, 41)
   assert.ok(get('offering').open)
@@ -897,7 +1020,8 @@ test('Mynt 50, utsatt gave, fiskelykke ved kaia og full nullstilling på mobil',
   assert.deepEqual(bag().gifts, [{ recipient: 2, amount: 50 }])
   get('packClose').onclick()
   follow([
-    [-3.6, origin[1] - (35 * speed) / 60],
+    pose().slice(0, 2),
+    [-30, 48], [-20, 38], [-14, 38], [-8, 34], [-3.6, 30],
     [-3.6, 19],
     [0, 8],
     [-8, 8],
@@ -995,8 +1119,27 @@ test('Mynt 50, utsatt gave, fiskelykke ved kaia og full nullstilling på mobil',
   assert.equal(total(), 0)
   assert.deepEqual(bag().coins, [])
   assert.deepEqual(bag().gifts, [])
-  walk(0, -1, 45)
+  follow([origin, [-3.6, 30], [-8, 34], [-14, 38], [-20, 38], [-27, 45]])
+  assert.deepEqual(bag().coins, [])
+  walk(-1, 1, 35)
   assert.ok(get('firstCoin').open)
+  assert.equal(get('coinName').hidden, true)
+})
+
+test('Bygg bru uten tre viser hogsttipset over spilleren mens fiskeknappen er synlig', async () => {
+  const bank = trials.flat().find(t => t.title === 'Bygg bru').pos
+  const { get, rotate, tick } = await startGame([], {}, {}, bank)
+  rotate(568, 272)
+  tick(30)
+  assert.ok(!get('bridgeIcon').hidden && !get('castIcon').hidden)
+  get('bridgeIcon').onclick()
+  tick(2)
+  const toast = get('toast')
+  assert.ok(!toast.hidden)
+  assert.match(toast.textContent, /Hogg tre.*0 av 3/)
+  const bottom = parseInt(toast.style.top) + toast.offsetHeight
+  const [, y] = get('tools').style.transform.match(/-?[\d.]+/g).map(Number)
+  assert.ok(bottom < 272 * 0.41 && bottom < y)
 })
 
 test('Stans ved treet, trykk på øksa og vent på treff. Skjermrotasjon pauser hogsten', async () => {
@@ -1198,6 +1341,7 @@ test('Lagret styring, første kollektmynt og pause til spilleren svarer Solgunn'
     [],
     {},
     { steering: 'turn' },
+    beforeCoin,
   )
   rotate()
   assert.ok(get('turnAround').checked)
@@ -1231,7 +1375,8 @@ test('Lagret styring, første kollektmynt og pause til spilleren svarer Solgunn'
   get('again').onclick()
   assert.ok(get('turnAround').checked)
   walk(0, -1, 40)
-  assert.ok(get('firstCoin').open)
+  assert.ok(!get('firstCoin').open)
+  assert.deepEqual(bag().coins, [])
 })
 
 test('Gjenbesøk viser navnet én gang per ankomst, også med lagret kirkefunn', async () => {

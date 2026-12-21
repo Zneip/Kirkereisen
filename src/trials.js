@@ -2,6 +2,7 @@ import { landing, destinations } from './world.js'
 import { memorial } from './stiklestad.js'
 import { doorstep } from './mule.js'
 import { peaks } from './landmarks.js'
+import places from './funn.json' with { type: 'json' }
 
 import { fishingBank, gate } from './verdalen.js'
 import { per } from './errand-sites.js'
@@ -18,6 +19,7 @@ const trialLogs = [
 ]
 // Stand a little to one side so the speech button leaves the face visible.
 const beside = ([x, z], dx = -2.47) => [x + dx, z + 1.37]
+const beforeCoin = [places.coins[0][0], places.coins[0][1] + 2.48]
 export const trials = [
   [
     ['Klipp plenen', 'Kjør i striper', 'lawn', [269, -129.35], 0, { per: 'mowing' }],
@@ -50,12 +52,12 @@ export const trials = [
     ['Stiklestad 2030', 'Les om jubileet', 'memorial', [memorial[0] - 1.9, memorial[1] + 2.7], -0.44, {}],
   ],
   [
-    ['Første mynt', 'Møt Solgunn', 'coin', [-2.14, 27.35], 0, { coins: [] }],
+    ['Første mynt', 'Møt Solgunn', 'coin', beforeCoin, 0, { coins: [] }],
     [
       'Gi kollekt',
       'Finn mynt nr. 50',
       'gift',
-      [-2.14, 27.35],
+      beforeCoin,
       0,
       { coins: Array.from({ length: 49 }, (_, i) => i + 1) },
     ],

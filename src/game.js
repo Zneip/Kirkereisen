@@ -12,6 +12,7 @@ import { graphics, resolution } from './graphics.js'
 import { journeySave } from './journey-save.js'
 import { keys as saveKeys, read, resume, waypoint, traveler } from './checkpoint.js'
 import { settings, movementHelp } from './settings.js'
+import { tutorial } from './tutorial.js'
 import fishBytes from '../blender/fisk.glb'
 import itemsBytes from '../blender/funn.glb'
 import { orchard } from './fruit.js'
@@ -217,6 +218,7 @@ async function play() {
   const ui = { $, release, note, cue: sound.cue, pop: pickupPop($), fade: terrain.fade }
   const quality = graphics(touch)
   const preferences = settings(ui, rig, applyGraphics)
+  const help = tutorial(ui, rig, touch)
   const items = (await new GLTFLoader().parseAsync(itemsBytes.buffer, '')).scene
   ui.navigate = (target) => {
     release()
@@ -258,6 +260,7 @@ async function play() {
       rotate.open ||
       journal.open ||
       preferences.open ||
+      help.dialog.open ||
       pack.paused ||
       tasks.paused ||
       $('jubilee').open ||
@@ -337,7 +340,7 @@ async function play() {
     const a = name === 'ferry' ? departures[dockIndex(pos)] : actions[name]
     if (!a || travel || hero.busy || paused() || fish.active || house.active || house.building) return
     if (a.hint) {
-      note(a.hint)
+      note(a.hint, 4200)
       return
     }
     release()
@@ -461,6 +464,7 @@ async function play() {
     lastX = Infinity,
     lastZ = Infinity
   let limited = false,
+    lastCamera = null,
     lastWidth = 0,
     lastHeight = 0,
     lastRatio = 0
@@ -484,6 +488,8 @@ async function play() {
       lawnView.resize(width / height)
       // Resize the backing store once, without assigning a CSS width or height.
       renderer.setDrawingBufferSize(width, height, ratio)
+      // Resizing clears WebGL, even when the tutorial has paused the frame loop.
+      if (lastCamera && help.dialog.open) drawWorld(renderer, lastCamera, pos)
       lastWidth = width
       lastHeight = height
       lastRatio = ratio
@@ -670,6 +676,7 @@ async function play() {
   addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase()
     if (
+      help.dialog.open ||
       $('trials').open ||
       $('myJourney').open ||
       $('otherTab').open ||
@@ -1268,6 +1275,9 @@ async function play() {
     drawWorld(renderer, camera, pos)
     fruit.display(camera, hero.root.position, lastHeight, onFoot)
     icons.render(renderer, camera, hero.head, actions, now, lastWidth, lastHeight)
+    // Let the browser present the first landscape frame before pausing for help.
+    if (help.pending && lastCamera && !paused() && !journey) help.offer()
+    lastCamera = camera
   }
   if (document.body.dataset?.preview) preview(document.body.dataset.preview)
   requestAnimationFrame(frame)

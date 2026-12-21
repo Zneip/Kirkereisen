@@ -150,6 +150,7 @@ export function actionIcons(library, $, press, boat, actors, items, fish, localM
   sun.position.set(-2, 4, 5)
   scene.add(sun, new T.HemisphereLight(0xfff8e4, 0xf8efe3, 1.94))
   const tools = $('tools')
+  const toast = $('toast')
   const pickups = $('pickups')
   const header = $('hudHeader')
   let grouped = false
@@ -245,24 +246,40 @@ export function actionIcons(library, $, press, boat, actors, items, fish, localM
   hide()
   function render(renderer, camera, head, actions, time, width, height) {
     const enabled = Object.keys(icons).filter((key) => actions[key])
-    if (!enabled.length) {
-      if (!tools.hidden) hide()
-      return
-    }
-    // Only visible actions compete with a pickup. A church visit keeps the
-    // centre for its entire animation, including on return visits.
-    let church = false
+    if (!enabled.length && !tools.hidden) hide()
+    const message = !toast.hidden
+    if (!message && pickups.style.top) pickups.style.top = ''
+    if (!enabled.length && !message) return
+    let named = false
     if (pickups.childElementCount) {
       for (const item of pickups.children) {
-        if (item.hasAttribute('data-church')) church = true
+        if (item.classList.contains('named')) named = true
         else item.toggleAttribute('data-docked', true)
       }
     }
     camera.updateMatrixWorld()
     head.localToWorld(marker.set(0, 0.91, 0)).project(camera)
     // Leave room for captions on narrow, nearly square screens.
-    const available = (width - 16) / (enabled.length * 2.9)
+    const available = (width - 16) / (Math.max(1, enabled.length) * 2.9)
     const size = Math.round(T.MathUtils.clamp(Math.min(0.155 * height, available), 48, 80))
+    const belowHeader = header.offsetTop + header.offsetHeight + 6
+    const aboveHead = (height * (1 - marker.y)) / 2 - 13
+    let y = Math.round(Math.max(belowHeader, aboveHead - size))
+    let beside = named
+    if (message) {
+      // Stack the notice above the action row. On a short phone, reserve
+      // space for the text first and let a narrow action sit by the shoulder.
+      const h = toast.offsetHeight
+      const limit = enabled.length ? y : aboveHead
+      const top = Math.round(Math.max(belowHeader, Math.min(height * 0.22, limit - h - 10)))
+      if (toast.style.top !== top + 'px') toast.style.top = top + 'px'
+      const bottom = top + h + 10
+      if (bottom > y) beside = true
+      y = Math.max(y, bottom)
+      const nameTop = named ? Math.ceil(Math.max(height * 0.29, bottom + pickups.offsetHeight * 0.55)) + 'px' : ''
+      if (pickups.style.top !== nameTop) pickups.style.top = nameTop
+    }
+    if (!enabled.length) return
     if (grouped !== enabled.length > 1) {
       grouped = enabled.length > 1
       tools.setAttribute('data-grouped', String(grouped))
@@ -293,14 +310,16 @@ export function actionIcons(library, $, press, boat, actors, items, fish, localM
     // Let the text determine button widths. Read all offsets after the labels
     // are set so a long lake name cannot push a model off its touch target.
     const rowWidth = tools.offsetWidth
-    let y = Math.round(
-      Math.max(header.offsetTop + header.offsetHeight + 6, (height * (1 - marker.y)) / 2 - size - 13),
-    )
     let targetX = (width * (1 + marker.x)) / 2 - rowWidth / 2
-    if (church) {
+    if (named) {
       // Measure the unanimated row so the button and its 3D model stay still
       // as the name scales in. Leave the player's head clear on small screens.
       y = Math.max(y, Math.ceil(pickups.offsetTop + pickups.offsetHeight * 0.55 + 12))
+    }
+    // Reserve the width of the cap even when both fishing and building
+    // are available. Wider rows can sit below the face on short screens.
+    const room = width / 2 - rowWidth - Math.max(8, header.offsetLeft)
+    if (beside && room >= height * 0.06 + 4) {
       // Choose the free shoulder once, so a small turn cannot move a tap target.
       const speaker = actions[enabled[0]].speaker
       if (leftOfPlayer === null && speaker) {
@@ -311,7 +330,10 @@ export function actionIcons(library, $, press, boat, actors, items, fish, localM
       targetX = leftOfPlayer
         ? Math.max(width / 2 - gap - rowWidth, header.offsetLeft)
         : Math.min(width / 2 + gap, header.offsetLeft + header.offsetWidth - rowWidth)
-    } else leftOfPlayer = null
+    } else {
+      leftOfPlayer = null
+      if (beside) y = Math.max(y, Math.round(height * 0.6))
+    }
     const x = Math.round(T.MathUtils.clamp(targetX, 8, width - rowWidth - 8))
     for (const name of enabled) {
       const { holder, spin, button, rim } = icons[name]
