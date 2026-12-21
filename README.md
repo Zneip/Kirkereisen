@@ -12,9 +12,13 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.50.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.50.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
+
+### Fisketoppen i 0.50.1
+
+Åpne **Topplister → Fisk** og velg en art for å se de ti beste fiskerne, med kallenavn og vekt. Du kan åpne flere arter samtidig. På iPhone viser spillehjelpen berøringstips også når du åpner den igjen fra innstillingene.
 
 ### Nytt i 0.49.2 · Admin
 
@@ -216,7 +220,8 @@ Frosta sentrum, Levanger og Verdalsøra har hver sin fiskehandel og gullsmed. Tr
 
 - Fiskehandleren gir **én mynt per kilo**. Selger du 2,6 kg, får du to mynter og har 600 gram til gode hos alle tre fiskehandlerne. Fangstene teller fortsatt i rekordboka. Eldre lagringer har antall og rekorder, så bare ny fangst går i kurven.
 - Gullsmeden gir **én mynt per gullklump**. Tallet ved gullmerket viser hvor mange klumper du fant. I samlingen ser du hvor mange du har i sekken. Gull fra eldre spill er allerede vekslet.
-- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt og sauer, eller hvem som har fått tyngst fisk av hver art. Myntlista teller alle mynter du har tjent, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
+- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer og fisk. Myntlista teller alle mynter du har tjent, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
+- Under **Topplister → Fisk** ser du rekorden for hver art. Trykk på en art for å se plassering, kallenavn og vekt for opptil ti fiskere. Bare spillerens tyngste fisk av hver art teller. Like tunge fisk gir delt plassering. Flere lister kan være åpne samtidig.
 
 I nettutgaven kan du skrive inn et oppdiktet kallenavn hos Solgunn ved første mynt, eller velge **Bli med** i topplistene senere. Når du blir med, deles kallenavnet og resultatene offentlig. Lar du feltet stå tomt, spiller du privat. Du kan endre navnet eller stoppe delingen i samme meny. Tidligere resultater er fortsatt offentlige. Med reisekode kan du beholde samme spiller-ID i flere nettlesere. Prøvene gir ingen plassering. Den lokale spillfilen har personlige rekorder og butikker.
 

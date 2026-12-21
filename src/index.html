@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.50.0" />
+    <meta name="application-name" content="Kirkereisen 0.50.1" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -2211,7 +2211,7 @@
       dialog.paper button,.routes button{min-height:44px;text-align:center}
       .paper header button,.nickLine button{flex-shrink:0;white-space:nowrap}
       #rankNick{flex:1 1 130px}
-      #rankRows td:nth-child(2){overflow-wrap:anywhere}
+      #ranks td:nth-child(2){overflow-wrap:anywhere}
 
       #market{width:min(430px,93vw)}
       #market header{background:#18556a;justify-content:space-between}
@@ -2230,11 +2230,11 @@
       #rankTabs button{flex:1;background:#e7eddc;color:#16463a;box-shadow:none;border:none;padding:4px}
       #rankTabs button[aria-pressed=true]{background:#16463a;color:#fff9eb}
       #ranks table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
-      #rankRows td{padding:7px 10px;text-align:left;font-size:16px}
-      #rankRows td:first-child{width:14%;font-weight:700}
-      #rankRows td:last-child{text-align:right;font-weight:750;white-space:nowrap}
-      #rankRows tr:nth-child(odd){background:#e7eddd}
-      #rankRows tr.winner{background:#ffe5a4;color:#643d11}
+      #ranks td{padding:7px 10px;text-align:left;font-size:16px}
+      #ranks td:first-child{width:14%;font-weight:700}
+      #ranks td:last-child{text-align:right;font-weight:750;white-space:nowrap}
+      #ranks tr:nth-child(odd){background:#e7eddd}
+      #ranks tr.winner{background:#ffe5a4;color:#643d11}
       #rankStatus{color:#365b4a}
       #rankForm{border-top:1px solid #173d362d;padding-top:10px}
       .nickLine{display:flex;gap:8px;margin:5px 0}
@@ -2249,7 +2249,7 @@
       @media(max-width:560px){
         .nickLine{flex-wrap:wrap}
         #rankNick{flex-basis:100%}
-        #rankRows td{font-size:14px;padding:5px}
+        #ranks td{font-size:14px;padding:5px}
       }
       @media(max-height:440px){
         .receipt{padding:10px 15px}
@@ -2623,9 +2623,9 @@
         padding: 11px clamp(10px,1.55vw,20px);
         list-style: none;
       }
-      .chapter>summary::-webkit-details-marker { display: none }
-      .chapter>summary:focus-visible { outline: 3px solid #c17f0e; outline-offset: -4px; border-radius: 18px }
-      .chapter>summary::after {
+      .chapter>summary::-webkit-details-marker, #fishRanks summary::-webkit-details-marker { display: none }
+      .chapter>summary:focus-visible, #fishRanks summary:focus-visible { outline: 3px solid #c17f0e; outline-offset: -4px; border-radius: 12px }
+      .chapter>summary::after, #fishRanks summary::after {
         content: "";
         width: 8px; height: 8px;
         flex: none;
@@ -2633,7 +2633,7 @@
         transform: translateY(-2px) rotate(45deg);
         margin: 0 2px;
       }
-      .chapter[open]>summary::after { transform: translateY(2px) rotate(225deg) }
+      .chapter[open]>summary::after, #fishRanks details[open] summary::after { transform: translateY(2px) rotate(225deg) }
       .chapter[open] { border-color: #689281 }
       .chapter[open]>summary { background: #eaf2e6 }
       .chapter>summary svg {
@@ -2707,6 +2707,28 @@
       #rankTabs button { text-align: center; min-height: 44px; border-radius: 12px; background: #e3e6d8 }
       #ranks .receipt { background: #fffef8; border-radius: 18px }
       #ranks .receipt>.line { justify-content: space-between }
+      #fishRanks > p { margin: 2px 0 12px; color: #466355; font-size: 14px }
+      #fishRanks details { margin: 6px 0; border: 1px solid #d8e2d2; border-radius: 12px; overflow: hidden }
+      #fishRanks summary {
+        display: grid;
+        grid-template-columns: minmax(5em, 26%) 1fr auto auto;
+        align-items: center;
+        gap: clamp(6px, 1.6vw, 15px);
+        padding: 8px 12px;
+        min-height: 46px;
+        list-style: none;
+        background: #eef3e8;
+        font-size: clamp(14px, 2.4vw, 16px);
+      }
+      #fishRanks summary span { min-width: 0; overflow-wrap: anywhere; font-weight: 500 }
+      #fishRanks summary b { white-space: nowrap }
+      #fishRanks summary::after { grid-column: -2 }
+      #fishRanks summary:hover { background: #e3ecdc }
+      #fishRanks details[open] { border-color: #689281 }
+      #fishRanks details[open] summary { background: #16463a; color: #fff9eb; grid-template-columns: 1fr auto }
+      #fishRanks details[open] summary::after { border-color: #ffda80 }
+      #fishRanks details[open] summary :is(span,b) { display: none }
+      #fishRanks details p { padding: 0 12px }
       #rankReload { margin: 0 }
       #rankForm { padding: 0 }
       #rankForm label { display: block }
@@ -3662,7 +3684,10 @@
       </nav>
       <div class="receipt">
         <div class="line"><h3 id="rankTitle"></h3><button id="rankReload">Oppdater</button></div>
-        <table aria-labelledby="rankTitle"><tbody id="rankRows"></tbody></table>
+        <table id="rankTable" aria-labelledby="rankTitle"><tbody id="rankRows"></tbody></table>
+        <div id="fishRanks" hidden>
+          <p>Velg en art for å se de ti beste. Bare den tyngste fisken til hver spiller teller.</p>
+        </div>
         <p id="rankEmpty">Ingen resultater ennå.</p>
         <p id="rankStatus" role="status"></p>
         <details id="rankForm" hidden>

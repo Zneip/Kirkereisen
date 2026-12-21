@@ -4,6 +4,12 @@ import { portraitPosition } from './jobs.js'
 const seenKey = 'kirkereisen.spillehjelp.v1'
 
 export function tutorial({ $, release }, rig, touch) {
+  // A tap can end in a mouse-like click. Keep touch instructions on iOS
+  // even when a browser reports a fine pointer or an attached mouse.
+  const nav = globalThis.navigator
+  const touchFirst = /iPhone|iPad|iPod/.test(nav?.userAgent) ||
+    ((touch || nav?.maxTouchPoints > 0) && !globalThis.matchMedia?.('(any-hover: hover)').matches)
+  touch = touchFirst || touch
   const dialog = $('tutorial')
   const next = $('tutorialNext')
   const back = $('tutorialBack')
@@ -17,7 +23,7 @@ export function tutorial({ $, release }, rig, touch) {
 
   function show(index, event) {
     // On hybrids, use the input that actually opened the tips.
-    if (event?.pointerType) touch = event.pointerType !== 'mouse'
+    if (event?.pointerType) touch = touchFirst || event.pointerType !== 'mouse'
     step = index
     const turn = rig.steering
     const pages = [

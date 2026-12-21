@@ -320,6 +320,32 @@ test('Spillehjelp venter på landskapet, pauser styringen og viser berøringstip
   assert.deepEqual(pose(), initial)
 })
 
+test('iPhone beholder berøringstips ved museklikk fra Vis meg og Innstillinger', async () => {
+  const { get, tick, rotate } = await startGame([], {}, {}, null, null, {
+    firstVisit: true,
+    navigator: { userAgent: 'Mozilla/5.0 (iPhone; CPU iPhone OS like Mac OS X)', maxTouchPoints: 5 },
+    matchMedia: q => ({ matches: q === '(pointer: fine)' || q === '(any-hover: hover)' }),
+  })
+  rotate(844, 390)
+  tick(2)
+  assert.match(get('tutorialProgress').textContent, /Berøringsskjerm/)
+  const click = { pointerType: 'mouse' }
+  get('tutorialNext').onclick(click)
+  assert.ok(get('tutorial')['data-touch'])
+  assert.match(get('tutorialText').textContent, /finger/)
+  assert.match(get('tutorialTip').textContent, /høyre side/)
+  get('tutorialNext').onclick(click)
+  assert.match(get('tutorialTip').textContent, /kartet øverst til høyre/)
+  get('tutorialNext').onclick(click)
+  assert.match(get('tutorialText').textContent, /Trykk på portrettet/)
+  assert.match(get('tutorialTip').textContent, /mynten/)
+  get('tutorialClose').onclick()
+  get('gear').onclick()
+  get('tutorialOpen').onclick(click)
+  assert.match(get('tutorialProgress').textContent, /Berøringsskjerm/)
+  assert.match(get('tutorialText').textContent, /finger/)
+})
+
 test('Spillehjelp kan hoppes over og åpnes igjen med valgt styring og inndata', async () => {
   const { get, rotate, tick, helpSeen } = await startGame([], {}, {}, null, null, { firstVisit: true })
   rotate()

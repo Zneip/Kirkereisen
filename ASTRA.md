@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.50.0
+## Start her · Kirkereisen 0.50.1
 
-Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://github.com/Zneip/Kirkereisen/tree/main) og [spillehjelpen i 0.50.0](#spillehjelp-og-beskjeder-i-0500). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe. Skill endringer under arbeid fra siste publiserte versjon.
+Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://github.com/Zneip/Kirkereisen/tree/main) og [fisketoppen og iPhone i 0.50.1](#fisketoppen-og-iphone-i-0501). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe. Skill endringer under arbeid fra siste publiserte versjon.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,9 +14,15 @@ Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://git
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.50.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.50.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 **Kjent avvik fra 0.49.2 som fortsatt gjelder.** [Samlingen](src/collection.js) sender 57 sauer når alle er funnet, inkludert diamantsauen. Både [resultatkontrollen](src/rankings.js) og [skjemaet hos here.now](src/site-data.json) tillater høyst 56. Det hindrer innsending av hele resultatet. Ved retting må begge grenser og testen av full samling følge hverandre.
+
+### Fisketoppen og iPhone i 0.50.1
+
+[Fisketoppen](src/rankings.js) og [visningen](src/index.html) bruker eksisterende rekorder. Åpne **Topplister → Fisk** og velg flere arter. Den beste fangsten per spiller teller, og like vekter deler plassering. Se [spillveiledningen](README.md#fisketoppen-i-0501) og [testene for topplister](tests/market.test.mjs). Ingen endring i lagring eller deling.
+
+[Spillehjelpen](src/tutorial.js) beholder berøringstips på iPhone selv om nettleseren melder museklikk. [Mobiltesten](tests/touch.test.mjs) simulerer både første åpning og gjenåpning via innstillingene. Ikke prøvd på fysisk iPhone. Nettbygget består størrelseskontrollen med bare 56 byte igjen i spillfilen.
 
 ### Ved neste levering
 

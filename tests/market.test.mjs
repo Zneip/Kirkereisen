@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { inventory, totalCoins, record, give } from '../src/collection.js'
 import { shops, shopAt, quote, sellCatch, sellGold, oreTotal } from '../src/market.js'
-import { fishIds } from '../src/species.js'
+import { fishIds, species } from '../src/species.js'
 import {
   nickname,
   newPlayer,
@@ -114,20 +114,20 @@ test('Navn, artsgrenser, signering og topplister for ulike spillere med samme na
   }
   assert.deepEqual(standings(rows, 'hyse'), [])
 })
-test('Kun aktiv deling på den ordinære reisen sender resultater. Pause og tomt navn respekteres.', async (t) => {
+function mockBoard(t) {
   const saved = new Map(),
     nodes = new Map(),
     writes = []
-  const element = () => ({
-    append() {},
-    replaceChildren() {},
-    setAttribute() {},
+  const element = (tag) => ({
+    tag,
+    children: [],
+    append(...items) { this.children.push(...items) },
+    replaceChildren(...items) { this.children = items },
+    setAttribute(key, value) { this[key] = value },
     showModal() {
       this.open = true
     },
   })
-  let trial = false,
-    score = { ...stats }
   const $ = (id) => {
     if (!nodes.has(id)) nodes.set(id, element())
     return nodes.get(id)
@@ -152,6 +152,55 @@ test('Kun aktiv deling på den ordinære reisen sender resultater. Pause og tomt
     })
     Object.defineProperty(globalThis, name, { value, configurable: true, writable: true })
   }
+  return { $, saved, writes }
+}
+test('Fisketoppen viser opptil ti fiskere per art, delt plass, egen rekord og tomme lister', async (t) => {
+  const { $, saved, writes } = mockBoard(t)
+  const me = { ...(await newPlayer()), nick: 'Lin', paused: true }
+  saved.set('kirkereisen.toppliste.v1', JSON.stringify(me))
+  writes.push(await signedScore(me, { ...stats, torsk: 8000, abbor: 675 }))
+  writes.push(await signedScore({ ...me, nick: 'Før' }, stats))
+  for (let i = 0; i < 11; i++) {
+    const other = { ...(await newPlayer()), nick: 'Venner ' + i }
+    writes.push(await signedScore(other, { ...stats, torsk: 8200 - i * 100 }))
+  }
+  rankings({ $ }, () => stats, () => false)
+  $('rankTab3').onclick()
+  assert.ok($('fishRanks').hidden)
+  await $('rankReload').onclick()
+  assert.ok(!$('fishRanks').hidden && $('rankTable').hidden)
+  const groups = $('fishRanks').children
+  const text = (row) => row.children.map(c => c.textContent)
+  assert.deepEqual(groups.map(d => text(d.children[0])[0]), fishIds.map(id => species[id].name))
+  assert.ok(groups.every(d => d.tag === 'details' && !d.open && d.children[0].tag === 'summary'))
+  const cod = groups[0], perch = groups.at(-1)
+  assert.deepEqual(text(cod.children[0]), ['Torsk', 'Delt førsteplass', '8,2 kg'])
+  const entries = cod.children[1].children[0].children
+  assert.equal(entries.length, 10)
+  assert.deepEqual(entries.slice(0, 3).map(text), [
+    ['1.', 'Lin (du)', '8,2 kg'],
+    ['1.', 'Venner 0', '8,2 kg'],
+    ['3.', 'Venner 1', '8,1 kg'],
+  ])
+  assert.equal(entries[1].class, 'winner')
+  assert.deepEqual(text(perch.children[0]), ['Abbor', 'Lin (du)', '675 g'])
+  assert.equal(perch.children[1].children[0].children.length, 1)
+  assert.match(groups[1].children[1].textContent, /Ingen/)
+  cod.open = perch.open = true
+  $('rankTab0').onclick()
+  assert.ok($('fishRanks').hidden && !$('rankTable').hidden)
+  assert.equal($('rankRows').children.length, 10)
+  $('rankTab3').onclick()
+  writes.unshift(await signedScore(me, { ...stats, torsk: 9200 }))
+  await $('rankReload').onclick()
+  assert.equal($('fishRanks').children.length, fishIds.length)
+  assert.ok(cod.open && perch.open)
+  assert.deepEqual(text(cod.children[0]), ['Torsk', 'Lin (du)', '9,2 kg'])
+})
+test('Kun aktiv deling på den ordinære reisen sender resultater. Pause og tomt navn respekteres.', async (t) => {
+  const { $, writes } = mockBoard(t)
+  let trial = false,
+    score = { ...stats }
   const list = rankings(
     { $, release() {}, note() {} },
     () => score,

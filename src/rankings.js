@@ -104,7 +104,7 @@ export function rankings(ui, getScore, testing) {
   const panel = $('ranks')
   const online = globalThis.location?.protocol === 'https:' && !!globalThis.crypto?.subtle
   let profile = null,
-    rows = [],
+    rows = null,
     tab = 0,
     requestId = 0,
     timer,
@@ -128,39 +128,63 @@ export function rankings(ui, getScore, testing) {
   function status(text) {
     $('rankStatus').textContent = text
   }
-  const line = (...values) => {
-    const tr = document.createElement('tr')
-    for (const v of values) {
-      const td = document.createElement('td')
-      td.textContent = String(v)
-      tr.append(td)
+  function element(tag, text = '') {
+    const node = document.createElement(tag)
+    node.textContent = text
+    return node
+  }
+  const name = (r) => r.nick + (r.player === profile?.player ? ' (du)' : '')
+  function rankedRows(top, format) {
+    let place = 0
+    return top.map((r, i) => {
+      if (!i || r.value !== top[i - 1].value) place = i + 1
+      const tr = element('tr')
+      for (const text of [place + '.', name(r), format(r.value)]) tr.append(element('td', text))
+      if (place === 1) tr.setAttribute('class', 'winner')
+      return tr
+    })
+  }
+  // Keep the native disclosures in place when refreshing or switching tabs.
+  const fishLists = new Map()
+  function renderFish(id) {
+    const title = species[id].name
+    const top = standings(rows, id.toLowerCase())
+    let details = fishLists.get(id)
+    if (!details) {
+      details = element('details')
+      fishLists.set(id, details)
+      $('fishRanks').append(details)
     }
-    return tr
+    const summary = element('summary')
+    summary.append(element('strong', title))
+    const [first, second] = top
+    if (!first) {
+      summary.append(element('span', 'Ingen fangster ennå'))
+      details.replaceChildren(summary, element('p', 'Ingen har delt en fangst av denne arten ennå.'))
+      return
+    }
+    const leader = first.value === second?.value ? 'Delt førsteplass' : name(first)
+    summary.append(element('span', leader), element('b', shopWeight(first.value)))
+    const table = element('table')
+    table.setAttribute('aria-label', 'Tyngste fangster av ' + title.toLowerCase())
+    const body = element('tbody')
+    body.replaceChildren(...rankedRows(top, shopWeight))
+    table.append(body)
+    details.replaceChildren(summary, table)
   }
   function render() {
-    const body = $('rankRows')
-    const list = []
-    const name = (r) => r.nick + (r.player === profile?.player ? ' (du)' : '')
     $('rankTitle').textContent = titles[tab]
     for (let i = 0; i < labels.length; i++)
       $('rankTab' + i).setAttribute('aria-pressed', String(tab === i))
-    if (tab === 3) {
-      for (const id of fishIds) {
-        const [r] = standings(rows, id.toLowerCase(), 1)
-        list.push(line(species[id].name, r ? name(r) : '–', r ? shopWeight(r.value) : '–'))
-      }
-    } else {
-      let place = 0
-      const top = standings(rows, fields[tab])
-      top.forEach((r, i) => {
-        if (!i || r.value !== top[i - 1].value) place = i + 1
-        const tr = line(place + '.', name(r), r.value.toLocaleString('nb-NO'))
-        if (place === 1) tr.setAttribute('class', 'winner')
-        list.push(tr)
-      })
-    }
-    body.replaceChildren(...list)
-    $('rankEmpty').hidden = list.length !== 0
+    const fish = tab === 3
+    $('rankTable').hidden = fish || !rows
+    $('fishRanks').hidden = !fish || !rows
+    $('rankEmpty').hidden = true
+    if (!rows) return
+    if (fish) return fishIds.forEach(renderFish)
+    const top = standings(rows, fields[tab])
+    $('rankRows').replaceChildren(...rankedRows(top, (n) => n.toLocaleString('nb-NO')))
+    $('rankEmpty').hidden = top.length !== 0
   }
 
   const hint = 'Velg et kallenavn på 1–16 tegn. Start med en bokstav og unngå lange tall.'
@@ -231,9 +255,8 @@ export function rankings(ui, getScore, testing) {
   async function refresh() {
     const serial = ++requestId
     settings()
-    rows = []
+    rows = null
     render()
-    $('rankEmpty').hidden = true
     if (!online) {
       status('Åpne nettversjonen for å se felles topplister. Rekordene dine er lagret i samlingen.')
       return
