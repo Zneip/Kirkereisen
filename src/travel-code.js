@@ -1,8 +1,8 @@
 // Keep the original 100-bit journey secret for both new and existing saves.
 // Only the eight-character handle goes in new QR links (as a fragment).
-import { gameUrl } from './game-origins.js'
+import { gameUrl, serviceUrl } from './game-origins.js'
 export { gameUrl }
-export const endpoint = 'https://kirkereisen-reiser.zneipen.workers.dev/v1'
+export const endpoint = serviceUrl + '/v1'
 const alphabet = '23456789ABCDEFGHJKLMNPQRSTUVWXYZ'
 export function makeCode() {
   return Array.from(crypto.getRandomValues(new Uint8Array(20)), (n) => alphabet[n & 31]).join('')

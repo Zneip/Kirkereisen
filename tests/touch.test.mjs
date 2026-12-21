@@ -79,7 +79,7 @@ class Element extends EventTarget {
   }
 }
 
-async function startGame(visited = [], bag = {}, preferences = {}, spawn = null, checkpoint = null) {
+async function startGame(visited = [], bag = {}, preferences = {}, spawn = null, checkpoint = null, network = {}) {
   const saves = new Map([
     ['kirkereisen.sted.v1', JSON.stringify(checkpoint)],
     ['kirkereisen.local.v1', JSON.stringify(visited)],
@@ -148,6 +148,7 @@ async function startGame(visited = [], bag = {}, preferences = {}, spawn = null,
   })
   const require = createRequire(import.meta.url)
   const context = {
+    ...network,
     module: { exports: {} },
     console,
     atob,
@@ -1389,10 +1390,21 @@ test('Plenjobben kan fullføres ved å kjøre i striper og gir 20 mynter bare é
 })
 
 test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reisen', async () => {
+  const attempts = []
   const { get, tick, rotate, pose, deck, walk, bag, visits, camera } = await startGame(
     ['levanger'],
     { coins: [1, 8, 18], sheep: [2], per: 'search' },
     { steering: 'turn' },
+    null, null, {
+      location: { origin: 'https://reise.kirkepass.no' }, AbortController,
+      fetch: async (url, opts) => {
+        if (url.startsWith('./.herenow/data/')) return Response.json({ records: [] })
+        assert.ok(url.endsWith('/admin'))
+        const { pin } = JSON.parse(opts.body)
+        attempts.push(pin)
+        return pin === '246813' ? Response.json({ token: crypto.randomUUID() }) : new Response(null, { status: 401 })
+      },
+    },
   )
   rotate()
   tick(4)
@@ -1400,16 +1412,19 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
     original = bag(),
     originalVisits = visits()
   const click = (id) => get(id).onclick()
-  const enter = (digits) => {
-    for (const n of digits) get('pinKeys').children[Number(n) - 1].onclick()
+  const enter = async (digits) => {
+    for (const n of digits) await get('pinKeys').children[Number(n) - 1].onclick()
   }
   click('trialOpen')
-  enter('5889')
+  await enter('5859')
+  assert.equal(get('pinDots').textContent, '●●●●○○')
+  assert.deepEqual(attempts, [])
+  await enter('11')
   assert.ok(get('trialSelect').hidden)
   click('trialRanks')
   assert.ok(get('trialAdmin').hidden)
   assert.match(get('pinStatus').textContent, /Feil/)
-  enter('5859')
+  await enter('246813')
   assert.equal(get('trialSelect').hidden, false)
   click('trialRanks')
   assert.equal(get('trialAdmin').hidden, false)
@@ -1539,6 +1554,11 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
   assert.ok(!get('localIcon').hidden && get('workIcon').hidden)
   assert.equal(get('localTitle').textContent, 'Se i kikkerten')
   assert.deepEqual(bag(), original)
+  click('trialOpen')
+  click('trialRanks')
+  assert.equal(get('trialPin').hidden, false)
+  assert.equal(get('trialAdmin').hidden, true)
+  click('trialClose')
   click('trialOpen')
   click('trialBack')
   tick(5)

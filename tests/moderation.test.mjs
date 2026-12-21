@@ -1,6 +1,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { generateKeyPairSync } from 'node:crypto'
+import { generateKeyPairSync, sign } from 'node:crypto'
+import worker from '../cloud/worker.mjs'
+import { serviceUrl } from '../src/game-origins.js'
+import { message } from '../src/moderation-protocol.js'
 import { moderation } from '../src/score-store.js'
 import { profiles, rankAdmin } from '../src/rank-admin.js'
 import { visibleResults, standings, newPlayer, signedScore, verified } from '../src/rankings.js'
@@ -10,13 +13,42 @@ function ownerPair() {
   const { publicKey, privateKey } = generateKeyPairSync('ec', { namedCurve: 'prime256v1' })
   return {
     publicKey: publicKey.export({ type: 'spki', format: 'der' }).toString('base64'),
-    file: privateKey.export({ type: 'pkcs8', format: 'pem' }),
+    privateKey,
   }
 }
 function collection() {
-  const { publicKey, file } = ownerPair()
+  const { publicKey, privateKey } = ownerPair(), legacy = ownerPair()
+  const allow = { limit: async () => ({ success: true }) }
+  let state, version
+  const env = {
+    ADMIN_PIN: '246813',
+    ADMIN_SIGNING_KEY: privateKey.export({ type: 'pkcs8', format: 'der' }).toString('base64'),
+    REQUESTS: allow, ADMIN_ATTEMPTS: allow,
+    SAVES: {
+      async get(path) {
+        assert.equal(path, 'admin/access-v1')
+        const data = state
+        return data && { httpEtag: version, json: async () => JSON.parse(data) }
+      },
+      async put(path, data, { onlyIf }) {
+        assert.equal(path, 'admin/access-v1')
+        if (state ? onlyIf.get('If-Match') !== version : onlyIf.get('If-None-Match') !== '*') return null
+        version = crypto.randomUUID()
+        state = data
+        return {}
+      },
+    },
+  }
   const records = []
   const send = async (url, opts) => {
+    if (url === serviceUrl + '/admin') {
+      const res = await worker.fetch(new Request(url, {
+        ...opts, headers: { ...opts.headers, Origin: 'https://reise.kirkepass.no' },
+      }), env)
+      assert.equal(res.headers.get('Cache-Control'), 'no-store')
+      if (!res.ok) throw Object.assign(Error(String(res.status)), { status: res.status })
+      return res.json()
+    }
     assert.ok(url.startsWith('./.herenow/data/moderation'))
     if (!opts) {
       const page = Number(new URL(url, 'https://example.org/').searchParams.get('cursor'))
@@ -29,14 +61,58 @@ function collection() {
     records.unshift(record)
     return { record }
   }
-  return { owner: moderation(publicKey, send), file, records }
+  const client = () => moderation([publicKey, legacy.publicKey], send)
+  return { owner: client(), reader: client(), env, legacy, records, state: () => state }
 }
 
+test('Admin krever riktig opphav, gyldig økt og begrenser kodeforsøk på tvers av enheter', async () => {
+  const { owner, env, records, state } = collection()
+  const { player } = await newPlayer()
+  const res = await worker.fetch(new Request(serviceUrl + '/admin', {
+    method: 'POST', headers: { Origin: 'https://example.org' },
+    body: JSON.stringify({ op: 'login', pin: env.ADMIN_PIN }),
+  }), env)
+  assert.equal(res.status, 403)
+  await assert.rejects(owner.unlock('1234'), { status: 400 })
+  await assert.rejects(owner.change(crypto.randomUUID(), player), { status: 401 })
+  const access = await owner.unlock(env.ADMIN_PIN)
+  assert.ok(!state().includes(access) && !state().includes(env.ADMIN_PIN))
+  await assert.rejects(owner.change(access, 'ingen spiller'), { status: 400 })
+  for (let i = 0; i < 12; i++) await assert.rejects(owner.unlock('111111'), { status: 401 })
+  await assert.rejects(owner.unlock(env.ADMIN_PIN), { status: 429 })
+  assert.equal(records.length, 0)
+  const get = env.SAVES.get
+  env.SAVES.get = async path => ({ ...await get(path), json: async () => ({
+    sessions: JSON.parse(state()).sessions.map(s => ({ ...s, until: 0 })), failures: [],
+  }) })
+  await assert.rejects(owner.change(access, player), { status: 401 })
+})
+
+test('Tidligere fjerninger gjelder fortsatt og kan angres med den nye administrasjonen', async () => {
+  const { owner, reader, env, legacy, records } = collection()
+  const { player } = await newPlayer()
+  const data = { player, removed: true, revision: 2 }
+  data.proof = sign('sha256', message(data), { key: legacy.privateKey, dsaEncoding: 'ieee-p1363' }).toString('base64')
+  records.push({ data })
+  const previous = (await owner.read()).get(player)
+  assert.ok(previous.removed)
+  await owner.change(await owner.unlock(env.ADMIN_PIN), player, previous)
+  assert.equal((await reader.read()).get(player).removed, false)
+})
+
+test('Samtidige innlogginger kan ikke overskrive hverandres forsøk. En IP-grense stopper nye forsøk.', async () => {
+  const { owner, env, state } = collection()
+  const attempts = await Promise.allSettled([owner.unlock('333333'), owner.unlock('444444')])
+  assert.deepEqual(attempts.map(a => a.reason.status).sort(), [401, 429])
+  assert.equal(JSON.parse(state()).failures.length, 1)
+  env.ADMIN_ATTEMPTS = { limit: async () => ({ success: false }) }
+  await assert.rejects(owner.unlock(env.ADMIN_PIN), { status: 429 })
+  assert.equal(JSON.parse(state()).sessions.length, 0)
+})
+
 test('Eier kan fjerne og gjenopprette én spiller fra alle kategorier på tvers av sider og nye resultater', async () => {
-  const { owner, file, records } = collection()
-  await assert.rejects(owner.unlock('5859'))
-  await assert.rejects(owner.unlock(ownerPair().file))
-  const signer = await owner.unlock(file)
+  const { owner, reader, env, records } = collection()
+  const signer = await owner.unlock(env.ADMIN_PIN)
   const a = { ...(await newPlayer()), nick: 'Test' }, b = { ...(await newPlayer()), nick: 'Test' }
   const stats = { ...Object.fromEntries(fishIds.map(id => [id.toLowerCase(), 0])),
     coins: 400, gifts: 300, sheep: 56, laks: 10200 }
@@ -53,7 +129,7 @@ test('Eier kan fjerne og gjenopprette én spiller fra alle kategorier på tvers 
     records.unshift({ data: { ...first.data, ...patch } })
   rows.unshift(await signedScore({ ...a, nick: 'Nytt' }, { ...stats, coins: 800 }))
   for (const category of ['coins', 'gifts', 'sheep', 'laks']) {
-    const shown = standings(visibleResults(rows, await owner.read()), category)
+    const shown = standings(visibleResults(rows, await reader.read()), category)
     assert.deepEqual(shown.map(r => r.player), [b.player])
   }
   await assert.rejects(owner.change(signer, a.player), /Endret/)
@@ -62,8 +138,8 @@ test('Eier kan fjerne og gjenopprette én spiller fra alle kategorier på tvers 
   assert.deepEqual(visibleResults(rows, await owner.read()), rows)
 })
 
-test('Administrasjon i prøvemenyen krever fil og bekreftelse, kan angres og låses ved lukking', async (t) => {
-  const { owner, file, records } = collection()
+test('Admin kan søke, avbryte, fjerne og angre uten fil. Lukking låser menyen.', async (t) => {
+  const { owner, env, records } = collection()
   const nodes = new Map()
   const element = () => ({
     children: [], setAttribute() {}, focus() {},
@@ -82,14 +158,16 @@ test('Administrasjon i prøvemenyen krever fil og bekreftelse, kan angres og lå
   const { player } = await newPlayer()
   const rows = [{ player, nick: 'Prøve', coins: 43, sheep: 12, gifts: 0 }]
   const ui = rankAdmin($, owner, async () => rows)
-  ui.start()
-  const choose = async (value) => {
-    $('ownerFile').files = [{ size: value.length, text: async () => value }]
-    await $('ownerFile').onchange()
-  }
-  await choose('feil')
+  await ui.start()
   assert.ok($('adminList').hidden)
-  await choose(file)
+  const access = await owner.unlock(env.ADMIN_PIN)
+  const pending = ui.start(access)
+  ui.reset()
+  await pending
+  assert.ok($('adminList').hidden)
+  assert.equal($('adminList').children.length, 0)
+  await ui.start(access)
+  assert.equal(nodes.has('ownerFile'), false)
   const select = () => $('adminList').children[0].children[1].onclick()
   $('adminSearch').value = 'Annen'
   $('adminSearch').oninput()

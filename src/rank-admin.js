@@ -1,6 +1,5 @@
 import { readResults } from './rankings.js'
 import { boardOwner } from './score-store.js'
-import { isGameOrigin } from './game-origins.js'
 
 // Use the same identity and maxima as the public list. Names can change or
 // coincide. Keep a short identifier visible even at the confirmation step.
@@ -17,31 +16,42 @@ export function profiles(rows) {
 }
 
 export function rankAdmin($, owner = boardOwner, results = readResults) {
-  const file = $('ownerFile'), status = $('adminStatus'), list = $('adminList')
-  const available = isGameOrigin(globalThis.location?.origin) && !!globalThis.crypto?.subtle
+  const status = $('adminStatus'), list = $('adminList')
   const search = $('adminSearch')
-  let session = 0, signer, rows, changes, removed, selected, saving
+  let session = 0, token, rows, changes, removed, selected, saving
   const identity = (p) => p.nick + ' · ' + p.player.slice(-9, -1)
   const stats = (p) => p.coins + ' mynter · ' + p.gifts + ' i kollekt · ' + p.sheep + ' sauer'
   function reset() {
     ++session
-    signer = rows = changes = selected = null
+    token = rows = changes = selected = null
     removed = saving = false
-    search.value = file.value = ''
+    search.value = ''
     status.textContent = ''
     $('adminQuestion').textContent = ''
-    $('adminUnlock').hidden = !available
-    $('adminUnlock').disabled = false
+    $('adminRetry').hidden = true
     $('adminTools').hidden = list.hidden = $('adminConfirm').hidden = true
     list.replaceChildren()
   }
-  function start() {
+  async function start(access) {
     reset()
-    status.textContent = available
-      ? 'Velg Kirkereisen-toppliste.txt fra enheten. Nøkkelen brukes bare her og glemmes når menyen lukkes.'
-      : 'Åpne prøvemenyen på reise.kirkepass.no for å administrere topplistene.'
+    if (!access) return
+    const id = session
+    token = access
+    status.textContent = 'Henter spillere …'
+    try {
+      const [scores, decisions] = await Promise.all([results(), owner.read()])
+      if (session !== id) return
+      rows = profiles(scores)
+      changes = decisions
+      draw()
+    } catch {
+      if (session !== id) return
+      status.textContent = 'Kunne ikke hente topplistene.'
+      $('adminRetry').hidden = false
+    }
   }
   function draw(note = '') {
+    if (!token || !rows || saving) return
     selected = null
     $('adminTools').hidden = list.hidden = false
     $('adminConfirm').hidden = true
@@ -51,7 +61,8 @@ export function rankAdmin($, owner = boardOwner, results = readResults) {
     const visible = rows.filter((p) => !!changes.get(p.player)?.removed === removed &&
       identity(p).toLowerCase().includes(query))
     status.textContent = note || (visible.length
-      ? 'Velg en spiller. Endringen gjelder alle topplistene.'
+      ? removed ? 'Gjenopprett en profil for å vise den på topplistene igjen.'
+        : 'Når du fjerner en spiller, forsvinner profilen fra alle topplistene.'
       : query ? 'Ingen treff.' : removed ? 'Ingen fjernede spillere.' : 'Ingen aktive spillere.')
     list.replaceChildren(...visible.map((p) => {
       const row = document.createElement('div')
@@ -65,7 +76,7 @@ export function rankAdmin($, owner = boardOwner, results = readResults) {
       action.textContent = removed ? 'Gjenopprett' : 'Fjern'
       action.setAttribute('aria-label', action.textContent + ' ' + identity(p))
       action.onclick = () => {
-        if (!signer || selected) return
+        if (!token || selected) return
         selected = p
         list.hidden = $('adminTools').hidden = true
         $('adminConfirm').hidden = false
@@ -81,51 +92,33 @@ export function rankAdmin($, owner = boardOwner, results = readResults) {
       return row
     }))
   }
-  $('adminUnlock').onclick = () => file.click()
-  file.onchange = async () => {
-    const keyFile = file.files?.[0]
-    file.value = ''
-    if (!available || !keyFile || signer || $('adminUnlock').disabled) return
-    const id = session
-    $('adminUnlock').disabled = true
-    try {
-      if (keyFile.size > 1024) throw Error()
-      const key = await owner.unlock(await keyFile.text())
-      if (session !== id) return
-      signer = key
-      status.textContent = 'Henter spillere …'
-      const [scores, decisions] = await Promise.all([results(), owner.read()])
-      if (session !== id) return
-      rows = profiles(scores)
-      changes = decisions
-      $('adminUnlock').hidden = true
-      draw()
-    } catch {
-      if (session !== id) return
-      status.textContent = signer ? 'Kunne ikke hente topplistene. Prøv igjen.' : 'Feil nøkkelfil. Velg Kirkereisen-toppliste.txt.'
-      signer = null
-      $('adminUnlock').disabled = false
-    }
-  }
+  $('adminRetry').onclick = () => start(token)
   $('adminActive').onclick = () => { removed = false; draw() }
   $('adminRemoved').onclick = () => { removed = true; draw() }
   search.oninput = () => draw()
   $('adminCancel').onclick = () => draw()
   $('adminApply').onclick = async () => {
-    if (!signer || !selected || saving) return
+    if (!token || !selected || saving) return
     const id = session, p = selected
     $('adminCancel').disabled = $('adminApply').disabled = saving = true
     status.textContent = 'Lagrer endringen …'
     try {
-      const next = await owner.change(signer, p.player, changes.get(p.player))
+      const next = await owner.change(token, p.player, changes.get(p.player))
       if (session !== id) return
       changes = next
       saving = false
       draw(p.nick + (removed ? ' er gjenopprettet.' : ' er fjernet. Du kan angre under «Fjernet».'))
-    } catch {
+    } catch (error) {
       if (session !== id) return
+      const access = token
       reset()
-      status.textContent = 'Kunne ikke bekrefte endringen. Velg nøkkelfilen igjen for å se siste status.'
+      if (error.status === 401) {
+        status.textContent = 'Adminøkten er utløpt. Lukk menyen og tast koden på nytt.'
+      } else {
+        token = access
+        status.textContent = 'Kunne ikke bekrefte endringen. Hent siste status før du prøver igjen.'
+        $('adminRetry').hidden = false
+      }
     }
   }
   return { start, reset }

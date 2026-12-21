@@ -4,9 +4,13 @@ En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og 
 
 ## Spill først
 
-Åpne [Kirkereisen 0.49.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.49.2 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
+
+### Nytt i 0.49.2 · Admin
+
+Du kan nå rydde i alle topplistene med én sekssifret kode. Serveren kontrollerer koden, og du slipper å velge en fil på mobilen eller PC-en.
 
 ### Nytt i 0.49.1 · Juletre og fri vei
 
@@ -112,9 +116,9 @@ Let etter båten uten retningspil. Når du finner den, trykker du **Øs ut vann*
 
 Ta ferja til Ytterøy. Følg veien forbi kirka for en lang rundtur i vest, eller ta østover fra kaia for en kortere tur. Langs veiene er det to gårdstun, ti andre hus og 50 nye kollektmynter. På Frosta kan du lete etter en ny gullsau sør for Logtun.
 
-**Rydd i topplistene** i nettutgaven. Trykk på kirken ved kompasset, tast prøve-PIN-en og velg **Topplister**. Velg den private filen `Kirkereisen-toppliste.txt`. Søk etter navn, sjekk kort ID og poeng, trykk **Fjern** og bekreft. Under **Fjernet** kan du gjenopprette en spiller. Endringen gjelder alle kategorier, også når samme profil senere sender nye resultater. Historikken er fortsatt tilgjengelig i de offentlige resultatdataene. Lagrede reiser påvirkes ikke.
+**Rydd i topplistene** i nettutgaven. Trykk på kirkesymbolet nederst til venstre, tast adminkoden og velg **Topplister**. Søk etter navn, sjekk kort ID og poeng, trykk **Fjern** og bekreft. Under **Fjernet** kan du gjenopprette profilen. Endringen vises for alle neste gang de laster topplistene. Også nye resultater fra den samme profilen skjules. Lagrede reiser påvirkes ikke. Tidligere innsendte data ligger fortsatt i den offentlige resultatsamlingen.
 
-Nøkkelfilen er privat og må oppbevares trygt. Den leses lokalt og følger ikke med spillfilene. Velg den på nytt neste gang du åpner administrasjonen.
+Administrasjonen krever nett. Når du lukker menyen, glemmer spillet adminøkten. Etter 15 minutter må du taste koden på nytt.
 
 ### Nytt i 0.40.5
 
@@ -220,7 +224,7 @@ I skogen kan du skimte en gammel gruvegang. Følg skinnene og se etter gullglimt
 
 ## Prøvemeny
 
-Trykk på **kirkesymbolet nederst til venstre** og tast **5859**. Velg blant 47 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Under **Lokale** kan du starte ved Dag Petter, Sunniva, Per Steinar eller de ti andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler** og **Plukk bringebær**. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
+Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 47 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Under **Lokale** kan du starte ved Dag Petter, Sunniva, Per Steinar eller de ti andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler** og **Plukk bringebær**. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
 
 Mens du prøver, har kirken gul bakgrunn. Trykk på den igjen for å bytte prøve eller velge **Tilbake til reisen**. Da kommer du tilbake til samme sted med samlingen, besøkene og oppdragene du hadde. Prøvefunn forsvinner når du bytter prøve eller går tilbake. Lyd og innstillinger er felles. Koden sjekkes i nettleseren og er bare en snarvei til prøvefunksjonene.
 

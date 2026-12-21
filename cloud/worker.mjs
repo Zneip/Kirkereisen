@@ -1,6 +1,7 @@
 // One private save object per journey plus one immutable encrypted code mapping. No list endpoint, public bucket, or
 // master key in the game. Never put the bearer or ciphertext in URLs or logs.
 import { isGameOrigin } from '../src/game-origins.js'
+import { admin } from './admin.mjs'
 
 const headers = {
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
@@ -89,12 +90,13 @@ async function exchange(body, env, ip) {
   return reply(200, { data: new TextDecoder().decode(plain) })
 }
 
-async function handle(request, env) {
+async function handle(request, env, pathName) {
   if (request.method === 'OPTIONS') return new Response(null, { status: 204, headers })
   if (request.method !== 'POST') return reply(405)
   const ip = request.headers.get('CF-Connecting-IP') || 'unknown'
   if (!(await env.REQUESTS.limit({ key: ip })).success) return reply(429)
   const body = await readBody(request)
+  if (pathName === '/admin') return admin(body, env, ip, reply)
   if (!body || typeof body.token !== 'string' || !/^[a-f0-9]{64}$/.test(body.token)) return reply(400)
   if (body.op === 'register' || body.op === 'resolve') return exchange(body, env, ip)
   const save = body.op === 'save'
@@ -125,10 +127,11 @@ async function handle(request, env) {
 export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin')
-    if (new URL(request.url).pathname !== '/v1' || !isGameOrigin(origin)) return reply(403)
+    const pathName = new URL(request.url).pathname
+    if (!['/v1', '/admin'].includes(pathName) || !isGameOrigin(origin)) return reply(403)
     let response
     try {
-      response = await handle(request, env)
+      response = await handle(request, env, pathName)
     } catch {
       response = reply(503)
     }

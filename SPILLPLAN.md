@@ -32,7 +32,7 @@ Solgunn tilbyr spilleren å bli med på topplistene med et valgfritt kallenavn v
 
 Spilleren kan trykke på roterende symboler over hodet for å snakke med Per, spørre hva bjørnen vil, hente og levere klipperen, spørre om plenjobben og hente de 20 myntene. Teksten ved symbolet og E-tasten utløser samme handling.
 
-Kirkesymbolet nederst til venstre åpner 45 prøver med koden **5859**. Spilleren kan bytte oppgave og gå tilbake til den vanlige reisen. Funn og belønninger i prøvene er midlertidige.
+Kirkesymbolet nederst til venstre åpner prøvemenyen. I nettutgaven kreves en sekssifret adminkode. Spilleren kan bytte oppgave og gå tilbake til den vanlige reisen. Funn og belønninger i prøvene er midlertidige.
 
 En brunbjørn vokter dalen ved Vera. Den stanser spilleren både på veien og i terrenget. Spilleren leter etter tre blåbærbusker inne i skogen og trenger bare å finne én av dem. Når bjørnen får en neve bær, løper den av gårde fra møtestedet. Spilleren kan deretter gå fritt gjennom dalen.
 

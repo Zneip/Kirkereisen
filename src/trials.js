@@ -8,6 +8,8 @@ import { per } from './errand-sites.js'
 import { jobs, residents, jobById, portraitPosition } from './jobs.js'
 import { shops } from './market.js'
 import { rankAdmin } from './rank-admin.js'
+import { boardOwner } from './score-store.js'
+import { isGameOrigin } from './game-origins.js'
 const categories = ['Oppdrag', 'På tur', 'Funn', 'Butikker', 'Lokale']
 const trialLogs = [
   '-79705,46261', '-79449,45601', '-79311,44529', '-79182,41823', '-79393,44265',
@@ -247,32 +249,47 @@ function picture(name, $) {
   )
 }
 
-// A local shortcut for playtesting. No PIN or test progress is persisted.
+// Local previews can run trials without the network, but never get admin access.
 export function trialMenu($, open, select) {
   const admin = rankAdmin($)
+  const online = isGameOrigin(globalThis.location?.origin)
+  $('trialRanks').hidden = !online
   const panel = $('trials'),
     message = $('pinStatus')
+  let token = null, attempt = 0, pending = false
   let code = '',
     unlocked = false,
     category = 0,
     running = false
-  function dots(text = 'Tast PIN-koden') {
+  function dots(text = 'Tast den sekssifrede koden') {
     message.textContent = text
-    $('pinDots').textContent = '●'.repeat(code.length) + '○'.repeat(4 - code.length)
+    $('pinDots').textContent = '●'.repeat(code.length) + '○'.repeat(6 - code.length)
   }
-  function digit(key) {
-    if (!panel.open || unlocked) return
+  async function digit(key) {
+    if (!panel.open || unlocked || pending || !online) return
     if (key === 'Backspace') code = code.slice(0, -1)
     else if (/^\d$/.test(key)) code += key
-    if (code.length < 4) return dots()
-    if (code !== '5859') {
-      code = ''
-      return dots('Feil kode. Prøv igjen.')
-    }
+    if (code.length < 6) return dots()
+    const id = ++attempt
+    pending = true
+    dots('Sjekker kode …')
+    const login = boardOwner.unlock(code)
     code = ''
+    try {
+      const access = await login
+      if (id !== attempt || !panel.open) return
+      token = access
+    } catch (error) {
+      if (id !== attempt || !panel.open) return
+      return dots(error.status === 401 ? 'Feil kode. Prøv igjen.'
+        : error.status === 429 ? 'For mange forsøk. Vent litt og prøv igjen.'
+          : 'Fikk ikke sjekket koden. Sjekk nettet og prøv igjen.')
+    } finally {
+      if (id === attempt) pending = false
+    }
     unlocked = true
     display()
-    $('trialTab' + category).focus()
+    $(category === categories.length ? 'trialRanks' : 'trialTab' + category).focus()
   }
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Backspace']
   for (const key of digits) {
@@ -307,15 +324,15 @@ export function trialMenu($, open, select) {
   }
   const options = []
   function display() {
-    const managing = unlocked && category === categories.length
+    const managing = !!token && unlocked && category === categories.length
     $('trialAdmin').hidden = !managing
     $('trialCards').hidden = $('trialFooter').hidden = managing
     $('trialRanks').setAttribute('aria-pressed', String(managing))
-    if (managing) admin.start()
+    if (managing) admin.start(token)
     else admin.reset()
     $('trialPin').hidden = unlocked
     $('trialSelect').hidden = !unlocked
-    $('trialsTitle').textContent = managing ? 'Administrer topplister' : unlocked ? 'Velg prøve' : 'Prøvemeny'
+    $('trialsTitle').textContent = managing ? 'Administrer topplister' : unlocked ? 'Velg prøve' : 'Admin'
     $('trialBack').hidden = !running
     if (unlocked) {
       if (!managing) {
@@ -337,16 +354,23 @@ export function trialMenu($, open, select) {
   $('trialOpen').onclick = () => {
     if (panel.open || !open()) return
     code = ''
-    unlocked = running
+    unlocked = running || !online
     if (!running || category === categories.length) category = 0
     display()
     panel.showModal()
   }
   $('trialClose').onclick = () => panel.close()
-  panel.addEventListener('close', admin.reset)
+  panel.addEventListener('close', () => {
+    ++attempt
+    pending = unlocked = false
+    token = null
+    code = ''
+    admin.reset()
+  })
   $('trialRanks').onclick = () => {
-    if (!panel.open || !unlocked || category === categories.length) return
+    if (!online || !panel.open || !unlocked || category === categories.length) return
     category = categories.length
+    if (!token) unlocked = false
     display()
   }
   $('trialBack').onclick = () => {

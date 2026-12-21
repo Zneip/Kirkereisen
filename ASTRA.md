@@ -34,9 +34,9 @@ Kjør `npm run build` og åpne [prøven ved hytta](dist/kontroll/Hovatnet-43.htm
 
 [Øyveiene](src/ytteroy.js) er egne ruter etter de 14 opprinnelige. Terreng, veikart og ferdsel bruker samme geometri. Den opprinnelige skogen sås mot det gamle veinettet før lokale trær som står i veien skjules. [Funn](kart/funn.mjs) beholder gamle ID-er og legger til [50 veimynter](kart/ytteroy-coins.json) som nummer 350–399. Sau 54 er en gullsau på Frosta. Diamantsauen lagres fortsatt som eget flagg. Topplisten tillater nå 56 sauer.
 
-[Prøvemenyen](src/rank-admin.js) administrerer aktive og fjernede spillere i nettutgaven. [Signerte endringer](src/score-store.js) lagres i en egen samling `moderation` i here.now Site Data. Bruk alltid nyeste gyldige revisjon per offentlig spiller-ID når du lager topplister. Historikken i `scores` forblir offentlig. Et fjernet resultat er derfor ingen sletting av persondata. Ingen endring av reisekoder, skylagring eller Cloudflare Worker.
+[Prøvemenyen](src/rank-admin.js) administrerer aktive og fjernede spillere i nettutgaven. [Signerte endringer](src/score-store.js) lagres i en egen samling `moderation` i here.now Site Data. Bruk alltid nyeste gyldige revisjon per offentlig spiller-ID når du lager topplister. Historikken i `scores` forblir offentlig. Et fjernet resultat er derfor ingen sletting av persondata.
 
-Bare verifikasjonsnøkkelen inngår i spillet. Hold den private nøkkelfilen utenfor prosjektet, distribusjonen og versjonsarkivene. Ta vare på en privat sikkerhetskopi. Et nøkkelbytte krever at gamle signaturer fortsatt verifiseres, ellers kommer fjernede spillere tilbake. Kjør `node --test tests/moderation.test.mjs` med engangsnøkler og lokale data.
+Fra 0.49.2 kontrollerer [Cloudflare Worker](cloud/admin.mjs) PIN-koden og signerer endringer på /admin. Behold Worker-hemmelighetene ADMIN_PIN og ADMIN_SIGNING_KEY utenfor repoet og spillet. R2-objektet admin/access-v1 inneholder tidspunkter for feilforsøk og inntil åtte økthasher med 15 minutters varighet. Vanlige reiser bruker fortsatt /v1. Ved nøkkelbytte må også eldre offentlige verifikasjonsnøkler i src/score-store.js beholdes, slik at tidligere fjerninger gjelder. Kjør `node --test tests/moderation.test.mjs` med engangsnøkler og lokale data.
 
 ## Veivisere i 0.40.5
 
@@ -208,7 +208,7 @@ Spilleren velger deling med kallenavn. Spillet signerer målinger med en nøkkel
 
 ## Kamera og prøvemeny i 0.25
 
-`src/trials.js` gir 26 startpunkter i både nettbygget og den lokale spillfilen. Trykk på kirkesymbolet nederst til venstre og tast **5859**. Koden er lokal og skal ikke brukes til å beskytte privat innhold. `swapTrial` i `src/game.js` tar vare på den vanlige reisen ved første valg. Både besøk og samling har skrivesperre i prøver. Fjern først den forrige reisens bruer, felte trær og ødelagte steiner, og gjenopprett deretter terrenget fra valgt samling. Innstillinger og lyd gjelder hele spillet.
+`src/trials.js` gir startpunkter i både nettbygget og den lokale spillfilen. Trykk på kirkesymbolet nederst til venstre og tast adminkoden i nettutgaven. Lokale prøver har ikke tilgang til administrasjon. `swapTrial` i `src/game.js` tar vare på den vanlige reisen ved første valg. Både besøk og samling har skrivesperre i prøver. Fjern først den forrige reisens bruer, felte trær og ødelagte steiner, og gjenopprett deretter terrenget fra valgt samling. Innstillinger og lyd gjelder hele spillet.
 
 Kamera, lyd og innstillinger nederst til høyre bruker SVG-symboler i `src/index.html`. `showView()` i `src/game.js` oppdaterer `data-wide` og navnet på kameraknappen. `src/sound.js` setter `aria-pressed` på lydknappen. CSS velger piler, lydbølger og kryss fra disse tilstandene.
 

@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.49.1" />
+    <meta name="application-name" content="Kirkereisen 0.49.2" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -2195,7 +2195,7 @@
       #trialAdmin{padding:6px 0 10px;text-align:center;line-height:1.4}
       #adminStatus{max-width:52ch;margin:4px auto 12px;font-size:15px}
       #trialAdmin button{padding:9px 15px;background:#e6eddf;font-size:15px}
-      #trialAdmin #adminUnlock,#adminTools button[aria-pressed=true]{
+      #trialAdmin #adminRetry,#adminTools button[aria-pressed=true]{
         background:#174e41;color:#fff9eb}
       #adminTools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
       #adminSearch{flex:1;min-width:125px;border:1px solid #c3cbb8;background:white;
@@ -3427,8 +3427,8 @@
             <rect x="13" y="25" width="34" height="25" rx="7" fill="#175343"/>
             <path d="M30 36V42" stroke="#fff5cf" stroke-width="4"/><circle cx="30" cy="35" r="4" fill="#fff5cf"/>
           </svg>
-          <div id="pinDots" aria-hidden="true">○○○○</div>
-          <div id="pinStatus" role="status">Tast PIN-koden</div>
+          <div id="pinDots" aria-hidden="true">○○○○○○</div>
+          <div id="pinStatus" role="status">Tast den sekssifrede koden</div>
         </div>
         <div id="pinKeys" role="group" aria-label="Talltastatur"></div>
       </div>
@@ -3443,8 +3443,7 @@
         </nav>
         <section id="trialAdmin" hidden>
           <div role="status" id="adminStatus"></div>
-          <input id="ownerFile" type="file" accept=".txt,.pem,text/plain" hidden>
-          <button id="adminUnlock">Velg nøkkelfil</button>
+          <button id="adminRetry" hidden>Hent topplistene på nytt</button>
           <div id="adminTools" hidden>
             <input id="adminSearch" type="search" placeholder="Søk etter navn eller ID" aria-label="Søk etter navn eller ID" autocomplete="off">
             <button id="adminActive">Aktive</button>
@@ -3453,7 +3452,7 @@
           <div id="adminList" hidden></div>
           <div id="adminConfirm" hidden>
             <strong id="adminQuestion"></strong>
-            <p>Reisen og resultatene beholdes. Du kan angre senere.</p>
+            <p>Endringen vises for alle. Lagrede reiser beholdes. Du kan angre senere.</p>
             <button id="adminCancel">Avbryt</button>
             <button id="adminApply">Ja, fjern</button>
           </div>
