@@ -109,6 +109,10 @@ export function mergeJourneys(local, cloud) {
     sheep: union(a.sheep, b.sheep),
     diamond: a.diamond || b.diamond,
     summits: union(a.summits, b.summits),
+    pilgrims: {
+      safe: union(a.pilgrims.safe, b.pilgrims.safe),
+      following: union(a.pilgrims.following, b.pilgrims.following),
+    },
     // Each summit carries only its earliest recorded visit, even after repeated merges.
     summitDates: Object.fromEntries(union(a.summits, b.summits).map((id) =>
       [id, Math.min(a.summitDates[id] ?? Infinity, b.summitDates[id] ?? Infinity)])),

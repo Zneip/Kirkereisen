@@ -17,6 +17,21 @@ const trip = bag => ({ version: 1, visits: [], bag, profile: null,
   point: waypoint(start, { yaw: 0, tilt: 0.3, distance: 4.75 }, 0) })
 const merge = (a, b) => mergeJourneys(trip(a), trip(b)).bag
 
+test('Pilegrimer følger reisekoden én gang, også når begge enheter har møtt samme person', () => {
+  const a = inventory({ pilgrims: { safe: [2, 2, '1', 9, -1, null], following: [2,0,1,6,6] } })
+  assert.deepEqual(a.pilgrims, { safe: [2], following: [0,1,6] })
+  assert.equal(totalCoins(a), 25)
+  const b = inventory({ pilgrims: { safe: [0,2], following: [3,1] } })
+  const joined = merge(a,b)
+  assert.deepEqual(joined.pilgrims, { safe: [2,0], following: [1,6,3] })
+  assert.equal(totalCoins(merge(joined,b)), 55)
+  assert.equal(totalCoins(merge(b,joined)), 55)
+  assert.deepEqual(reload(joined).pilgrims, joined.pilgrims)
+  assert.deepEqual(joined.daily, {})
+  assert.deepEqual(joined.jobs, {})
+  assert.equal(totalCoins(merge(joined, inventory())), 55)
+})
+
 test('Døgnet følger norsk midnatt gjennom sommertid og vintertid', () => {
   for (const date of ['2026-01-01T23:00Z', '2026-06-01T22:00Z', '2026-10-25T23:00Z']) {
     const now = Date.parse(date)

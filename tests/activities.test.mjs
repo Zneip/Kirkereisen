@@ -5,6 +5,8 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Color, Scene, Matrix4, PerspectiveCamera, Vector3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { pilgrims } from '../src/pilgrims.js'
+import { escort } from '../src/escort.js'
 import { factories, peaks, summitTarget } from '../src/landmarks.js'
 import { atDoor, doorstep, houseSign, yardPoint } from '../src/mule.js'
 import { district } from '../src/journey.js'
@@ -83,6 +85,62 @@ const scenery = landscape(
 )
 const { trees, rails, blocked, signs } = scenery
 const free = (x, z) => navigable(blocked, x, z)
+
+test('Ni bortkomne pilegrimer på fri fjellgrunn, tre per mål, med engangslønn i ankomstrekkefølge', async () => {
+  const library = await load('folge')
+  const world = new Scene(), camera = new PerspectiveCamera(), pos = [0,0]
+  const s = inventory(), payments = [], dialog = { open: false }
+  const pack = { s, save() {}, rewardAtDialog(n) { payments.push(n) } }
+  let text, accept, target
+  const party = escort(world, library, pack, { navigate(t) { target = t } }, pos,
+    (_, title, words, yes, action) => { text = words; accept = action }, dialog)
+  let time = 0
+  const tick = () => party.update(time += .05, .05, camera, true, false)
+  assert.equal(pilgrims.length, 9)
+  assert.equal(new Set(pilgrims.map(p => p.goal)).size, 3)
+  for (const { goal, at, rest } of pilgrims) {
+    assert.equal(pilgrims.filter(p => p.goal === goal).length, 3)
+    assert.ok(free(...at) && ground(...at) * 18 > 500)
+    assert.ok(roads.flat().every(p => distance(p, at) > 50))
+    assert.ok(rest ? free(...rest) : free(...goal.point))
+  }
+  for (const id of [8,0,7,3,2,6,4,5,1]) {
+    const { name, at, goal, rest } = pilgrims[id]
+    pos.splice(0, 2, ...at)
+    tick().run()
+    assert.ok(text.includes(goal.name))
+    accept()
+    assert.equal(target.name, goal.name)
+    const actor = world.getObjectByName('Pilegrim · ' + name)
+    for (let i = 0; i < 22; i++) {
+      pos[0] += .13
+      tick()
+    }
+    assert.ok(actor.visible && actor.position.x > at[0] && actor.position.x < pos[0] - 1)
+    assert.equal(payments.length, s.pilgrims.safe.length)
+    pos.splice(0, 2, ...(rest ?? goal.point))
+    tick()
+    assert.equal(payments.at(-1), 25 + (payments.length - 1) * 5)
+    assert.match(text, payments.length < 9 ? /lete videre/ : /alle ni trygt framme/)
+    for (let i = 0; i < 60; i++) tick()
+    assert.equal(actor.visible, !!rest)
+    if (rest) {
+      pos[0] += 30
+      tick()
+      pos[0] -= 30
+      tick()
+      assert.ok(!actor.visible)
+    }
+    pos.splice(0,2,...at)
+    assert.equal(tick(), undefined)
+    assert.equal(actor.visible, false)
+    assert.equal(totalCoins(inventory(s)), payments.reduce((a,b) => a + b))
+  }
+  assert.deepEqual(payments, [25,30,35,40,45,50,55,60,65])
+  assert.equal(totalCoins(s), 405)
+  assert.deepEqual(s.daily, {})
+  assert.deepEqual(s.pilgrims.following, [])
+})
 
 import { bjornCenter, onLawn } from '../src/lawn.js'
 import { openGround } from '../src/planting.js'

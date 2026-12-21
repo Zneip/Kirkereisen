@@ -19,6 +19,14 @@ Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til pe
 | Olskjelda i Sul | Einar | Tenn bålet med tre stokker. Bruk én fisk fra kurven. Trykk på grønt for å snu fisken og deretter for å ta den av grillen. Server den til Einar. Første gang får du også pilegrimsmerket. |
 | Nesvatnet | Sabine og Gudlaug | Finn ti bursdagsgaver langs veien ved vannet. Lever alle ti til presten og organisten sammen. |
 
+## Ni savnede pilegrimer
+
+Se etter vandrere med stav og kamskjell i fjellet sør for Vuku og Vera. Trykk på figuren over hodet eller bruk **E**. Velger du å vente, blir pilegrimen stående. Velger du **Vis vei**, slår pilegrimen følge med deg. Du kan møte flere underveis og bytte mål i **Samling → Oppdrag**.
+
+Tre vil til hver av de to kirkene, Stiklestad og Logtun. Gå helt til porten, så går de selv inn. De tre som skal til Olskjelda, hviler ved kilden til du forlater området. Einar ved bålet har fortsatt sitt eget dagsoppdrag.
+
+Hver av de ni kan hjelpes **én gang per reise**. Du får 25 mynter for den første som kommer fram, så 30, 35, 40, 45, 50, 55, 60 og 65. Hvis flere skal til samme sted, får du én kvittering som viser betalingen for hver av dem. Alle ni gir 405 mynter til sammen. Du kan lagre og fortsette med følget en annen dag.
+
 ## Bursdag ved Nesvatnet
 
 Velg **Samling → Oppdrag → Finn Sabine og Gudlaug**. De står sammen mellom veien og sørbredden. Begge har bursdag på samme dag, og vennene har gjemt fem pakker til hver. Let på begge sider av veien fra sørenden og videre nordover. Trykk på pakken eller **E** når du er nær. Telleren gjelder alle ti gavene samlet. Pila viser den siste pakken og deretter veien tilbake.

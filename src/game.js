@@ -33,6 +33,8 @@ import verdalBytes from '../blender/verdalsora.glb'
 import landmarkBytes from '../blender/landemerker.glb'
 import muleBytes from '../blender/mule.glb'
 import localBytes from '../blender/lokale.glb'
+import hikerBytes from '../blender/folge.glb'
+import { guiding, restoreTarget } from './pilgrims.js'
 import taskBytes from '../blender/oppdrag.glb'
 import { goldHunt } from './gold.js'
 import { errands } from './errands.js'
@@ -109,6 +111,7 @@ async function play() {
   const landmarks = (await new GLTFLoader().parseAsync(landmarkBytes.buffer, '')).scene
   const muleHouse = (await new GLTFLoader().parseAsync(muleBytes.buffer, '')).scene
   const localModels = (await new GLTFLoader().parseAsync(localBytes.buffer, '')).scene
+  localModels.add((await new GLTFLoader().parseAsync(hikerBytes.buffer, '')).scene)
   const terrain = landscape(
     scene,
     tower,
@@ -304,6 +307,8 @@ async function play() {
       ui.changed?.()
     },
   })
+  ui.walkFloor = (x,z) => Math.max(surface(x,z), forest.deck(x,z), house.deck(x,z), house.steps(x,z))
+  ui.onFerry = () => !!travel
   for (const j of [buyer, jobById.sunniva, jobById.birthday, jobById.dagpetter, jobById.pilgrim]) {
     $('route' + j.id).onclick = () => {
       $('satchel').close()
@@ -926,7 +931,7 @@ async function play() {
     mowerHeading = null
     setCutting(false)
     arrival = next.arrival ?? null
-    focus = next.focus ?? null
+    focus = restoreTarget(pack.s.pilgrims, next.focus ?? null)
     trailGuide = next.trailGuide ?? null
     found.clear()
     for (const id of next.visited) found.add(id)
@@ -1011,7 +1016,7 @@ async function play() {
           label: 'Til utgangen',
           point: [gate[0], gate[1] - 2],
         }
-      : !travel && (tasks.guide() || grove.growthInfo())
+      : !travel && (tasks.guide() || (!trailGuide && guiding(pack.s.pilgrims, focus)) || grove.growthInfo())
     if (task) target = task
     updateCompass(bearing)
     $('lawnMeter').hidden = task?.progress === undefined
@@ -1046,7 +1051,7 @@ async function play() {
     pos.splice(0, 2, ...saved.pos)
     rig.restore(saved.view)
     hero.root.rotation.y = saved.rotation
-    focus = saved.focus
+    focus = restoreTarget(pack.s.pilgrims, saved.focus)
     if (saved.trail) trailGuide = hike(saved.trail)
     showView()
   }
@@ -1185,7 +1190,7 @@ async function play() {
         focus = null
       } else if (focus?.custom && near(pos, focus)) {
         if (focus.cabin) note('Velkommen til ' + focus.name)
-        else if (!focus.town) note('Du er framme ved kartpunktet')
+        else if (!focus.town && !guiding(pack.s.pilgrims, focus)) note('Du er framme ved kartpunktet')
         focus = null
       }
       if (arrival) {
@@ -1203,7 +1208,7 @@ async function play() {
     }
     const [x, z] = pos
     const bob = Math.sin(now * 2) * 0.045
-    const floor = travel ? bob + carDeck : rowing ? waterHeight(x, z) : Math.max(surface(x, z), forest.deck(x, z), house.deck(x,z), house.steps(x,z))
+    const floor = travel ? bob + carDeck : rowing ? waterHeight(x, z) : ui.walkFloor(x, z)
     hero.root.position.set(x, floor + 0.025, z)
     hero.root.scale.setScalar(travel ? 0.72 : 1)
     if (travel) hero.root.translateZ(-4.94)

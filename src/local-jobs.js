@@ -1,4 +1,5 @@
 import { campfire } from './camp.js'
+import { escort } from './escort.js'
 import { available, canTakeMower, offerPay } from './daily.js'
 import messages from './oppdrag-tekst.json' with { type: 'json' }
 import { currentJob, spots } from './daily-places.js'
@@ -76,6 +77,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
   const sparkleMaterial = new T.MeshBasicMaterial({ color: 0xfff4ac })
   const ricky = companion(scene, library, s, pos, ui)
   const camp = campfire(model, pack, ui, pos, show)
+  const party = escort(scene, library, pack, ui, pos, show, dialog)
   const skiff = rowboat(scene, library, pack, ui, pos)
   const people = residents.map((j) => {
     // One conversation and one set of finds, even when two people share a job.
@@ -110,7 +112,8 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
     $('bearPortrait').hidden = $('perPortrait').hidden = true
     $('jobPortrait').hidden = false
     const portrait = $('jobPortrait')
-    portrait.style.backgroundPosition = portraitPosition(keyCloseup ? 'VukuKey' : j.model)
+    portrait.style.backgroundPosition = j.goal ? 'center' : portraitPosition(keyCloseup ? 'VukuKey' : j.model)
+    portrait.setAttribute('data-pilgrim', String(!!j.goal))
     portrait.setAttribute('data-key', String(keyCloseup))
     portrait.setAttribute('aria-label', keyCloseup ? 'Kirkenøkkelen til Vuku kirke' : j.name)
     $('errandFrom').textContent = keyCloseup
@@ -475,6 +478,9 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
     }
     if (playing) nearest = camp.prompt() ?? nearest
     if (skiff.aboard || !nearest) nearest = skiff.prompt()
+    const pilgrim = party.update(time, dt, camera, playing && !drive && !dialog.open,
+      skiff.aboard || skiff.bailing || ui.onFerry?.())
+    if (pilgrim) nearest = pilgrim
     if (!playing) nearest = null
   }
   function guide(range = 81) {
@@ -581,6 +587,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       nearest = robot = keySignal = tip = null
       hintTime = 0
       if (!id || id === 'pilgrim') camp.close()
+      if (!id) party.reset()
       if (!id || id === 'sunniva') ricky.reset()
       if (!id || id === 'dagpetter') skiff.reset()
       if (!id || id === 'bjorn') grass.reset()

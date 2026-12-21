@@ -20,6 +20,12 @@ export async function buildWeb(template, license) {
   const assets = {
     name: 'web-assets',
     setup(builder) {
+      // Keep the game below the per-file limit. The loader waits for both
+      // scripts before launchKirkereisen evaluates the imports, in any order.
+      builder.onResolve({ filter: /^three$/ }, () => ({ path: 'three', namespace: 'engine' }))
+      builder.onLoad({ filter: /.*/, namespace: 'engine' }, () => ({
+        contents: 'module.exports = window.kirkereisenThree',
+      }))
       // The hosted app loads the QR library separately, like the other
       // content-addressed assets. Offline builds still bundle it directly.
       builder.onResolve({ filter: /^qrcode-generator$/ }, () => ({ path: 'qr', namespace: 'journey' }))
@@ -54,6 +60,8 @@ export async function buildWeb(template, license) {
     stdin: { contents: "import qr from 'qrcode-generator'; window.kirkereisenQR = qr", resolveDir: process.cwd() },
   })
   const qrCode = file('reisekode', 'js', Buffer.from('/*\n' + license + '*/\n' + qr.outputFiles[0].text))
+  const three = await build({ ...options, entryPoints: ['three'], globalName: 'window.kirkereisenThree' })
+  const engine = file('three', 'js', Buffer.from('/* Three.js\n' + license + '*/\n' + three.outputFiles[0].text))
   const game = await build({
     ...options,
     entryPoints: ['src/game.js'],
@@ -67,7 +75,7 @@ export async function buildWeb(template, license) {
       game.outputFiles[0].text +
       '\nreturn gameEntry.startup\n}',
   )
-  const code = { launchKirkereisen: file('spill', 'js', bytes), kirkereisenQR: qrCode }
+  const code = { launchKirkereisen: file('spill', 'js', bytes), kirkereisenQR: qrCode, kirkereisenThree: engine }
   const files = [...data.values()].sort((a, b) => a.name.localeCompare(b.name, 'nb'))
   const loader = await build({
     ...options,

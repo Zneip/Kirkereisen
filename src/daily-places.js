@@ -1,5 +1,6 @@
 import layouts from './daily-spots.json' with { type: 'json' }
 import { inside } from './home-data.js'
+import { pilgrims } from './pilgrims.js'
 
 // Each row is a complete, reachable set of locations in the game terrain.
 // Two variants per tier. After tier four, rotate the three outer tiers.
@@ -22,6 +23,7 @@ export function chooseLayout(s, id, run) {
 
 // Reserve only current and paused rounds so the rest of the forest stays available.
 export function reservedForJob(s, overlaps) {
+  if (pilgrims.some(({ at }, i) => !s.pilgrims?.safe.includes(i) && overlaps(...at, 1.6))) return true
   return Object.keys(layouts).some(id => {
     const run = s.daily?.[id]?.run
     return run && layouts[id][run.layout]?.some(([x,z]) => overlaps(x,z,margin(id)))

@@ -94,6 +94,10 @@ test('En kort nedlasting og tre nettfeil krever bare nye forsøk for de berørte
       append(script) {
         assert.ok(files.includes(script.src))
         if (script.src.startsWith('reisekode-')) runInNewContext(read(script.src).toString(), {window})
+        else if (script.src.startsWith('three-')) {
+          runInNewContext(read(script.src).toString(), {window, console, AbortController})
+          assert.equal(typeof window.kirkereisenThree.Scene, 'function')
+        }
         else window.launchKirkereisen = game
         script.onload()
       },

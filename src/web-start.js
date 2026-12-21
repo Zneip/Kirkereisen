@@ -105,6 +105,7 @@ async function launch() {
     await window.launchKirkereisen(assets)
     delete window.launchKirkereisen
     delete window.kirkereisenQR
+    delete window.kirkereisenThree
     byId('loadScreen').remove()
     byId('hud').removeAttribute('inert')
   } catch (error) {

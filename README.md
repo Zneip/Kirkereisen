@@ -12,9 +12,15 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.51.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.52.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
+
+### Ni savnede pilegrimer i 0.52.0
+
+Et følge har kommet bort fra hverandre i fjellet sør for Vuku og Vera. Se etter hatter med kamskjell og gule utropstegn på begge sider av veien til Sul. Velg **Vis vei** for å få en turkamerat. Tre vil til Olskjelda i Sul, tre til Stiklestad kirke og tre til Logtun kirke.
+
+Du kan ha flere med deg. I **Samling → Oppdrag** kan du velge hvem du vil hjelpe først og se hvor mange som er trygt framme. Alle ni gir til sammen **405 mynter**, én gang per reise. [Prøv det første møtet lokalt](dist/kontroll/Pilegrimer-52.html) eller les [mer om følget](OPPDRAG.md#ni-savnede-pilegrimer).
 
 ### Bursdagsjakt og plenklipping i 0.51.0
 

@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.51.0
+## Start her · Kirkereisen 0.52.0
 
-Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://github.com/Zneip/Kirkereisen/tree/main) og [Nesvatnet og plenklipping i 0.51.0](#nesvatnet-og-plenklipping-i-0510). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://github.com/Zneip/Kirkereisen/tree/main) og [pilegrimene i 0.52.0](#pilegrimene-i-0520). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,9 +14,17 @@ Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://git
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.51.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.52.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 **Kjent avvik fra 0.49.2 som fortsatt gjelder.** [Samlingen](src/collection.js) sender 57 sauer når alle er funnet, inkludert diamantsauen. Både [resultatkontrollen](src/rankings.js) og [skjemaet hos here.now](src/site-data.json) tillater høyst 56. Det hindrer innsending av hele resultatet. Ved retting må begge grenser og testen av full samling følge hverandre.
+
+### Pilegrimene i 0.52.0
+
+- [Spillveiledningen](README.md#ni-savnede-pilegrimer-i-0520) og [oppdragsbeskrivelsen](OPPDRAG.md#ni-savnede-pilegrimer) forklarer engangsoppdragene. I **Prøver → Lokale** finnes «Savnet pilegrim», «Ved Olskjelda» og «Siste pilegrim». [Åpne fjellprøven lokalt](dist/kontroll/Pilegrimer-52.html).
+- [Pilegrimene](src/pilgrims.js) har faste indekser. Bevar rekkefølgen. [Følget](src/escort.js) går etter spillerens spor og bruker [gåmodellen](blender/folge.py) i `blender/folge.glb`. [Lokale oppdrag](src/local-jobs.js) viser dialogen. [Spillet](src/game.js) viser retning og gjenkjenner mål etter innlasting. [Plassering](src/daily-places.js) holder møteplassene ledige.
+- [Samlingen](src/collection.js) lagrer `pilgrims.following` og `pilgrims.safe`. [Sammenslåing](src/merge-journey.js) tar med unike ID-er og lar ankomst overstyre påbegynt følge. Beløpet beregnes fra antall ankomster. Eldre reiser starter med tomme lister. Ingen nye dagsoppdrag. Einar ved bålet er fortsatt `jobs.pilgrim`.
+- [Nettbygget](web-build.mjs) laster Three.js separat før spillstart for å holde hver fil under 1 MB. Bruk hele `dist/nett-filer.json` ved publisering. Den lokale HTML-filen er fortsatt selvstendig.
+- [Terreng og ankomster](tests/activities.test.mjs), [reisekoder](tests/daily.test.mjs), [mobilflyt](tests/touch.test.mjs) og [nettstart](tests/web-check.mjs) dekker plasseringer, utbetalinger og sammenslåing. Testet på PC i Chrome og med simulerte berøringer. Ingen fysisk mobiltest. Hvem som står igjen ved kilden, lagres bare mens området er åpent. Ankomsten og betalingen er varige.
 
 ### Nesvatnet og plenklipping i 0.51.0
 

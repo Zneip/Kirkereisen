@@ -195,6 +195,11 @@ export const trials = [
       },
       false, 810,
     ],
+    ['Savnet pilegrim', 'Vis Ingrid veien', 'local13', [352.35, 263.2], 0, {}],
+    ['Ved Olskjelda', 'Tre pilegrimer i følge', 'local13', [872, 270.5], 0,
+      { pilgrims: { following: [2, 5, 8] } }],
+    ['Siste pilegrim', 'Til Stiklestad kirke', 'local13', [333.99, -113], 0,
+      { pilgrims: { safe: [0, 2, 3, 4, 5, 6, 7, 8], following: [1] } }],
   ],
 ].map((rows) =>
   rows.map(([title, detail, icon, pos, yaw, bag, explore, daytime = 0]) => ({

@@ -89,6 +89,7 @@ def main():
         model(exe, "fisk.py", "Fisk")
         model(exe, "funn.py", "Funn")
         model(exe, "vandrer.py", "Vandrer")
+        model(exe, "folge.py", "Folge")
     if args.kun_modell:
         return
     npm = shutil.which("npm")

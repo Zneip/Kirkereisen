@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.51.0" />
+    <meta name="application-name" content="Kirkereisen 0.52.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -2471,6 +2471,9 @@
       }
       #jobPortrait,.localFace{background-image:url('LOKALE_PORTRAIT');background-size:746.667% 746.667%;width:100%;height:100%;display:block}
       #trialTabs button{min-width:0}
+      #jobPortrait[data-pilgrim="true"] {
+        background:#164b45 center / 91% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 120'%3E%3Ccircle cx='60' cy='60' r='55' fill='none' stroke='%23e9b65a' stroke-width='2'/%3E%3Cpath fill='%23fff0c9' d='M42 92 44 82Q9 67 20 52Q16 36 32 36Q35 22 48 26Q60 14 72 26Q85 22 88 36Q104 36 100 52Q111 67 76 82L78 92Z'/%3E%3Cpath stroke='%23d5963c' stroke-width='3' fill='none' d='M20 52 51 81 32 36M48 26 56 82M100 52 69 81 88 36M72 26 64 82'/%3E%3Cpath stroke='%23b84329' stroke-width='5' d='M60 35V71M48 46H72'/%3E%3C/svg%3E");
+      }
       #jobPortrait[data-key="true"] {
         background-color:#ffe6a9;
         box-shadow:inset 0 0 28px #c4803566;
@@ -4125,8 +4128,9 @@
                 </summary>
                 <div class="chapterBody">
                   <div id="errandsList" hidden><p id="errandsText"></p></div>
+                  <div id="pilgrimParty" class="dailyRow daily1"></div>
                   <div id="dailyJobs" hidden></div>
-                  <p id="firstJobHint">Snakk med folk på reisen. Når du har fullført et oppdrag, kan du gjøre det igjen neste dag.</p>
+                  <p id="firstJobHint">Snakk med folk på reisen. Dagsoppdrag kan gjentas neste dag.</p>
                   <button class="way" id="routesunniva">Finn Sunniva og Ricky · Skogn</button>
                   <button class="way" id="routebirthday">Finn Sabine og Gudlaug · Nesvatnet</button>
                   <p id="pilgrimBadge" hidden><svg viewBox="0 0 40 44" aria-hidden="true">

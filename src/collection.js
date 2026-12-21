@@ -1,3 +1,4 @@
+import { partyPanel, pilgrimCoins, readPilgrims } from './pilgrims.js'
 import { buildPrice, readCabin } from './home-data.js'
 import * as T from 'three'
 import { openPage } from './guide.js'
@@ -42,7 +43,7 @@ const bonuses = (s) =>
   goldCoins(s) +
   soldCoins(s) +
   jobCoins(s) + firstFindCoins(s) + repeatCoins(s) +
-  summitCoins(s) +
+  summitCoins(s) + pilgrimCoins(s) +
   (s.grove?.sold ?? 0)
 export const totalCoins = (s) => s.coins.length + bonuses(s)
 const maxCoins = (s) => coinCount + bonuses(s)
@@ -125,11 +126,13 @@ export function inventory(raw = {}) {
         .slice(0, Math.floor(cut.length / 3))
     : []
   const grove = loadGrove(raw?.grove, cut.length - 3 * bridges.length)
+  const pilgrims = readPilgrims(raw?.pilgrims)
   const cabin = readCabin(raw?.cabin, wood({ cut, bridges, grove }))
   const campLogs = Number.isSafeInteger(raw?.campLogs) && raw.campLogs > 0
     ? 3 * Math.floor(Math.min(raw.campLogs, wood({ cut, bridges, grove, cabin })) / 3) : 0
   return {
     coins,
+    pilgrims,
     gold,
     ore,
     soldGrams,
@@ -141,7 +144,7 @@ export function inventory(raw = {}) {
     diamond,
     summits,
     summitDates,
-    gifts: savedGifts(raw?.gifts, totalCoins({ coins, borge, ...tasks, daily, gold, ore, soldGrams, grove, summits })),
+    gifts: savedGifts(raw?.gifts, totalCoins({ coins, borge, ...tasks, daily, gold, ore, soldGrams, grove, summits, pilgrims })),
     fish,
     cut,
     campLogs,
@@ -448,7 +451,10 @@ export function collection(scene, assets, ui) {
     if (!s.daily.per && s.per === 'finished') tasks.push('Plenen er klippet. Hent 20 mynter hos Per.')
     if (!s.daily.bear && s.bear === 'search') tasks.push('Finn en neve blåbær i skogen mellom vannene før Vera.')
     if (!s.daily.bear && s.bear === 'carrying') tasks.push('Gi blåbærene til bjørnen på veien til Vera.')
-    if (opening || book.open) panelDay = gameDay()
+    if (opening || book.open) {
+      panelDay = gameDay()
+      partyPanel(ui, s.pilgrims)
+    }
     const { active, ready: dailyReady, held } = dailyPanel(ui, s, round, opening || book.open)
     $('firstJobHint').hidden = Object.keys(s.daily).length === jobs.length + 2
     $('routesunniva').hidden = !!s.daily.sunniva
@@ -458,7 +464,7 @@ export function collection(scene, assets, ui) {
     $('pilgrimBadge').hidden = !s.daily.pilgrim
     $('errandsList').hidden = tasks.length === 0
     $('errandsText').textContent = tasks.join('\n')
-    $('activeTasks').textContent = (active + tasks.length) + ' aktive' +
+    $('activeTasks').textContent = (active + tasks.length + s.pilgrims.following.length) + ' aktive' +
       (held ? ' · ' + held + ' utsatt' : '') + (dailyReady ? ' · ' + dailyReady + ' ledige' : '')
     $('allCoins').textContent = coinText(coins)
     $('giftHint').textContent = ready ? ready === 1 ? '1 gave klar' : ready + ' gaver klare' : 'Kollekt'
@@ -479,6 +485,7 @@ export function collection(scene, assets, ui) {
       firstFindCoins(s) && '+ ' + firstFindCoins(s) + ' for klipperfunn',
       repeatCoins(s) && '+ ' + repeatCoins(s) + ' fra dagsoppdrag',
       jobCoins(s) && '+ ' + jobCoins(s) + ' fra lokale oppdrag',
+      pilgrimCoins(s) && '+ ' + pilgrimCoins(s) + ' fra pilegrimene',
       summitCoins(s) && '+ ' + summitCoins(s) + ' fra Ti på topp',
       goldCoins(s) && '+ ' + goldCoins(s) + ' fra gull',
       s.grove.sold && '+ ' + s.grove.sold + ' fra tømmer',
@@ -654,6 +661,7 @@ export function collection(scene, assets, ui) {
     },
     tradeWood,
     payJob,
+    rewardAtDialog,
     mineGold,
     atScope: register.atScope,
     market: store,
