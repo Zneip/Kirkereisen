@@ -1,0 +1,154 @@
+// Exercise the exact loader and compressed files assembled by npm run build.
+// Simulate both a transient error and a truncated response. No real network.
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { runInNewContext } from 'node:vm'
+import { createHash } from 'node:crypto'
+const files = JSON.parse(readFileSync('dist/nett-filer.json', 'utf8'))
+const read = (name) => readFileSync('dist/nett/' + name)
+const page = read('index.html').toString()
+const manifest = JSON.parse(read('manifest.json'))
+const inline = page.slice(page.lastIndexOf('<script>') + 8, page.lastIndexOf('</script>'))
+
+test('Nettappen starter i fullskjerm med egne ikoner for iPhone og Android', () => {
+  assert.match(page, /<link rel="manifest" href="manifest\.json"/)
+  assert.ok(files.includes('manifest.json'))
+  assert.equal(manifest.name, 'Kirkereisen')
+  assert.equal(manifest.display, 'fullscreen')
+  assert.equal(manifest.scope, './')
+  assert.equal(manifest.start_url, './')
+  const apple = page.match(/<link rel="apple-touch-icon" sizes="180x180" href="([^"]+)"/)
+  assert.ok(apple)
+  const icons = [...manifest.icons, { src: apple[1], sizes: '180x180', type: 'image/png' }]
+  assert.deepEqual(
+    icons.map((i) => i.sizes),
+    ['192x192', '512x512', '512x512', '180x180'],
+  )
+  assert.equal(icons[2].purpose, 'maskable')
+  assert.equal(new Set(icons.map((i) => i.src)).size, 4)
+  for (const icon of icons) {
+    const size = parseInt(icon.sizes)
+    assert.equal(icon.type, 'image/png')
+    assert.ok(files.includes(icon.src))
+    const png = read(icon.src)
+    assert.equal(png.subarray(0, 8).toString('hex'), '89504e470d0a1a0a')
+    assert.equal(png.readUInt32BE(16), size)
+    assert.equal(png.readUInt32BE(20), size)
+  }
+  assert.ok(!readFileSync('dist/Spill.html', 'utf8').includes('rel="manifest"'))
+})
+
+test('Startfilen er liten og alle versjonerte filer brukes av spillet eller manifestet', () => {
+  assert.ok(read('index.html').length < 400000)
+  assert.ok(!page.includes('<!--BUNDLE-->'))
+  for (const name of files) {
+    if (name === 'index.html' || name === 'manifest.json') continue
+    if (name === '.herenow/data.json') {
+      const scores = JSON.parse(read(name)).collections.scores
+      assert.deepEqual(scores.access, {
+        read: 'public',
+        insert: 'public',
+        update: 'owner',
+        delete: 'owner',
+      })
+      continue
+    }
+    const bytes = read(name)
+    assert.ok(bytes.length < 1000000, name)
+    assert.ok(name.includes(createHash('sha256').update(bytes).digest('hex').slice(0, 16)), name)
+    assert.ok(
+      inline.includes(name) ||
+        page.includes(`href="${name}"`) ||
+        manifest.icons.some((icon) => icon.src === name),
+      name,
+    )
+  }
+})
+
+test('En kort nedlasting og tre nettfeil krever bare nye forsøk for de berørte delene', async () => {
+  const log = new Map()
+  const window = {},
+    elements = {}
+  const get = (id) =>
+    (elements[id] ??= {
+      remove() {
+        this.removed = true
+      },
+      removeAttribute() {},
+    })
+  let assets,
+    attempts = 0
+  const game = async (data) => {
+    const qr = window.kirkereisenQR(0, 'M')
+    qr.addData('Kirkereisen')
+    qr.make()
+    assert.match(qr.createSvgTag(), /<svg/)
+    assets = data
+    attempts++
+  }
+  const document = {
+    getElementById: get,
+    createElement: () => ({ remove() {} }),
+    head: {
+      append(script) {
+        assert.ok(files.includes(script.src))
+        if (script.src.startsWith('reisekode-')) runInNewContext(read(script.src).toString(), {window})
+        else window.launchKirkereisen = game
+        script.onload()
+      },
+    },
+  }
+  const fetch = async (name) => {
+    const n = (log.get(name) ?? 0) + 1
+    log.set(name, n)
+    if (name.startsWith('lyd-json-0-') && n <= 3) return { ok: false, status: 503 }
+    const b = read(name)
+    const short = name.startsWith('kartdata-json-1-') && n === 1
+    return { ok: true, arrayBuffer: async () => Uint8Array.from(short ? b.subarray(4) : b).buffer }
+  }
+  let failure, resolveFailure
+  const interrupted = new Promise((resolve) => {
+    resolveFailure = resolve
+  })
+  const ctx = {
+    document,
+    window,
+    fetch,
+    AbortController,
+    clearTimeout,
+    TextDecoder,
+    Uint8Array,
+    console: {
+      error(e) {
+        failure = e
+        resolveFailure()
+      },
+    },
+    setTimeout: (fn, ms) => setTimeout(fn, ms < 1000 ? 0 : ms),
+    requestAnimationFrame: queueMicrotask,
+  }
+  runInNewContext(inline, ctx)
+  await interrupted
+  assert.ok(failure?.message.includes('lyd-json-0-'), String(failure))
+  assert.equal(attempts, 0)
+  assert.equal(get('loadRetry').hidden, false)
+  await get('loadRetry').onclick()
+  assert.equal(attempts, 1)
+  assert.ok(get('loadScreen').removed)
+  for (const name of files.filter((f) => f.endsWith('.bin'))) {
+    assert.equal(
+      log.get(name),
+      name.startsWith('lyd-json-0-') ? 4 : name.startsWith('kartdata-json-1-') ? 2 : 1,
+    )
+  }
+  for (const [name, value] of Object.entries(assets)) {
+    if (name.endsWith('.json')) {
+      assert.ok(
+        JSON.stringify(value) === JSON.stringify(JSON.parse(readFileSync('src/' + name, 'utf8'))),
+        name,
+      )
+    } else assert.ok(Buffer.from(value).equals(readFileSync('blender/' + name)), name)
+  }
+  assert.ok(assets['kirker.glb'] && assets['lyd.json'] && assets['kartdata.json'])
+})

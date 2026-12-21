@@ -1,0 +1,553 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { Scene, PerspectiveCamera } from 'three'
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { changeRound, complete, gameDay } from '../src/daily.js'
+import { spots } from '../src/daily-places.js'
+import { inventory, totalCoins } from '../src/collection.js'
+import { localJobs } from '../src/local-jobs.js'
+import { companion } from '../src/ricky.js'
+import { surface } from '../src/world.js'
+import { grown, sellTimber, harvest, seeds, sow, wood } from '../src/timber.js'
+import { buyer, jobById, secondMower, readJobs } from '../src/jobs.js'
+import { mowerAt, motorSignal } from '../src/errand-sites.js'
+import { mechanism, fitPart } from '../src/workshop.js'
+import { carDirt, stonePath } from '../src/wash.js'
+
+const model = async (file) =>
+  (
+    await new GLTFLoader().parseAsync(
+      Uint8Array.from(readFileSync('blender/' + file + '.glb')).buffer,
+      '',
+    )
+  ).scene
+const models = await model('lokale'),
+  machine = (await model('oppdrag')).getObjectByName('Mower')
+
+class Control extends EventTarget {
+  style = {}
+  open = false
+  setAttribute(k, v) {
+    this[k] = v
+  }
+  showModal() {
+    this.open = true
+  }
+  close() {
+    this.open = false
+  }
+  setPointerCapture() {}
+}
+function game() {
+  const ui = new Map()
+  const $ = (id) => {
+    if (!ui.has(id)) ui.set(id, new Control())
+    return ui.get(id)
+  }
+  const pos = [],
+    s = inventory()
+  const pack = {
+    s,
+    save() {},
+    round(id, action) { return changeRound(s, id, action) },
+    tradeWood(n) {
+      return sellTimber(s, n)
+    },
+    payJob(id) {
+      assert.notEqual(s.jobs[id].stage, 'paid')
+      assert.ok(complete(s, id))
+    },
+  }
+  const camera = new PerspectiveCamera(),
+    hero = { root: { rotation: { y: 0 } }, push() {} }
+  const local = localJobs(
+    new Scene(),
+    models,
+    machine,
+    pack,
+    { $, release() {}, cue() {}, note() {} },
+    pos,
+  )
+  const visit = (p, t = 0) => {
+    ;[pos[0], pos[1]] = p
+    local.update(t, 1 / 60, camera, true, hero)
+    return local.prompt
+  }
+  const talk = (j) => {
+    visit(j.at).run()
+    if ($('errand').open) $('questYes').onclick()
+  }
+  function reload() {
+    Object.assign(s, inventory(JSON.parse(JSON.stringify(s))))
+    local.reset()
+  }
+  return { local, visit, talk, s, $, reload }
+}
+
+test('Oles robotklippere, Gudruns salmebøker og Bobs fem ulike verktøy', () => {
+  const { local, visit, talk, s, reload } = game()
+  assert.equal(new Set(jobById.bob.models).size, 5)
+  for (const id of ['ole', 'gudrun', 'bob']) {
+    const j = jobById[id]
+    talk(j)
+    for (const [i, p] of j.items.entries()) {
+      const pickup = visit(p)
+      assert.equal(pickup.model, j.models[i])
+      if (id === 'ole') assert.equal(local.robot.i, i)
+      pickup.run()
+      pickup.run()
+      reload()
+      assert.equal(s.jobs[id].found.length, i + 1)
+    }
+    assert.deepEqual(local.guide().point, j.at)
+    talk(j)
+    assert.equal(visit(j.at), null)
+  }
+  assert.equal(totalCoins(s), 60)
+})
+
+test('Stian tar fem fisk fra kurven ved bekreftelse og beholder alle rekorder', () => {
+  const { talk, s, reload, $, visit } = game(),
+    j = jobById.stian
+  s.basket.Sei = { count: 4, grams: 4000 }
+  s.fish.Sei = { count: 4, length: 64, weight: 2411 }
+  talk(j)
+  assert.equal(s.jobs.stian.stage, 'active')
+  assert.equal(s.basket.Sei.count, 4)
+  s.basket.Torsk = { count: 3, grams: 9000 }
+  s.fish.Torsk = { count: 3, length: 79, weight: 4444 }
+  visit(j.at).run()
+  assert.equal(s.basket.Torsk.count, 3)
+  $('questYes').onclick()
+  reload()
+  assert.equal(totalCoins(s), 20)
+  assert.deepEqual(s.basket, { Torsk: { count: 2, grams: 6000 } })
+  assert.equal(s.fish.Sei.weight, 2411)
+  assert.equal(s.fish.Torsk.count, 3)
+})
+
+test('Pers motor høres fra begge sider ved 40 enheter og slår seg av etter levering', () => {
+  const signal = (d) => motorSignal([0, 0], 0, { per: 'search' }, [d, 0])
+  assert.ok(signal(40).volume > 0.34 && signal(10).volume > signal(40).volume)
+  assert.equal(signal(40).pan, -signal(-40).pan)
+  assert.equal(signal(54), null)
+  assert.equal(motorSignal([0, 0], 0, { per: 'paid' }, [3, 0]), null)
+})
+
+test('Bjørn får igjen klipperen og plenen kan klippes ferdig etter omlasting uten å endre Pers plen', () => {
+  const { visit, talk, s, reload, local } = game(),
+    j = jobById.bjorn
+  talk(j)
+  visit(mowerAt(0, [], secondMower)).run()
+  assert.equal(s.jobs.bjorn.stage, 'found')
+  talk(j)
+  assert.ok(local.cutting)
+  let t = 0
+  for (let x = 211; x <= 219; x++) {
+    for (let z = 56.5; z <= 70.5; z += 0.23) visit([x, z], (t += 0.1))
+    if (x === 213) {
+      const n = s.jobs.bjorn.lawn.length
+      assert.ok(n > 520)
+      reload()
+      assert.equal(s.jobs.bjorn.lawn.length, n)
+    }
+  }
+  assert.equal(s.jobs.bjorn.stage, 'finished')
+  talk(j)
+  assert.equal(s.jobs.bjorn.stage, 'paid')
+  assert.equal(s.per, 'idle')
+  assert.equal(s.lawn.length, 0)
+})
+
+for (const id of ['kaare', 'selmar'])
+  test(id + ' krever riktig størrelse på hvert tannhjul og hver reim', () => {
+    const m = mechanism(id)
+    let state = { stage: 'active', fixed: [] }
+    assert.equal(new Set(m.slots.map((p) => p.teeth ?? p.length)).size, m.slots.length)
+    for (let i = 0; i < m.slots.length; i++) {
+      assert.ok(!fitPart(m, state, (i + 1) % m.slots.length, i))
+      assert.ok(fitPart(m, state, i, i))
+      state = readJobs({ [id]: state })[id]
+      assert.ok(!fitPart(m, state, i, i))
+    }
+    assert.equal(state.fixed.length, id === 'kaare' ? 7 : 5)
+  })
+
+for (const id of ['henning', 'anne'])
+  test(id + ' kan spyles fra start til slutt i mobilformat med pause', () => {
+    const { local, talk, s, reload, $ } = game()
+    const wash = local.wash,
+      j = jobById[id],
+      car = id === 'henning'
+    const marks = car ? carDirt() : stonePath().marks
+    const area = $('washArea'),
+      event = { pointerId: 1, clientX: 0, clientY: 0, preventDefault() {} }
+    const seconds = 1 / 30
+    let camera, view
+    const tick = () =>
+      wash.frame(seconds, 844, 390, {
+        render(scene, cam) {
+          camera = cam
+          view = scene.children.find((o) => o.name === 'Doblo' || o.isGroup)
+        },
+      })
+    talk(j)
+    area.onpointerdown(event)
+    for (let i = 0; i < 80; i++) tick()
+    assert.equal(s.jobs[id].cleaned.length, 0)
+    area.onpointerup(event)
+    let elapsed = 0,
+      paused = false
+    for (let side = 0; side < (car ? 4 : 2); side++) {
+      if (car) $('washSide' + side).onclick()
+      for (let n = 0; n < 30; n++) tick()
+      area.onpointerdown(event)
+      while (wash.open && elapsed < 65) {
+        const cleaned = new Set(s.jobs[id].cleaned)
+        const mark = marks.find((o, i) => o.side === side && !cleaned.has(i))
+        if (!mark) break
+        const p = mark.p.clone().applyMatrix4(view.matrixWorld).project(camera)
+        event.clientX = (1 + p.x) * 422
+        event.clientY = (1 - p.y) * 195
+        area.onpointermove(event)
+        tick()
+        elapsed += seconds
+        if (!paused && elapsed > 4) {
+          paused = true
+          const before = $('washBar').value
+          assert.ok(before > 0)
+          $('washClose').onclick()
+          reload()
+          talk(j)
+          assert.equal($('washBar').value, before)
+          if (car) $('washSide' + side).onclick()
+          for (let n = 0; n < 30; n++) tick()
+          area.onpointerdown(event)
+        }
+      }
+      area.onpointerup(event)
+    }
+    assert.equal($('washBar').value, 100)
+    assert.ok(elapsed > 45 && elapsed < 49)
+    assert.equal(totalCoins(s), 20)
+    assert.ok(!wash.open)
+  })
+
+test('Peter husker nøklene uansett rekkefølge. Klirring og nærbilde forsvinner etter funnet', () => {
+  const { local, visit, talk, s, $, reload } = game()
+  const j = jobById.peter
+  const lengths = j.models.map((name) => {
+    const g = models.getObjectByName(name).geometry
+    g.computeBoundingBox()
+    return g.boundingBox.max.y - g.boundingBox.min.y
+  })
+  assert.ok(lengths[2] > 1.5 * Math.max(...lengths.slice(0, 2)))
+  assert.equal(visit(j.items[2]), null)
+  assert.equal(local.keySignal, null)
+  talk(j)
+  for (const i of [2, 0, 1]) {
+    const p = j.items[i],
+      act = visit(p)
+    assert.equal(local.keySignal.i, i)
+    assert.equal(act.model, j.models[i])
+    act.run()
+    if (i === 2) {
+      assert.ok($('errand').open)
+      assert.equal($('jobPortrait')['data-key'], 'true')
+      $('questYes').onclick()
+    }
+    reload()
+    assert.equal(visit(p), null)
+    assert.equal(local.keySignal, null)
+  }
+  assert.deepEqual(local.guide().point, j.at)
+  talk(j)
+  reload()
+  assert.equal(visit(j.at), null)
+  assert.equal(totalCoins(s), 20)
+})
+
+function dogWalk(pos, dogStep, fps = 60) {
+  const scene = new Scene(),
+    calls = []
+  const sunniva = { stage: 'active', found: [] }
+  const pet = companion(scene, models, { jobs: { sunniva } }, pos, {
+    dogStep,
+    cue: (name) => calls.push(name),
+  })
+  const dog = scene.getObjectByName('Ricky')
+  let time = 0
+  function tick(vx = 0, vz = 0, camera) {
+    pos[0] += vx / fps
+    pos[1] += vz / fps
+    time += 1 / fps
+    pet.update(time, 1 / fps, Math.atan2(vx, vz), camera)
+    return [dog.position.x - pos[0], dog.position.z - pos[1]]
+  }
+  return { dog, tick, sunniva, calls }
+}
+
+test('Ricky traver jevnt på siden, holder avstand i svinger og setter potene ned ved stopp', () => {
+  for (const fps of [30, 60, 120]) {
+    const { dog, tick } = dogWalk([-137, 160], () => true, fps)
+    const front = dog.getObjectByName('FrontL'),
+      back = dog.getObjectByName('BackR')
+    tick()
+    for (const [vx, vz] of [
+      [0, 6.9],
+      [6.9, 0],
+      [-6.9, 0],
+      [0, -6.9],
+    ]) {
+      let swing = 0
+      for (let i = 0; i < 2 * fps; i++) {
+        const prev = dog.position.clone()
+        const [x, z] = tick(vx, vz)
+        assert.ok(Math.hypot(x, z) >= 1.8)
+        assert.equal(front.rotation.x, back.rotation.x)
+        if (i < fps) continue
+        const speed = Math.hypot(dog.position.x - prev.x, dog.position.z - prev.z) * fps
+        assert.ok(Math.abs(speed - 6.9) < 0.12)
+        assert.ok((x * vx + z * vz) / 6.9 > 0.9)
+        assert.ok(Math.abs(x * vz - z * vx) / 6.9 > 1.95)
+        swing = Math.max(swing, Math.abs(front.rotation.x))
+      }
+      assert.ok(swing > 0.4)
+    }
+    for (let i = 0; i < 2 * fps; i++) tick()
+    const still = dog.position.clone()
+    tick()
+    assert.ok(still.distanceTo(dog.position) < 1e-6)
+    assert.ok(Math.abs(front.rotation.x) < 1e-5)
+  }
+})
+
+test('Ricky blir i bildet i en sidesving, og venter når bare kameraet snur', () => {
+  const pos = [-119, 141]
+  const { dog, tick } = dogWalk(pos, () => true)
+  const camera = new PerspectiveCamera(54, 956 / 440, 0.05, 168)
+  for (let i = 0; i < 120; i++) {
+    const floor = surface(...pos)
+    camera.position.set(pos[0], floor + 4.7, pos[1] - 4)
+    camera.lookAt(pos[0], floor + 1.62, pos[1])
+    camera.updateMatrixWorld()
+    tick(i < 60 ? 0 : 6.9, i < 60 ? 6.9 : 0, camera)
+    const paws = dog.position.clone().project(camera)
+    assert.ok(Math.abs(paws.x) < 0.9 && Math.abs(paws.y) < 0.9)
+  }
+  for (let i = 0; i < 90; i++) tick(0, 0, camera)
+  const still = dog.position.clone()
+  camera.position.z = pos[1] + 4
+  for (let i = 0; i < 60; i++) tick(0, 0, camera)
+  assert.ok(still.distanceTo(dog.position) < 1e-5)
+})
+
+test('Ricky går foran på smal sti og kommer rundt et tre uten å hoppe', () => {
+  const clear = (x, z) =>
+    (z > 150 || Math.abs(x + 118) < 0.7) && Math.hypot(x + 115.95, z - 156) > 1
+  const { dog, tick } = dogWalk([-118, 140], clear)
+  tick()
+  for (let i = 0; i < 210; i++) {
+    const prev = dog.position.clone()
+    const [x, z] = tick(0, 6.9)
+    assert.ok(clear(dog.position.x, dog.position.z))
+    assert.ok(Math.hypot(dog.position.x - prev.x, dog.position.z - prev.z) <= 12.51 / 60)
+    if (i < 60) assert.ok(Math.abs(x) < 0.7 && z > 1.8)
+    if (i > 190) assert.ok(Math.abs(x) > 1.9 && z > 0.9)
+  }
+})
+
+test('Ricky bjeffer ved ny fert, peker med snuten og overser kjeks som er hentet', () => {
+  const [x, z] = jobById.sunniva.items[0]
+  const pos = [x - 12.1, z]
+  const { dog, tick, calls, sunniva } = dogWalk(pos, () => true)
+  tick()
+  assert.deepEqual(calls, [])
+  for (let i = 0; i < 10; i++) {
+    tick(12, 0)
+    tick(-12, 0)
+  }
+  for (let i = 0; i < 2 * 60; i++) tick(0.5, 0)
+  for (let i = 0; i < 120; i++) tick()
+  assert.deepEqual(calls, ['bark'])
+  const yaw = Math.atan2(x - dog.position.x, z - dog.position.z)
+  assert.ok(Math.cos(yaw - dog.rotation.y - dog.getObjectByName('RickyHead').rotation.y) > 0.999)
+  pos[0] = x - 15
+  tick()
+  pos[0] = x - 10
+  tick()
+  assert.deepEqual(calls, ['bark', 'bark'])
+  sunniva.found.push(0)
+  pos[0] = x
+  tick()
+  assert.equal(calls.length, 2)
+  ;[pos[0], pos[1]] = jobById.sunniva.items[1]
+  tick()
+  assert.equal(calls.length, 3)
+  sunniva.stage = 'paid'
+  tick()
+  assert.equal(calls.length, 3)
+})
+
+test('Ricky får ferten av de seks kjeksene, husker funn og gir bare én belønning', () => {
+  const { local, visit, talk, s, reload } = game(),
+    j = jobById.sunniva
+  assert.equal(visit(j.items[0]), null)
+  talk(j)
+  assert.deepEqual(local.guide().point, j.items[0])
+  for (const [i, p] of j.items.entries()) {
+    const take = visit(p)
+    assert.equal(local.guide().point, null)
+    assert.match(local.guide().label, /ferten/)
+    assert.equal(take.model, 'Kjeks')
+    take.run()
+    take.run()
+    reload()
+    visit(p)
+    assert.equal(s.jobs.sunniva.found.length, i + 1)
+  }
+  assert.deepEqual(local.guide().point, j.at)
+  assert.equal(totalCoins(s), 0)
+  talk(j)
+  reload()
+  assert.equal(totalCoins(s), 20)
+  assert.equal(visit(j.at), null)
+  assert.equal(local.guide(), null)
+})
+
+test('Tømmerhandel, bru og frø deler lager gjennom omlasting, ny hogst og gjensalg', () => {
+  const { s, $, talk, visit, reload } = game()
+  talk(buyer)
+  assert.equal(totalCoins(s), 0)
+  s.cut = ['a', 'b', 'c', 'd', 'e', 'f']
+  talk(buyer)
+  assert.equal(seeds(s), 1)
+  assert.equal(wood(s), 5)
+  s.bridges.push([1, 2, 7, 3])
+  visit(buyer.at).run()
+  assert.equal($('sellAllWood').hidden, false)
+  $('sellAllWood').onclick()
+  $('sellAllWood').onclick()
+  reload()
+  assert.equal(wood(s), 0)
+  assert.equal(sellTimber(s, 1), false)
+  assert.equal(seeds(s), 3)
+  assert.equal(totalCoins(s), 3)
+  assert.ok(sow(s, 12, 34, 2340))
+  assert.ok(!sow(s, 13, 34, 2340))
+  reload()
+  const [p] = s.grove.plots
+  assert.equal(seeds(s), 2)
+  assert.equal(grown(p, 2459), false)
+  assert.equal(harvest(s, p, 2459), false)
+  assert.ok(grown(p, 2460))
+  assert.ok(harvest(s, p, 2460))
+  assert.ok(!harvest(s, p, 2460))
+  reload()
+  assert.equal(wood(s), 1)
+  assert.equal(seeds(s), 2)
+  talk(buyer)
+  reload()
+  assert.equal(wood(s), 0)
+  assert.equal(totalCoins(s), 4)
+  assert.equal(seeds(s), 3)
+})
+
+test('Fra oppdragsgiver til nye funn i terrenget, med ny lønn bare én gang', () => {
+  const { s, $, visit, talk, reload } = game()
+  for (const [i, id] of ['ole', 'gudrun', 'peter', 'bob', 'sunniva'].entries()) {
+    const j = jobById[id]
+    s.jobs[id] = { stage: 'paid' }
+    reload()
+    assert.match(visit(j.at).text, /Dagsoppdrag/)
+    talk(j)
+    const items = spots(s, id)
+    assert.equal(s.daily[id].run.day, gameDay())
+    assert.notDeepEqual(items, j.items)
+    for (const [n,p] of items.entries()) {
+      const action = visit(p)
+      assert.equal(action?.model, j.models[n], id + ' ' + p)
+      action.run()
+      if ($('errand').open) $('questYes').onclick()
+      reload()
+    }
+    assert.equal(visit(j.at).icon, 'pay')
+    talk(j)
+    reload()
+    assert.equal(visit(j.at), null)
+    assert.equal(totalCoins(s), 40 * (i+1))
+  }
+})
+
+import { hearth, stone } from '../src/sul.js'
+
+test('Sul lagrer bålet og grillingen, krever tre vedkubber og én fisk, og gir bare én lønn', (context) => {
+  const { visit, talk, s, $, reload, local } = game()
+  let now = 0, tick
+  context.mock.method(performance,'now',()=>now)
+  globalThis.requestAnimationFrame = cb => { tick=cb; return 1 }
+  globalThis.cancelAnimationFrame = () => { tick=null }
+  context.after(() => {
+    delete globalThis.requestAnimationFrame
+    delete globalThis.cancelAnimationFrame
+  })
+  visit(stone).run()
+  assert.match($('errandText').textContent,/1030/)
+  $('questYes').onclick()
+  const j = jobById.pilgrim
+  talk(j)
+  visit(hearth).run()
+  assert.equal(s.jobs.pilgrim.stage,'active')
+  s.cut.push('a','b','c','d')
+  const light = visit(hearth)
+  light.run()
+  light.run()
+  reload()
+  assert.equal(wood(s),1)
+  assert.equal(s.jobs.pilgrim.stage,'found')
+  visit(hearth).run()
+  assert.equal($('grill').open,false)
+  assert.deepEqual(local.guide().point,[863,266])
+  s.basket.Sei = { count:2, grams:1600 }
+  s.fish.Sei = { count:2, length:45, weight:900 }
+  visit(hearth).run()
+  assert.ok($('grill').open)
+  $('leaveGrill').onclick()
+  assert.equal(s.basket.Sei.count,2)
+  visit(hearth).run()
+  const flip=()=> $('turnFish').onclick()
+  flip()
+  assert.match($('grillStatus').textContent,/tidlig/)
+  now+=4500
+  tick()
+  assert.equal($('turnFish').textContent,'Prøv igjen')
+  flip()
+  now+=3300
+  flip()
+  assert.equal($('grillSide').textContent,'Side 2 av 2')
+  now+=3300
+  flip()
+  flip()
+  assert.equal($('grill').open,false)
+  reload()
+  assert.equal(s.jobs.pilgrim.stage,'finished')
+  assert.equal(s.basket.Sei.count,1)
+  assert.equal(s.fish.Sei.count,2)
+  assert.equal(visit(j.at).text,'Server fisken')
+  talk(j)
+  assert.match($('errandText').textContent,/pilegrimsmerket/)
+  reload()
+  assert.equal(visit(j.at),null)
+  assert.equal(totalCoins(s),20)
+  assert.equal(s.daily.pilgrim.first,gameDay())
+  s.daily.pilgrim.first--
+  talk(j)
+  assert.equal(s.jobs.pilgrim.stage,'active')
+  assert.ok(changeRound(s,'pilgrim','pause'))
+  reload()
+  assert.ok(changeRound(s,'pilgrim','resume'))
+  assert.equal(s.jobs.pilgrim.stage,'active')
+  assert.ok(changeRound(s,'pilgrim','abandon'))
+  assert.equal(totalCoins(s),20)
+})

@@ -1,0 +1,109 @@
+{
+  "collections": {
+    "scores": {
+      "fields": {
+        "nick": {
+          "type": "string",
+          "maxLength": 16,
+          "required": true,
+          "trim": true
+        },
+        "player": {
+          "type": "string",
+          "maxLength": 88,
+          "required": true,
+          "trim": true
+        },
+        "proof": {
+          "type": "string",
+          "maxLength": 88,
+          "required": true,
+          "trim": true
+        },
+        "coins": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "gifts": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 100000000
+        },
+        "sheep": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 56
+        },
+        "torsk": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 25630
+        },
+        "sei": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 14050
+        },
+        "hyse": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 6010
+        },
+        "sjoorret": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 8570
+        },
+        "laks": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 22850
+        },
+        "orret": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 7510
+        },
+        "roye": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 4750
+        },
+        "abbor": {
+          "type": "integer",
+          "required": true,
+          "minimum": 0,
+          "maximum": 2180
+        }
+      },
+      "access": {
+        "read": "public",
+        "insert": "public",
+        "update": "owner",
+        "delete": "owner"
+      },
+      "rateLimit": "180/hour/ip"
+    },
+    "moderation": {
+      "fields": {
+        "player": { "type": "string", "maxLength": 88, "required": true },
+        "revision": { "type": "integer", "minimum": 1, "maximum": 1000000, "required": true },
+        "removed": { "type": "boolean", "required": true },
+        "proof": { "type": "string", "maxLength": 88, "required": true }
+      },
+      "access": { "read": "public", "insert": "public", "update": "owner", "delete": "owner" },
+      "rateLimit": "60/hour/ip"
+    }
+  }
+}

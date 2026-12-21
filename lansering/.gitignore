@@ -1,0 +1,8 @@
+cache/
+node_modules/
+proofs/
+frames/
+*.wav
+*.mp4
+*.jpg
+*.log

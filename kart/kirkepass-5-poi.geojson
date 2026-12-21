@@ -1,0 +1,117 @@
+{
+  "type": "FeatureCollection",
+  "name": "Kirkereisen – fem interessepunkter",
+  "source": "Kartverket © N50 Kartdata, Stedsnavn og Høydedata DTM1. Tilrettelagt for Kirkereisen. CC BY 4.0 https://creativecommons.org/licenses/by/4.0/",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "logtun",
+        "bokstav": "A",
+        "navn": "Logtun kirke",
+        "kategori": "Kirke",
+        "kommune": "Frosta",
+        "presisjon": "Bygningspunkt",
+        "grunnlag": "N50, type 671 ved Logtun kirke i SSR",
+        "terreng_moh": 31.3,
+        "ost_25833": 286640.43,
+        "nord_25833": 7055955.9
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.701793,
+          63.567177
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tautra-ruin",
+        "bokstav": "B",
+        "navn": "Tautra klosterruin",
+        "kategori": "Klosterruin",
+        "kommune": "Frosta",
+        "presisjon": "Stedspunkt",
+        "grunnlag": "SSR, Tautra kloster",
+        "terreng_moh": 17.6,
+        "ost_25833": 282819.39,
+        "nord_25833": 7058117.19
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.622109,
+          63.584195
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "munkeby",
+        "bokstav": "C",
+        "navn": "Munkeby klosterruin",
+        "kategori": "Klosterruin",
+        "kommune": "Levanger",
+        "presisjon": "Stedspunkt",
+        "grunnlag": "SSR, Munkeby kloster ved Okkenhaug",
+        "terreng_moh": 42.4,
+        "ost_25833": 321576.11,
+        "nord_25833": 7072017.48
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.385475,
+          63.730364
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "tautra-taarn",
+        "bokstav": "D",
+        "navn": "Klokketårnet på Tautra",
+        "kategori": "Klokketårn",
+        "kommune": "Frosta",
+        "presisjon": "Omtrentlig",
+        "grunnlag": "Stedfortreder ved Tautra gravplass, N50 bygning 673. Bekreft tårnets plassering lokalt.",
+        "terreng_moh": 5.8,
+        "ost_25833": 282792.29,
+        "nord_25833": 7057306.17
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.622681,
+          63.576921
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "id": "gevik",
+        "bokstav": "E",
+        "navn": "Klokketårnet på Gevik",
+        "kategori": "Klokketårn",
+        "kommune": "Levanger",
+        "presisjon": "Omtrentlig",
+        "grunnlag": "Stedfortreder på gravplassen ved Ekne, SSR Jevikkjerka. Bekreft tårnets plassering lokalt.",
+        "terreng_moh": 73.6,
+        "ost_25833": 303249.59,
+        "nord_25833": 7070525.46
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.017125,
+          63.707233
+        ]
+      }
+    }
+  ]
+}

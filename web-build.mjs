@@ -1,0 +1,122 @@
+// The offline HTML stays self-contained. The hosted version fetches small,
+// content-addressed parts in parallel so a dropped transfer can resume per part.
+import { createHash } from 'node:crypto'
+import { basename } from 'node:path'
+import { gzipSync } from 'node:zlib'
+import { readFile, mkdir, writeFile } from 'node:fs/promises'
+import { build } from 'esbuild'
+
+export async function buildWeb(template, license) {
+  const dir = 'dist/nett'
+  await mkdir(dir, { recursive: true })
+  const parts = new Map()
+  const data = new Map()
+  function file(stem, ext, bytes) {
+    const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16)
+    const name = stem + '-' + hash + '.' + ext
+    parts.set(name, bytes)
+    return name
+  }
+  const assets = {
+    name: 'web-assets',
+    setup(builder) {
+      // The hosted app loads the QR library separately, like the other
+      // content-addressed assets. Offline builds still bundle it directly.
+      builder.onResolve({ filter: /^qrcode-generator$/ }, () => ({ path: 'qr', namespace: 'journey' }))
+      builder.onLoad({ filter: /.*/, namespace: 'journey' }, () => ({
+        contents: 'export default window.kirkereisenQR',
+      }))
+      builder.onLoad({ filter: /\.(glb|json)$/ }, async ({ path }) => {
+        const name = basename(path)
+        const raw = await readFile(path)
+        const chunks = []
+        for (let i = 0; i < raw.length; i += 786432) {
+          const bytes = gzipSync(raw.subarray(i, i + 786432), { level: 7 })
+          const url = file(name.replace('.', '-') + '-' + chunks.length, 'bin', bytes)
+          chunks.push({ url, size: bytes.length })
+        }
+        data.set(name, { name, chunks })
+        return { contents: 'export default gameFiles[' + JSON.stringify(name) + ']', loader: 'js' }
+      })
+    },
+  }
+  const options = {
+    bundle: true,
+    format: 'iife',
+    target: 'es2020',
+    minify: true,
+    charset: 'utf8',
+    write: false,
+    legalComments: 'inline',
+  }
+  const qr = await build({
+    ...options,
+    stdin: { contents: "import qr from 'qrcode-generator'; window.kirkereisenQR = qr", resolveDir: process.cwd() },
+  })
+  const qrCode = file('reisekode', 'js', Buffer.from('/*\n' + license + '*/\n' + qr.outputFiles[0].text))
+  const game = await build({
+    ...options,
+    entryPoints: ['src/game.js'],
+    plugins: [assets],
+    globalName: 'gameEntry',
+  })
+  const bytes = Buffer.from(
+    '/* Three.js\n' +
+      license +
+      '*/\nwindow.launchKirkereisen=function(gameFiles){\n' +
+      game.outputFiles[0].text +
+      '\nreturn gameEntry.startup\n}',
+  )
+  const code = { launchKirkereisen: file('spill', 'js', bytes), kirkereisenQR: qrCode }
+  const files = [...data.values()].sort((a, b) => a.name.localeCompare(b.name, 'nb'))
+  const loader = await build({
+    ...options,
+    entryPoints: ['src/web-start.js'],
+    define: { GAME_BUILD: JSON.stringify({ code, files }) },
+  })
+  const panel = await readFile('src/web-start.html', 'utf8')
+  // Keep the manifest URL stable across releases. The icons use the game's versioned assets.
+  const icons = []
+  for (const size of [192, 512]) {
+    const src = file('kirke', 'png', await readFile('src/kirke-' + size + '.png'))
+    icons.push({ src, sizes: size + 'x' + size, type: 'image/png' })
+  }
+  const apple = file('kirke', 'png', await readFile('src/kirke-180.png'))
+  const maskable = file('kirke', 'png', await readFile('src/kirke-maskable-512.png'))
+  const manifest = {
+    name: 'Kirkereisen',
+    short_name: 'Kirkereisen',
+    lang: 'nb',
+    start_url: './',
+    scope: './',
+    display: 'fullscreen',
+    background_color: '#83d6da',
+    theme_color: '#143d36',
+    icons: [...icons, { ...icons[1], src: maskable, purpose: 'maskable' }],
+  }
+  parts.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
+  const page = template
+    .replace(/<style>[\s\S]*?<\/style>/g, css => css.replace(/^[ \t]+/gm, ''))
+    .replace(
+      '<link rel="icon" href="data:," />',
+      `<link rel="manifest" href="manifest.json" />
+    <meta name="theme-color" content="${manifest.theme_color}" />
+    <link rel="icon" href="${icons[0].src}" type="image/png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="${apple}" />`,
+    )
+    .replace('<main id="hud">', '<main id="hud" inert>')
+    .replace('<body>', () => '<body>\n' + panel)
+    .replace(
+      '<!--BUNDLE-->',
+      () => '<script>' + loader.outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>',
+    )
+  parts.set('index.html', Buffer.from(page))
+  await mkdir(dir + '/.herenow', { recursive: true })
+  parts.set('.herenow/data.json', await readFile('src/site-data.json'))
+  await Promise.all([...parts].map(([name, contents]) => writeFile(dir + '/' + name, contents)))
+  // Previous hashed builds may exist locally. Only the current manifest is published.
+  await writeFile('dist/nett-filer.json', JSON.stringify([...parts.keys()].sort(), null, 2) + '\n')
+  console.log(
+    parts.size + ' nettfiler, ' + [...parts.values()].reduce((n, x) => n + x.length, 0) + ' byte',
+  )
+}

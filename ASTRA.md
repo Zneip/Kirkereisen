@@ -1,0 +1,350 @@
+# Lokal overlevering til Astra
+
+Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
+
+## Ti på topp i 0.45.0
+
+[Stedene](src/landmarks.js) deler koordinater med kart, kikkert, veiviser og kollisjoner. [Blender-skriptet](blender/landemerker.py) lager ti modeller. Sjekk register og grensemerke, og at kikkertens knapper også virker i liggende mobilformat. [Prøven på Stokkvola](dist/kontroll/Ti-pa-topp-45.html) starter med ni besøk.
+
+[Trimboka](src/summits.js) bruker unike ID-er i `bag.summits`. Første dato i `bag.summitDates` beholdes ved sammenslåing. Beløp og medalje beregnes av listen. Bare eldre lagringer uten feltet for toppbesøk kan få topp godskrevet ut fra sauen. [Kikkerten](src/telescope.js) lager et stilisert panorama av høyderasteret når den åpnes. Pilene viser retningen til målet også om en annen ås er i veien.
+
+## Spillerhytte og døgnrytme i 0.44.0
+
+[Byggeprøven](dist/kontroll/Hytte-44.html) starter med 15 tømmer og solnedgang. [Nattprøven](dist/kontroll/Hyttenatt-44.html) starter med Solgløtt ferdig bygd. Begge finnes under **Lokale** i prøvemenyen.
+
+[Hyttevalgene](src/home.js) styrer [modellene](src/home-model.js) og [tomtekontrollen](src/home-site.js). Lagringen har ett felt `bag.cabin` med plassering, dreining, modell, navn og antall flyttinger. [Tømmerregnskapet](src/timber.js) bruker [prisene](src/home-data.js) for bygging og flytting. Behold listen over felte trær. Ved sammenslåing vinner hytta med flest flyttinger, deretter den lokale ved likt antall.
+
+[Døgnrytmen](src/daylight.js) styrer sol, måne, dis, vannfarge og lys. `point.daytime` angir hele sekunder i syklusen fra 0 til 1199. Klokka går under ferdsel og fiske. Den stopper når spilleren åpner kartet, setter spillet på pause eller forlater fanen. Gamle reiser starter om morgenen. [Testene](tests/home.test.mjs) dekker tidsgrenser, økonomi, tomter og sammenslåing. [Spilltesten](tests/touch.test.mjs) bygger, hviler, reiser hjem, flytter og laster reisen igjen.
+
+## Båtlån og utvidet sørbredd i 0.43.0
+
+Terrengtype 6 i [kartgeneratoren](kart/generer.py) åpner land på sørbredden. [Skogsgeneratoren](src/art.js) beholder den gamle grensen under første passering for å bevare tre-ID-ene i lagrede reiser. De nye granene kommer etterpå. [Hyttas plassering](src/cabins.js) gir fri passasje også langs vestveggen.
+
+[Robåten](src/rowboat.js) ligger ved vestenden under letingen. `paid` gir adgang til gjentatte lån. Posisjonen i lagringen skiller et besøk på land fra en pågående rotur. Fiske fra båten bruker vanlige regler for fangst og rekorder. [Prøv lånet direkte](dist/kontroll/Baatlaan-43.html) eller velg **Lokale → Lån båten** i prøvemenyen.
+
+## Fjellhytter og Hovatnet i 0.42.0
+
+[Fjellmodellene](blender/fjell.py) eksporteres sammen med [de lokale figurene](blender/lokale.py). [Hyttene](src/cabins.js) har felles plassering for visning, kollisjon og planting. Kartbildet gir en omtrentlig posisjon for hytta ved Hovatnet. Plasseringen gir rom til å gå foran verandaen.
+
+[Robåten](src/rowboat.js) bruker `jobs.dagpetter`. Under `active` teller `emptied` hele bøtter. `found` betyr tørr båt. Spillerens posisjon på land eller i vannet avgjør om spilleren sitter ved årene. `finished` betyr fortøyd ved hytta og `paid` betyr at Dag Petter har betalt. Hold båtens leteposisjon utenfor kart og veiviser.
+
+Kjør `npm run build` og åpne [prøven ved hytta](dist/kontroll/Hovatnet-43.html). [Berøringstesten](tests/touch.test.mjs) dekker gåturen, øsingen, roturen, gjenopptak på vannet og levering.
+
+## Ytterøy, Frosta og topplister i 0.41.0
+
+[Øyveiene](src/ytteroy.js) er egne ruter etter de 14 opprinnelige. Terreng, veikart og ferdsel bruker samme geometri. Den opprinnelige skogen sås mot det gamle veinettet før lokale trær som står i veien skjules. [Funn](kart/funn.mjs) beholder gamle ID-er og legger til [50 veimynter](kart/ytteroy-coins.json) som nummer 350–399. Sau 54 er en gullsau på Frosta. Diamantsauen lagres fortsatt som eget flagg. Topplisten tillater nå 56 sauer.
+
+[Prøvemenyen](src/rank-admin.js) administrerer aktive og fjernede spillere i nettutgaven. [Signerte endringer](src/score-store.js) lagres i en egen samling `moderation` i here.now Site Data. Bruk alltid nyeste gyldige revisjon per offentlig spiller-ID når du lager topplister. Historikken i `scores` forblir offentlig. Et fjernet resultat er derfor ingen sletting av persondata. Ingen endring av reisekoder, skylagring eller Cloudflare Worker.
+
+Bare verifikasjonsnøkkelen inngår i spillet. Hold den private nøkkelfilen utenfor prosjektet, distribusjonen og versjonsarkivene. Ta vare på en privat sikkerhetskopi. Et nøkkelbytte krever at gamle signaturer fortsatt verifiseres, ellers kommer fjernede spillere tilbake. Kjør `node --test tests/moderation.test.mjs` med engangsnøkler og lokale data.
+
+## Veivisere i 0.40.5
+
+`src/signs.js` har 15 veivisere med 43 faste skiltarmer, en rett-fram-tavle ved Vuku og 70 steds- og avstandsskilt. Hver arm i `junctions` angir reisemål, vei, punktnummer og fortegnet avstand langs veien. Skiltet peker fra stolpen til et punkt på riktig utgående vei. Forside, bakside og fysisk spiss skal peke mot samme punkt uansett hvor spilleren og kameraet befinner seg.
+
+Kjør `node --test tests/routes.test.mjs` etter endringer. Kontroller også veiarmene fra flere vinkler i spillkameraet. Ved Alstadhaug går Ekne-veien via Skogn, og ved Levanger kirke går Ytterøy-ruten først vest og så nordover til kaia. Hold `clearings` og plantepasset uendret for å bevare ID-ene i gamle lagringer.
+
+## Kartvalg i 0.40.2
+
+`popupPosition` i `src/atlas.js` måler plassen rundt merket i kartets koordinater. Valgene ligger i `#mapFrame`, utenfor området som tolker kartbevegelser. På mobil deler tegnforklaringen plass med fanene. Under 341 piksler høyde ligger valgene på én rad for å holde det valgte merket synlig. Kontroller med `node --test tests/atlas.test.mjs` og mobiltestene i `tests/touch.test.mjs`. Prøv også en besøkt kirke ved 568 × 320 og et eget kartpunkt ved 844 × 390.
+
+## Ricky i 0.40.1
+
+Velg **Lokale → Ricky på sporet**. Gå rett fram mot Markabygda til Ricky bjeffer og pilen forsvinner. Stopp, følg snuten mot åkeren og hent kjeksen. Prøv også en brå sving og en smal passasje. Vri kameraet mens spilleren står stille. Ricky skal beholde plassen sin.
+
+I `src/ricky.js` velger Ricky side ut fra gangretningen, kameraet og ledig plass. Bevegelsen styrer travet. Hodet følger lukten mens han løper, og kroppen vender mot kjeksen når han stanser. Pilen og bjeffet bruker samme avstandsgrense. Kjør `node --test --test-name-pattern="Ricky" tests/lokale.test.mjs tests/activities.test.mjs` og `node --test tests/sound.test.mjs`.
+
+## Lagringskonflikter og reisebok i 0.40.0
+
+`src/guide.js` flytter den felles faneraden mellom kartet, samlingen og topplistene. Kart og besøk deler fortsatt et dialogvindu. Når det lukkes, frigjøres alle aktive berøringer som før.
+
+`src/merge-journey.js` kombinerer normaliserte kopier. Samme funn-ID teller én gang. Salg av gull går foran usolgt gull fra samme stein. Jobbstatus, delmål, oppdagelser og fiskerekorder kombineres. Uten kvitterings-ID brukes største samlede salgsvekt med tilhørende kurv, største antall solgte trær og gavehistorikken med høyest beløp. Bruer og plantinger begrenses av tilgjengelige ressurser. Reisens lokale posisjon, kamera og mål beholdes ved sammenslåing.
+
+`src/travel-store.js` knytter hvert valg til revisjonen spilleren så. Endres den før lagring, må spilleren se resultatet og bekrefte igjen. Valg av skyen leser siste versjon uten å skrive. Før bytte lagres forrige lokale reise med samme mekanisme som ved vanlig henting. Ingen endring i Worker eller format. Kjør `node --test tests/travel.test.mjs` med lokale testreiser. Bruk aldri en ekte spillers kode for å teste skriving.
+
+## Styrespaken i 0.39.2
+
+I `src/game.js` håndterer vinduet `pointerup` og `pointercancel` før knappene på skjermen. Bare bevegelsesfingerens ID skal stoppe spaken. Spillet fanger også opp `lostpointercapture`, tap av bekreftet pekerfangst og siste finger som forlater skjermen. En ny primærberøring kan overta hvis den forrige ble avbrutt uten beskjed. Unngå tidsavbrudd ved stillestående berøring. Spilleren kan holde stø kurs lenge.
+
+Kjør `node --test --test-name-pattern="Styrespaken|Tapt berøring" tests/touch.test.mjs`. På telefon kan du prøve å løfte kamerafingeren først, deretter styrefingeren, og bytte rekkefølge. Sjekk at spaken forsvinner og at neste trykk starter der du setter fingeren.
+
+## Tømmer og hundekjeks i 0.39
+
+Se [Lokale oppdrag](OPPDRAG.md) for modellreferanser og Blender-eksport. `src/stiklestad.js` plasserer hus, tømmerstabler og stier. Bevar fargene fra Blender og den opprinnelige rekkefølgen på tilfeldige plasseringer i `src/art.js`. Sau med indeks 6 er flyttet fra kultursenterets tomt til utkanten av landsbyen med samme lagrings-ID.
+
+`src/timber.js` regner ut frø og tømmer. Solgte stokker gir mynter og frø. Hver plante bruker ett frø. Ved hogst blir treet borte og gir én stokk. `src/planting.js` følger terrenget, sjekker plassen og viser bare trær i nærheten. Lagret plantetid er i sekunder siden 1970. Verken klokke eller visuell vekst trenger periodiske skrivinger.
+
+Sunniva bruker `jobs.sunniva.found` og samme engangsbetaling som de andre lokale oppdragene. Behold rekkefølgen på kjeksene. Per Steinar er fast kjøper og kan brukes om igjen uten å utløse oppdragslønn. Sjekk de fire nye valgene under **Lokale** ved endringer.
+
+## Kirkeinngangene i 0.38
+
+Hold samtaleområdet til hver kirketjener utenfor kirkens besøksområde og på siden av ruta fra hurtigreisepunktet. Kontroller også utsikten fra prøvemenyen. De lokale personene og gjemmestedene ligger i `src/oppdrag.json`. `src/jobs.js` kobler dem til pilegrimen og tømmerhandelen. Per ved kapellet har eget område i `src/errand-sites.js`. Prøvene følger plasseringene i `src/trials.js`.
+
+Gå fra kapellet til Per mens navnet fortsatt står på skjermen. Navnet skal bli stående midt over spilleren. Samtaleknappen velger motsatt side av kirketjeneren og går tilbake til midten når navnet forsvinner. Se `src/pop.js` og `src/actions.js`. Samtaleknappen skal virke hele tiden. Testen med Peter i `tests/touch.test.mjs` sjekker dette på vei ut fra Vuku kirke.
+
+## Peters nøkler i 0.36
+
+Velg **Lokale → Peter** i prøvemenyen. Spilleren finner nøklene til bua, sakristiet og kirka. Behold rekkefølgen i `items`, `models`, `labels` og `clues` ved endring av modellene. Lagrede verdier er indekser, og funn kan skje i valgfri rekkefølge. `blender/lokale.py` henter nøklene fra `blender/vukunokler.py`. Portrettarket er på fire kolonner og fire rader. Peter bruker rute 10, Sunniva 11, Per Steinar 12 og kirkenøkkelen 13. Se `portraitPosition` i `src/jobs.js` og bakgrunnsstørrelsen i `src/index.html`.
+
+## Veien til Vera i 0.35
+
+Velg **På tur** i prøvemenyen. Prøv **Skjækerfossen** og **Gruvegangen**. Sjekk utsikten i begge retninger, bytt til oversikt i gruva og se at utgangspila forsvinner ute. De 50 nye myntene i `kart/vera-coins.json` har ID 300–349. Behold rekkefølgen ved endringer. Kjør `node kart/funn.mjs` fra prosjektmappen og sammenlign med lagret versjon.
+
+`src/verdalen.js` samler plasseringene. `src/skjaeker.js` tegner fossen, og `src/gruve.js` bygger gangen rundt en senket stripe av terrenget. Kameralag 1 viser interiøret når kameraet havner bak fjellet. Gruvas ti steiner bruker samme hakke, lagring og gullsmed som resten av spillet. For nye modeller, kjør `blender --background --factory-startup --python blender/gruve.py -- dist/blender` og kopier `dist/blender/gruve.glb` til `blender/gruve.glb` før bygging.
+
+## Gull og kompass i 0.34.1
+
+`gold` inneholder antall gullklumper per stein. `ore` er fortsatt listen over usolgte steiner. Bruk `oreTotal` til å telle klumpene. Først ved salg øker pengebeholdningen. Kompasset bruker koordinater i SVG med sentrum (40, 40). Bokstavene flyttes på en sirkel med radius 29,5, mens nåla og strekene roterer som én gruppe.
+
+## Oppdrag i 0.34
+
+[De lokale oppdragene](OPPDRAG.md) bruker egne portretter og modeller fra `blender/lokale.py`. Se der for byggerekkefølgen. Oppdragene ligger i `bag.jobs` i den vanlige lagringen. Behold rekkefølgen på funn, maskindeler og vaskeflekker ved oppdateringer. Prøv også rollene under **Lokale** ved 740 × 350. Sjekk at sikten er fri under klipping, at det går an å fullføre begge stiene og alle fire sider av bilen, og at valget om å gi bort penger først vises når takkeboksen lukkes.
+
+## Første økt
+
+1. Sjekk hva som finnes i mappen, inkludert eventuelle manuelt redigerte modeller. Inspiser installert Blender, Python og Node. Spillet kjører uten konto, appserver, kart-API eller produksjonsdata.
+2. Åpne det ferdige spillet om det finnes. Med Node tilgjengelig gir `node dev.mjs` en lokal HTTP-visning av den ferdige filen på [127.0.0.1](http://127.0.0.1:5173/). Serveren lytter kun på maskinen og betjener bare spillsiden. Stopp den med Ctrl+C før du bruker `npm run dev` på samme port.
+3. Kjør den komplette arbeidsflyten fra denne mappen med `py -3 astra.py` i Windows eller `python3 astra.py` i macOS/Linux. Verifisert med Python 3.12, Node.js 24, npm og Blender 4.3.2 på Linux. Ved første bygg installeres npm-avhengigheter fra låsefilen hvis de mangler. Det krever nettilgang til npm.
+4. Kontroller testresultatet og prøv spillet. Vis brukeren hva som faktisk ble endret med et skjermbilde. Prøv både Levanger, Frosta og Vera og kontroller overgangen fra by til åker og skog.
+
+## Referanse for kameraføring
+
+Bruk [Whisker Bay](https://play.blcnyy.dev/whisker-bay) som visuell referanse og sammenlign med prototypen i samme vindusstørrelse. Behold egen figur, egen verden og eget uttrykk.
+
+- Brukerens skjermbilde viser en figur nær midten vannrett, med toppen av hodet omtrent 45 % og føttene omtrent 83 % ned i bildet. Man ser himmel, horisont og fasader over figuren. Dette er visuelle anslag for det ene utsnittet.
+- Publisert klientkode og [kreditering](https://play.blcnyy.dev/assets/licenses.txt) viser Three.js r180 og WebGL 2. Perspektivkameraet bruker 53° vertikalt synsfelt i landskap og et bredere felt i portrett. Typisk startavstand er 4,88 av spillets egne enheter. Kameraet kan roteres, zoomes og sentreres. Det tar hensyn til hindringer og fart. Innstillingene omfatter valgfri automatisk følgefunksjon. Tallene kan ikke overføres direkte til en figur med andre proporsjoner.
+- Klientkoden bruker et fast simuleringssteg på 1/120 sekund med interpolering, separat skyggeberegning for bevegelige og faste objekter, sammenslått geometri og automatisk justering av detaljnivå og gjengivelsesoppløsning. Dette er funn i koden, ikke målte bildefrekvenser. Det finnes også minikart, fotomodus og lokal lagring. Prioriter lesbar vei, god kameraføring og mobil ytelse før flere effekter.
+- [Kameraet vårt](src/camera.js) starter med 54° synsfelt i landskap, avstand 5,05 og siktepunkt 1,62 spillenheter over bakken. Det har fri rotasjon, enkel hindringshåndtering og en separat oversikt. Bruk V for å sammenligne. Test hvordan spilleren ser kirken på avstand, når veggen er bak kameraet, ved svinger, på brygga og om bord. Kontroller om et tre skjuler figuren, om rotasjonen oppleves naturlig og om pila peker riktig ved 90° dreining. Sammenlign også smal telefonskjerm og bred skjerm. Lagre før- og etterbilder av egen prototype.
+
+### Lokale avklaringer 16.12.2026
+
+Spillet krever liggende format. Test en liten liggende mobilskjerm og et bredt skrivebord. Stående og kvadratiske vinduer skal vise snubeskjeden og stanse spillet. Sjekk dette ved oppstart, med kartet åpent og under overfarten. Når vinduet blir bredt igjen, skal ferja fortsette og tidligere tastetrykk og fingerdrag være avbrutt.
+
+Dra mot høyre for å se mot høyre og mot venstre for å se mot venstre. Kontroller at pila fortsatt peker mot målet. [Kameratestene](tests/camera.test.mjs) sjekker begge retninger og at ulike pekere holdes atskilt.
+
+[Berøringstesten](tests/touch.test.mjs) simulerer fingerbevegelser og rotasjon på turen fra Levanger via kapellet til Ytterøy og tilbake. Den bruker den virkelige spillverdenen med en simulert skjerm. Den kjøres med `npm test`. Prøv også på fysisk telefon for å vurdere betjening og ytelse.
+
+På denne Windows-maskinen er hele byggeløpet prøvd med Blender 5.3.1, Python 3.12, Node.js 26 og npm 11. Om `py` mangler, kan `astra.py` kjøres med full sti til en lokal Python 3.
+
+## Modell og bygg
+
+[astra.py](astra.py) finner Blender i PATH eller vanlige installasjonsmapper for macOS og Windows. Miljøvariabelen `BLENDER` eller `--blender` kan peke på selve programfilen. Skriptet starter Blender i bakgrunnen med tom scene. Det bruker det innebygde Python-grensesnittet `bpy`. Ingen skrivebordsstyring eller Blender-utvidelse er nødvendig.
+
+| Oppgave | Kommando med Python 3 som python |
+|---|---|
+| Generer modell, kjør testene og pakk spillet | `python astra.py` |
+| Bare Blender, uten npm | `python astra.py --kun-modell` |
+| Behold eksisterende GLB og test/bygg spillet | `python astra.py --behold-modell` |
+| Bruk bestemt Blender-versjon | `python astra.py --blender "full sti til Blender-programfil"` |
+| Reproduser JS-avhengigheter i ren kopi | `npm ci` |
+| Kontinuerlig bygg under arbeid | `npm run dev`, deretter oppdater nettleseren |
+| Kontroller spill og lag HTML | `npm test` og `npm run build` |
+
+[Klokketårnet](blender/modell.py), [Levanger kirke](blender/levanger.py), [Verdalsøra kapell](blender/verdalsora.py), [de øvrige kirkebyggene](blender/kirker.py), [fiskene](blender/fisk.py), [mynten og sauen](blender/funn.py) og [spillfiguren med utstyr](blender/vandrer.py) bygges av navngitte deler. [KART.md](KART.md) har referansefoto og fremgangsmåte for kartbygg. Fargepaletten ligger øverst. Hver kjøring lager en ny nummerert Blender-fil i `dist/blender`. Ved endret eksport tas det kopi av forrige GLB i samme mappe før [spillmodellen](blender/klokketarn.glb) erstattes. En redigert Blender-fil leses ikke inn av generatoren. Bevar manuelle versjoner utenfor `dist`, eksporter valgt kopi til GLB og bruk `--behold-modell` ved bygg. Lag en egen kildefil per ny modell og behold originalene. Kjør modelloppskriften bare i en separat bakgrunnsprosess, siden den starter med en tom scene.
+
+Sett opprinnelsespunkt midt i grunnflaten, Z opp og front mot negativ Y i Blender. Eksporter glTF 2.0 i én GLB med Y opp, enkle materialer, uten kamera, gulv og lys. Importer modellen i [game.js](src/game.js) og plasser den i [art.js](src/art.js). Følg den eksisterende tårnimporten. Levanger kirke er ca. 8,8 × 10,9 spillenheter og 14,8 høy. Øvrige mål har mindre grunnflater. Juster også kollisjon og funnavstand i [world.js](src/world.js) hvis silhuetten krever det.
+
+## Teknisk oversikt
+
+- [src/world.js](src/world.js) leser kartdata og beregner høyde, stier, kaier, vann og kollisjoner. X går østover og Z sørover. Behold eksisterende ID-er ved nye modeller.
+- [src/roads.js](src/roads.js) graderer veinettet, avrunder knekkene og senker terrenget under veibanene. [src/terrain.js](src/terrain.js) tegner terreng og veier fra disse dataene. [src/journey.js](src/journey.js) har kartlaget og veiviseren til Vera. [src/atlas.js](src/atlas.js) håndterer kartvisning, berøringsbevegelser, valg av mål og besøkslisten. [kart/generer.py](kart/generer.py) oppdaterer begge kartene via én JSON-fil.
+- [src/hydrology.js](src/hydrology.js) leser vannlaget som [kart/vann.py](kart/vann.py) lager etter kartbygg. [Navneoppslaget](kart/vannnavn.py) kobler innsjøene og elveløpene til navn i samme rutenett. [src/water.js](src/water.js) deler kantene mellom gress og vann, tegner breddene og animerer strøm og bølger. Bruk samme terreng og vannlag ved bygg. Se oppskriften i [KART.md](KART.md).
+- [src/fish.js](src/fish.js) velger en åpen strekning i synsfeltet og styrer hopp, plask og halebevegelse. Bruk ID-ene i [artslisten](src/species.js) som objektnavn i [fisk.glb](blender/fisk.glb) og som nøkler i samlingen. Behold `Laks` og `Orret` fra tidligere lagringer. Alle åtte modellene har senter i origo og snute mot positiv X. Bruk `swimmer(model)` for en selvstendig kopi med bevegelig hale. [Testene for fisk og strøm](tests/water.test.mjs) dekker bevegelse, vannkontakt, hoppesteder og hviletid.
+- [src/signs.js](src/signs.js) plasserer og tegner skilt ved veiene. Kryss og stedsnavn er koblet til rute- og punktnumrene i kartfilen. Ved endring av veinettet må disse sjekkes. Kilometertallene beregnes fra veilengden ved den endelige skiltplasseringen. I 0.29 er alle 111 skilt 30 prosent mindre i bredde og høyde. I 0.40.3 er det 98 skilt, hvorav 28 er veivisere med i alt 37 lesesider. De to veiviserne ved avkjørselen til Verdalsøra kapell er fjernet. `tests/routes.test.mjs` sjekker sikt og plassering fra hver vei inn mot kryssene. Behold de opprinnelige rydningene ved utplassering av trær slik at gamle lagringer fortsatt passer.
+- [src/art.js](src/art.js) lager landskapet, ferja, husene og dagens forenklede kirker og ruiner. De to tårnene deler samme GLB. Skog og hus plasseres med fast tilfeldig frø.
+- [src/game.js](src/game.js) håndterer Three.js, styring, kart, lydhendelser, ferje, funn og lokal lagring med nøkkelen `kirkereisen.local.v1`. [src/index.html](src/index.html) har grensesnittet.
+- [build.mjs](build.mjs) pakker JavaScript, kartet, vannlaget og alle ni GLB-filene i én HTML-fil med esbuild. [dev.mjs](dev.mjs) viser den lokalt. [Låsefilen](package-lock.json) angir versjonene.
+- [Testene](tests/routes.test.mjs) kontrollerer faktisk GLB-geometri, samsvar med kartdata, returpunkter, skilt, gangforbindelser og veiviser. Rutetestene sjekker også ganglinjene, kameraklaring og høydene mot GeoJSON. Berøringstesten går hele hovedstien til Vera med simulert styrespak og måler spilletiden ved 60 bilder/s.
+
+- [Samlingen](src/collection.js) bruker en egen nøkkel `kirkereisen.samling.v1`. Indeksene i [funn.json](src/funn.json) er stabile ID-er for samlinger. Bevar rekkefølgen mellom utgaver, og planlegg eventuell flytting av funn sammen med lagrede besøk. Hogst lagres per tre ved hjelp av koordinater. En endring i tilfeldig plassering av trær krever kontroll av tidligere hogst og bruer.
+- [Fiske](src/angling.js) bruker egen kameravinkel i samme scene. [Kast fra bredden](src/fishing-spots.js) finner en åpen vannflate i nærheten og sjekker kamerahøyden. De elleve forhåndsvalgte kastene fungerer fortsatt, og hoppende fisk markerer gode steder. Spilleren kan bruke F til å fiske når E har andre funksjoner. [Skiltmalen](src/plaque.js) brukes på butikkene.
+- [Bruene](src/bridges.js) beregner ganghøyden av de samme buene som plankene tegnes langs. Når en spiller feller et tre, skjules én forekomst, og både kamera og gangrutiner ser bort fra den. Trevirke teller felte trær minus tre per bru.
+
+## Spillfigur og handlinger
+
+[Blender-filen](dist/blender/Vandrer-2.blend) viser vandreren og utstyret hver for seg. [Generatoren](blender/vandrer.py) setter redskapene tilbake til origo før eksport til [vandrer.glb](blender/vandrer.glb). Behold leddnavn og rotasjonspunkter. [Forhåndsvisningen](blender/vis_vandrer.py) kjøres på den lagrede Blender-filen og skriver [Vandrer.png](dist/Vandrer.png).
+
+[Figurens bevegelser](src/explorer.js) drives av spillet. Ved hogst brukes armen nærmest kameraet. Tre treff gir flis og lyd. Bare det tredje feller treet og gir trevirke. Før siste treff avbryter hurtigreise og nullstilling hele handlingen. Kart, samling og stående skjerm setter tiden på pause.
+
+[Handlingsobjektene](src/actions.js) tegnes med eget ortografisk kamera i samme WebGL-kontekst. Hver modell og tilhørende tekst deler én HTML-knapp på minst 48 CSS-piksler i høyden. Kontroller at ikonene står til venstre for teksten når tre valg vises samtidig. [Spilløkka](src/game.js) måler faktisk forflytning, slik at valg vises etter 0,33 sekunder også når spilleren går mot et tre eller en vannkant.
+
+## Reisekode og lagring i 0.32
+
+[Spillet](src/game.js) beholder de gamle nøklene for samling, besøk og toppliste. [Sjekkpunktet](src/checkpoint.js) legger til `kirkereisen.sted.v1` med plassering, kamera, retning, mål og indeks for gåturen til Vera. Posisjon kontrolleres hvert femte sekund og ved sidebytte. På ferja brukes avgangskaia. Aktive kast, midlertidige fruktbonuser og prøver følger ikke med. Den frittstående HTML-filen bruker lokal lagring.
+
+[Min reise](src/journey-save.js) oppretter bare skylagring etter et aktivt valg i nettutgaven. Den opprinnelige [reisenøkkelen](src/travel-code.js) har 100 tilfeldige bit. HKDF avleder separate nøkler til tilgang og AES-GCM. QR-koden lages lokalt med qrcode-generator, og lenkens fragment fjernes ved åpning. En eventuell signeringsnøkkel for topplisten inngår i det krypterte innholdet. Koden ligger i nettleserens lokale lagring på tilkoblede enheter. Del aldri ekte koder, QR-bilder eller spillerdata i feilrapporter.
+
+Fra 0.32 viser spillet en fast kode på åtte tegn (40 bit). De 20 gamle tegnene er fortsatt reisenøkkelen. Nye og eldre reiser får en kortkode ved første visning på nett. Koden avledes fra nøkkelen, og klienten prøver neste kandidat ved kollisjon. Nettleseren bruker PBKDF2 og HKDF til å avlede en oppslagsverdi og en egen krypteringsnøkkel for overføringen. Worker begrenser nye oppslag og registreringer samlet. Vanlige lagringer fortsetter med det opprinnelige formatet.
+
+**Bevar Worker-hemmeligheten `CODE_KEY` ved oppdatering.** Den beskytter de krypterte koblingene i `codes/v1/` og består av 64 tilfeldige byte kodet som 128 små heksadesimale tegn. Hvis den byttes, slutter eksisterende kortkoder å virke. Send den aldri til klienten. De lange nøklene, QR-bilder fra 0.31 og selve lagringene i `v1/` er uavhengige av den.
+
+[Synkronisering](src/travel-store.js) bruker `kirkereisen.sky.v1` og `kirkereisen.forrige.v1`. Endringer lastes normalt opp innen ett minutt og tidligere etter funn. Ved sidebytte prøver spillet å sende siste endring. Ved avbrudd forblir den merket for nytt forsøk. En annen revisjon gir en forhåndsvisning. Ved gjenoppretting blir den valgte utgaven en ny revisjon. Tilbakerulling av reisen endrer ikke tidligere offentlige resultater.
+
+[Worker](cloud/worker.mjs) tar imot lagringer fra `https://reise.kirkepass.no` og `https://cosmic-pillar-k3dq.here.now`. [Spilladressene](src/game-origins.js) styrer både klienten, QR-kodene og hvilke opphav serveren tillater. Behold den gamle adressen slik at spillere kan hente lokal fremgang med reisekode. Hver reise har ett privat objekt med siste lagring og inntil tre tidligere revisjoner. Betinget skriving mot ETag hindrer overskriving ved samtidig lagring. R2-bøtten `kirkereisen-reiser` er Standard med EU-jurisdiksjon. Bruk `wrangler deploy --config cloud/wrangler.jsonc --keep-vars` med autorisert konto ved endringer på serveren. Endres spilladressen, må tillatt opphav og QR-adressen endres sammen. Bare innholdet i `dist/nett-filer.json` skal til here.now.
+
+Kjør `node --test tests/travel.test.mjs` for kryptering, konflikt, feil og historikk. Nettleserprøven bruker to atskilte lagre. Kontroller en ny kode, en QR-lenke åpnet i stående format, bytte til liggende, avbrutt henting, akseptert bytte og at en ny mynt kan føres tilbake til den første enheten.
+
+## Frukt, kompass og butikkmerker i 0.30
+
+`src/atlas.js` lar de seks butikkene få egne trykkfelt. `shopPositions` flytter symbolene så de kan velges uavhengig av kirker og andre merker. Mål og avstand bruker fortsatt koordinatene ved døra fra `src/market.js`. Kjøpmennene gir ingen besøk eller hurtigreise.
+
+`src/art.js` bruker det eksisterende terrenget og plasserer bringebær med jevne mellomrom langs den avrundede veien fra Vuku til Vera. Hvis vann, skilt eller funn står i veien, prøves motsatt veikant og deretter et nytt punkt lenger fremme. `src/fruit.js` velger tilgjengelige trær og busker og tegner frukten i tre grupper nær spilleren. Kartet har rundt 100 epletrær og nær 300 bringebærbusker. Av disse står 19 busker langs veien fra Vuku til Vera. Sjekk «Plukk bringebær» etter endringer i veier og skilt siden en busk kan bytte side av veien når en plass blir opptatt. Blåbærbuskene har en egen sone.
+
+Hvert eple og bringebær gir opptil ti sekunder med 50 prosent høyere gangfart. `fruitClock` begrenser tiden til 30 sekunder og teller også ned ved stillstand. Måleren viser andelen av 30 sekunder. Kart, menyer, fisking, gressklipper og ferje setter nedtellingen på pause. Merket over hodet viser forskjellen mellom sekundtallene før og etter funnet. Hvis begge viser 30, står det «Maks». Verktøyene venter til fruktmerket har forsvunnet. Frukt vokser tilbake etter 60 sekunder med spillet i gang. Spilleren må forlate plukkestedet og komme tilbake for å plukke på nytt. Nedhogde trær mister eplene.
+
+Måleren følger føttene i begge kameravinkler. `ResizeObserver` sjekker om tittelen, kompasset og knappene får plass på én rad. Hvis raden blir for smal, plasseres kompasset under kirkesymbolet. Prøver har egen fruktstatus. Tidene gjelder inneværende spilløkt. Kontroller interaksjonene i `tests/touch.test.mjs` og plasseringene i `tests/activities.test.mjs`.
+
+## Handel og felles topplister i 0.27
+
+`src/market.js` deler seks dørpunkter mellom butikkfasader, veiviser, kart og prøvevalg. `basket` lagrer antall og gram per art siden siste salg. `soldGrams` gir utbetalte mynter i hele kilo og restvekten til neste handel. `fish` beholder personlige rekorder. `gold` holder alle utvunne steiner borte, og `ore` inneholder bare usolgte ID-er. Tidligere betalte funn beholder verdien sin. Gavene beregnes av innsamlede mynter, lønn og utførte salg.
+
+`src/rankings.js` bruker [here.now Site Data](https://here.now/docs#sitedata). Nettbygget kopierer `src/site-data.json` til `dist/nett/.herenow/data.json`. Ta med denne filen fra byggelista ved publisering. Unngå å publisere rotmappens lokale .herenow-innstillinger. Bare nettstedets eier kan endre og slette rader. Følg med på antallet rader og fjern eventuelle upassende navn via eierens databasevisning i here.now.
+
+Spilleren velger deling med kallenavn. Spillet signerer målinger med en nøkkel i nettleseren og sender kallenavn, offentlig nøkkel, signatur, tre tellere og gramrekorder for åtte arter. Spillet henter sidene ved visning, verifiserer signaturer og bruker beste verdi per spiller. Flere kan ha samme navn. Signaturen binder målingen til nøkkelen. Lokal spillprogresjon kan manipuleres, så bruk listene til uformell konkurranse. Ved stor trafikk bør spørring og aggregering flyttes til en egen server. Test handel, deling og signering med `node --test tests/market.test.mjs`.
+
+## Oppdragssymboler i 0.26
+
+`src/errands.js` velger en handling ut fra oppdragsstatus og avstand. `src/game.js` viser den med det samme, også mens klipperen kjører eller spilleren skyver den tilbake til Per. Både trykk og E går gjennom `interact`. Avstanden og handlingen kontrolleres igjen ved trykk. Felles visning i `src/actions.js` bruker kopier av Per, bjørnen, klipperen og kollektmynten fra modellbibliotekene. Gresstusten har en egen modell. Test både henting og levering, utsettelse, ny forespørsel og utbetaling.
+
+## Kamera og prøvemeny i 0.25
+
+`src/trials.js` gir 26 startpunkter i både nettbygget og den lokale spillfilen. Trykk på kirkesymbolet nederst til venstre og tast **5859**. Koden er lokal og skal ikke brukes til å beskytte privat innhold. `swapTrial` i `src/game.js` tar vare på den vanlige reisen ved første valg. Både besøk og samling har skrivesperre i prøver. Fjern først den forrige reisens bruer, felte trær og ødelagte steiner, og gjenopprett deretter terrenget fra valgt samling. Innstillinger og lyd gjelder hele spillet.
+
+Kamera, lyd og innstillinger nederst til høyre bruker SVG-symboler i `src/index.html`. `showView()` i `src/game.js` oppdaterer `data-wide` og navnet på kameraknappen. `src/sound.js` setter `aria-pressed` på lydknappen. CSS velger piler, lydbølger og kryss fra disse tilstandene.
+
+Plenjobben starter med vanlig kamera og spillerens styringsvalg. `src/camera.js` gir litt avstand til ryggsekken mens spilleren skyver klipperen. Kameraknappen bytter til en oversikt over hele plenen. Den bruker et eget ortografisk kamera med nord opp og direkte styring. I `src/mowing.js` deler figuren og klipperen beregningen av avstand til skjæret på skrånende underlag. Spilleren kan rygge eller gå rundt håndtaket i svinger. `tests/touch.test.mjs` sjekker visningene, styring, slått, lønn, prøver, PIN og retur til reisen.
+
+## Gull og plenarbeid
+
+Kjør `npm.cmd test`, `npm.cmd run build` og deretter `node tests/preview-quests.mjs`. Åpne `dist/kontroll/Oppdrag-26.html` for seks prøver med egen lagring. Bruk nettbygget nedenfor ved publisering.
+
+### Publisering fra 0.24.1
+
+Spillet ligger på [reise.kirkepass.no](https://reise.kirkepass.no/). Oppdater det eksisterende nettstedet `cosmic-pillar-k3dq` hos here.now slik at begge adresser og topplisten fortsetter å virke. Hos Sircon peker DNS-posten `reise` (CNAME) til `fallback.here.now`. Bare underdomenet er koblet til here.now.
+
+På webhotellet for kirkepass.no sender en 301-regel i `public_html/.htaccess` både `/reise` og `/reise/` til spillet, med og uten www. Regelen står før WordPress og hurtigbufferen. Hvis snarveien gir 404 etter en endring i kontrollpanelet, kontroller rekkefølgen. Test begge stiene og forsiden etter endringer.
+
+`npm.cmd run build` lager den selvstendige `dist/Spill.html` til lokal bruk og et separat nettbygg. `web-build.mjs` komprimerer modellene og JSON-dataene i små deler med versjonerte navn. `tests/web-check.mjs` tester startfilen og gjenopptak etter feil. Publiser filene i `dist/nett-filer.json` fra `dist/nett/` i én versjon. `index.html` skal ligge på rot. Bruk HTML, JavaScript og `application/octet-stream` for henholdsvis .html, .js og .bin. Nettleseren pakker selv ut .bin-filene. Behold samme adresse for lokal lagring, kontroller filhashene mot tjenesten og test at Levanger og kartet kommer opp på nett. Den store lokale spillfilen alene ga over ett minutts venting på turkis skjerm ved treg forbindelse.
+
+Øksa bruker tre hugg og hakka fem slag per trykk. `strikePoint` finner treffpunktet på steinen. Hvert treff starter gnister og lyden `pick`. Ved siste treff fjerner `setBroken` den aktuelle steinen fra både visning og kollisjon. Samme lagrede gullfunn fjerner steinen ved innlasting, også for eldre lagringer. Gavevalg fra gull utløses ved salg hos gullsmeden.
+
+`src/gold.js` velger 392 av 5 283 synlige steiner i denne kartversjonen. Koordinatene bestemmer hvor det finnes gull. Gullsjansen øker fra 1,8 til 8,7 prosent med høyden. Gullklumpene ligger i steinens faktiske trekantflate. I `src/collection.js` trekker `goldValue` blant 231 like sannsynlige utfall. 21 gir fem mynter og ett gir 25. `gold` lagrer myntbeløp per stein. `goldIntro` husker den første forklaringen. Kollektbeløpet inkluderer solgt gull, solgt fisk og lønn ved gjenoppretting av gaver.
+
+Etter funn styrer spilleren klipperen. `explorer.push` beregner armstillingen fra håndtakets faktiske posisjon. Tidligere leveringer med `per=done` gir tilgang til jobben. `src/lawn.js` lagrer unike klipte felt under `mowing`. Ved 95 prosent fullføres de siste stråene og tilstanden blir `finished`. Ved samtale med Per går den til `paid` og spilleren får 20 mynter én gang. Gamle oppdrag og besøk kan beholdes.
+
+## Oppdragene i 0.21
+
+Bjørnen bruker ett eksemplar av modellen. På vei gjennom terrenget velger `intercept` en ledig plass ved spilleren. Ved mating finner `escapeFrom` en løperute fra møtestedet. Veien har sin egen faste rute. De tre blåbærbuskene deler geometri. Hver av dem kan alene fullføre sankingen.
+
+`mower` er sentrum for klipperens bane, 60,87 enheter fra kapellet. `mowerAt` gir samme bevegelige posisjon til modellen, lydmotoren og henteknappen. Hver runde tar ti sekunder i spillet. Sjekk fri plass rundt hele sirkelen hvis terrenget endres.
+
+`blender/oppdrag.py` bruker formene i `blender/figur.py` til å bygge Per, bjørnen, klipperen, blåbærlyng og bær. Modellene og portrettene i WebP kan bygges på nytt med Astra. Bruk `src/errand-sites.js` for plasseringer, dalgrense og retningsbestemt motorlyd. `src/errands.js` håndterer samtaler og oppdragsvalg. `src/errand-figures.js` styrer animasjonene.
+
+Lagringen i `kirkereisen.samling.v1` bruker feltene `bear` og `per`. Eldre lagringer beholder alle besøk. Dalsperren sjekkes for begge bevegelsesaksene også på selvbygde broer. Kartet og selve hurtigreisen sjekker samme vilkår for Vera.
+
+Kjør `npm test` og `npm run build`. Lag deretter prøvefilen med `node tests/preview-quests.mjs`. Den publiserte spillsiden starter i Levanger og har egne startpunkter via kirkesymbolet.
+
+## Besøk, sauer og Børge i 0.19
+
+[Merker og symboler](src/pop.js) har to visninger. Navn står i 2,65 sekunder og de små merkene i 1,18 sekunder. Ved gjenbesøk utløses bare navnet. I [spilløkka](src/game.js) er det en liten avstand mellom inn- og utpassering så merket holder seg rolig ved kanten av kirkegården. Prøv også hurtigreise og påfølgende gange mot kirken.
+
+[Første sau](src/collection.js) identifiseres fra antall sauer etter lagring, inkludert diamantsauen. Ved første funn på en topp åpnes toppminnet etter Krølle-fortellingen. Prøv å åpne toppminnet på nytt og kontroller at funnmerket er borte.
+
+[Modellen av Børge](dist/blender/Borge-1.blend) lages med [Blender-skriptet](blender/borge.py). Hovedbygget i astra.py beholder en ny versjon av modellen og legger et transparent portrett i blender/borge.webp. Døra i hilsenen på Mule åpner seg med CSS. Spillet bruker det ferdige portrettet slik at mobilen slipper å tegne en ekstra 3D-scene. Referansebildene er ikke med i prosjektpakken.
+
+Kjør `npm run build` og `node tests/preview.mjs` for å oppdatere [den separate prøvesiden](dist/kontroll/Funn-19.html). Prøven leser stilene og dialogene fra spillet, og spør aldri etter lagrede funn.
+
+## Samleanimasjoner i 0.18
+
+Se [prøven med åtte funn](dist/kontroll/Popp-18.html). Selve spillet bruker [pop.js](src/pop.js) og stilene i [index.html](src/index.html). Prøv en vanlig mynt etter Solgunns oppdrag. Telleren skal øke uten tekstboks. Sjekk også et dobbeltfunn på en fjelltopp og at merket rekker å tone ut etter at lysringen er borte. Med redusert bevegelse skal bare uttoningen vises.
+
+## Lyd i 0.17
+
+[Web Audio](src/sound.js) starter automatisk i 0.18 eller ved første trykk eller tastetrykk der nettleseren krever det. Lydknappen lagrer spillerens valg i `kirkereisen.lyd.v1`. Dekodingen skjer én gang. Ved demping slås lydkildene av og lydkonteksten settes på pause. Når en fane skjules, stopper også hendelser og naturlyd. Kart og dialoger demper bakgrunnen slik at funnmelodien får spille ferdig.
+
+[Omgivelsene](src/soundscape.js) bruker de samme vannpunktene, broene og funnene som spillet. Nærmeste ufunnede sau følger kameraretningen i stereo. Diamantsauen høres først innenfor åtte spillenheter. Skrittene styres av fotbyttene i [vandrerens animasjon](src/explorer.js). Behold koblingen til faktisk bevegelse slik at det er stille når figuren står fast.
+
+Se [lydkilder og testløype](LYD.md) før du endrer opptakene. Et vanlig bygg bruker den ferdige lydbanken. Kontroller `npm test` og prøv også med lyd i en nettleser.
+
+## Mule, funn og gavevalg i 0.16
+
+[Huset og garasjen](dist/blender/Mule-2.blend) bygger på to bilder fra brukeren. [Modelloppskriften](blender/mule.py) eksporterer dem som separate objekter. [Tomta](src/mule.js) er plassert på spillkartet ut fra veien gjennom Mule. Plasseringen er tilpasset spillet. Se [tunet](dist/kontroll/Tun-16.jpg) og [skiltet fra Levanger-siden](dist/kontroll/Mule-16.jpg). Gå til inngangsdøra og stans. Prøv E eller dørhammeren.
+
+Samlingen lagrer engangsbonusen i feltet `borge`. Behold ID-ene til alle de 400 vanlige myntene. Prøv å passere en gavegrense ved å gå fra 36 til 56 mynter. Hilsenen fra Børge skal komme først. Fra 0.16.1 koster hver gave 50 mynter. Med 56 mynter skal spilleren ha 6 igjen etter én gave. Eldre gaver som er lagret med bare mottakerens indeks, regnes som 10 mynter hver. Nå lagres mottaker og beløp sammen. [Poppanimasjonene](src/pop.js) bruker egne felt i dialogene slik at de kan spilles mens spillet er satt på pause.
+
+## Ytelse i 0.15 på Windows
+
+[Grafikkprofilene](src/graphics.js) styrer pikselbudsjett, skygger og sikt. Automatisk modus bruker to langsomme målinger på ca. 1,4 sekunder hver før nedjustering. Pauser og opphold på mer enn 500 ms starter målingen på nytt. Et mislykket forsøk på oppjustering begrenser senere forsøk. F3 viser FPS og 95-persentilen for bildetid. Test endring i grafikk og styring, åpne kartet, gå inn i oversikt og kontroller at grafikkvalget overlever omlasting.
+
+[Terrenget](src/terrain.js) er delt i regioner. Før tegning velges bare synlige terreng-, vei- og vannflater i det aktive kameraet. Test både fisking og oversikt etter hurtigreise. [Sikttesten](src/occlusion.js) sjekker grupper på 32 trekanter før den går ned på enkeltflater. [Grafikktestene](tests/graphics.test.mjs) sammenligner resultatet med Three.js og dekker vendinger og hurtigreise.
+
+Referansemåling i den innebygde nettleseren på PC med 1763 × 992 piksler i 3D-bufferen. Samme kamerabevegelse i fire sekunder per sted etter 1,1 sekunders oppvarming. Tallene er gjennomsnitt per bilde. Tiden er målt i JavaScript fra starten av spilloppdateringen til render-kallet returnerte. Asynkront arbeid på grafikkortet og skjermoppdatering ligger utenfor tiden.
+
+| Sted | Tegnekall 0.14 → 0.15 | Trekanter 0.14 → 0.15 | Tid i ms 0.14 → 0.15 |
+| --- | --- | --- | --- |
+| Levanger | 178 → 149 | 184 164 → 159 386 | 3,21 → 2,76 |
+| Skog | 136 → 126 | 189 234 → 173 686 | 2,67 → 2,36 |
+| Kaia | 117 → 93 | 134 255 → 110 229 | 3,36 → 2,25 |
+
+Begge utgavene lå rundt 56 bilder/s. En kunstig belastningstest med fire tegninger per bilde ved 2044 × 855 senket samlet tid i render-kallene fra 10,18 til 7,48 ms i Levanger, 6,18 til 4,97 ms i skogen og 7,25 til 4,88 ms ved kaia. Målingen sier hvor mye lettere tegnearbeidet ble i denne testen. Bruk forgrunnsvindu og F3 på fysisk skjerm for å sjekke opplevd bildeflyt.
+
+## Test av 0.14 på Windows
+
+[Landemerkene](src/landmarks.js) styrer plassering, kollisjon og tekst. [Blender-skriptet](blender/landemerker.py) lager vardene og de to industrianleggene. Sjekk skilt og kameravinkel ved hurtigreise. Spillkartet og besøkslisten bruker `destinations` med 21 steder. De 19 opprinnelige plasseringene i `sites` holder terreng og rekkefølge på trær stabile. Behold gamle tre-ID-er på de nye tomtene, men skjul modellene og deaktiver hogst der.
+
+For steiner og de seks treformene tester `modelVolume` kameraposisjonen mot delene i den lokale modellen. En gullstein skal være synlig fram til femte slag, selv når spilleren står helt inntil den. Gå foran og bak et tre. Det skal bare bli gjennomsiktig mens kameraet er inni, og bli helt tett igjen med én gang kameraet kommer ut. Test tre hugg med ett trykk og pause rett etter det andre hugget.
+
+Gå bort til hver varde uten å ta sauen. Det skal lagres ett kort per topp i `summits`. Sjekk at begge kan åpnes igjen. Eldre lagringer med sau nummer 1 (nullbasert) eller `diamond` får riktig toppminne ved innlasting.
+
+## Test av 0.13 på Windows
+
+[Kameraet](src/camera.js) styrer vinkel og avstand. [Sikttesten](src/occlusion.js) gjør en enkelt forekomst gjennomsiktig og beholder kollisjonen for gange. Drei rundt et tre, gå inntil en kirke og se vekk fra inngangen. Test også butikktekst, veiskilt, hogst, ferje, bro og oversikt. Når du går bort, skal alle deler bli synlige igjen unntatt felte trær.
+
+[Funnkartet](kart/funn.mjs) bygger videre på [de faste plassene fra 0.12](kart/funn-012.json). Kjør `node kart/funn.mjs` fra spillmappen etter endringer i terrenget. Ikke endre rekkefølgen på eksisterende funn. Test at et gammelt spill med 100 mynter og 18 sauer viser 100/350 og 18/54. Sjekk at 350 mynter gir sju gaver i et nytt spill. Hemmeligheten bruker et eget felt `diamond` i samlingen. Inntil funnet skal ingen ekstra rad, teller, kartnål eller knapp røpe den. Kontroller toppminne, omlasting og nullstilling i [aktivitetstestene](tests/activities.test.mjs).
+
+## Test av 0.12 på Windows
+
+[Byggesettet](blender/kirkegard.py) bruker geometri fra [kirker.py](blender/kirker.py) og lager [kirkegard.glb](blender/kirkegard.glb). [Uteområdene](src/churchyards.js) legger ut gjentatte modeller etter skogen slik at gamle tre-ID-er beholdes. Begynnelsen på hver mur er en portstolpe. Koordinatene regnes fra kartpunktet, med positiv Z mot inngangen. Levanger kapell er rotert 180 grader.
+
+[Bygningens plassering](src/world.js) har egen verdi `buildingZ` for modell, kamera og kollisjon. Ved endringer i tomtene må du kontrollere avstanden til trappa og vinkelen mot veien. [Prøvene](tests/routes.test.mjs) kontrollerer kirkegårdene og vinduene på Ytterøy. Kontroller også at brurekkverket ved Vuku har åpning mot grusgangen og at gullsauen bak Vera og mynten ved Ytterøy er tilgjengelige.
+
+## Tidligere tester fra 0.11
+
+[De lokale kirkebyggene](KIRKER.md) eksporteres i origo, én rot per steds-ID i `kirker.glb`. Blender-fila har deretter modellene stilt opp i rader. Kontroller materialene i GLB-fila i nettleseren. Blender 5.3 trenger grunnfargen satt på Principled BSDF. Sjekk [alle 13 modellene](dist/kontroll/Kirkene-11.jpg), østenden av [Alstadhaug](dist/kontroll/Alstadhaug-11.jpg) og gangarealet rundt kirken.
+
+[Vegetasjonen](src/vegetation.js) bruker en funksjon av koordinatene for å variere farge, treslag og høyde. [Scenebyggingen](src/art.js) bevarer rekkefølgen på de eksisterende trærne og setter ut nye trær i Levanger etterpå. [Testene](tests/routes.test.mjs) sammenligner de opprinnelige 12 474 tre-ID-ene med 0.10 og prøver hogst, skjuling på avstand og gjenoppretting av hvert treslag. Kontroller også skilt, samlegjenstander og skog på [mobil ved Alstadhaug](dist/kontroll/Skog-11.jpg) og [ved Vera](dist/kontroll/Vera-11.jpg).
+
+[Innstillinger](src/settings.js) bruker `kirkereisen.innstillinger.v1` med `steering` satt til `free` eller `turn`. Bevar andre felt når du lagrer flere innstillinger. En ny reise tømmer pass og samling, men beholder styremåten. [Kameraet](src/camera.js) bruker figurens retning til bevegelse og lar kameraet følge etter i begge visninger.
+
+[Kameratestene](tests/camera.test.mjs) og [spilltestene](tests/touch.test.mjs) dekker sving på stedet, diagonal gange, tastatur, rygging og bytte av styring. Prøv å bytte modus på en liten liggende skjerm, snu enheten mens dialogen er åpen og last siden på nytt. Valget skal fortsatt være markert.
+
+Den første mynten i en tom samling åpner meldingen om Solgunn etter at funnet er lagret. Prøv med tom samling og med 49 mynter fra før. Sjekk at styringen slipper når spillet tar pause, og at gavevalget ved mynt nummer 50 fortsatt kan utsettes. Mynten heter `Kollekt` i [Blender](dist/blender/Funn-4.blend). Samlingen beholder eksisterende ID-er.
+
+[Veiprøvene](tests/atlas.test.mjs) sjekker begge veikantene i S-svingene ved Markabygd og Åsen. De prøver også 48 retninger rundt hvert gjennomgående kartpunkt og kontrollerer ganghøyden langs ytterbuene i kryss. Ved endringer i [veibyggingen](src/roads.js) kan du sammenligne med [Markabygd](dist/kontroll/MarkaEtter-09.jpg), [krysset på Frosta](dist/kontroll/Kryss-09.jpg) og [brua ved Hoklingen](dist/kontroll/Sving-09.jpg).
+
+[Figurtestene](tests/explorer.test.mjs) dekker ledd, begge sider av hogsten, korte stopp og tre samtidige trykkflater. Prøv i tillegg å trykke på objektene i nærkamera og oversikt. Sjekk at trevirke lagres én gang ved treff, at bru trekker tre enheter og at stanga åpner fisket.
+
+Kjør `npm test` fra prosjektroten. Testene dekker alle innsjøene, ulike arter og størrelser, blindnapp, virkningen av vak og eldre rekorder. Test i tillegg på liggende mobil ved Flåtjønna og ved et lite vann uten navn. Kontroller at kamerabildet holder duppen over vann før fisken biter. Se etter grønn ring rundt fiskestanga etter et hopp. Vent over 30 sekunder i fiskeskjermen og kast på nytt. Den gamle fordelen skal da være borte.
+
+Start med [aktivitetstestene](tests/activities.test.mjs). Kontroller deretter gavevalget for hver 50. mynt, utsatt valg, lagret fordeling og at samlingen viser både gitt og gjenstående. Bruk kun symbolske gaver i spillet. Gå vestover fra Ekne mot Frosta, se etter skilt i begge retninger og kontroller at turen om Åsen fortsatt fungerer.
+
+Fisk ved kaia i Levanger, ved Vuku og i Veresvatnet. Prøv å dra inn for tidlig, for sent og under vann. Sjekk at bare riktig tidspunkt gir en fangst. Hogg tre trær ved elva og bygg ei bru utenfor en eksisterende kryssing. Gå over, last inn på nytt og kontroller at brua er der. Prøv full nullstilling i en egen testprofil.
+
+Åpne et pass med alle de opprinnelige 18 funnene. Det skal vise 13 av 14 kirker og 5 av 7 andre steder. Velg Verdalsøra kapell, gå fra avkjørselen til inngangen, og sjekk at besøket gir 14 av 14 kirker og åpner hurtigreise. En av berøringstestene går denne turen fra Levanger med et simulert pass.
+
+Ved Vuku går strømmen mot fjorden og snur med elva. Se etter laks og sjøørret med et åpent elvestykke i synsfeltet og sjekk at vannringen kommer ved nedslaget. Prøv også fjorden ved Tautra. Sjekk at ferja går som før og at fiskene holder avstand til bryggene.
+
+I liggende mobilstørrelse åpner du Kart, zoomer, drar kartet og setter en gul nål på stien. Sjekk at Velg som mål lukker kartet og at Lukk kartet beholder målet hvis du bare markerer et annet punkt. Prøv rotasjon med kartet åpent og kartbruk under overfarten. Spillet skal fylle skjermen etter hver retur. Nettleseren bestemmer størrelsen på lerretet med CSS, mens Three.js bare setter størrelsen på tegnebufferen. Kartets bevegelser endrer et eget SVG-utsnitt. Tofingerbevegelser testes med simulerte pekere.
+
+Bruk tellerne til å åpne Mine besøk. Kontroller at filtrene viser både kirker og andre steder, med korrekt status. Lokal lagring bruker fortsatt samme nøkkel som i 0.2. Sjekk at hurtigreise bare vises for besøkte, tilgjengelige steder fra både kartmerker og listen. Besøk på Tautra klosterruin skal ikke gi noen knapp for turstart. En allerede påbegynt tur kan fortsatt avsluttes. Under overfarten skjules hurtigreise. Gå til klokketårnet på Tautra og sjekk at «Du har funnet» vises med stjernen og navnet. Gjenbesøk skal bare gi én velkomst.
+
+Ved Levanger kirke sjekker du pilene til Ytterøy, kirken og kapellet. Snu på startstedet og gå mot Alstadhaug. Les det guloransje skiltet, gå forbi det og se etter det blå Levanger-skiltet når du snur. Se også kontrollbildene i `dist/kontroll`.
+
+
+Kjør `npm test` for å kjøre alle testene. Den simulerte turen tok 417,9 sekunder uten pauser. Bruk F3 til å vise bildehastighet og omtrentlig terrenghøyde. I nettlesertesten av 0.2 holdt den innebygde nettleseren rundt 60 bilder/s. Chrome viste 60 mellom flere av målingene, men sank tidvis helt ned til 1 ved automatisert betjening. Årsaken er uavklart. Mål også ved vanlig manuell spilling og på fysisk telefon. Ved lav bildehastighet reduserer spillet synsvidden og oppløsningen og slår av skygger.
+
+## Kontroll før neste levering
+
+Prøv både tastatur og berøring. Besøk Levanger kirke, kapellet, kaia og Ytterøy. Gå om bord i begge retninger. Test alle A–E, at et gjenbesøk teller én gang, omlasting, avbrutt nullstilling og fullført ny start. Spillet er prøvd over lokal HTTP i Chrome på Windows. Gjenstående kontroller er direkte åpning av den utpakkede filen uten nett, fysisk mobil og endelig maskinytelse.
+
+Ved ny overlevering, pakk kildene, kartfilene, den aktuelle HTML-filen og en redigerbar Blender-kopi av hver modell. Utelat `node_modules`, eldre bygg og private data. Behold Three.js-lisensen i HTML-filen. Spillet har ingen kobling til besøk i Kirkepass.

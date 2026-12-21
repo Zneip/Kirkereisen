@@ -1,0 +1,133 @@
+import { jobById, jobPay, readJobs, uniqueIds } from './jobs.js'
+import { chooseLayout } from './daily-places.js'
+import { cells } from './lawn.js'
+
+const calendar = new Intl.DateTimeFormat('sv-SE', {
+  timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit',
+})
+let minute, day
+export function gameDay(time = Date.now()) {
+  const m = Math.floor(time / 60000)
+  if (m !== minute) {
+    day = Date.parse(calendar.format(time) + 'T00:00:00Z') / 86400000
+    minute = m
+  }
+  return day
+}
+
+export const dailyIds = ['per', 'bear', ...Object.keys(jobById)]
+const validDay = (n) => Number.isInteger(n) && n > 0 && n <= gameDay() + 1
+const live = (s, id) => id === 'per' ? { stage: s.per, lawn: s.lawn }
+  : id === 'bear' ? { stage: s.bear } : s.jobs[id]
+const completed = (id) => ({ stage: id === 'bear' ? 'fed' : 'paid' })
+
+export function putTask(s, id, row = completed(id)) {
+  if (id === 'per') {
+    s.per = row.stage
+    s.lawn = row.lawn ?? []
+  } else if (id === 'bear') s.bear = row.stage
+  else s.jobs[id] = row
+}
+function progress(id, row) {
+  if (!row || row.stage === completed(id).stage) return
+  if (id === 'per') {
+    if (['search', 'found', 'done', 'mowing', 'finished'].includes(row.stage))
+      return { stage: row.stage, lawn: row.stage === 'mowing' ? uniqueIds(row.lawn, cells) : [] }
+  } else if (id === 'bear') {
+    if (['search', 'carrying'].includes(row.stage)) return { stage: row.stage }
+  } else return readJobs({ [id]: row })[id]
+}
+
+// The original reward stays earned while the ordinary game state drives a replay.
+// Old journeys have no completion date. Zero lets them replay immediately.
+export function readDaily(input, s) {
+  const daily = {}
+  for (const id of dailyIds) {
+    const raw = input?.[id], row = live(s, id)
+    const first = validDay(raw?.first) ? raw.first : 0
+    const days = [...new Set(Array.isArray(raw?.days) ? raw.days : [])]
+      .filter(d => validDay(d) && d > first).sort((a, b) => a - b)
+    const run = raw?.run
+    const ready = row?.stage === completed(id).stage
+    if (!ready && !(run && progress(id, row) && (first || raw.first === 0))) continue
+    const record = daily[id] = { first, days, stamp: Number.isSafeInteger(raw?.stamp) ? raw.stamp : 0 }
+    if (validDay(run?.day) && run.day > (days.at(-1) ?? first)) {
+      const held = progress(id, run.held)
+      if (!ready || held) {
+        record.run = { day: run.day, level: Math.min(validLevel(run.level), days.length) }
+        if (Number.isInteger(run.layout) && run.layout >= 0 && run.layout < 12)
+          record.run.layout = run.layout
+        else {
+          const layout = chooseLayout(s, id, record.run)
+          if (layout !== undefined) record.run.layout = layout
+        }
+        if (held) record.run.held = held
+      }
+    }
+    if (!record.run || record.run.held) putTask(s, id)
+  }
+  return daily
+}
+const validLevel = n => Number.isSafeInteger(n) && n >= 0 ? n : 0
+export const repeatCoins = s => Object.values(s.daily ?? {}).reduce((sum, r) => sum + jobPay * r.days.length, 0)
+export function available(s, id, today = gameDay()) {
+  const r = s.daily?.[id]
+  return !!r && (!!r.run?.held || (!r.run && (r.days.at(-1) ?? r.first) < today))
+}
+
+export function changeRound(s, id, action, now = Date.now()) {
+  const r = s.daily?.[id], today = gameDay(now)
+  if (!r || !dailyIds.includes(id)) return false
+  if (action === 'start' && !r.run && available(s, id, today)) {
+    r.run = { day: today, level: r.days.length }
+    const layout = chooseLayout(s, id, r.run)
+    if (layout !== undefined) r.run.layout = layout
+    putTask(s, id, progress(id, { stage: id === 'per' || id === 'bear' ? 'search' : 'active' }))
+  } else if (action === 'pause' && r.run && !r.run.held) {
+    r.run.held = live(s, id)
+    putTask(s, id)
+  } else if (action === 'resume' && r.run?.held) {
+    putTask(s, id, r.run.held)
+    delete r.run.held
+  } else if (action === 'abandon' && r.run) {
+    delete r.run
+    putTask(s, id)
+  } else return false
+  r.stamp = Math.max(now, r.stamp + 1)
+  return true
+}
+
+export function complete(s, id, now = Date.now()) {
+  const r = s.daily[id], today = gameDay(now)
+  if (r) {
+    if (!r.run || r.run.held || (r.days.at(-1) ?? r.first) >= today) return false
+    r.days.push(today)
+    r.stamp = Math.max(now, r.stamp + 1)
+    delete r.run
+  } else s.daily[id] = { first: today, days: [], stamp: now }
+  putTask(s, id)
+  return true
+}
+
+// A receipt is identified by errand and Oslo calendar day, never by device.
+// Keep ordinary progress unions only when both saves play the same round.
+export function mergeDaily(a, b, tasks) {
+  const daily = {}
+  for (const id of dailyIds) {
+    const x = a.daily[id], y = b.daily[id]
+    if (!x && !y) continue
+    const latest = !y || (x && x.stamp >= y.stamp) ? a : b
+    const { stamp, run } = latest.daily[id]
+    // An undated older copy cannot unlock a second payment on a known first day.
+    const first = x?.first && y?.first ? Math.min(x.first, y.first) : x?.first || y?.first || 0
+    const days = [...new Set([...(x?.days ?? []), ...(y?.days ?? [])])].sort((i, j) => i - j)
+    const record = daily[id] = { first, days, stamp }
+    if (run && run.day > (days.at(-1) ?? first)) {
+      record.run = run
+      if (x?.stamp === y?.stamp && x.run?.day === y.run?.day &&
+          x.run?.layout === y.run?.layout && x.run?.level === y.run?.level && !x.run?.held && !y.run?.held) continue
+      putTask(tasks, id, live(latest, id))
+    } else putTask(tasks, id)
+  }
+  return { ...tasks, daily }
+}

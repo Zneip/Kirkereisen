@@ -1,0 +1,4182 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="application-name" content="Kirkereisen 0.49.1" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <link rel="icon" href="data:," />
+    <title>Kirkereisen · Fra Frosta til Vera</title>
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        color: #163d38;
+        background: #83d6da;
+        font:
+          600 16px system-ui,
+          sans-serif;
+        user-select: none;
+        overflow: hidden;
+      }
+      body > canvas,
+      main {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        touch-action: none;
+      }
+      main {
+        pointer-events: none;
+        --inset: 22px;
+        padding: max(20px, env(safe-area-inset-top)) max(var(--inset), env(safe-area-inset-right))
+          max(var(--inset), env(safe-area-inset-bottom)) max(var(--inset), env(safe-area-inset-left));
+        display: flex;
+        justify-content: space-between;
+        flex-direction: column;
+        gap: 8px;
+      }
+      button {
+        color: inherit;
+        background: #fff9e8;
+        cursor: pointer;
+        pointer-events: auto;
+        min-height: 46px;
+        border: none;
+        font: inherit;
+        padding: 10px 17px;
+        border-radius: 18px;
+        touch-action: manipulation;
+      }
+      button:hover,
+      button:focus-visible {
+        filter: brightness(1.06);
+        outline: 3px solid #ebae40;
+      }
+      header,
+      footer,
+      .line {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      header,
+      footer {
+        justify-content: space-between;
+      }
+      .paper {
+        background: #fff9ea;
+        border: 2px solid #fffdf4;
+        box-shadow:
+          0 4px 0 #20383321,
+          0 9px 28px #18333416;
+        border-radius: 18px;
+        padding: 12px 17px;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1,
+      h2 {
+        font-family: Georgia, serif;
+        letter-spacing: -0.045em;
+      }
+      h1 {
+        font-size: 26px;
+        line-height: 1.1;
+      }
+      small {
+        font-size: 12px;
+        font-weight: 700;
+        color: #47635c;
+      }
+      svg {
+        display: block;
+        flex-shrink: 0;
+      }
+      #guide,
+      .green {
+        background: #143d36;
+        color: #fff8e5;
+        border-color: #31554b;
+      }
+      #guide {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+        line-height: 1.18;
+        overflow-wrap: anywhere;
+        padding: 9px 14px;
+      }
+      #guide small,
+      .green small {
+        color: #d3e8cf;
+      }
+      #arrow {
+        color: #ffd368;
+      }
+      #toast {
+        position: absolute;
+        text-align: center;
+        width: max-content;
+        z-index: 3;
+        left: 50%;
+        transform: translateX(-50%);
+        max-width: 92vw;
+        top: 22%;
+        font-size: 19px;
+        animation: pop 0.3s ease-out;
+      }
+      @keyframes pop {
+        from {
+          opacity: 0;
+          translate: 0 10px;
+        }
+      }
+      .pickups {
+        pointer-events: none;
+        position: absolute;
+        z-index: 4;
+        left: 50%;
+        top: max(108px, 32%);
+        transform: translate(-50%, -50%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 2.5em;
+        font: 900 clamp(20px, 4.3vh, 36px) / 1 system-ui, sans-serif;
+        --duration: 1.18s;
+      }
+      #pickups:has([href="#found-fish"]) {
+        left: 19%;
+        top: 52%;
+      }
+      /* Place rewards above the dialog, or over its illustration on short screens. */
+      dialog .pickups {
+        position: fixed;
+        top: max(78px, calc(50% - 254px));
+        gap: 5em;
+        font-size: clamp(20px, 3.4vh, 27px);
+      }
+      @media (max-height: 560px) {
+        dialog .pickups {
+          position: absolute;
+          inset: 0;
+          transform: none;
+          overflow: clip;
+          padding-right: 66%;
+          flex-direction: column;
+          gap: 1.6em;
+          font-size: clamp(12px, 3vw, 18px);
+        }
+        #offering .pickups {
+          padding: 0;
+          font-size: 15px;
+        }
+      }
+      @media (max-width: 490px) {
+        dialog:not(#offering) .pickups {
+          padding: 9% 0 0 75%;
+          justify-content: flex-start;
+        }
+      }
+      .pickup {
+        position: relative;
+        display: grid;
+        place-items: center;
+        animation: pickup var(--duration) linear both;
+      }
+      .pickup.fruit {
+        font-size: clamp(15px, 3.1vh, 24px);
+        white-space: nowrap;
+        --duration: 1.05s;
+      }
+      .prize {
+        display: flex;
+        align-items: center;
+        position: relative;
+        z-index: 1;
+        gap: 0.22em;
+        padding: 0.13em 0.45em 0.13em 0.15em;
+        border: 0.095em solid #ffdf7e;
+        border-radius: 2em;
+        background: linear-gradient(#226052, #103b34 60%, #0b302d);
+        box-shadow:
+          inset 0 0.055em 0.06em #fff6bf66,
+          0 0.1em 0 #905011, 0 0.2em 0.4em #122c2f80, 0 0 0.52em #ffd750cc;
+        color: #fff7ce;
+        text-shadow: 0 0.055em 0 #b5600d;
+        animation: prize var(--duration) ease-out both;
+      }
+      .prize svg {
+        width: 1.55em;
+        height: 1.55em;
+        background: #fff5d6;
+        border-radius: 50%;
+        padding: 0.09em;
+        animation: tilt 0.52s ease-out;
+      }
+      .pickup::before {
+        content: '';
+        position: absolute;
+        width: 8.6em;
+        height: 8.6em;
+        border-radius: 50%;
+        border: 0.12em solid #fffde8;
+        box-shadow:
+          0 0 0.18em 0.06em #ffe05c, 0 0 0.75em #ffc52a,
+          inset 0 0 0.27em 0.08em #ffeb87;
+        background: radial-gradient(circle, #fff3a300 46%, #ffd04325 60%, #fffbd592 71%);
+        animation: lightRing 0.74s cubic-bezier(0.16, 0.68, 0.28, 1) both;
+      }
+      .pickup i {
+        position: absolute;
+        width: 0.84em;
+        height: 1em;
+        background: radial-gradient(ellipse, #fffcdc 8%, #ffdc47 43%, #ff9e19);
+        clip-path: polygon(50% 0,63% 35%,100% 50%,63% 65%,50% 100%,37% 65%,0 50%,37% 35%);
+        animation: sparkle 0.82s 0.02s cubic-bezier(0.12, 0.64, 0.24, 1) both;
+      }
+      .pickup i:nth-of-type(even) {
+        background: #fffde8;
+        animation-delay: 0.105s;
+        width: 0.52em;
+        height: 0.69em;
+      }
+      .pickup i:nth-of-type(1) { --x: -3.9em; --y: -2.6em; }
+      .pickup i:nth-of-type(2) { --x: -5.2em; --y: -0.8em; }
+      .pickup i:nth-of-type(3) { --x: -4.4em; --y: 1.3em; }
+      .pickup i:nth-of-type(4) { --x: -2.8em; --y: 2.7em; }
+      .pickup i:nth-of-type(5) { --x: 0.9em; --y: -3.4em; }
+      .pickup i:nth-of-type(6) { --x: -1.7em; --y: -3.7em; }
+      .pickup i:nth-of-type(7) { --x: 4.1em; --y: -2em; }
+      .pickup i:nth-of-type(8) { --x: 5.1em; --y: 0.2em; }
+      .pickup i:nth-of-type(9) { --x: 3.6em; --y: 2.4em; }
+      .pickup i:nth-of-type(10) { --x: 1.5em; --y: 3em; }
+      @keyframes pickup {
+        0% { transform: translateY(0.85em); opacity: 0; }
+        8% { opacity: 1; }
+        18% { transform: translateY(-0.22em); }
+        38% { transform: translateY(-0.42em); opacity: 1; }
+        100% { transform: translateY(-2.45em); opacity: 0; }
+      }
+      @keyframes prize {
+        0% { transform: scale(0.16); }
+        14% { transform: scale(1.43); }
+        26% { transform: scale(1.17); }
+        100% { transform: scale(1.87); }
+      }
+      @keyframes lightRing {
+        0% { transform: scale(0.13); opacity: 1; }
+        22% { opacity: 0.96; }
+        100% { transform: scale(1.2); opacity: 0; }
+      }
+      @keyframes tilt {
+        from { transform: rotate(-50deg); }
+        46% { transform: rotate(18deg); }
+        76% { transform: rotate(-8deg); }
+      }
+      @keyframes sparkle {
+        0% { translate: 0 0; transform: rotate(-24deg) scale(0); opacity: 1; }
+        31% { transform: rotate(8deg) scale(1.4); opacity: 1; }
+        100% { translate: var(--x) var(--y); transform: rotate(75deg) scale(0.15); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pickup { animation: fadePickup 0.95s linear both; }
+        .prize, .prize svg { animation: none; }
+        .pickup::before, .pickup i { display: none; }
+        @keyframes fadePickup { 55% { opacity: 1; } to { opacity: 0; } }
+      }
+      #pad {
+        display: none;
+        width: 96px;
+        height: 96px;
+        background: #10353544;
+        border-radius: 50%;
+        border: 2px solid #fff9;
+        position: absolute;
+        transform: translate(-50%, -50%);
+        align-items: center;
+        justify-content: center;
+      }
+      #pad b {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: #fff9e9;
+      }
+      button svg {
+        pointer-events: none;
+      }
+      dialog {
+        border: 0;
+        border-radius: 24px;
+        color: inherit;
+        padding: 22px;
+        background: #fffaed;
+        width: min(800px, 94vw);
+        max-height: 94dvh;
+        overscroll-behavior: contain;
+      }
+      dialog::backdrop {
+        background: #102f37aa;
+      }
+      #rotate::backdrop {
+        background: linear-gradient(#68c3ee, #b3e8ea 70%, #83d6da);
+      }
+      #rotate {
+        width: min(370px, 88vw);
+        padding: clamp(16px, 4vh, 32px) 20px;
+        text-align: center;
+      }
+      #rotate svg {
+        width: min(190px, 46vw, 31vh);
+        margin: 0 auto 18px;
+      }
+      #rotate h2 {
+        font-size: clamp(22px, 6.7vw, 30px);
+        line-height: 1.1;
+      }
+      #rotate p {
+        margin: 12px auto 0;
+        max-width: 28ch;
+        font-size: 15px;
+        line-height: 1.5;
+        color: #47635c;
+        text-wrap: balance;
+      }
+      h2 {
+        font-size: 30px;
+      }
+      dialog button {
+        min-height: 42px;
+        padding: 6px 12px;
+        background: #ebe9d7;
+        border-radius: 11px;
+        font-size: 14px;
+        text-align: left;
+      }
+      #count {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      .badge {
+        display: flex;
+        align-items: center;
+        gap: 7px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      @media (max-width: 750px), (max-height: 520px) {
+        main {
+          --inset: 12px;
+          padding-top: max(12px, env(safe-area-inset-top));
+        }
+        h1 {
+          font-size: 20px;
+        }
+        .paper {
+          padding: 10px 12px;
+          border-radius: 15px;
+        }
+        #count {
+          font-size: 14px;
+          gap: 8px;
+        }
+        #count svg {
+          width: 19px;
+        }
+        .brand small,
+        #help {
+          display: none;
+        }
+        .line {
+          gap: 6px;
+        }
+        dialog {
+          padding: 15px;
+        }
+        #guide {
+          font-size: 14px;
+        }
+        #guide svg {
+          width: 20px;
+        }
+        #toast {
+          font-size: 16px;
+        }
+      }
+      @media (max-width: 460px) {
+        h1 {
+          font-size: 17px;
+        }
+        #count {
+          font-size: 13px;
+        }
+        header {
+          gap: 5px;
+        }
+        #count .badge {
+          gap: 3px;
+        }
+        .paper {
+          padding: 9px;
+        }
+      }
+      @media (max-width: 750px) {
+        footer {
+          gap: 5px;
+        }
+      }
+      html,
+      body {
+        height: 100%;
+        overscroll-behavior: none;
+      }
+      body {
+        -webkit-user-select: none;
+        -webkit-text-size-adjust: 100%;
+      }
+      #open,
+      #count {
+        min-height: 54px;
+        justify-content: center;
+        touch-action: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      #open {
+        min-width: 112px;
+        background: #143d36;
+        border-color: #fdf6dc;
+        color: #fff9e8;
+        font-size: 18px;
+        font-weight: 750;
+        gap: 10px;
+      }
+      #open {
+        position: relative;
+      }
+      #open::after {
+        content: '';
+        position: absolute;
+        inset: -5px;
+        border-radius: 20px;
+      }
+      #open svg {
+        width: 25px;
+        height: 25px;
+        color: #ffdc85;
+      }
+      #open:active,
+      #count:active {
+        transform: translateY(2px);
+      }
+      #count {
+        padding: 8px 14px;
+      }
+      .hudActions {
+        gap: 12px;
+      }
+      #journal { background: var(--paper) }
+      #journal[open],
+      #mapScreen,
+      #book {
+        display: flex;
+        flex-direction: column;
+        min-height: 0;
+      }
+      #mapScreen,
+      #book {
+        flex: 1;
+      }
+      #journal button {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        min-height: 46px;
+        font-weight: 740;
+        text-align: center;
+        touch-action: manipulation;
+      }
+      #journal .green {
+        background: #153f37;
+        color: #fff9e9;
+      }
+      #journal #jump {
+        background: #ffdc84;
+        color: #254439;
+      }
+      #journal button:disabled {
+        opacity: 0.55;
+        cursor: default;
+      }
+      #mapBar,
+      #filterRow,
+      #saveRow {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px var(--padR) 10px var(--padL);
+      }
+      .switch {
+        display: flex;
+        align-items: center;
+        border-radius: 15px;
+        background: #edeadb;
+        padding: 3px;
+        gap: 2px;
+      }
+      #journal .switch button {
+        background: transparent;
+        padding-inline: 18px;
+      }
+      #journal #endHike {
+        background: #ffdc84;
+        color: #254439;
+        padding-inline: 17px;
+      }
+      #mapScreen {
+        position: relative;
+      }
+      #mapFrame {
+        position: relative;
+        min-height: 0;
+        flex: 1;
+        overflow: hidden;
+        background: #d2d9b5;
+      }
+      #map {
+        position: absolute;
+        inset: 0;
+        touch-action: none;
+        overflow: hidden;
+        cursor: grab;
+        -webkit-touch-callout: none;
+      }
+      #map:active {
+        cursor: grabbing;
+      }
+      #map:focus-visible {
+        outline: 3px solid #f2b542;
+        outline-offset: -3px;
+      }
+      #land,
+      #labels,
+      #pins {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+      #land svg {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+      #labels span {
+        position: absolute;
+        font:
+          700 14px Georgia,
+          serif;
+        transform: translate(-50%, 0);
+        white-space: nowrap;
+        color: #183e33;
+        text-shadow:
+          -1px -1px 1px #ffffea,
+          1px 1px 1px #ffffea,
+          1px -1px 1px #ffffea,
+          -1px 1px 1px #ffffea;
+      }
+      #journal button.pin {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        width: 46px;
+        height: 46px;
+        padding: 0;
+        border-radius: 50%;
+        background: none;
+        pointer-events: auto;
+        touch-action: none;
+        outline-offset: 0;
+      }
+      .pin b,
+      .stamp {
+        width: 34px;
+        height: 34px;
+        border: 2px solid #fffcf1;
+        background: #b0442b;
+        border-radius: 50%;
+        color: white;
+        display: grid;
+        place-items: center;
+        font-size: 15px;
+        font-weight: 800;
+        flex-shrink: 0;
+      }
+      .pin b {
+        box-shadow: 0 2px 4px #153d3655;
+        pointer-events: none;
+      }
+      .pin.extra b,
+      .stamp.extra,
+      .dot.extra {
+        background: #744a8b;
+      }
+      .pin.visited b,
+      .stamp.visited,
+      .dot.visited {
+        background: #196448;
+      }
+      .pin.group b {
+        background: #143d36;
+        box-shadow:
+          0 0 0 4px #183f3855,
+          0 2px 5px #153d3655;
+      }
+      .pin.store b {width:34px;height:34px;background:#085877}
+      .pin.ring b {background:#753637}
+      #journal button.pin.store{display:grid;place-items:center}
+      #pins .doorLine{position:absolute;height:2px;background:#254e46aa;box-shadow:0 0 0 1px #fffad196;transform-origin:left center;pointer-events:none}
+      #pins .doorLine::before{content:"";display:block;width:6px;height:6px;border-radius:50%;margin:-2px;background:#254e46}
+      #legend .tradeMark{border-radius:50%;height:23px;width:23px;background:#085877;padding:2px}
+      #legend .tradeMark.ring{background:#753637}
+      @media(max-width:990px){#legend b{display:none}}
+      @media(max-width:600px){#legend{gap:8px}#legend span{font-size:11px;gap:3px}}
+      .pin[aria-pressed='true'] b {
+        border-color: #fff6c7;
+        box-shadow:
+          0 0 0 4px #ffbc32,
+          0 2px 6px 4px #62433877;
+      }
+      #here {
+        pointer-events: none;
+        position: absolute;
+        width: 16px;
+        height: 16px;
+        background: #1768c2;
+        border-radius: 50%;
+        border: 3px solid white;
+        transform: translate(-50%, -50%);
+        box-shadow:
+          0 0 0 6px #0f6ccc40,
+          0 2px 3px #17242173;
+      }
+      #waypoint {
+        position: absolute;
+        transform: translate(-50%, -100%);
+        pointer-events: none;
+        filter: drop-shadow(0 2px 2px #17362b66);
+      }
+      #waypoint.inverted {
+        transform: translateX(-50%) rotate(180deg);
+      }
+      #mapTools {
+        position: absolute;
+        top: 50%;
+        transform: translateY(-50%);
+        right: var(--padR);
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        touch-action: none;
+        border-radius: 14px;
+      }
+      #journal #mapTools button {
+        width: 46px;
+        padding: 0;
+        background: var(--paper);
+        box-shadow: 0 2px 6px #1336333d;
+      }
+      #mapTools svg {
+        width: 24px;
+        height: 24px;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.2;
+        stroke-linecap: round;
+      }
+      #credit {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        padding: 3px 7px 3px var(--padL);
+        font-size: 10px;
+        font-weight: 600;
+        background: #fffaedca;
+        border-radius: 0 8px 0 0;
+      }
+      #credit a {
+        color: inherit;
+      }
+      #mapBar {
+        justify-content: center;
+        padding-bottom: max(9px, env(safe-area-inset-bottom));
+        border-top: 1px solid #284d3529;
+      }
+      #legend {
+        display: flex;
+        gap: clamp(8px, 2vw, 26px);
+        align-items: center;
+        min-height: 46px;
+        font-size: 14px;
+      }
+      #legend span {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+      #legend b {
+        font-family: Georgia, serif;
+        font-size: 19px;
+        letter-spacing: -0.03em;
+      }
+      .dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #b0442b;
+      }
+      .dot.player {
+        background: #1768c2;
+      }
+      #choice.popup {
+        position: absolute;
+        z-index: 1;
+        display: grid;
+        grid-template-columns: minmax(0,1fr) auto;
+        align-items: center;
+        width: 316px;
+        gap: 10px 6px;
+        background: var(--paper);
+        border-radius: 17px;
+        padding: 12px 14px 14px;
+        filter: drop-shadow(0 3px 8px #142e2866);
+        touch-action: manipulation;
+      }
+      .popup #tip {
+        position: absolute;
+        width: 14px;
+        height: 14px;
+        background: var(--paper);
+        transform: translate(-50%, -50%) rotate(45deg);
+        pointer-events: none;
+      }
+      .above #tip { top: 100% }
+      .below #tip { top: 0 }
+      .left #tip { left: 100% }
+      .right #tip { left: 0 }
+      #mapActions {
+        display: flex;
+        gap: 8px;
+        grid-column: 1 / -1;
+      }
+      #mapActions button {
+        white-space: nowrap;
+        flex: 1;
+      }
+      #selection {
+        flex: 1;
+        line-height: 1.2;
+      }
+      #title {
+        display: block;
+        font-size: 17px;
+      }
+      #journal #unselect {
+        background: #edeadb;
+        width: 44px;
+        font-size: 26px;
+        padding: 0;
+        font-weight: 500;
+      }
+      #records {
+        flex: 1;
+        overflow: auto;
+        overscroll-behavior: contain;
+        touch-action: pan-y;
+        padding: 0 var(--padR) max(14px, env(safe-area-inset-bottom)) var(--padL);
+      }
+      #filterRow {
+        background: #f7f2e4;
+      }
+      #filterRow > * {
+        white-space: nowrap;
+      }
+      .columns {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: clamp(18px, 4vw, 40px);
+      }
+      .columns,
+      #saveRow {
+        max-width: 1120px;
+        margin: auto;
+      }
+      .columns h2 {
+        font-size: clamp(19px, 2vw, 25px);
+        margin: 16px 0 10px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+      .columns h2 span {
+        font: 700 14px system-ui;
+        letter-spacing: 0;
+      }
+      #journal .entry {
+        display: flex;
+        width: 100%;
+        gap: 10px;
+        text-align: left;
+        justify-content: start;
+        background: white;
+        border: 1px solid #284d3526;
+        margin-bottom: 6px;
+        padding: 9px 11px;
+        border-radius: 14px;
+      }
+      .entry small {
+        display: block;
+        font-weight: 550;
+        margin-top: 2px;
+      }
+      .entry .stamp {
+        border: 0;
+        width: 31px;
+        height: 31px;
+        font-size: 14px;
+      }
+      .entry::after {
+        content: '›';
+        font-size: 23px;
+        font-weight: 500;
+        margin-left: auto;
+        color: #47635c;
+      }
+      .entry.visited small {
+        color: #126343;
+        font-weight: 750;
+      }
+      #saveRow {
+        padding: 15px 0;
+        border-top: 1px solid #284d3526;
+        margin-top: 16px;
+      }
+      #saveRow button {
+        white-space: nowrap;
+      }
+      #clear {
+        color: #98351e;
+      }
+      @media (max-width: 750px), (max-height: 520px) {
+        #journal button {
+          font-size: 14px;
+          min-height: 44px;
+        }
+        #journal .switch button {
+          padding: 5px 12px;
+        }
+        #mapBar,
+        #filterRow {
+          padding-block: 5px;
+          gap: 6px;
+        }
+        #mapBar {
+          padding-bottom: max(5px, env(safe-area-inset-bottom));
+        }
+        #journal #endHike {
+          padding-inline: 10px;
+        }
+        #labels span {
+          font-size: 12px;
+        }
+        #title {
+          font-size: 15px;
+        }
+        #selection small {
+          font-size: 11px;
+        }
+        #legend b {
+          font-size: 16px;
+        }
+        #legend {
+          font-size: 13px;
+        }
+        #mapTools {
+          gap: 4px;
+        }
+        #journal #mapTools button {
+          width: 44px;
+        }
+        #open {
+          min-height: 56px;
+          min-width: 108px;
+        }
+        #count {
+          padding: 7px 11px;
+        }
+      }
+      @media (max-width: 660px) {
+        #journal {
+          --padL: max(8px, env(safe-area-inset-left));
+          --padR: max(8px, env(safe-area-inset-right));
+        }
+        #journal .switch button,
+        #journal button {
+          padding-inline: 8px;
+          font-size: 13px;
+        }
+        #legend b {
+          font-size: 14px;
+        }
+        #progress {
+          font-size: 13px;
+        }
+        .columns {
+          grid-template-columns: 1fr;
+          gap: 4px;
+        }
+        #journal #endHike {
+          font-size: 12px;
+          max-width: 138px;
+          line-height: 1.15;
+        }
+        #title {
+          font-size: 14px;
+        }
+        #selection small {
+          font-size: 10px;
+        }
+        #journal #unselect {
+          width: 36px;
+        }
+      }
+      @media (max-width: 500px) {
+        #legend b,
+        #progress {
+          display: none;
+        }
+        #journal .switch button {
+          padding-inline: 6px;
+        }
+        #journal #endHike {
+          max-width: 104px;
+        }
+        #journal button {
+          font-size: 12px;
+        }
+        #mapActions {
+          gap: 4px;
+        }
+        #journal #mapActions button {
+          padding-inline: 6px;
+        }
+        #title {
+          font-size: 13px;
+        }
+      }
+      @media (max-height: 340px) {
+        #mapTools {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+        }
+        #credit {
+          font-size: 9px;
+        }
+      }
+      [hidden] {
+        display: none !important;
+      }
+      #pack {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 7px;
+        min-height: 54px;
+        position: relative;
+        font-weight: 800;
+        font-size: 15px;
+        white-space: nowrap;
+      }
+      #pack svg {
+        width: 24px;
+        height: 24px;
+      }
+      #pack .lamb {
+        margin-left: 4px;
+      }
+      #giftDot {
+        position: absolute;
+        top: -7px;
+        right: -5px;
+        border: 2px solid #fff8dc;
+        border-radius: 50%;
+        width: 23px;
+        height: 23px;
+        background: #cf4c28;
+        color: white;
+        line-height: 18px;
+      }
+      #timberSlot {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      #offering {
+        padding: 0;
+        color: #153d36;
+        touch-action: pan-y;
+        overflow: auto;
+      }
+      #offering header {
+        padding: 10px 17px;
+        background: #133e37;
+        color: #fff6d9;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        gap: 8px;
+      }
+      #offering header button {
+        background: #2b574b;
+        color: white;
+        min-height: 44px;
+      }
+      #offering h2 {
+        font-size: clamp(19px, 3.3vw, 26px);
+        letter-spacing: -0.03em;
+      }
+      #offering header small {
+        color: #f7d87d;
+      }
+      #fishBook {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+        font-size: clamp(11px, 1.57vw, 14px);
+        line-height: 1.58;
+        margin: 0 0 7px;
+      }
+      #fishBook th,
+      #fishBook td {
+        text-align: right;
+        padding: 1px 0 1px 4px;
+        white-space: nowrap;
+      }
+      #fishBook th:first-child {
+        text-align: left;
+        padding-left: 0;
+      }
+      #fishBook thead {
+        color: #456254;
+        font-size: 0.94em;
+      }
+      #fishBook tbody tr {
+        border-top: 1px solid #18362e22;
+      }
+      #giftList {
+        margin-top: 9px;
+        padding-top: 8px;
+        border-top: 1px solid #18362e27;
+      }
+      .medal {
+        display: inline-block;
+        background: #edae25;
+        border: 2px solid #bf7916;
+        width: 14px;
+        height: 14px;
+        border-radius: 100%;
+        vertical-align: middle;
+        margin-right: 6px;
+      }
+      .medal.m1 {
+        background: #d6dee6;
+        border-color: #92a3b5;
+      }
+      .medal.m2 {
+        background: #be6f39;
+        border-color: #975132;
+      }
+      .medal.m3 {
+        border-radius: 3px;
+        transform: rotate(45deg) scale(0.86);
+        background: linear-gradient(130deg, #fff 18%, #66e7ff 40%, #0da5d2 55%, #4a6fbc);
+        border-color: #127ca8;
+      }
+      #onSummit {
+        background: linear-gradient(125deg, #d6f5fb, #fff9eb 70%);
+        color: #153d36;
+      }
+      #onSummit #summitPlace {
+        color: #115779;
+        font-weight: 750;
+        letter-spacing: 0.03em;
+      }
+      #peakPrize {
+        display: block;
+        margin: 9px 0 0;
+        color: #10695e;
+      }
+      #onSummit .quest h2 {
+        font-size: clamp(21px, 3.4vw, 26px);
+        line-height: 1.1;
+      }
+      #coinBar {
+        accent-color: #d28812;
+        width: 100%;
+        height: 13px;
+      }
+      #donate {
+        width: 100%;
+        margin-top: 8px;
+        font-size: 14px;
+      }
+      #offering {
+        width: min(620px, 94vw);
+      }
+      #causes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        padding: 14px 16px 0;
+      }
+      #causes button {
+        background: #f5eacb;
+        border: 1px solid #e2d4b0;
+        text-align: left;
+        font-weight: 720;
+        min-height: 68px;
+      }
+      #causes small {
+        display: block;
+        margin-top: 3px;
+      }
+      #offering p {
+        text-align: center;
+        padding: 12px;
+        font-size: 13px;
+      }
+      #angling {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: space-between;
+        padding: max(12px, env(safe-area-inset-top)) max(14px, env(safe-area-inset-right))
+          max(12px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+      }
+      #angling section {
+        text-align: center;
+        max-width: 74vw;
+        box-shadow: 0 5px 24px #112b3944;
+      }
+      #fishMessage {
+        font: 700 clamp(19px, 4.9vh, 26px) Georgia;
+        display: block;
+        line-height: 1.22;
+      }
+      #fishMessage[data-warn='true'] {
+        color: #a63020;
+      }
+      #lineMeter {
+        display: flex;
+        align-items: center;
+        width: min(340px, 66vw);
+        gap: 12px;
+        margin: 9px 0 3px;
+        font-size: 13px;
+        font-weight: 750;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+      #lineTrack {
+        position: relative;
+        flex: 1;
+        height: 13px;
+        border-radius: 8px;
+        background: linear-gradient(to right, #32936a 32%, #ffca49 32% 64%, #dc5135 64%);
+        box-shadow: inset 0 1px 3px #123b3744;
+      }
+      #lineNeedle {
+        position: absolute;
+        width: 9px;
+        height: 23px;
+        top: -5px;
+        transform: translateX(-50%);
+        border: 2px solid #fffdf4;
+        border-radius: 5px;
+        background: #143d36;
+        box-shadow: 0 1px 4px #003c40a8;
+      }
+      #fishPlace {
+        color: #875621;
+        font-size: clamp(16px, 3.5vh, 21px);
+        font-weight: 800;
+      }
+      #fishDetail {
+        display: block;
+        max-width: 31em;
+      }
+      #fishQuit {
+        position: absolute;
+        right: max(12px, env(safe-area-inset-right));
+        bottom: max(12px, env(safe-area-inset-bottom));
+      }
+      #reel {
+        min-width: 155px;
+        font-size: 19px;
+        min-height: 55px;
+        touch-action: none;
+        -webkit-touch-callout: none;
+        -webkit-user-select: none;
+      }
+      #reel[data-reeling='held'] {
+        background: #17674b;
+        border-color: #9de9bb;
+      }
+      #reel[data-reeling='warn'] {
+        background: #a63020;
+        border-color: #ffdfaf;
+        box-shadow: 0 0 0 5px #dc513555;
+      }
+      @media (max-width: 465px) {
+        #angling #reel {
+          min-width: 130px;
+          align-self: flex-start;
+        }
+        #lineMeter {
+          gap: 7px;
+          font-size: 12px;
+        }
+      }
+      #reel[data-bite='true'] {
+        background: #ffcf56;
+        color: #16392d;
+        border-color: white;
+        box-shadow: 0 0 0 5px #ffcc5366;
+      }
+      #hud[data-lawn] #help, #hud[data-lawn] #count, #hud[data-lawn]:not([data-repeat]) #pack {display:none}
+      #hud[data-lawn] .hudActions {justify-content:flex-end}
+      #hudHeader {container-type:inline-size;justify-content:flex-start}
+      #hudButtons {flex:none;margin-left:auto}
+      #compass {
+        width:clamp(54px,8.3vh,72px);
+        flex:none;
+        pointer-events:none;
+        filter:drop-shadow(0 3px 2px #12333142);
+      }
+      #compass text { font:800 13px system-ui,sans-serif; }
+      @media(max-height:310px){#compass{width:50px}}
+      #lawnMeter { display:block; width:100%; height:9px; accent-color:#ffcf57; margin-top:4px; }
+      #tools #pickIcon {width:1em; padding:0}
+      #tools #pickIcon::before, #pickIcon strong,#pickIcon small {display:none}
+      #tools {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: flex;
+        width: max-content;
+        max-width: calc(100% - 16px);
+        gap: clamp(5px, 1vw, 12px);
+        pointer-events: none;
+        z-index: 2;
+      }
+      #tools button {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: flex-start;
+        text-align: left;
+        min-width: 0;
+        height: 1em;
+        padding: 0 0.26em 0 1.11em;
+        border-radius: 1em;
+        background: transparent;
+        color: #fff9e8;
+        line-height: 1.14;
+        gap: 2px;
+        touch-action: manipulation;
+        pointer-events: auto;
+        -webkit-tap-highlight-color: transparent;
+      }
+      /* Keep the circular WebGL model visible through the left side of the button. */
+      #tools button::before {
+        content: '';
+        position: absolute;
+        inset: 0.04em 0 0.04em 0.5em;
+        z-index: -1;
+        border-radius: 0 0.43em 0.43em 0;
+        background: #163f39;
+        border: 2px solid #ffefbd;
+        box-shadow: 0 0.05em 0 #0e342ec9;
+        mask-image: radial-gradient(circle at left center, transparent calc(0.5em - 1px), #000 0.5em);
+      }
+      #tools strong {
+        font-size: clamp(14px, 0.27em, 20px);
+        font-weight: 800;
+        white-space: nowrap;
+      }
+      #tools #waterName {
+        font-size: clamp(16px, 0.31em, 23px);
+      }
+      #tools small:empty { display: none }
+      #tools small {
+        color: #d5eddf;
+        font-size: clamp(12px, 0.215em, 16px);
+        white-space: nowrap;
+      }
+      @media (max-width: 540px) {
+        #tools button {
+          padding-inline: 1.04em 0.17em;
+        }
+        #tools strong, #tools small {
+          white-space: normal;
+          overflow-wrap: anywhere;
+        }
+      }
+      #tools button:focus-visible,
+      #tools button:hover {
+        outline: 3px solid #fffbcd;
+        outline-offset: 1px;
+      }
+      #tools button:active {
+        background: #ffdc704f;
+      }
+      /* Share the frame when several actions are available. Each segment
+         still accepts a tap on either its model or its caption. */
+      #tools[data-grouped='true'] {
+        gap: 0;
+        border-radius: 0.35em;
+        overflow: hidden;
+        box-shadow: 0 0 0 2px #ffefbd, 0 0.075em 0 1px #12362dc9, 0 7px 18px #082c2940;
+      }
+      #tools[data-grouped='true'] button {
+        border-radius: 0;
+        padding-inline: 0.98em 0.24em;
+      }
+      #tools[data-grouped='true'] button::before {
+        inset: 0;
+        border-radius: 0;
+        border: none;
+        box-shadow: none;
+        mask-image: radial-gradient(circle at 0.5em center, transparent calc(0.39em - 1px), #000 0.39em);
+      }
+      #tools[data-grouped='true'] button:not([hidden]) ~ button::after {
+        content: '';
+        position: absolute;
+        inset: 18% auto 18% 0;
+        width: 1px;
+        background: #ffefbd73;
+      }
+      #tools[data-grouped='true'] button:is(:hover, :focus-visible) {
+        outline-offset: -3px;
+      }
+      #pickups:has([data-church]) ~ #hud #toast,
+      #hud:has(#tools:not([hidden])) #toast {
+        transform: none;
+        left: max(var(--inset), env(safe-area-inset-left));
+        top: auto;
+        bottom: calc(62px + max(var(--inset), env(safe-area-inset-bottom)));
+        max-width: min(40vw, 300px);
+        font-size: clamp(12px, 1.85vw, 17px);
+        padding: 9px 11px;
+      }
+      @media (max-width: 575px) {
+        #pickups:has([data-church]) ~ #hud #toast,
+        #hud:has(#tools:not([hidden])) #toast {
+          left: calc(70px + max(var(--inset), env(safe-area-inset-left)));
+          max-width: calc(100vw - 100px);
+        }
+      }
+      @media (max-width: 410px) {
+        #tools[data-grouped='true'] button {
+          padding-inline: 0.93em 0.1em;
+        }
+        #tools[data-grouped='true'] strong { font-size: 12px; }
+        #tools[data-grouped='true'] #waterName { font-size: 15px; }
+        #tools[data-grouped='true'] small { font-size: 11px; }
+      }
+      @media (max-height: 520px), (max-width: 840px) {
+        #pack {
+          padding: 7px 10px;
+          font-size: 13px;
+          gap: 5px;
+        }
+        #pack svg {
+          width: 20px;
+          height: 20px;
+        }
+        #pack .lamb {
+          margin-left: 2px;
+        }
+        #offering header {
+          padding: 6px 13px;
+        }
+        #angling section {
+          padding: 8px 16px;
+        }
+      }
+      @media (max-height: 309px) {
+        #hud {
+          padding-top: max(5px, env(safe-area-inset-top));
+        }
+      }
+      @media (max-width: 520px) {
+        #causes {
+          gap: 5px;
+          padding: 8px;
+        }
+        #causes button {
+          font-size: 13px;
+          padding: 6px;
+        }
+        #angling section {
+          max-width: 90vw;
+        }
+        #fishQuit {
+          font-size: 13px;
+          padding: 7px;
+        }
+      }
+      #labels .landmark {
+        position: absolute;
+        transform: translateX(-50%);
+        white-space: nowrap;
+        pointer-events: auto;
+        min-height: 32px;
+        border: 1px solid #39768066;
+        box-shadow: none;
+        font: bold 12px system-ui;
+        color: #144e68;
+        background: #fcfaeae8;
+        padding: 1px 6px;
+        border-radius: 6px;
+        text-shadow: none;
+      }
+      .hudDials {
+        --dial: 54px;
+        gap: 10px;
+        flex-shrink: 0;
+      }
+      .hudDials button {
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: var(--dial);
+        height: var(--dial);
+        padding: 0;
+        border-radius: 50%;
+        border: 2px solid #83a6af;
+        color: #fff9e9;
+        background: linear-gradient(155deg, #23566a, #123646 58%, #102e3d);
+        box-shadow:
+          inset 0 2px 3px #b5eff437,
+          0 4px 0 #092330,
+          0 6px 9px #09233038;
+      }
+      .hudDials button:focus-visible {
+        outline-offset: 2px;
+      }
+      .hudDials button:active {
+        transform: translateY(2px);
+        box-shadow: inset 0 2px 4px #081f2b66, 0 2px 0 #092330;
+      }
+      .hudDials svg {
+        width: calc(var(--dial) * 0.54);
+        height: auto;
+      }
+      #plantToggle[aria-pressed="true"] {
+        background: linear-gradient(155deg, #39805a, #155746 65%, #124439);
+        border-color: #ffdb84;
+        color: #ffedb9;
+      }
+      #view svg {
+        width: calc(var(--dial) * 0.68);
+      }
+      #gear svg {
+        width: calc(var(--dial) * 0.46);
+      }
+      #view:not([data-wide]) .inward,
+      #view[data-wide] .outward,
+      #sound[aria-pressed="true"] .mute,
+      #sound[aria-pressed="false"] .waves {
+        display: none;
+      }
+      @media (max-width: 750px), (max-height: 520px) {
+        .hudDials {
+          --dial: 50px;
+          gap: 8px;
+        }
+      }
+      @media (max-width: 610px), (max-height: 345px) {
+        .hudDials {
+          --dial: 46px;
+          gap: 6px;
+        }
+      }
+      #jubilee { width: min(642px, 94vw) }
+      #jubilee header { gap: 12px }
+      #jubilee header h2 { letter-spacing: -0.025em }
+      #jubilee article {
+        display: grid;
+        grid-template-columns: 25% 1fr;
+        gap: 22px;
+        align-items: center;
+        padding: 22px;
+        font-size: 16px;
+        line-height: 1.44;
+        font-weight: 500;
+      }
+      #jubilee h3 { margin: 0; color: #964421; font: bold 23px Georgia, serif }
+      #jubilee p { margin-top: 9px }
+      @media (max-height: 420px), (max-width: 640px) {
+        #jubilee article { padding: 12px 17px; gap: 16px; font-size: 14px; line-height: 1.32 }
+        #jubilee h3 { font-size: 20px }
+        #jubilee p { margin-top: 6px }
+      }
+      #settings,
+      #goldStory,
+      #firstCoin,
+      #firstSheep,
+      #borgeReward,
+      #onSummit {
+        width: min(586px, 94vw);
+        overflow: auto;
+        padding: 0;
+        box-shadow: 0 16px 65px #0b2d3650;
+      }
+      #settings header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        background: #143d36;
+        color: #fff8e5;
+        padding: 9px 17px;
+      }
+      #settings header svg {
+        color: #ffda78;
+      }
+      #settings h2 {
+        font-size: 26px;
+      }
+      #settingsClose {
+        min-height: 44px;
+        color: #fff;
+        background: #2b574b;
+      }
+      #settings fieldset {
+        min-width: 0;
+        margin: 16px 0;
+        padding: 0 18px;
+        border: 0;
+      }
+      #settings legend {
+        font:
+          bold 21px Georgia,
+          serif;
+        padding: 0;
+        margin-bottom: 9px;
+      }
+      .modes {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .modes label {
+        display: grid;
+        grid-template-columns: auto 1fr auto;
+        align-items: center;
+        grid-template-rows: auto 1fr;
+        gap: 9px;
+        cursor: pointer;
+        padding: 12px 14px 14px;
+        background: #f4efdc;
+        border: 2px solid #e6dfc9;
+        border-radius: 16px;
+        touch-action: manipulation;
+      }
+      .modes label:has(:checked) {
+        border-color: #23705b;
+        background: #e0f1df;
+      }
+      .modes label:has(:focus-visible) {
+        outline: 3px solid #ebae40;
+        outline-offset: 2px;
+      }
+      .modes input {
+        width: 21px;
+        height: 21px;
+        accent-color: #17634f;
+        margin: 0;
+        cursor: pointer;
+      }
+      .modes svg {
+        width: 40px;
+        height: 32px;
+        stroke: currentColor;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        stroke-width: 2.5;
+      }
+      .modes svg .player {
+        fill: #efb33d;
+        stroke-width: 2;
+      }
+      .modes span {
+        grid-column: 1/-1;
+        align-self: start;
+        font-size: 14px;
+        line-height: 1.43;
+        font-weight: 500;
+      }
+      #settingsNote {
+        display: block;
+        margin-top: 13px;
+        font-size: 13px;
+      }
+      .graphicsRow {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        align-items: center;
+        justify-content: space-between;
+        padding: 10px 18px;
+        background: #f4efdc;
+        border-top: 1px solid #e6dfc9;
+      }
+      .graphicsRow label {
+        font-weight: 750;
+      }
+      #graphics {
+        border: 1px solid #a6bdb3;
+        border-radius: 11px;
+        font:
+          600 16px system-ui,
+          sans-serif;
+        color: #143d36;
+        background: #fffaf0;
+        min-height: 44px;
+        padding: 6px 10px;
+        max-width: 66%;
+      }
+      #graphics:focus-visible {
+        outline: 3px solid #ebae40;
+      }
+      #fullscreen {
+        margin-left: auto;
+        background: #2b574b;
+        color: #fff;
+        min-height: 44px;
+        border-radius: 11px;
+      }
+      .quest {
+        padding: 24px 30px 24px 20px;
+        display: grid;
+        align-items: center;
+        gap: 24px;
+        grid-template-columns: 30% 1fr;
+      }
+      .quest svg {
+        width: 100%;
+      }
+      .quest small {
+        color: #8c4d12;
+        font-size: 13px;
+      }
+      .quest h2 {
+        margin: 3px 0 9px;
+      }
+      .quest p {
+        font-size: 16px;
+        line-height: 1.5;
+        font-weight: 500;
+        text-wrap: pretty;
+      }
+      #acceptQuest,
+      #findFlock,
+      #thankBorge,
+      #leaveSummit {
+        min-height: 48px;
+        font-size: 16px;
+        margin-top: 18px;
+        padding: 9px 21px;
+        border-radius: 14px;
+      }
+      @media (max-width: 935px) {
+        #help {
+          display: none;
+        }
+      }
+      @media (max-width: 610px), (max-height: 345px) {
+        #settings header {
+          padding: 6px 14px;
+        }
+        #settings h2 {
+          font-size: 22px;
+        }
+        #settings fieldset {
+          margin: 9px 0;
+          padding: 0 13px;
+        }
+        #settings legend {
+          font-size: 18px;
+          margin-bottom: 5px;
+        }
+        #settingsNote {
+          margin-top: 7px;
+          font-size: 12px;
+        }
+        .modes {
+          gap: 8px;
+        }
+        .modes label {
+          padding: 8px 10px;
+          gap: 5px;
+          font-size: 14px;
+        }
+        .modes span {
+          font-size: 13px;
+          line-height: 1.35;
+        }
+        .modes svg {
+          width: 33px;
+          height: 26px;
+        }
+        .quest {
+          padding: 14px 20px;
+          gap: 16px;
+          grid-template-columns: 25% 1fr;
+        }
+        .quest h2 {
+          font-size: 25px;
+          margin-bottom: 5px;
+        }
+        .quest p {
+          font-size: 14px;
+        }
+        #acceptQuest,
+        #findFlock,
+        #thankBorge,
+        #leaveSummit {
+          margin-top: 12px;
+        }
+      }
+      @media (max-width: 490px) {
+        .modes {
+          grid-template-columns: 1fr;
+        }
+        .modes label {
+          grid-template-columns: auto 1fr auto;
+        }
+        .quest {
+          padding: 16px;
+          display: block;
+        }
+        .quest svg {
+          float: right;
+          width: 74px;
+          margin-left: 5px;
+        }
+      }
+      @media (max-height: 267px) and (min-width: 491px) {
+        #settingsNote {
+          display: none;
+        }
+        #settings fieldset {
+          margin: 5px 0 9px;
+        }
+        .modes label {
+          padding: 6px 9px;
+        }
+      }
+      /* The name stays still for reading. The small +1 pickups keep their own timing. */
+      .named {
+        font-size: clamp(18px, 3.5vh, 29px);
+        animation: discovery 2.65s ease-out both;
+      }
+      .named .inscription {
+        position: relative;
+        display: grid;
+        grid-template-columns: 2.03em auto 2.03em;
+        gap: .29em;
+        padding: .22em .24em;
+        animation: none;
+        white-space: nowrap;
+        border-width: max(2px, .094em);
+        background: linear-gradient(#28685a, #12483e 55%, #0a352f);
+      }
+      .inscription svg {
+        width: 2.03em;
+        height: 2.03em;
+        padding: .19em;
+        border: .09em solid #ffd77a;
+        background: linear-gradient(160deg, #fffdf0, #ffeabf);
+        box-shadow: 0 .08em .12em #03171566, inset 0 .05em .09em #8c581c4a;
+      }
+      .legend {
+        display: grid;
+        text-align: center;
+        gap: .11em;
+        line-height: 1.1;
+        text-shadow: 0 .063em .06em #062824;
+      }
+      .legend small {
+        font-weight: 700;
+        font-size: max(12px, .59em);
+        color: #ffe19a;
+        letter-spacing: .025em;
+      }
+      .legend strong {
+        font: bold 1.05em/1.12 Georgia, serif;
+        color: #fffced;
+      }
+      .glint {
+        justify-self: center;
+        background: radial-gradient(ellipse, #fffde7, var(--metal) 62%);
+        width: .96em;
+        height: 1.35em;
+        clip-path: polygon(48% 0,63% 35%,100% 50%,63% 63%,48% 100%,36% 63%,0 50%,36% 35%);
+      }
+      .named::before { width: 13em; height: 5em; }
+      .named i { font-size: 1.45em; }
+      @keyframes discovery {
+        0% { transform: translateY(.8em) scale(.69); opacity: 0; }
+        8% { transform: translateY(-.18em) scale(1.055); opacity: 1; }
+        14%, 80% { transform: translateY(0) scale(1); opacity: 1; }
+        100% { transform: translateY(-1.65em) scale(.97); opacity: 0; }
+      }
+      #pickups:has(.named) {
+        top: max(95px, 29%);
+        gap: 0;
+      }
+      #pickups:has(.named) > .pickup:not(.named) {
+        position: absolute;
+        left: calc(100% + 2em);
+      }
+      /* Church names stay full size above the player. Other pickups can move aside. */
+      #pickups:has([data-church]) {
+        left: 50%;
+        top: max(101px, 29%);
+      }
+      .named[data-church] .legend strong { font-size: 1.15em; }
+      #pickups:has([data-docked]):not(:has(.named, [href="#found-fish"])) {
+        left: 82%;
+        top: 48%;
+        gap: 1.2em;
+        font-size: clamp(15px, 3.1vh, 24px);
+      }
+      #pickups:has(.named[data-docked]) {
+        top: auto;
+        bottom: max(14px, env(safe-area-inset-bottom));
+        left: max(14px, env(safe-area-inset-left));
+        transform: none;
+      }
+      .named[data-docked] {
+        font-size: clamp(14px, 2.7vh, 22px);
+        max-width: max(148px, calc(50vw - 70px - env(safe-area-inset-left)));
+      }
+      .named[data-docked] .inscription {
+        grid-template-columns: 2.03em minmax(0, auto) .96em;
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
+      body:has(#pickups .named[data-docked]) :is(#trialOpen, #help) { visibility: hidden; }
+      .story-medal {
+        display: flex;
+        justify-content: center;
+        pointer-events: none;
+      }
+      .story-medal .named { animation: none; font-size: 19px; }
+      .story-medal .inscription {
+        animation: present .42s ease-out both;
+        box-shadow: 0 .11em #904e16, 0 .25em .52em #40290536, 0 0 .55em #ffdc7555;
+      }
+      .story-medal .named::before { display: none; }
+      @keyframes present {
+        from { transform: scale(.68); opacity: 0; }
+        65% { transform: scale(1.05); }
+      }
+      #firstSheep {
+        background: linear-gradient(165deg, #fff0c9, #fffbed 48%, #fff9e9);
+      }
+      #firstSheepBadge {
+        padding-top: 19px;
+      }
+      #firstSheep .quest { padding-top: 12px; }
+      #firstSheep .quest small {
+        font-weight: 750;
+        letter-spacing: .035em;
+      }
+      /* A hinged panel matches the green front door on the house at Mule. */
+      #borgeReward { width: min(628px, 94vw); }
+      #borgeReward .quest { grid-template-columns: 36% 1fr; }
+      .doorway {
+        background: repeating-linear-gradient(90deg,#ede7d5 0 11px,#dad5c7 11px 13px,#fffdf2 13px 15px);
+        border-radius: 17px;
+        box-shadow: inset 0 2px 6px #64402029;
+        padding: 9% 10% 0;
+      }
+      .vestibule {
+        position: relative;
+        overflow: hidden;
+        perspective: 480px;
+        border: 5px solid #fffdf6;
+        box-shadow: 0 -1px 0 2px #b3b3a9, 2px 4px 7px #62412660;
+        background: radial-gradient(ellipse at 52% 60%, #fff3ba, #f4c279 66%, #a66335);
+      }
+      .borge {
+        display: block;
+        width: 100%;
+        height: auto;
+        transform: translateX(4%);
+      }
+      .panel-door {
+        position: absolute;
+        inset: 0;
+        transform-origin: left center;
+        transform: rotateY(83deg);
+        background: linear-gradient(102deg, #617f70, #40655b);
+        border: 3px solid #35594e;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 9% 8%;
+        padding: 9%;
+        box-shadow: 2px 2px 8px #2b160f70;
+      }
+      .panel-door i {
+        background: #426459;
+        border: 4px ridge #89a290;
+      }
+      .panel-door i:nth-child(-n+2) {
+        background: linear-gradient(133deg, #3c5f71 44%, #789da8 45% 59%, #3c5f71 60%);
+      }
+      .panel-door b {
+        position: absolute;
+        right: 4%;
+        top: 49%;
+        background: #f9ce68;
+        width: 21%;
+        height: 3%;
+        border-radius: 1em;
+        box-shadow: 0 2px 1px #674621;
+      }
+      #borgeReward[open] .panel-door { animation: openDoor .69s .22s ease-in-out both; }
+      @keyframes openDoor { from { transform: rotateY(0); } }
+      @media (max-height: 560px) {
+        #errandPops, #borgeRewardPops {
+          padding: 0 61% 0 0;
+          justify-content: flex-end;
+          padding-bottom: 4%;
+          font-size: 15px;
+        }
+        #firstSheepBadge { padding-top: 12px; }
+        .story-medal .named { font-size: 17px; }
+        #firstSheep .quest { padding-top: 6px; }
+        #borgeReward .doorway { max-width: 164px; justify-self: center; }
+      }
+      @media (max-width: 490px) {
+        #borgeReward .doorway { float: right; width: 106px; margin-left: 8px; padding: 8px 9px 0; }
+        .named { font-size: 17px; }
+      }
+      @media (max-height: 287px) {
+        #firstSheep .quest, #onSummit .quest {
+          padding: 7px 16px 10px;
+          gap: 12px;
+        }
+        #firstSheep .quest small { display: none; }
+        #firstSheepBadge { padding-top: 8px; }
+        #firstSheep .quest p, #onSummit .quest p { line-height: 1.32; }
+        #findFlock, #leaveSummit { margin-top: 8px; min-height: 44px; }
+        #pickups:has(.named) { top: 88px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .pickup.named { animation: fadePickup 2.65s linear both; }
+        .story-medal .named, .story-medal .inscription, #borgeReward[open] .panel-door { animation: none; }
+      }
+      #errand {
+        width: min(642px, 94vw);
+        padding: 0;
+        background: linear-gradient(130deg, #fff0c8, #fffaed 48%);
+        box-shadow: 0 14px 64px #102d3660;
+      }
+      #errand .quest { grid-template-columns: 32% 1fr; }
+      .errand-picture {
+        border-radius: 50%;
+        background: radial-gradient(circle at 58% 32%, #f5f4d7, #83c8bc 56%, #30645a);
+        box-shadow: 0 0 0 2px #b76b24, 0 5px 12px #58381232;
+        border: 4px solid #ffd873;
+        overflow: hidden;
+        aspect-ratio: 1;
+      }
+      .errand-picture img { width: 100%; height: auto; vertical-align: bottom; }
+      #errandFrom { font-weight: 750; letter-spacing: .018em; }
+      #errandTitle { line-height: 1.06; text-wrap: balance; }
+      .errand-choices { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 17px; }
+      .errand-choices button { border-radius: 13px; min-height: 46px; padding-inline: 17px; }
+      #plantCancel,#plantStart,#sellAllWood{color:#fff9eb;background:#165b4a}
+      #plantTypes{display:flex;align-items:center;gap:4px;margin:auto;padding:5px;background:#133c34;border-color:#ffefcd}
+      #plantTypes button{color:#fff9eb;background:#31594e;font-size:14px;min-height:48px;display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:12px}
+      #plantTypes button[aria-pressed=true]{background:#ffda80;color:#163d34;box-shadow:inset 0 0 0 2px #f0ac38}
+      #plantTypes svg{width:29px;height:34px}
+      #plantTypes #plantCancel{font:700 26px/1 sans-serif;width:46px;justify-content:center}
+      footer:has(#plantTypes:not([hidden])) :is(#trialOpen,#help,.hudDials){display:none}
+      @media(max-width:740px){#plantTypes button:not(#plantCancel){flex-direction:column;gap:1px;padding:3px 9px;min-width:58px;font-size:12px}#plantTypes svg{height:25px}}
+      @media(max-width:480px){#plantTypes{gap:2px;padding:3px}#plantTypes button:not(#plantCancel){min-width:44px;padding:3px}}
+      #plantStart{margin-top:8px}
+      #questLater { background: #f4ead4; }
+      .chapters:has(#questChapter[open]) > div { display: contents }
+      .chapters:has(#questChapter[open]) { align-items: start; gap: 10px }
+      #questChapter[open] { grid-column: 1 / -1 }
+      #grill {width:min(435px,94vw);padding:16px 24px 20px;text-align:center;background:#fff8e5;color:#153f35}
+      #grill header {display:flex;align-items:center;justify-content:space-between;gap:14px}
+      #grill h2 {font-size:23px;margin:0}
+      #grillSide {font-weight:800;color:#944a26}
+      #leaveGrill {width:44px;height:44px;padding:0;font:700 28px/1 system-ui}
+      #grill svg {display:block;width:100%;height:clamp(64px,23vh,130px);margin:3px auto}
+      #grillCatch {transform-box:fill-box;transform-origin:center;transition:transform .26s}
+      #grillFlames {transform-box:fill-box;transform-origin:bottom;animation:glow .45s ease-in-out infinite alternate}
+      @keyframes glow {to{transform:scaleY(.78) scaleX(1.06)}}
+      #grillMeter {height:19px;position:relative;border:2px solid #593c26;border-radius:12px;margin:12px 5px 8px;
+        background:linear-gradient(to right,#ffcb67 55%,#238261 55% 83%,#cf492c 83%)}
+      #grillMeter::before {content:"✓";position:absolute;left:69%;transform:translateX(-50%);color:white;font:bold 14px/15px system-ui}
+      #grillNeedle {position:absolute;top:-6px;bottom:-6px;width:5px;transform:translateX(-50%);
+        border-radius:4px;background:#10342d;box-shadow:0 0 0 2px white}
+      #grillNeedle::before {content:"";position:absolute;top:-6px;left:-5px;border:8px solid transparent;border-top-color:#10342d}
+      #grillStatus {min-height:2.4em;font-weight:700;line-height:1.2;margin:10px 0 4px}
+      #turnFish {width:100%;min-height:48px;text-align:center}
+      @media(max-height:365px){#grill{padding:5px 16px 10px}#grill svg{height:56px}#grillStatus{margin-top:6px;font-size:15px}}
+      #pilgrimBadge {padding:7px 11px;border-radius:12px;color:#663917;background:#ffedb9;font-weight:800}
+      #pilgrimBadge svg {width:34px;vertical-align:middle;margin-right:6px}
+      #questChapter .dailyRow small { display: block; font-size: 14px }
+      #dailyJobs h3 { color: #175744 }
+      #dailyJobs p { margin: 0 0 10px; font-size: 14px }
+      .dailyRow, .dailyActions {
+        display: flex; align-items: center; flex-wrap: wrap; gap: 7px;
+      }
+      .dailyRow {
+        justify-content: space-between; padding: 10px 12px; border-radius: 14px;
+        margin-bottom: 6px; background: #f4ecd9; border-left: 4px solid #d3bd90;
+      }
+      .dailyRow > div:first-child { flex: 1 1 215px }
+      .dailyRow small { display: block; font-size: 14px; color: #375750 }
+      .dailyActions { margin-left: auto; justify-content: flex-end }
+      .daily0 { background: #ddefe2; border-color: #19725b }
+      .daily1 { background: #ffedbe; border-color: #dda139 }
+      .daily3 { background: #f2f2e9; border-color: #b5c6b6 }
+      .dailyDone { font-size: 14px; color: #376454 }
+      .dailyActions button { font-size: 14px; background: #fffdf6; color: #153e34 }
+      .dailyActions .green { color: #fffdf6; background: #195b49 }
+      .dailyActions .dailyStop { color: #913426; background: #fff6ee }
+      #errandsText { white-space: pre-line; line-height: 1.48; }
+      @media (max-width: 720px), (max-height: 350px) {
+        #errand .quest { padding: 14px 18px; gap: 16px; grid-template-columns: 26% 1fr; }
+        #errand .quest p { font-size: 14px; line-height: 1.36; }
+        #errandTitle { font-size: 23px; margin: 4px 0 6px; }
+        .errand-choices { margin-top: 10px; gap: 6px; }
+        .errand-choices button { min-height: 44px; padding: 8px 12px; font-size: 14px; }
+      }
+      @media (max-width:490px) {
+        .errand-picture { width: 88px; float: right; margin: 2px 0 6px 12px; }
+      }
+      /* Keep the church touch target even when the title is too wide. */
+      #hud #trialOpen{
+        display:flex; align-items:center; cursor:pointer; text-align:left;
+        gap:11px;min-height:46px;min-width:46px;flex-shrink:0
+      }
+      #hud #trialOpen svg{display:block}
+      #brandTitle{display:block;font:700 26px/1.05 Georgia,serif;letter-spacing:-.045em}
+      #trialOpen[data-testing]{background:#ffdc81; border-color:#fff5cf}
+      #trialOpen[data-testing] svg circle{fill:#1d5b4d}
+      @media (max-width:880px),(max-height:520px){
+        #hud #trialOpen{padding:5px;gap:0;border-radius:16px;justify-content:center}
+        #hud #trialOpen svg{width:33px;height:33px}
+        #trialOpen .brandWords{display:none}
+        #hudHeader{gap:8px}
+      }
+      /* Available width excludes the phone's camera and the safe areas on both sides. */
+      @container (max-width: 965px) {
+        #guide {font-size:13px;padding:7px 9px;gap:6px}
+        #guide small {font-size:11px}
+        #guide svg {width:20px}
+        #hudButtons {gap:7px}
+        #open {min-width:86px;gap:6px;font-size:16px;padding-inline:8px}
+        #pack,#count {font-size:13px;padding-inline:8px;gap:5px}
+        #pack svg,#count svg {width:18px;height:18px}
+        #count .badge {gap:4px}
+      }
+      @container (max-width: 720px) {
+        #pack,#count {font-size:12px;padding-inline:6px;gap:4px}
+      }
+      @container (max-width: 665px) {
+        #compass {width:48px}
+        #count {flex-direction:column;align-items:start;gap:1px}
+        #pack {display:grid;grid-template-columns:auto auto auto;gap:1px 4px;padding:4px 8px}
+        #pack .lamb {grid-column:1;margin:0}
+        #purse {grid-column:2 / -1;text-align:left}
+        #giftDot {width:18px;height:18px;line-height:14px;right:-6px;top:-8px}
+        #pack:has(#giftDot:not([hidden])) #purse {padding-right:7px}
+        #pack,#count,#open {min-height:50px}
+      }
+      @container (max-width: 525px) {
+        #open {min-width:48px;padding:5px}
+        #open span {display:none}
+      }
+      @container (max-width: 465px) {
+        #hudButtons {gap:4px}
+        #guide {padding:5px;gap:3px;font-size:12px}
+        #guide small {display:none}
+        #guide svg {width:17px}
+        #open {min-width:44px}
+        #pack,#count {padding-inline:5px}
+        #pack svg,#count svg {width:16px;height:16px}
+      }
+      @container (max-width: 410px) {
+        #compass {width:42px}
+        #count {min-width:44px;align-items:center}
+        #count .badge span {display:none}
+        #pack,#guide {font-size:11px}
+      }
+      @container (max-width: 350px) {
+        #pack {display:flex;min-width:44px;flex-direction:column}
+        #pack :is(#purse,#wool,#timberSlot) {display:none}
+      }
+      #trials{
+        width:min(754px,95vw);padding:0;color:#163d38;overflow:auto;
+        max-height:95dvh;background:#fff9eb;border:2px solid #fffdf6;
+        border-radius:24px;box-shadow:0 14px 50px #0a392f54;
+      }
+      #trials:has(#trialSelect[hidden]){width:min(504px,94vw)}
+      #trials header{padding:16px 22px 6px}
+      #trials h2{font-size:clamp(24px,4vw,32px)}
+      #trials button{border-radius:14px;line-height:1.15;min-height:44px}
+      #trials #trialClose, #trialTabs button, #pinKeys button, #trialBack{
+        display:flex; align-items:center; justify-content:center; text-align:center
+      }
+      #trials #trialClose{background:#e1ebdb;font:500 28px/1 system-ui;padding:0;width:44px;min-width:44px}
+      #trialPin{display:grid;grid-template-columns:.87fr 1.13fr;align-items:center;gap:12px;
+        padding:4px 22px 22px;text-align:center}
+      #pinDots{font:700 22px/1.2 system-ui;letter-spacing:5px;color:#276b55;margin:9px 0}
+      #pinStatus{font-size:15px}
+      #pinKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+      #pinKeys button{background:#e6eddf;font-size:21px;font-weight:750;padding:6px}
+      #pinKeys button:nth-child(10){grid-column:2}
+      #pinKeys button:active,#trialCards button:active{background:#ffd37d}
+      #trialSelect{padding:5px 22px 18px}
+      #trialTabs{display:flex;gap:6px;margin:0 0 12px}
+      #trialTabs button{flex:1;background:#e6eddf;padding:7px 8px}
+      #trialTabs button[aria-pressed=true],#trialBack{background:#174e41;color:#fff9eb}
+      #trialCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+      #trialCards button{display:flex;align-items:center;gap:10px;padding:13px 10px;
+        border:1.5px solid #dadfc7;background:#fffef6;box-shadow:0 3px #22443211;
+        text-align:left;font-size:clamp(14px,2.12vw,17px);font-weight:760}
+      #trialCards small{display:block;font-size:clamp(11px,1.6vw,13px);margin-top:4px;font-weight:550}
+      .trialArt{width:clamp(34px,6vw,52px);aspect-ratio:1;flex:none;overflow:hidden;
+        border-radius:50%;background:linear-gradient(#bde9df,#e6f2c4);display:grid;place-items:center;--metal:#fcbf3d}
+      .trialArt svg{width:75%}
+      .trialArt img{width:100%;height:100%;object-fit:cover}
+      #trialSelect footer{margin-top:16px}
+      #trialSelect footer small{line-height:1.35}
+      #trialBack{white-space:nowrap}
+      #trialTabs #trialRanks{flex:1.32}
+      #trialAdmin{padding:6px 0 10px;text-align:center;line-height:1.4}
+      #adminStatus{max-width:52ch;margin:4px auto 12px;font-size:15px}
+      #trialAdmin button{padding:9px 15px;background:#e6eddf;font-size:15px}
+      #trialAdmin #adminUnlock,#adminTools button[aria-pressed=true]{
+        background:#174e41;color:#fff9eb}
+      #adminTools{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin-bottom:10px}
+      #adminSearch{flex:1;min-width:125px;border:1px solid #c3cbb8;background:white;
+        border-radius:13px;padding:9px;color:inherit;font:inherit;font-size:16px;user-select:text}
+      #adminList{text-align:left;display:grid;gap:6px;max-height:46dvh;overflow:auto;
+        touch-action:pan-y;overscroll-behavior:contain}
+      #adminList>div{display:flex;gap:10px;justify-content:space-between;align-items:center;
+        padding:8px 10px;border:1px solid #e6dec5;border-radius:14px;background:#fffef6;overflow-wrap:anywhere}
+      #adminList small{display:block;color:#47645b;font-size:13px}
+      #adminList button,#trialAdmin #adminApply{background:#fce1ce;color:#8f341d}
+      #trialAdmin:has(#adminRemoved[aria-pressed=true]) :is(#adminList button,#adminApply){
+        background:#d5eedf;color:#174e41}
+      #adminQuestion{display:block;margin:8px 0}
+      #adminConfirm p{margin:0 auto 12px;font-size:14px}
+      #adminConfirm button{margin:3px}
+      #trialAdmin button:disabled{opacity:0.6}
+      @media(max-height:420px){
+        #trials header{padding:5px 14px 3px}
+        #trials h2{font-size:24px}
+        #trialPin{padding:0 14px 10px}
+        #pinKeys{gap:4px}
+        #trialSelect{padding:0 14px 9px}
+        #trialCards{gap:6px}
+        #trialCards button{padding:6px;gap:6px}
+        #trialCards small{margin-top:2px}
+        #trialTabs{margin-bottom:7px}
+        #trialSelect footer{margin-top:7px}
+        .trialArt{width:clamp(32px,10.7vh,44px)}
+      }
+      @media(max-width:570px){
+        #trialCards button{font-size:13px}
+        #trialCards small{display:none}
+        #trialSelect footer small{font-size:11px}
+      }
+      @media(max-height:305px){
+        #trialCards small{display:none}
+        #trialCards button{padding:4px}
+        #trialSelect footer{margin-top:4px}
+      }
+      dialog.paper{padding:0;width:min(550px,94vw);color:#143d36;background:#fff9e9;overflow:auto;touch-action:pan-y}
+      .paper header{display:flex;align-items:center;gap:9px;padding:10px 18px;position:sticky;top:0;z-index:1;color:#fff9eb;background:#154337}
+      .paper header h2{margin:0 auto 0 0;font:700 24px/1.2 Georgia,serif}
+      .paper header button{color:#fff;background:#ffffff21;padding:7px 13px}
+      dialog.paper button,.routes button{min-height:44px;text-align:center}
+      .paper header button,.nickLine button{flex-shrink:0;white-space:nowrap}
+      #rankNick{flex:1 1 130px}
+      #rankRows td:nth-child(2){overflow-wrap:anywhere}
+
+      #market{width:min(430px,93vw)}
+      #market header{background:#18556a;justify-content:space-between}
+      #market[data-gold] header{background:#713925}
+      #marketTown{color:#ffe29c}
+      .receipt{padding:16px 20px 18px}
+      .receipt h3{font:700 21px/1.2 Georgia,serif;margin:3px 0 11px}
+      .receipt p{font-size:15px;line-height:1.4;margin:10px 0}
+      #marketRate{font-weight:750;color:#885221}
+      #marketRows>div{display:flex;justify-content:space-between;padding:6px 0;border-block-start:1px dashed #17423436}
+      #sell{width:100%;margin-top:4px}
+      .routes{margin:4px 0 10px}
+      .routes summary{cursor:pointer;color:#1a5e52;font-size:14px;font-weight:750;padding:9px 0;text-decoration:underline;text-underline-offset:3px}
+      .routes button{border-radius:9px;font-size:14px;padding:5px 9px;margin:2px;background:#d9e9dd;box-shadow:none}
+      #rankTabs{display:flex;gap:5px;padding:14px 18px 0}
+      #rankTabs button{flex:1;background:#e7eddc;color:#16463a;box-shadow:none;border:none;padding:4px}
+      #rankTabs button[aria-pressed=true]{background:#16463a;color:#fff9eb}
+      #ranks table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+      #rankRows td{padding:7px 10px;text-align:left;font-size:16px}
+      #rankRows td:first-child{width:14%;font-weight:700}
+      #rankRows td:last-child{text-align:right;font-weight:750;white-space:nowrap}
+      #rankRows tr:nth-child(odd){background:#e7eddd}
+      #rankRows tr.winner{background:#ffe5a4;color:#643d11}
+      #rankStatus{color:#365b4a}
+      #rankForm{border-top:1px solid #173d362d;padding-top:10px}
+      .nickLine{display:flex;gap:8px;margin:5px 0}
+      .nickLine button{padding:6px 10px;font-size:15px}
+      #coinName{display:block;margin-top:10px}
+      #coinName,#rankForm{font-weight:700;font-size:15px}
+      #coinName small,#rankForm small{display:block;font:500 13px/1.35 system-ui;color:#3b5349}
+      #coinName #coinError{color:#9c3617}
+      #rankNick,#coinNick{width:100%;min-width:0;border-radius:10px;border:1px solid #a5bcb0;padding:9px 11px;min-height:44px;background:#fff;color:#153d36;font:500 16px system-ui;user-select:text;-webkit-user-select:text;touch-action:auto}
+      #coinNick{margin:6px 0}
+      #firstCoin{touch-action:pan-y}
+      @media(max-width:560px){
+        .nickLine{flex-wrap:wrap}
+        #rankNick{flex-basis:100%}
+        #rankRows td{font-size:14px;padding:5px}
+      }
+      @media(max-height:440px){
+        .receipt{padding:10px 15px}
+        .paper header{padding:6px 15px}
+        #rankTabs{padding:8px 15px 0}
+        #firstCoin .quest{padding:12px 18px;gap:16px;grid-template-columns:21% 1fr}
+        #firstCoin .quest p{font-size:15px;line-height:1.35}
+        #acceptQuest{margin-top:9px}
+      }
+      #strideBoost {
+        --boost-height:38px;
+        display:flex;align-items:center;gap:8px;position:absolute;
+        left:50%;transform:translateX(-50%);height:var(--boost-height);
+        color:#fff9e8;background:#123d35f5;border-radius:22px;border:2px solid #fff8cc;
+        padding:0 11px 0 6px;box-shadow:0 3px 7px #173b3859;
+        font-size:14px;font-weight:750;line-height:1;white-space:nowrap;pointer-events:none;
+        font-variant-numeric:tabular-nums;
+      }
+      #strideBoost svg{width:25px;height:25px}
+      #strideBoost strong{font-weight:800;color:#ffdd73}
+      #boostName{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+      #boostTime{min-width:3.4ch;text-align:center;font-size:16px}
+      .boostTrack{
+        width:clamp(78px,10vw,122px);height:13px;background:#071f1cbf;border-radius:12px;
+        border:1px solid #ffffff59;overflow:hidden;
+      }
+      #boostMeter{
+        width:100%;height:100%;display:block;transform-origin:left;
+        background:linear-gradient(#fff1a0 0%,#ffcf4e 42%,#ffae32 100%);border-radius:inherit;
+      }
+      @media(max-height:660px){
+        #strideBoost:not([hidden]) ~ footer #help{visibility:hidden}
+      }
+      @media(max-height:540px),(max-width:850px){
+        #strideBoost{--boost-height:32px;gap:6px;padding:0 8px 0 4px;font-size:13px}
+        #strideBoost svg{width:22px;height:22px}
+        #boostTime{font-size:14px}
+        .boostTrack{height:11px}
+      }
+      @media(max-width:740px){
+        #strideBoost strong{display:none}
+        #strideBoost{--boost-height:28px;gap:4px}
+        .boostTrack{width:clamp(42px,10vw,74px)}
+        #strideBoost svg{width:19px;height:19px}
+      }
+      @media(max-width:610px){
+        #hud:has(#strideBoost:not([hidden])) footer .line{gap:4px}
+        #strideBoost{border-width:1.5px}
+      }
+      @media(max-height:420px) and (min-width:650px){
+        #trialCards:has(>button:nth-child(8)){grid-template-columns:repeat(4,minmax(0,1fr))}
+        #trialCards:has(>button:nth-child(8)) button{gap:6px;font-size:13px;padding-inline:5px}
+      }
+      #journeyOpen{margin-left:auto;color:#163e36;background:#ffdc88;min-height:44px}
+      #myJourney{width:min(604px,94vw);max-height:94dvh;overscroll-behavior:contain}
+      #journeyBody{padding:14px 19px 17px;font:500 15px/1.42 system-ui;overflow-wrap:anywhere}
+      #journeyBody strong,#travelForm label{font-weight:750}
+      #journeyBody strong{display:block;font:700 21px/1.2 Georgia,serif}
+      #journeyStatus{color:#286552;font-size:14px;font-weight:650;margin-bottom:10px}
+      #journeyStatus[data-warning]{color:#953d22}
+      #journeyBody button{font:700 15px/1.15 system-ui;padding:10px 13px;border-radius:13px;background:#e1ebdb}
+      #journeyBody button.green{background:#185643;color:white}
+      #journeyBody button.quiet{font-size:14px;text-decoration:underline;text-underline-offset:3px;background:none;padding-inline:5px}
+      #journeyBody button:disabled{opacity:.55;cursor:wait}
+      .routeStamp{background:#f7eac8;padding:11px 14px;border-radius:13px;border-left:4px solid #e9aa3a;margin-bottom:12px}
+      .routeStamp p,#codePage p,#reviewHint{margin-top:5px}
+      .routeButtons{display:flex;flex-wrap:wrap;gap:7px;align-items:center;margin-top:8px}
+      #linkedOptions .routeButtons button{flex:auto}
+      #journeyIntro{display:flex;gap:16px;align-items:center}
+      #journeyIntro button{flex:0 0 122px}
+      #travelForm{margin-top:12px;border-top:1px solid #c9cdb6;padding-top:11px}
+      #travelInput,#travelText{letter-spacing:.02em;text-transform:uppercase;font:600 16px/1.3 ui-monospace,monospace;-webkit-user-select:text;user-select:text;color:#123f38}
+      #travelHint{display:block;margin-top:4px;color:#436156;font-weight:550}
+      #travelInput{flex:1 1 245px;min-width:0;border:1px solid #93aca0;border-radius:10px;background:white;min-height:44px;padding:8px 10px;touch-action:auto}
+      #travelText{display:block;margin:5px 0 8px;font-size:clamp(22px,4.5vw,30px);font-weight:bold;letter-spacing:.08em;line-height:1.15}
+      .codePair{display:grid;grid-template-columns:33% 1fr;gap:17px;align-items:center}
+      #routeQR svg{display:block;width:100%;height:auto;shape-rendering:crispEdges;border-radius:10px}
+      #branchHint{margin-top:10px}
+      #routeReview .routeButtons{position:sticky;bottom:0;padding:5px 0;background:#fff9e9}
+      #routeList{display:grid;gap:6px;margin:12px 0}
+      #routeList button{text-align:left}
+      #routeList button[aria-pressed=true]{box-shadow:inset 0 0 0 2px #b48224;background:#f7eac8}
+      #routeList span,#routeList small{display:block}
+      #routeList small{font-size:14px;font-weight:500;margin-top:5px}
+      @media(max-height:440px){
+        #myJourney header{padding:5px 14px}
+        #codePage p{line-height:1.32}
+        #routeReview strong{font-size:19px}
+        #routeList{margin:7px 0}
+        #routeReview .routeButtons{margin-top:3px;padding:1px 0 3px}
+        #journeyBody #routeList button{padding-block:6px}
+        #journeyBody{font-size:14px;padding:7px 14px 10px}
+        #journeyStatus{margin-bottom:6px}
+        .routeStamp{padding:7px 12px;margin-bottom:8px}
+        #travelForm{margin-top:7px;padding-top:6px}
+      }
+      @media(max-width:540px){
+        #settings header{gap:5px;padding-inline:8px}
+        #settings header svg{display:none}
+        #settings header button{font-size:14px;padding-inline:9px}
+        .codePair{grid-template-columns:1fr;gap:8px}
+        #routeQR{max-width:160px;margin:auto}
+      }
+      #jobPortrait,.localFace{background-image:url('LOKALE_PORTRAIT');background-size:746.667% 746.667%;width:100%;height:100%;display:block}
+      #trialTabs button{min-width:0}
+      #jobPortrait[data-key="true"] {
+        background-color:#ffe6a9;
+        box-shadow:inset 0 0 28px #c4803566;
+      }
+      .localFace{background-color:#7bb5a0;border-radius:50%}
+      #repair{width:min(850px,96vw,158dvh);padding:clamp(9px,2.2vh,22px);overflow:auto;background:#fff6df}
+      #repair header,#wash header{display:flex;gap:12px;align-items:center}
+      #repair h2,#wash h2{font-size:clamp(17px,3.7vh,27px);margin:0;flex:1}
+      #repairClose,#washClose{min-height:44px;padding:6px 14px;background:#194b44;color:#fff8e5;border-radius:14px}
+      #partCount,#washPct{font-weight:850;font-variant-numeric:tabular-nums}
+      #workbench{position:relative;aspect-ratio:680/226;background:radial-gradient(#aac79340 1px,transparent 1.5px) 0 0 / 18px 18px,#133e40;
+        box-shadow:inset 0 4px 10px #0a232999;border-radius:16px;overflow:hidden;border:3px solid #42736a;margin-top:8px}
+      #workbench svg{position:absolute;inset:0;width:100%;height:100%}
+      #workbench button{position:absolute;transform:translate(-50%,-50%);padding:0;font-weight:800;font-size:clamp(10px,2.2vh,14px);
+        display:grid;place-items:center;width:11.5%;min-height:43px;background:transparent;color:#fff4ca;text-shadow:0 1px 3px #000;white-space:nowrap}
+      #workbench .belt{color:#ffdd98;background:#143335;border:1px dashed #efb95f;min-height:clamp(34px,10vh,46px);width:14%;border-radius:10px}
+      #mechanicHint{font-size:clamp(12px,2.4vh,16px);margin:8px 0;text-align:center}
+      #parts{display:flex;gap:6px;justify-content:center}
+      #parts button{display:grid;justify-items:center;align-content:center;flex:1;max-width:125px;
+        border:2px solid #e8dab6;padding:4px 1px;background:#fbebc8;font-size:clamp(10px,2vh,14px);font-weight:800;border-radius:12px;gap:2px}
+      #parts svg{height:clamp(31px,8vh,64px);width:100%}
+      #parts button[aria-pressed=true]{border-color:#1c6451;background:#afdfbd}
+      #parts button:disabled{opacity:.24;cursor:default}
+      #mechanicFinish{display:block;margin:0 auto}
+      #wash{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;background:transparent;
+        overflow:hidden;padding:0;touch-action:none;box-shadow:none}
+      #wash::backdrop{background:transparent}
+      body:has(#wash[open]) #hud{visibility:hidden}
+      #wash header,#wash footer{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;
+        border-radius:18px;background:#fff9e9;box-shadow:0 3px 0 #193d4240;padding:5px 10px;gap:10px}
+      #wash header{top:max(6px,env(safe-area-inset-top));padding-left:16px;z-index:2}
+      #wash footer{bottom:max(6px,env(safe-area-inset-bottom));z-index:2}
+      #wash footer button{padding:7px 13px;border-radius:12px;min-height:43px;background:#e7efdf}
+      #wash footer button[aria-pressed=true]{background:#194b44;color:#ffecb3}
+      #washHint{max-width:23em;font-size:clamp(12px,2.6vh,16px);padding:2px 5px}
+      #washBar{width:min(23vw,220px);height:20px;accent-color:#238371}
+      #washSides{display:flex;gap:5px}
+      #washArea{position:absolute;inset:0;cursor:crosshair;touch-action:none}
+      #jet{pointer-events:none;position:absolute;top:0;left:0;width:0;height:0}
+      #jet svg{position:absolute;top:-46px;left:-46px;width:244px;height:310px;overflow:visible}
+      #spray{animation:spray .15s linear infinite alternate;transform-origin:46px 46px}
+      @keyframes spray{to{transform:rotate(34deg) scale(.72);opacity:.77}}
+      @media(max-height:430px),(max-width:705px){
+        #repair{width:min(96vw,148dvh);padding:7px 10px}
+        #mechanicHint{margin:4px auto}
+        #workbench{margin-top:3px}
+        #washHint{max-width:190px}
+        #wash footer button{font-size:13px;padding:6px 10px}
+        #wash footer{gap:4px;padding:3px 6px}
+        #wash header{padding:3px 6px 3px 12px}
+        #trialTabs button{padding:6px 3px;font-size:13px}
+      }
+      @media(max-width:565px){#washHint{max-width:145px}#wash footer button{padding-inline:6px}}
+      /* Reisebok */
+      .guidePage {
+        --padL: max(14px, env(safe-area-inset-left));
+        --padR: max(14px, env(safe-area-inset-right));
+        --paper: #fffaed;
+        --ink: #143f37;
+        --amber: #ffda80;
+        background: #f5f2e6;
+        margin: 0;
+        width: 100%;
+        height: 100%;
+        height: 100dvh;
+        max-width: none;
+        max-height: none;
+        border-radius: 0;
+        padding: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+        touch-action: pan-y;
+        font-variant-numeric: tabular-nums;
+      }
+      .guidePage[open] { display: flex; flex-direction: column }
+      .guideHead {
+        color: #fff9ea;
+        background: var(--ink);
+        gap: 10px;
+        padding: max(9px, env(safe-area-inset-top)) var(--padR) 9px var(--padL);
+        box-shadow: 0 2px 7px #0e2b231c;
+        z-index: 2;
+      }
+      #guideNav { display: flex; gap: clamp(3px, .9vw, 12px); align-items: center }
+      .guideHead #guideNav button, #journal #guideNav button {
+        background: none;
+        color: #eeeee1;
+        display: inline-flex;
+        justify-content: center;
+        align-items: center;
+        padding: 0 clamp(10px, 1.65vw, 24px);
+        min-height: 44px;
+        gap: 8px;
+        font-size: clamp(14px, 1.5vw, 17px);
+        font-weight: 700;
+        border-radius: 13px;
+      }
+      .guideHead #guideNav button[aria-pressed=true], #journal #guideNav button[aria-pressed=true] {
+        background: var(--amber);
+        color: #143b31;
+        box-shadow: inset 0 -2px 0 #bd80254d;
+      }
+      #guideNav svg, .dismiss svg {
+        width: 22px; height: 22px;
+        fill: none; stroke: currentColor; stroke-width: 1.9;
+        stroke-linecap: round; stroke-linejoin: round;
+      }
+      dialog header .dismiss, #journal #close, #myJourney #journeyClose, #settings #settingsClose {
+        display: inline-grid;
+        place-items: center;
+        padding: 0;
+        min-height: 44px;
+        width: 44px;
+        flex: none;
+        border-radius: 50%;
+        background: #ffffff1f;
+        color: #fff9eb;
+        border: 1px solid #fffffd4d;
+      }
+      .dismiss svg, #settings header .dismiss svg { display: block; color: inherit; stroke-width: 2.6 }
+      .pageScroll {
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        padding: 0 var(--padR) max(18px, env(safe-area-inset-bottom)) var(--padL);
+        flex: 1;
+      }
+      .logbook, .rankBody { width: min(100%, 1000px); margin: 0 auto }
+      .sectionTitle { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: clamp(12px, 4vh, 36px) 0 clamp(12px, 3vh, 25px) }
+      .sectionTitle h2 { font: bold clamp(23px, 4.6vh, 34px)/1.1 Georgia,serif; margin: 0; letter-spacing: -.025em }
+      .sectionTitle small { color: #496857; text-align: right; font-size: 13px }
+      .chapters { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(10px, 2vw, 24px) }
+      .chapters>div { display: flex; flex-direction: column; min-width: 0; gap: clamp(8px, 2vh, 16px) }
+      .chapter {
+        border-radius: 18px;
+        background: #fffef8;
+        border: 1px solid #dedfcf;
+        box-shadow: 0 3px 0 #153f370a;
+        overflow: clip;
+      }
+      .honey { --tint: #ffedbe }
+      .moss { --tint: #ddedce }
+      .rose { --tint: #ffdfcc }
+      .sea { --tint: #d3edf3 }
+      .guidePage summary, #compareInfo summary { cursor: pointer; touch-action: manipulation }
+      .chapter>summary {
+        display: flex;
+        align-items: center;
+        gap: clamp(8px,1.4vw,17px);
+        min-height: clamp(68px, 13.5vh, 100px);
+        padding: 11px clamp(10px,1.55vw,20px);
+        list-style: none;
+      }
+      .chapter>summary::-webkit-details-marker { display: none }
+      .chapter>summary:focus-visible { outline: 3px solid #c17f0e; outline-offset: -4px; border-radius: 18px }
+      .chapter>summary::after {
+        content: "";
+        width: 8px; height: 8px;
+        flex: none;
+        border: solid #4d7162; border-width: 0 2px 2px 0;
+        transform: translateY(-2px) rotate(45deg);
+        margin: 0 2px;
+      }
+      .chapter[open]>summary::after { transform: translateY(2px) rotate(225deg) }
+      .chapter[open] { border-color: #689281 }
+      .chapter[open]>summary { background: #eaf2e6 }
+      .chapter>summary svg {
+        width: clamp(42px, 7.7vh, 60px);
+        aspect-ratio: 1;
+        flex: none;
+        background: var(--tint);
+        padding: 8px;
+        border-radius: 50%;
+      }
+      .chapter>summary span { flex: 1 }
+      .chapter>summary b { font: bold clamp(18px, 2.7vw, 23px)/1.14 Georgia,serif }
+      .chapter small { display: block; color: #526961; font-size: 13px; margin-top: 3px; font-weight: 550 }
+      .chapter>summary strong { font-size: clamp(14px,1.6vw,17px); text-align: right }
+      .chapterBody { padding: 10px 18px 15px; font: 500 15px/1.5 system-ui }
+      .chapterBody h3, .chapterBody .stack>div { display: flex; justify-content: space-between; gap: 8px; align-items: center; margin: 0; padding: 5px 0 }
+      .chapterBody h3 { font-size: 16px }
+      .chapterBody p { margin-top: 6px }
+      .chapterBody button, #rankForm button, #rankReload { min-height: 44px; border-radius: 12px; font-weight: 700; padding: 7px 12px }
+      .chapterBody .way, #rankReload { background: #dceadb; margin-top: 8px; font-size: 14px }
+      #fishBook { font-size: 14px; line-height: 1.9 }
+      #fishBook th { font-weight: 650 }
+      #filterRow { background: #fffdf5; gap: 8px; border-bottom: 1px solid #143e371a }
+      #journal .switch [aria-pressed=true], #rankTabs button[aria-pressed=true] {
+        background: #226455; color: #fffef4; box-shadow: none;
+      }
+      #journal .entry { border: 0; border-bottom: 1px solid #19373120; border-radius: 0; margin-bottom: 0; padding: 11px 14px; background: #fffef8 }
+      #journal .entry:first-child { border-radius: 16px 16px 0 0 }
+      #journal .entry:last-child { border-radius: 0 0 16px 16px; border-bottom: 0 }
+      #journal .entry:only-child { border-radius: 16px }
+      #journal .entry small { color: #53675d }
+      #journal .entry.visited small { color: #1c7454 }
+      #book { background: #f5f2e6 }
+      #progress { font-size: 14px }
+      #saveRow details { text-align: right }
+      #saveRow summary, #mapKey summary, #rankForm summary, #compareInfo summary, #saveOptions summary {
+        font-size: 14px;
+        font-weight: 700;
+        padding: 12px 0;
+        min-height: 44px;
+        color: #246353;
+      }
+      #mapBar { background: #fffcf2; padding-block: 5px max(5px, env(safe-area-inset-bottom)) }
+      #legend { width: min(100%, 1040px); min-height: 44px; justify-content: space-between }
+      #legend b { display: block; font: 650 15px/1.2 system-ui; letter-spacing: normal }
+      #mapKey { position: relative }
+      #mapKey summary { white-space: nowrap; padding-inline: 8px }
+      .keyList {
+        position: absolute; right: 52px; bottom: calc(100% + 4px);
+        display: grid;
+        grid-template-columns: auto auto;
+        align-items: center;
+        padding: 14px;
+        gap: 12px 20px;
+        background: #fffef6; box-shadow: 0 4px 18px #0d32284d;
+        border-radius: 14px; font-size: 14px; z-index: 2;
+      }
+      #legend .clusterHint { display: grid; place-items: center; width: 23px; height: 23px; font-size: 11px; color: white; border-radius: 50%; background: #164137 }
+      @media(max-height:365px){ .keyList{ right: 96px; padding: 10px; gap: 6px 12px } }
+      @media(max-width:450px){ .keyList{ right: 0 } }
+      #mapTools { background: var(--paper); gap: 0; overflow: hidden; box-shadow: 0 2px 10px #153d3640 }
+      #journal #mapTools button { box-shadow: none; border-radius: 0 }
+      #journal #mapTools button:focus-visible { outline-offset: -4px }
+      #journal #mapTools button+button { border-top: 1px solid #173d3429 }
+      .rankBody { max-width: 770px; padding-top: clamp(12px, 3vh, 28px) }
+      #rankTabs { padding: 0 0 12px }
+      .chapter, .chapterBody details { scroll-margin-top: 8px }
+      #compareInfo, #saveOptions { scroll-margin-top: 70px; cursor: pointer }
+      #saveOptions { border-top: 1px solid #15433726; margin-top: 10px }
+      #saveOptions .routeButtons { margin: 0 }
+      #rankTabs button { text-align: center; min-height: 44px; border-radius: 12px; background: #e3e6d8 }
+      #ranks .receipt { background: #fffef8; border-radius: 18px }
+      #ranks .receipt>.line { justify-content: space-between }
+      #rankReload { margin: 0 }
+      #rankForm { padding: 0 }
+      #rankForm label { display: block }
+      #rankForm small { margin-top: 6px }
+      #myJourney:has(#comparePage:not([hidden])) { width: min(720px, 95vw) }
+      #compareOptions { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px }
+      #journeyBody #compareOptions button {
+        padding: 10px 7px; background: #fffef7; border: 2px solid #cedacc;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 5px; text-align: center;
+      }
+      #journeyBody #compareOptions button[aria-pressed=true] { background: #ffedbe; border-color: #b8811b }
+      #journeyBody #compareOptions button[aria-pressed=true] span::before { content: "✓ " }
+      #compareOptions button span { color: #396452; font-size: 14px }
+      #compareOptions small { font-size: 13px; font-weight: 550 }
+      #choiceHint { margin: 9px 0 0; font-size: 14px; line-height: 1.3 }
+      #comparePage .routeButtons { position: sticky; bottom: 0; background: #fff9e9; padding: 4px 0 7px; margin: 0 }
+      #applyChoice { flex: 1 }
+      #compareInfo p { margin: 3px 0; font-size: 14px }
+      #compareInfo p:last-child { margin-bottom: 10px }
+      @media (max-height: 520px), (max-width: 760px) {
+        .guideHead { padding-block: max(5px, env(safe-area-inset-top)) 5px }
+        .sectionTitle { margin-block: 10px }
+        .chapter>summary { min-height: 60px; padding: 8px 11px }
+        .chapter>summary b { font-size: 18px }
+        .chapterBody { font-size: 14px; padding: 9px 12px 12px }
+        .chapter>summary strong, #fishBook, .chapter small { font-size: 12px }
+        #guideNav svg { width: 19px; height: 19px }
+        #journal .entry { padding: 7px 10px }
+        #journal .entry small { font-size: 12px }
+        #records .columns { gap: 14px }
+        #legend b { font-size: 13px }
+        #compareOptions { gap: 5px }
+        #journeyBody #compareOptions button { padding: 6px 3px; gap: 3px }
+        #journeyBody #compareOptions strong { font-size: 18px }
+        #compareOptions small { font-size: 12px }
+        #choiceHint { margin-top: 5px; font-size: 13px }
+        #compareInfo summary { padding-block: 8px; min-height: 36px }
+      }
+      @media (max-width: 695px) {
+        #guideNav svg { display: none }
+        #guideNav { flex: 1 }
+        .guideHead #guideNav button, #journal #guideNav button { padding: 0 4px; flex: auto; font-size: 13px }
+        .chapter>summary { gap: 7px; flex-wrap: wrap }
+        .chapter>summary svg { width: 34px; padding: 5px }
+        .chapter>summary strong { max-width: 40% }
+        .chapter small, #packNote { display: none }
+        #legend:has(#endHike:not([hidden])) b { display: none }
+        #fishBook { font-size: 11px }
+        .chapterBody { overflow-x: auto }
+        #compareOptions button span { font-size: 12px }
+        #journeyBody #compareOptions strong { font-size: 16px }
+      }
+      @media (max-width: 520px) {
+        .chapters, #compareOptions { grid-template-columns: 1fr }
+        .chapter small { display: block }
+        .guidePage, #journal { --padL: max(7px, env(safe-area-inset-left)); --padR: max(7px, env(safe-area-inset-right)) }
+        #guideNav { gap: 1px }
+        .guideHead { gap: 4px }
+        .guideHead #guideNav button, #journal #guideNav button { font-size: 12px }
+      }
+      /* Give the whole map to the player on landscape phones. The legend
+         and the option to end an ongoing hike share the header with the existing close button. */
+      #mapKey summary svg { display: none }
+      #mapKey summary span { display: inline }
+      @media (max-height: 520px), (max-width: 900px), (pointer: coarse) {
+        #journal[open]:has(#mapScreen:not([hidden])) {
+          display: grid;
+          grid-template-columns: minmax(0,1fr) auto auto;
+          grid-template-rows: auto minmax(0,1fr);
+          column-gap: 7px;
+          background: var(--ink);
+          padding-top: max(5px, env(safe-area-inset-top));
+        }
+        #journal:has(#mapScreen:not([hidden])) #journalHeader,
+        #journal #mapScreen:not([hidden]) { display: contents }
+        #journal:has(#mapScreen:not([hidden])) #guideNav {
+          grid-area: 1 / 1;
+          padding-left: var(--padL);
+        }
+        #journal:has(#mapScreen:not([hidden])) #close {
+          grid-area: 1 / 3;
+          margin-right: var(--padR);
+        }
+        #mapFrame { grid-area: 2 / 1 / 3 / -1; margin-top: 5px; min-width: 0 }
+        #mapBar { grid-area: 1 / 2; background: none; padding: 0; border: 0; z-index: 2 }
+        #legend { min-height: 44px; gap: 7px }
+        #legend>b, #legend #mapKey summary span, #mapKey summary::-webkit-details-marker { display: none }
+        #mapKey summary {
+          display: grid;
+          place-items: center;
+          list-style: none;
+          padding: 0;
+          width: 44px;
+          height: 44px;
+          border-radius: 50%;
+          border: 1px solid #fffffd4d;
+          color: #fff9eb;
+          background: #ffffff1f;
+        }
+        #mapKey[open] summary { color: var(--ink); background: var(--amber) }
+        #mapKey summary svg { display: block; width: 24px; height: 24px; stroke: currentColor; stroke-width: 2.8; stroke-linecap: round }
+        #mapKey .keyList { bottom: auto; top: calc(100% + 10px); right: 0; color: var(--ink); width: max-content }
+        #credit { padding-bottom: max(3px, env(safe-area-inset-bottom)) }
+        #choice.popup {
+          width: min(272px, calc(100% - var(--padL) - var(--padR) - 104px));
+          padding: 7px 9px 9px;
+          gap: 5px;
+          border-radius: 15px;
+        }
+        #choice.popup:has(#jump[hidden]) { width: 222px }
+        #choice #selection { padding-left: 3px }
+        #choice #title { font-size: 15px }
+        #choice #status { display: block; font-size: 12px; margin-top: 2px }
+        #journal #choice button { min-height: 44px; padding: 6px 7px; font-size: 14px; border-radius: 11px }
+        #journal #choice #unselect { width: 44px; padding: 0; font-size: 24px; border-radius: 50% }
+        #mapActions { gap: 6px }
+      }
+      @media (max-width: 960px) {
+        #journal #endHike { min-height: 44px; font-size: 0; gap: 0; padding: 4px 9px; white-space: nowrap }
+        #journal #endHike::after { content: attr(data-short); font-size: 13px }
+        #journal:has(#endHike:not([hidden])) #guideNav svg { display: none }
+      }
+      @media (max-width: 640px) {
+        #journal:has(#endHike:not([hidden])) #guideNav button { font-size: 12px; padding-inline: 3px }
+        #journal:has(#endHike:not([hidden])) #guideNav { gap: 2px }
+        #journal #mapActions button { font-size: 13px }
+      }
+      @media (max-height: 340px) {
+        /* Keep a centred marker visible even with the mobile address bar open. */
+        #choice.popup {
+          grid-template-columns: minmax(0,1fr) auto auto;
+          width: min(406px, calc(100% - var(--padL) - var(--padR) - 104px));
+          padding: 7px;
+        }
+        #choice.popup:has(#jump[hidden]) { width: min(300px, calc(100% - var(--padL) - var(--padR) - 104px)) }
+        #choice #title { font-size: 14px }
+        #choice #status { font-size: 11px }
+        #choice #mapActions { grid-column: auto }
+        #choice #unselect { order: 1 }
+        #journal #choice #mapActions button { flex: auto; font-size: 13px }
+      }
+      #dawn{position:fixed;inset:0;pointer-events:none;opacity:0;background:#fff2cd;z-index:7}
+      #cabinStart{margin-top:8px;background:#165b4a;color:#fff9eb}
+      #cabinToggle,#journal .pin.store.cabin b{background:#974427;border-color:#ffe2a5;color:#fff4d3}
+      #cabinTitle{overflow-wrap:anywhere}
+      #cabinContent{padding:16px 20px;display:grid;gap:12px;font-size:15px}
+      #cabinInfo{font-weight:700;color:#426356}
+      #cabinChoices{display:grid;gap:10px}
+      #cabinCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+      #cabinCards button{font-size:15px;padding:0;overflow:hidden;color:#173e35;background:#ece9db;border:3px solid transparent;border-radius:14px}
+      #cabinCards button[aria-pressed=true]{border-color:#14614a;color:white;background:#14614a}
+      #cabinCards span{display:block;padding:7px 0}
+      #cabinCards svg{width:100%}
+      #cabinDescription{font-size:14px}
+      #cabinChoices label{display:flex;gap:10px;align-items:center;font-weight:bold}
+      #cabinName{min-width:0;flex:1;background:white;color:#123e36;font:inherit;font-size:16px;padding:9px;border:1px solid #9fb0a1;border-radius:10px}
+      #cabinStay{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+      #cabinStay small{display:block;color:inherit}
+      #cabinSleep,#cabinVisit{background:#244d65;color:white}
+      #cabinRest{background:#edd7a0}
+      #cabinPlace,#cabinConfirm{background:#ffda80;color:#163d34;font-weight:750}
+      #cabinHint{font-weight:500;font-size:14px}
+      #cabinExtras{background:#19614e;color:#fff8e8}
+      #yardShop{display:grid;gap:11px;padding:13px 18px 18px}
+      #yardShop>div:first-child{display:flex;align-items:center;justify-content:space-between;gap:12px}
+      #yardBack{padding:4px 12px;font-size:15px;color:#184f41;background:#e1ecdc}
+      #yardCards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+      #yardCards button{display:grid;grid-template-rows:auto auto auto;justify-items:center;gap:2px;border:1px solid #d3ccae;border-radius:14px;background:#fffdf5;padding:0 0 6px;font-size:15px;overflow:hidden}
+      #yardCards button[aria-disabled=true]{background:#ebede3;color:#526259}
+      #yardCards button[aria-disabled=true] svg{filter:saturate(.68)}
+      #yardCards svg{width:100%;height:76px;background:#c1e3ec}
+      #yardCards small{background:#ffe19b;color:#533619;border-radius:15px;padding:2px 10px}
+      #yardCards [aria-disabled=true] small{background:#d9e0cf;color:#315c4f}
+      #yardInfo{font-size:14px;line-height:1.3}
+      @media(max-height:510px){
+        #yardShop{gap:6px;padding:6px 14px 9px}
+        #yardCards{gap:5px}
+        #yardCards button{font-size:13px;gap:1px;padding-bottom:3px}
+        #yardCards small,#yardInfo{font-size:12px}
+        #yardCards svg{height:clamp(28px,calc(50dvh - 145px),63px)}
+        #yardShop #yardBack{min-height:38px}
+      }
+      #cabinBar{display:flex;align-items:center;gap:7px;color:#fff9e7;background:#153d36;padding:7px 9px;border-color:#cee1bb;margin:auto}
+      #cabinBar button{padding:6px 13px;border-radius:13px;font-size:15px}
+      #cabinBar button:not(#cabinConfirm){background:#345e54}
+      #cabinBar button:disabled,#cabinPlace:disabled{cursor:default;background:#ccd3c9;color:#536355}
+      #cabinStatus{max-width:230px;font-size:15px;padding-left:6px;overflow-wrap:anywhere}
+      #hud #cabinBar:not([hidden]) ~ *,#hud:has(#cabinBar:not([hidden])) :is(#pack,#strideBoost,#guide){display:none}
+      @media(max-width:800px),(max-height:510px){
+        #cabinContent{padding:10px 14px;gap:7px;font-size:14px}
+        #cabinChoices{gap:6px}
+        #cabinCards button{font-size:13px}
+        #cabinCards span{padding:4px 0}
+        #cabinCards svg{max-height:64px;background:#bde1e4}
+        #cabinDesign header{padding:4px 13px}
+        #cabinDesign header h2{font-size:21px}
+        #cabinHint{font-size:12px}
+        #cabinBar{gap:5px;padding:4px 6px}
+        #cabinBar button{padding:4px 10px;font-size:14px}
+        #cabinStatus{max-width:185px;font-size:13px}
+        .hudDials:has(#cabinToggle:not([hidden])){--dial:44px;gap:4px}
+      }
+      @media(max-width:550px){
+        #cabinStatus{width:100%;max-width:100%;text-align:center}
+        #cabinBar{flex-wrap:wrap;justify-content:center}
+      }
+      #yardPlane {
+        position:fixed; inset:0; touch-action:none; pointer-events:auto; cursor:crosshair;
+      }
+      #yardPlane:active {cursor:grabbing}
+      #hud:has(#yardPlane:not([hidden])) :is(#hudHeader,#toast) {visibility:hidden}
+      #yardPlane:not([hidden]) ~ footer #cabinBar {position:relative; z-index:2; flex-wrap:nowrap}
+      #yardPlane:not([hidden]) ~ footer #cabinStatus {
+        position:fixed; left:50%; transform:translateX(-50%); top:max(9px,env(safe-area-inset-top));
+        width:max-content; max-width:76vw; padding:9px 16px; text-align:center;
+        background:#123c34ef; color:#fff9de; border:2px solid #a1efcc; border-radius:20px;
+        box-shadow:0 3px 0 #0d32294a;
+      }
+      #yardPlane:not([hidden]) ~ footer #cabinStatus[data-error] {
+        background:#773627f5; border-color:#ffb494; color:#fffaf0
+      }
+      #cabinBar #yardZoom {
+        position:fixed; right:max(14px,env(safe-area-inset-right)); top:max(8px,env(safe-area-inset-top));
+        background:#153d36; color:#fff9e8; border:2px solid #f6eac6; min-height:44px;
+      }
+      @media(max-width:740px) {
+        #yardPlane:not([hidden]) ~ footer #cabinStatus {max-width:calc(100vw - 156px); left:12px; transform:none}
+        #yardPlane:not([hidden]) ~ footer #cabinBar button {padding:4px 8px;font-size:13px}
+      }
+      #summitBar {width:100%;accent-color:#267463;height:12px}
+      #summitList>div {display:flex;align-items:center;gap:4px;border-top:1px solid #19473820;padding:4px 0}
+      #summitList {margin-top:12px}
+      #summitList button {display:flex;align-items:center;gap:9px;box-shadow:none;color:#184539}
+      #summitList .summitEntry {padding:6px 0;flex:1;text-align:left;font-size:15px;background:transparent}
+      #summitList .summitEntry:hover {background:#e9f1df}
+      .summitEntry span:first-child {border-radius:50%;background:#e7efe9;flex:none;width:30px;line-height:30px;text-align:center;color:#537a72;font-size:13px}
+      .summitEntry[data-done=true] span:first-child {color:#fff;background:#196348}
+      #summitList small {font-size:12px;margin-top:1px}
+      #summitList .summitRoute {background:#dcece7;width:44px;justify-content:center}
+      .summitRoute svg {width:20px}
+      #victory,#summitMedal {display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:14px;background:#ffe8a7;color:#72400a;font-size:15px;margin:8px 0}
+      #victory svg,#summitMedal svg {width:52px;flex:none}
+      #victory small,#summitMedal small {display:block;color:inherit;letter-spacing:0}
+      #summitStamp {display:block;margin-top:9px;font-weight:650;color:#46685f;font-size:13px}
+      #summitButtons {display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+      #summitButtons button {margin:0;min-height:44px;padding:8px 12px;border-radius:13px;font-size:15px}
+      #useScope {background:#ffdb77;color:#37371f}
+      #scope {background:#102e32;color:#fff8e4;padding:0;width:min(95vw,830px,calc(100vw - env(safe-area-inset-left) - env(safe-area-inset-right)));overflow:hidden}
+      #scope canvas {display:block;touch-action:none;cursor:grab;width:100%;height:min(63dvh,375px,calc(94dvh - 68px))}
+      #scope footer {position:static;display:flex;align-items:center;gap:8px;padding:9px 12px;font-size:14px}
+      #scope footer span {flex:1;min-width:0;text-align:center;overflow-wrap:anywhere}
+      #scope button {background:#265255;color:#fff9de;min-width:46px;min-height:44px;padding:7px 12px}
+      #scope #scopeRoute {display:flex;align-items:center;gap:7px;background:#ffde8a;color:#123e37;white-space:nowrap}
+      #scope #scopeRoute:disabled {background:#345257;color:#bbcbc6;cursor:default}
+      @media(max-width:610px) {
+        #scope footer {gap:5px;padding:7px;font-size:13px}
+        #scope button {padding:6px 9px}
+        #scopeRoute svg {display:none}
+      }
+      @media(max-height:430px){
+        #onSummit .quest{padding:12px 18px;gap:14px;grid-template-columns:24% 1fr}
+        #onSummit .quest p{font-size:14px;line-height:1.28}
+        #summitStamp,#summitButtons,#peakPrize{margin-top:6px}
+        #victory{padding:2px 6px;margin:4px 0}
+        #victory svg{width:39px}
+      }
+    </style>
+  </head>
+  <body>
+    <div class="pickups" id="pickups" aria-live="polite" aria-relevant="additions"></div>
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+      <defs>
+        <g id="olavCross" fill="none" stroke="#ffce69" stroke-width="2.8">
+          <circle cx="13" cy="11" r="8.3"/>
+          <path d="M13 1v24M3 11h20"/>
+        </g>
+        <g id="ripe-apple">
+          <path stroke="#7b4220" stroke-linecap="round" stroke-width="2.1" fill="none" d="M13 11Q14 6 11 2"/>
+          <path fill="#89c33f" d="M13 7Q15 0 24 2Q21 9 13 7"/>
+          <path fill="#f44a2d" d="M13 9C7 4 1 8 2 15Q4 27 13 23Q22 27 24 15C25 7 18 5 13 9Z"/>
+          <path fill="#bc2719" d="M7 22Q19 23 21 8Q27 11 22 20Q19 26 13 23Q9 25 7 22Z"/>
+          <path stroke="#ffe6ab" stroke-width="2" stroke-linecap="round" d="M6 14Q6 11 9 11" fill="none"/>
+        </g>
+        <g id="ripe-berry">
+          <path fill="#91cd42" d="M13 10Q5 11 1 3Q9 2 12 6L13 0L16 6Q20 1 25 4Q20 11 13 10Z"/>
+          <g fill="#f84068" stroke="#b11742" stroke-width="1.1">
+            <circle cx="13" cy="20" r="4.3"/><circle cx="9" cy="16" r="4.5"/><circle cx="17" cy="16" r="4.5"/>
+            <circle cx="7" cy="11" r="4.5"/><circle cx="19" cy="11" r="4.5"/><circle cx="13" cy="10" r="4.7"/><circle cx="13" cy="15" r="4.1"/>
+          </g>
+          <path d="M5 10l1-1m5 0 2-1m-1 7 1-1" stroke="#ffdfc4" stroke-width="1.8" stroke-linecap="round"/>
+        </g>
+        <g id="map-cod">
+          <path fill="#8ddfd9" d="M9 15L2 9v14l7-6zm3-4 3-6 6 6zm3 10 5 6 3-7z"/>
+          <path fill="#fff8df" d="M6 16Q17 2 30 16Q17 30 6 16Z"/>
+          <path fill="#f4ac41" d="M18 14l-6 4 6 2z"/>
+          <circle cx="23.5" cy="14.7" r="1.85" fill="#0c4b64"/>
+        </g>
+        <g id="map-cabin" stroke="currentColor" stroke-width="2.5" fill="none" stroke-linejoin="round">
+          <path d="M2 15 16 4 30 15M6 13V28H26V13M13 28V18H19V28M22 8V4H25V11"/>
+        </g>
+        <g id="map-ring">
+          <circle cx="16" cy="19" r="9.5" fill="none" stroke="#ffce58" stroke-width="3.9"/>
+          <path d="M7 7L11 2H21L25 7L16 15Z" fill="#fff3b9" stroke="#773626" stroke-width="1"/>
+          <path d="M8 7h16l-8 7z" fill="#51cbbb"/><path d="M13 7l3-5 3 5-3 7Z" fill="white"/>
+        </g>
+        <g id="lamb-medal">
+          <path d="M5.7 18C.9 17 2 13 2.9 12C-.2 9 2.1 5 6 5Q7 1.5 11 2.7Q14 .5 17.5 3.5Q22 2 22.2 7Q26 8 23 12Q26 17 20.5 18L17 22H9Z" fill="var(--metal)" stroke="#694727" stroke-width="1"/>
+          <path d="M4.7 10Q4 7 7.4 7Q7.6 4 11 4.8" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+          <path d="M7 15Q-1 8 7 10L10 9Q13 11 16 9L19 10Q27 8 19 15Q19 23 13 23Q7 23 7 15" fill="#203935"/>
+          <g fill="#fff"><circle cx="10.5" cy="14" r="1.25"/><circle cx="15.5" cy="14" r="1.25"/></g>
+          <path d="M11.8 18H14.2L13 19.3Z" fill="#ffb5ad"/>
+        </g>
+        <g id="found-purse">
+          <circle cx="13" cy="13" r="11.6" fill="#ffc32b" stroke="#bd6c10" stroke-width="1.8"/>
+          <circle cx="13" cy="13" r="9.3" fill="none" stroke="#fff99c"/>
+          <path d="M13 6V20M8 11H18" fill="none" stroke="#99470c" stroke-width="3"/>
+        </g>
+        <g id="found-fish">
+          <path d="M2 7L8 11Q16 1 25 13Q16 25 8 15L2 19Z" fill="#288a98"/>
+          <circle cx="19" cy="12" r="1.6" fill="#143d36"/>
+        </g>
+        <g id="found-summit">
+          <path d="M1 22L12 3L25 22Z" fill="#317072"/>
+          <path d="M8 12L12 3L18 12L12 10Z" fill="#fff"/>
+          <path d="M12 3H21L19 6L21 8H12Z" fill="#db4838"/>
+        </g>
+        <g id="tenMedal">
+          <path fill="#b2412b" d="M7 2h20l12 24-18 9Z"/><path fill="#1d6459" d="M37 2h20L43 35l-18-9Z"/>
+          <path stroke="#ffe29a" stroke-width="3" d="M16 2l13 27M48 2 35 29"/>
+          <circle fill="#c0801d" cx="32" cy="42" r="22"/><circle fill="#ffda5d" stroke="#fff1ad" stroke-width="3" cx="32" cy="40" r="20"/>
+          <circle cx="32" cy="40" r="16" fill="none" stroke="#d79320" stroke-width="1.5"/>
+          <path fill="#986017" d="M32 25l1.5 3 3.5.5-2.5 2.5.5 3-3-1.5-3 1.5.5-3-2.5-2.5 3.5-.5Z"/>
+          <text x="32" y="51" text-anchor="middle" font-family="Georgia" font-size="21" font-weight="bold" fill="#774305">10</text>
+        </g>
+        <g id="found-gold" stroke-linejoin="round">
+          <path d="M2 17L5 10L13 6L21 10L24 18L17 23L7 22Z" fill="#ffb619" stroke="#8c5219" stroke-width="1.6"/>
+          <path d="M5 10L13 6L21 10L13 14Z" fill="#fff498"/>
+          <path d="M13 14L21 10L24 18L17 23Z" fill="#dd8520"/>
+          <path d="M2 17L13 14L7 22Z" fill="#ffdb46"/>
+          <path d="M6 1L7.4 5L11 6L7.4 7.3L6 11L4.9 7.3L1 6L4.9 5Z" fill="#fffcde" stroke="#ffbb2d" stroke-width=".7"/>
+        </g>
+      </defs>
+    </svg>
+    <main id="hud">
+      <div id="strideBoost" role="group" aria-label="Ekstra gangfart" hidden>
+        <span id="boostHome" hidden><svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><use href="#map-cabin"/></svg></span>
+        <span id="boostApple"><svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true"><use href="#ripe-apple"/></svg></span>
+        <span id="boostBerry"><svg width="30" height="30" viewBox="0 0 26 26" aria-hidden="true"><use href="#ripe-berry"/></svg></span>
+        <span id="boostName"></span>
+        <strong>+50 %</strong>
+        <span class="boostTrack"><i id="boostMeter"></i></span>
+        <b id="boostTime"></b>
+      </div>
+      <header id="hudHeader">
+        <div id="compass" role="img" aria-label="Kompass med rød pil mot nord">
+          <svg viewBox="0 0 80 80" fill="#fff8df" text-anchor="middle">
+            <circle cx="40" cy="40" r="38" fill="#153f39" fill-opacity=".94" stroke="#fff2c9" stroke-width="3"/>
+            <circle cx="40" cy="40" r="24" stroke="#98c7af" fill="none" stroke-opacity=".44"/>
+            <g id="northDial">
+              <path d="M17 17L22 22M63 17L58 22M17 63L22 58M63 63L58 58" stroke="#ffdb86" stroke-width="2"/>
+              <path d="M33 40L40 17L47 40Z" fill="#ff6847"/>
+              <path d="M33 40L40 63L47 40Z"/>
+              <path d="M40 17L47 40L40 63Z" fill="#152f36" opacity=".25"/>
+            </g>
+            <text id="dialN" x="40" y="10.5" dy="4.5" fill="#ffd170">N</text>
+            <text id="dialE" x="69.5" y="40" dy="4.5">Ø</text>
+            <text id="dialS" x="40" y="69.5" dy="4.5">S</text>
+            <text id="dialW" x="10.5" y="40" dy="4.5">V</text>
+            <circle cx="40" cy="40" r="4.7" stroke="#173c34" stroke-width="2" fill="#ffcf63"/>
+          </svg>
+        </div>
+        <div id="guide" class="paper">
+          <svg id="arrow" width="30" height="30" viewBox="0 0 32 32">
+            <path d="M16 1L29 29L16 23L3 29Z" fill="currentColor" />
+          </svg>
+          <div>
+            <small id="direction">Neste stopp</small>
+            <div id="next"></div>
+            <progress id="lawnMeter" aria-label="Klippet plen" max="100" value="0" hidden></progress>
+          </div>
+        </div>
+        <div class="line hudActions" id="hudButtons">
+          <button id="pack" class="paper" aria-label="Samling">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" fill="#ffca42" stroke="#c58314" stroke-width="2" />
+              <path d="M12 5.8V18.2M7.8 10H16.2" fill="none" stroke="#8b500c" stroke-width="2.8" />
+            </svg>
+            <span id="purse"></span>
+            <svg id="found-wool" class="lamb" viewBox="0 0 26 24" aria-hidden="true">
+              <path
+                fill="#86a8a1"
+                d="M6 17Q0 16 3 10Q0 4 8 4Q12-2 17 4Q24 2 23 9Q28 15 21 18L19 21H7Z"
+              />
+              <path fill="#183f39" d="M7 13Q-1 6 7 8Q13 4 19 8Q27 6 19 13Q19 22 13 22Q7 22 7 13" />
+              <g fill="white">
+                <circle cx="10" cy="12" r="1.3" />
+                <circle cx="16" cy="12" r="1.3" />
+              </g></svg
+            ><span id="wool"></span>
+            <span id="timberSlot" hidden
+              ><svg id="found-timber" aria-hidden="true" viewBox="0 0 24 24">
+                <path d="M11 16H14V23H11Z" fill="#774829" />
+                <path d="M12 0L4 11H7L2 19H22L17 11H20Z" fill="#32805a" /></svg
+              ><span id="timber"></span
+            ></span>
+            <span id="giftDot" hidden>!</span>
+          </button>
+          <button id="count" class="paper" aria-label="Mine besøk">
+            <span class="badge" title="Kirker og kapeller"
+              ><svg id="found-mainCount" aria-hidden="true" width="23" height="24" viewBox="0 0 24 24">
+                <path d="M12 1V9M9 4H15" stroke="#c44b2e" stroke-width="2.5" />
+                <path d="M2 22V13L12 6L22 13V22H15V17Q12 12 9 17V22Z" fill="#c44b2e" /></svg
+              ><span id="mainCount"></span
+            ></span>
+            <span class="badge" title="Interessepunkter"
+              ><svg id="found-poiCount" aria-hidden="true" width="23" height="24" viewBox="0 0 24 24">
+                <path d="M12 0L16 8L24 12L16 16L12 24L8 16L0 12L8 8Z" fill="#765090" /></svg
+              ><span id="poiCount"></span
+            ></span>
+          </button>
+          <button id="open" class="paper line" aria-label="Åpne kart og reisemål">
+            <svg
+              width="22"
+              height="22"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+              fill="none"
+              stroke-width="2"
+            >
+              <path d="M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22" /></svg
+            ><span>Kart</span>
+          </button>
+        </div>
+      </header>
+      <small
+        class="paper"
+        id="performance"
+        style="position: absolute; top: 24%; left: 2%"
+        hidden
+      ></small>
+      <div id="toast" class="paper" role="status" hidden></div>
+      <div id="tools" role="group" aria-label="Velg handling" hidden>
+        <button id="localIcon" aria-keyshortcuts="E" hidden><strong id="localTitle"></strong><small id="localDetail"></small></button>
+        <button id="tradeIcon" aria-keyshortcuts="E" hidden><strong id="tradeTitle"></strong><small id="tradeDetail"></small></button>
+        <button id="smithIcon" aria-keyshortcuts="E" hidden><strong id="smithTitle"></strong><small id="smithDetail"></small></button>
+        <button id="ferryIcon" aria-keyshortcuts="E" hidden><strong id="ferryTitle"></strong><small id="ferryDetail"></small></button>
+        <button id="bearIcon" aria-keyshortcuts="E" hidden><strong id="bearTitle"></strong><small id="bearDetail"></small></button>
+        <button id="perIcon" aria-keyshortcuts="E" hidden><strong id="perTitle"></strong><small id="perDetail"></small></button>
+        <button id="mowerIcon" aria-keyshortcuts="E" hidden><strong id="mowerTitle"></strong><small id="mowerDetail"></small></button>
+        <button id="lawnIcon" aria-keyshortcuts="E" hidden><strong id="lawnTitle"></strong><small id="lawnDetail"></small></button>
+        <button id="payIcon" aria-keyshortcuts="E" hidden><strong id="payTitle"></strong><small id="payDetail"></small></button>
+        <button id="pickIcon" aria-label="Hakk ut gull" hidden><strong id="pickTitle"></strong><small id="pickDetail"></small></button>
+        <button id="berriesIcon" hidden><strong id="berriesTitle"></strong><small id="berriesDetail"></small></button>
+        <button id="workIcon" hidden><strong id="workTitle"></strong><small id="workDetail"></small></button>
+        <button id="bridgeIcon" hidden><strong id="bridgeTitle"></strong><small id="bridgeDetail"></small></button>
+        <button id="castIcon" hidden><strong id="waterName"></strong><small id="castDetail"></small></button>
+        <button id="knockIcon" hidden><strong id="knockTitle"></strong><small id="knockDetail"></small></button>
+      </div>
+      <div id="yardPlane" hidden aria-hidden="true"></div>
+      <div id="pad"><b></b></div>
+      <footer>
+        <div id="cabinBar" class="paper" hidden>
+          <strong id="cabinStatus" role="status"></strong>
+          <button id="yardZoom" hidden>Nærmere</button>
+          <button id="yardSuggest" hidden>Forslag</button>
+          <button id="cabinRotate" aria-keyshortcuts="R">Snu 45°</button>
+          <button id="cabinConfirm" aria-keyshortcuts="E">Bygg</button>
+          <button id="cabinCancel" aria-keyshortcuts="Escape">Avbryt</button>
+        </div>
+        <button id="trialOpen" class="line paper brand" aria-label="Kirkereisen · Åpne prøvemeny" aria-haspopup="dialog">
+          <svg width="38" height="38" viewBox="0 0 40 40">
+            <circle cx="20" cy="20" r="20" fill="#e36b45" />
+            <path d="M8 31V19L20 10L32 19V31H24V24Q20 19 16 24V31Z" fill="#fff7dd" />
+            <path d="M20 4V14M16 7H24" stroke="#fff7dd" stroke-width="2" />
+          </svg>
+          <span class="brandWords">
+            <strong id="brandTitle">Kirkereisen</strong>
+            <small id="area">Fra Frosta til Vera</small>
+          </span>
+        </button>
+        <div class="paper" id="plantTypes" role="group" aria-label="Velg treslag" hidden>
+          <button id="plantType0"><svg viewBox="0 0 36 42" aria-hidden="true"><path fill="#75452b" d="M16 27h4v14h-4z"/><path fill="#185246" d="M18 8 2 35h32Z"/><path fill="#24755a" d="M18 5 5 27h26Z"/><path fill="#399568" d="M18 0 8 19h20Z"/></svg>Gran</button>
+          <button id="plantType1"><svg viewBox="0 0 36 42" aria-hidden="true"><path stroke="#9b4c27" stroke-width="4" d="M17 41 19 10m-1 16 9-9m-9 4-9-6"/><path fill="#245841" d="M1 19 4 10 15 9 18 18 30 11 35 21 28 25 17 21 8 23Z"/><path fill="#4a8750" d="m7 11 4-8L22 1l7 6 1 7-12 3Z"/></svg>Furu</button>
+          <button id="plantType2"><svg viewBox="0 0 36 42" aria-hidden="true"><path fill="#fffce9" stroke="#524d40" d="M16 41 14 18h6l1 23Z"/><path stroke="#4b443c" stroke-width="2" d="M16 32h3m-1 5h3"/><path fill="#6c9f30" d="M3 23 6 9 17 1l12 6 5 17-8 6-10-4-8 3Z"/><path fill="#9dcf45" d="m5 15 3-9 9-5 8 3 3 11-13 5Z"/></svg>Bjørk</button>
+          <button id="plantType3"><svg viewBox="0 0 36 42" aria-hidden="true"><path stroke="#754528" stroke-width="4" d="M18 41V16m0 15L7 20m11 7 10-9"/><path fill="#41753a" d="M1 20 6 12 23 8l10 6 2 9-8 3-9-4-12 3Z"/><path fill="#76aa32" d="m8 13 2-7 12-3 7 11-9 4Z"/><g fill="#d84926"><circle cx="9" cy="22" r="3"/><circle cx="24" cy="19" r="3"/><circle cx="29" cy="22" r="3"/></g></svg>Rogn</button>
+          <button id="plantType4">
+            <svg viewBox="0 0 36 42" aria-hidden="true">
+              <path stroke="#99512b" stroke-width="5" d="M18 34v7"/>
+              <path fill="#10634a" stroke="#78bc81" stroke-width="1.5" d="M18 7 8 21l4-1-8 9 5-1-8 9h34l-8-9 5 1-8-9 4 1Z"/>
+              <path fill="#ffdb57" stroke="#fff4ba" d="m18 1 2 4 5 1-4 3 1 5-4-2.5-4 2.5 1-5-4-3 5-1Z"/>
+              <circle fill="#ff5865" cx="15" cy="19" r="2.5"/><circle fill="#77edff" cx="22" cy="24" r="2.5"/>
+              <circle fill="#ffca45" cx="12" cy="28" r="2.5"/><circle fill="#ff758d" cx="25" cy="33" r="2.5"/>
+              <circle fill="#82faff" cx="16" cy="34" r="2"/>
+            </svg>Juletre
+          </button>
+          <button id="plantCancel" aria-label="Avslutt planting" title="Avslutt planting" hidden>×</button>
+        </div>
+        <div id="help" class="paper">
+          <small id="controlHelp">WASD · Gå　 Dra · Se rundt　 Q · Sentrer</small>
+        </div>
+        <div class="line hudDials" role="group" aria-label="Spillkontroller">
+          <button id="cabinToggle" aria-label="Hytta mi" title="Hytta mi" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 32 32" aria-hidden="true"><use href="#map-cabin"/></svg>
+          </button>
+          <button id="plantToggle" aria-label="Så trefrø" title="Så trefrø" aria-pressed="false" hidden>
+            <svg viewBox="0 0 32 32" fill="currentColor" stroke="currentColor"
+              stroke-width="2" stroke-linejoin="round" aria-hidden="true">
+              <path d="M16 2 8 12h4l-7 7h5l-6 7h10v4h4v-4h10l-6-7h5l-7-7h4Z" />
+            </svg>
+          </button>
+          <button id="view" aria-label="Vis oversikt" title="Vis oversikt (V)" aria-keyshortcuts="V">
+            <svg viewBox="0 0 36 36" fill="none" stroke="currentColor" stroke-width="2.4"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M10 12h2l1.6-3h5.5l1.6 3H26a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2v-9a2 2 0 0 1 2-2Z" />
+              <circle cx="18" cy="18.5" r="3.7" />
+              <path class="outward" d="M25 8l5-5m-5 0h5v5M11 28l-5 5m0-5v5h5" />
+              <path class="inward" d="M30 3l-5 5m0-5v5h5M6 33l5-5m-5 0h5v5" />
+            </svg>
+          </button>
+          <button id="sound" aria-label="Lyd" aria-pressed="true" title="Slå av lyden">
+            <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 11h4l6-5v20l-6-5H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z" />
+              <path class="waves" d="M20 11a7.5 7.5 0 0 1 0 10m4.5-14a13 13 0 0 1 0 18" />
+              <path class="mute" d="M21 12.5l7 7m0-7-7 7" />
+            </svg>
+          </button>
+          <button
+            id="gear"
+            title="Innstillinger"
+            aria-label="Innstillinger"
+            aria-haspopup="dialog"
+            aria-controls="settings"
+          >
+            <svg viewBox="0 0 32 32" width="26" height="26" aria-hidden="true">
+              <path
+                id="cog"
+                fill="currentColor"
+                fill-rule="evenodd"
+                d="M13 1h6l.8 3.8 2.3 1L25.4 4l3 3-1.6 3.2 1 2.4 3.2.7v5.4l-3.2.7-1 2.4 1.6 3.2-3 3-3.3-1.8-2.3 1L19 31h-6l-.8-3.8-2.3-1L6.6 28l-3-3 1.6-3.2-1-2.4-3.2-.7v-5.4l3.2-.7 1-2.4L3.6 7l3-3 3.3 1.8 2.3-1ZM16 10a6 6 0 1 0 0 12 6 6 0 0 0 0-12Z"
+              />
+            </svg>
+          </button>
+        </div>
+      </footer>
+    </main>
+    <section hidden id="angling" aria-label="Fiske">
+      <section class="paper">
+        <small id="fishPlace"></small><b id="fishMessage" aria-live="polite"></b><small id="fishDetail"></small>
+        <div id="lineMeter" hidden>
+          <span>Snøret</span>
+          <div id="lineTrack" aria-hidden="true"><i id="lineNeedle"></i></div>
+          <span id="lineLeft"></span>
+        </div>
+      </section>
+      <button class="green paper" id="reel">Dra inn</button
+      ><button id="fishQuit" class="paper">Avslutt fiske</button>
+    </section>
+    <dialog id="settings" aria-labelledby="settingsTitle">
+      <header>
+        <div class="line">
+          <svg width="26" height="26" aria-hidden="true" viewBox="0 0 32 32"><use href="#cog" /></svg>
+          <h2 id="settingsTitle">Innstillinger</h2>
+        </div>
+        <button id="journeyOpen" aria-haspopup="dialog" aria-controls="myJourney">Min reise</button>
+        <button id="settingsClose" class="dismiss" aria-label="Lukk" title="Lukk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="graphicsRow">
+        <label for="graphics">Grafikk</label>
+        <select id="graphics">
+          <option value="auto">Automatisk</option>
+          <option value="speed">Prioriter flyt</option>
+          <option value="quality">Høy kvalitet</option>
+        </select>
+        <button id="fullscreen" hidden>Fullskjerm</button>
+      </div>
+      <fieldset>
+        <legend>Styring</legend>
+        <div class="modes">
+          <label>
+            <svg viewBox="0 0 44 32" aria-hidden="true">
+              <path d="M13 16H3l5-5m-5 5 5 5m23-5h10l-5-5m5 5-5 5" />
+              <path class="player" d="m22 6 7 20-7-4-7 4Z" />
+            </svg>
+            <b>Fri bevegelse</b>
+            <input id="walkSideways" type="radio" name="steering" value="free" checked />
+            <span>Gå sidelengs med spaken, A/D eller ←/→. Dra i spillbildet for å se rundt.</span>
+          </label>
+          <label>
+            <svg viewBox="0 0 44 32" aria-hidden="true">
+              <path d="M6 21Q2 11 14 6l-7-2m7 2-3 7m27 8q4-10-8-15l7-2m-7 2 3 7" />
+              <path class="player" d="m22 6 7 20-7-4-7 4Z" />
+            </svg>
+            <b>Sving og gå</b>
+            <input id="turnAround" type="radio" name="steering" value="turn" />
+            <span>Sving med spaken, A/D eller ←/→. Kameraet følger deg. Du kan styre med én hånd.</span>
+          </label>
+        </div>
+        <small id="settingsNote">Gå fram og tilbake med spaken, W/S eller ↑/↓.</small>
+      </fieldset>
+    </dialog>
+    <div id="dawn" aria-hidden="true"></div>
+    <dialog class="paper" id="cabinDesign" aria-labelledby="cabinTitle">
+      <header><h2 id="cabinTitle">Bygg din egen hytte</h2><button id="cabinClose">Lukk</button></header>
+      <div id="cabinContent">
+        <p id="cabinInfo"></p>
+        <div id="cabinChoices">
+          <div id="cabinCards" role="group" aria-label="Velg hyttemodell">
+            <button id="cabinStyle0"></button><button id="cabinStyle1"></button><button id="cabinStyle2"></button>
+          </div>
+          <p id="cabinDescription"></p>
+          <label>Navn på skiltet <input id="cabinName" maxlength="20" autocomplete="off" /></label>
+        </div>
+        <div id="cabinStay" hidden>
+          <button id="cabinRest">Hvil på benken<small>Ekstra fart i 20 sekunder</small></button>
+          <button id="cabinSleep">Sov til i morgen<small>Våkn til dagslys</small></button>
+        </div>
+        <button id="cabinVisit" hidden>Reis til hytta</button>
+        <button id="cabinExtras" hidden>Bygg tilbehør</button>
+        <button id="cabinPlace"></button>
+        <small id="cabinHint"></small>
+      </div>
+      <section id="yardShop" hidden>
+        <div><button id="yardBack">‹ Hytta mi</button><strong id="yardWood"></strong></div>
+        <div id="yardCards" role="group" aria-label="Tilbehør til hytta">
+          <button id="yard-terrace"></button><button id="yard-fire"></button><button id="yard-shed"></button>
+          <button id="yard-annex"></button><button id="yard-pier"></button><button id="yard-boat"></button>
+        </div>
+        <small id="yardInfo" role="status"></small>
+      </section>
+    </dialog>
+    <dialog class="paper" id="myJourney" aria-labelledby="journeyTitle">
+      <header>
+        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#ffda78" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M7 17H6a5 5 0 0 1-.4-10 7 7 0 0 1 13 2A4 4 0 0 1 18 17h-1M12 11v10m-4-6 4-4 4 4"/>
+        </svg>
+        <h2 id="journeyTitle">Min reise</h2>
+        <button id="journeyClose" class="dismiss" aria-label="Lukk" title="Lukk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <section id="journeyBody">
+        <p id="journeyStatus" role="status"></p>
+        <div id="journeyMain">
+          <div class="routeStamp">
+            <strong id="journeyPlace"></strong>
+            <p id="journeyStats"></p>
+          </div>
+          <div id="travelOptions">
+            <div id="journeyIntro">
+              <p>Vil du fortsette på en annen mobil eller PC? Med reisekode lagres også en kopi i skyen. Posisjon, funn og eventuell topplisteprofil krypteres på enheten.</p>
+              <button id="newCode" class="green">Aktiver reisekode</button>
+            </div>
+            <div id="linkedOptions" hidden>
+              <div class="routeButtons">
+                <button id="revealCode" class="green">Vis reisekode og QR</button>
+                <button id="uploadNow">Lagre nå</button>
+              </div>
+              <p id="branchHint" hidden>Velg reise for å sammenligne eller slå sammen. Fram til da lagres endringer bare her.</p>
+            </div>
+            <form id="travelForm" autocomplete="off">
+              <label for="travelInput">Har du en reisekode?</label>
+              <div class="routeButtons">
+                <input id="travelInput" placeholder="XXXX-XXXX" aria-describedby="travelHint" maxlength="50" autocorrect="off" autocapitalize="characters" spellcheck="false" required />
+                <button type="submit" id="getJourney">Hent reise</button>
+              </div>
+              <small id="travelHint">8 tegn · Gamle koder med 20 tegn virker også.</small>
+            </form>
+          </div>
+          <details id="saveOptions" hidden>
+            <summary>Flere valg</summary>
+            <div class="routeButtons">
+              <button id="olderSaves">Tidligere lagringer</button>
+              <button id="localBackup" hidden>Vis forrige reise på enheten</button>
+              <button id="detachCode" class="quiet">Slå av skylagring her</button>
+            </div>
+          </details>
+        </div>
+        <section id="comparePage" hidden aria-label="Sammenlign reiser">
+          <div id="compareOptions">
+            <button id="pick-local" aria-pressed="false">
+              <span>Denne enheten</span>
+              <strong id="coins-local"></strong>
+              <small id="stats-local"></small>
+              <small id="where-local"></small>
+            </button>
+            <button id="pick-cloud" aria-pressed="false">
+              <span>Skyen</span>
+              <strong id="coins-cloud"></strong>
+              <small id="stats-cloud"></small>
+              <small id="where-cloud"></small>
+            </button>
+            <button id="pick-merge" aria-pressed="false">
+              <span>Slå sammen</span>
+              <strong id="coins-merge"></strong>
+              <small id="stats-merge"></small>
+              <small id="where-merge"></small>
+            </button>
+          </div>
+          <p id="choiceHint" aria-live="polite"></p>
+          <details id="compareInfo">
+            <summary>Hvordan telles myntene?</summary>
+            <small id="cloudDate"></small>
+            <p>Her · <span id="extra-local"></span></p>
+            <p>Skyen · <span id="extra-cloud"></span></p>
+            <p>Samlet · <span id="extra-merge"></span></p>
+            <p>Hver kartmynt, gullstein og oppdragslønn teller én gang. For fiskesalg, tømmersalg og gaver beholdes den høyeste summen per kategori. Hvis du har spilt på begge enheter, kan separate salg derfor falle bort.</p>
+            <p>Beste fangst og høyeste antall fisk beholdes per art. Fiskekurven følger lagringen med mest fiskesalg.</p>
+          </details>
+          <div class="routeButtons">
+            <button id="compareCancel">Avbryt</button>
+            <button id="applyChoice" class="green" disabled>Bekreft valg</button>
+          </div>
+        </section>
+        <div id="codePage" hidden>
+          <div class="codePair">
+            <div id="routeQR" role="img" aria-label="QR-kode for reisen"></div>
+            <div>
+              <strong>Din private reisekode</strong>
+              <code id="travelText"></code>
+              <p>Skann med kameraet på mobilen, eller skriv inn koden i Min reise på den andre enheten.</p>
+              <p>Ta vare på koden. Alle som har den, kan bruke reisen og topplisteprofilen din.</p>
+              <div class="routeButtons">
+                <button id="copyTravel" class="green">Kopier kode</button>
+                <button id="codeBack">Tilbake</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div id="routeReview" hidden>
+          <strong id="reviewTitle"></strong>
+          <p id="reviewHint"></p>
+          <div id="routeList"></div>
+          <div class="routeButtons">
+            <button id="applyJourney" class="green">Fortsett reisen</button>
+            <button id="reviewBack">Avbryt</button>
+          </div>
+        </div>
+      </section>
+    </dialog>
+    <dialog id="otherTab">
+      <h2>Reisen er endret i en annen fane</h2>
+      <p>Last inn den siste lagringen for å fortsette her.</p>
+      <button id="reloadJourney" class="green">Last inn på nytt</button>
+    </dialog>
+    <dialog id="repair" aria-labelledby="repairTitle">
+      <header>
+        <h2 id="repairTitle"></h2><strong id="partCount"></strong>
+        <button id="repairClose">Ta pause</button>
+      </header>
+      <div id="workbench"></div>
+      <p id="mechanicHint" role="status"></p>
+      <div id="parts" role="group" aria-label="Deler"></div>
+      <button class="green" id="mechanicFinish" hidden>Fullfør reparasjonen</button>
+    </dialog>
+    <dialog id="wash" aria-labelledby="washTitle">
+      <header><h2 id="washTitle"></h2>
+        <progress id="washBar" value="0" max="100" aria-label="Vasket"></progress>
+        <strong id="washPct"></strong>
+        <button id="washClose">Ta pause</button>
+      </header>
+      <div id="washArea">
+        <div id="jet" hidden>
+          <svg viewBox="0 0 244 310" aria-hidden="true">
+            <path d="M36 50L123 168L52 37Z" fill="#b1f4ff" opacity=".55"/>
+            <path d="M44 44L123 168L49 43" fill="#fff"/>
+            <g id="spray" fill="none" stroke="#efffff" stroke-linecap="round">
+              <circle cx="46" cy="46" r="19" stroke-width="9" stroke-dasharray="8 7"/>
+              <circle cx="46" cy="46" r="31" stroke-width="5" stroke-dasharray="2 13"/>
+              <circle cx="46" cy="46" r="42" stroke-width="4" stroke-dasharray="1 21"/>
+            </g>
+            <g transform="rotate(-33 46 46)">
+              <rect x="41" y="132" width="10" height="260" fill="#293f49"/>
+              <rect x="43" y="132" width="3" height="255" fill="#b2cdce"/>
+              <rect x="36" y="114" width="20" height="40" rx="6" fill="#153540"/>
+              <rect x="34" y="121" width="24" height="14" rx="3" fill="#ffb831"/>
+              <rect x="25" y="241" width="42" height="107" rx="15" fill="#ed9b24" stroke="#183739" stroke-width="6"/>
+            </g>
+          </svg>
+        </div>
+      </div>
+      <footer>
+        <span id="washHint"></span>
+        <div id="washSides" role="group" aria-label="Snu bilen">
+          <button id="washSide0">Front</button><button id="washSide1">Høyre</button>
+          <button id="washSide2">Bak</button><button id="washSide3">Venstre</button>
+        </div>
+      </footer>
+    </dialog>
+    <dialog id="trials" aria-labelledby="trialsTitle">
+      <header>
+        <h2 id="trialsTitle">Prøvemeny</h2>
+        <button id="trialClose" aria-label="Lukk prøvemenyen">×</button>
+      </header>
+      <div id="trialPin">
+        <div>
+          <svg width="60" height="60" viewBox="0 0 60 60" style="margin:auto" aria-hidden="true">
+            <circle cx="30" cy="30" r="29" fill="#ffe4a1"/>
+            <path d="M20 29V22A10 10 0 1 1 40 22V29" fill="none" stroke="#175343" stroke-width="5"/>
+            <rect x="13" y="25" width="34" height="25" rx="7" fill="#175343"/>
+            <path d="M30 36V42" stroke="#fff5cf" stroke-width="4"/><circle cx="30" cy="35" r="4" fill="#fff5cf"/>
+          </svg>
+          <div id="pinDots" aria-hidden="true">○○○○</div>
+          <div id="pinStatus" role="status">Tast PIN-koden</div>
+        </div>
+        <div id="pinKeys" role="group" aria-label="Talltastatur"></div>
+      </div>
+      <div id="trialSelect" hidden>
+        <nav id="trialTabs" aria-label="Type prøve">
+          <button id="trialTab0">Oppdrag</button>
+          <button id="trialTab1">På tur</button>
+          <button id="trialTab2">Funn</button>
+          <button id="trialTab3">Butikker</button>
+          <button id="trialTab4">Lokale</button>
+          <button id="trialRanks">Topplister</button>
+        </nav>
+        <section id="trialAdmin" hidden>
+          <div role="status" id="adminStatus"></div>
+          <input id="ownerFile" type="file" accept=".txt,.pem,text/plain" hidden>
+          <button id="adminUnlock">Velg nøkkelfil</button>
+          <div id="adminTools" hidden>
+            <input id="adminSearch" type="search" placeholder="Søk etter navn eller ID" aria-label="Søk etter navn eller ID" autocomplete="off">
+            <button id="adminActive">Aktive</button>
+            <button id="adminRemoved">Fjernet</button>
+          </div>
+          <div id="adminList" hidden></div>
+          <div id="adminConfirm" hidden>
+            <strong id="adminQuestion"></strong>
+            <p>Reisen og resultatene beholdes. Du kan angre senere.</p>
+            <button id="adminCancel">Avbryt</button>
+            <button id="adminApply">Ja, fjern</button>
+          </div>
+        </section>
+        <div id="trialCards"></div>
+        <footer id="trialFooter">
+          <small>Prøvene lagres ikke. Trykk på kirken igjen for å bytte prøve.</small>
+          <button id="trialBack" hidden>Tilbake til reisen</button>
+        </footer>
+      </div>
+    </dialog>
+    <dialog id="market" aria-labelledby="marketTitle" class="paper">
+      <header>
+        <div><small id="marketTown"></small><h2 id="marketTitle"></h2></div>
+        <button id="marketClose">Tilbake</button>
+      </header>
+      <div class="receipt">
+        <small id="marketRate"></small>
+        <h3 id="marketTotal"></h3>
+        <div id="marketRows"></div>
+        <p id="marketInfo"></p>
+        <button id="sell" class="green"></button>
+      </div>
+    </dialog>
+    <dialog id="ranks" aria-label="Topplister" class="guidePage">
+      <header id="ranksHeader" class="guideHead">
+        <button id="rankClose" class="dismiss" aria-label="Lukk" title="Lukk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="pageScroll">
+      <div class="rankBody">
+      <nav aria-label="Velg toppliste" id="rankTabs">
+        <button id="rankTab0">Mynter</button>
+        <button id="rankTab1">Kollekt</button>
+        <button id="rankTab2">Sauer</button>
+        <button id="rankTab3">Fisk</button>
+      </nav>
+      <div class="receipt">
+        <div class="line"><h3 id="rankTitle"></h3><button id="rankReload">Oppdater</button></div>
+        <table aria-labelledby="rankTitle"><tbody id="rankRows"></tbody></table>
+        <p id="rankEmpty">Ingen resultater ennå.</p>
+        <p id="rankStatus" role="status"></p>
+        <details id="rankForm" hidden>
+          <summary>Kallenavn og deling</summary>
+          <label for="rankNick">Kallenavn</label>
+          <div class="nickLine">
+            <input id="rankNick" type="text" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Finn på et navn">
+            <button id="rankJoin" class="green">Bli med</button>
+            <button id="rankPause">Stopp deling</button>
+          </div>
+          <small>Kallenavnet og resultatene du deler er offentlige. Bruk et oppdiktet navn. Tidligere resultater blir stående hvis du stopper delingen.</small>
+        </details>
+      </div>
+      </div>
+      </div>
+    </dialog>
+    <dialog class="paper" id="jubilee" aria-labelledby="jubileeTitle" aria-describedby="jubileeText">
+      <header>
+        <svg viewBox="0 0 26 26" width="30" aria-hidden="true"><use href="#olavCross"/></svg>
+        <h2 id="jubileeTitle">Nasjonaljubileet 2030</h2>
+        <button id="jubileeClose" class="dismiss" aria-label="Lukk" title="Lukk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <article>
+        <svg viewBox="0 0 144 194" width="100%" aria-hidden="true">
+          <clipPath id="stiklestadArch"><path d="M3 171V72a69 69 0 0 1 138 0v99Z"/></clipPath>
+          <g clip-path="url(#stiklestadArch)">
+            <path fill="#a9dcd4" d="M0 0h144v173H0Z"/>
+            <circle cx="99" cy="51" r="25" fill="#fff0b1"/>
+            <path fill="#6aabaa" d="M0 77 36 62 93 84 119 71 144 78V170H0Z"/>
+            <path fill="#408777" d="M0 73 36 83 72 98 144 81V170H0Z"/>
+            <path fill="#a1b965" d="M0 115 65 108 144 97V170H0Z"/>
+            <path fill="#24604b" d="m8 117 11-35 12 35Zm99-11 9-31 11 31Zm15 1 11-44 13 44Z"/>
+            <path fill="#d9ceb2" d="M27 128V94L47 70 69 95v33Z"/>
+            <path fill="#b7aa91" d="M69 95h48v27l-48 6Z"/>
+            <path fill="#713e34" d="M36 75h14V55H36Z"/>
+            <path fill="#263f44" d="m31 56 12-31 12 31ZM47 67l52-1 24 28-54 4Z"/>
+            <path fill="#c8512f" d="M22 96 47 64l25 32-6 1-19-24-19 24Z"/>
+            <path stroke="#4b4235" stroke-width="2" d="M43 21v13m-4-9h8"/>
+            <path fill="#453a31" d="M40 60h6v8h-6Zm1 68v-15a6 6 0 0 1 12 0v15Z"/>
+            <path stroke="#374a47" stroke-width="5" d="M78 104v11m16-12v11m13-12v10"/>
+            <path fill="#5b9554" d="M0 122Q66 132 144 112V174H0Z"/>
+            <path fill="#ecd48e" d="M41 128Q66 140 5 165H51Q85 143 53 128Z"/>
+            <path fill="#675e50" d="M81 142V93h35v49Z"/>
+            <path fill="#928a76" d="M81 95h30v45H81Z"/>
+            <path fill="#b8a98b" d="M78 90h40v6H78Zm-4 49h49v8H74Z"/>
+            <use href="#olavCross" transform="translate(83 101)"/>
+            <path fill="#544e42" d="M70 146h57v9H70Z"/>
+          </g>
+          <path fill="none" stroke="#154337" stroke-width="4" d="M3 171V72a69 69 0 0 1 138 0v99Z"/>
+          <rect y="163" width="144" height="30" rx="6" fill="#154337"/>
+          <text x="72" y="184" text-anchor="middle" fill="#ffdf91" font-family="Georgia,serif" font-size="18" font-weight="bold">1030 – 2030</text>
+        </svg>
+        <div id="jubileeText">
+          <h3>Norge i tusen år</h3>
+          <p>Her på Stiklestad falt kong Olav Haraldsson i slaget 29. juli 1030. Året etter ble han kåret til helgen. I dag kjenner vi ham som Olav den hellige.</p>
+          <p>Ser du steinkirka ved siden av monumentet? Ifølge tradisjonen står alteret akkurat der Olav falt.</p>
+          <p>I 2030 markerer hele Norge at det er tusen år siden slaget. Jubileet handler om hvordan landet vårt ble til, og hva slags Norge vi vil skape sammen.</p>
+        </div>
+      </article>
+    </dialog>
+    <dialog id="goldStory" aria-labelledby="goldTitle" aria-describedby="goldText">
+      <div class="quest">
+        <svg viewBox="0 0 26 26" width="100%" aria-hidden="true"><use href="#found-gold"/></svg>
+        <div>
+          <small>Et glimt i berget</small>
+          <h2 id="goldTitle">Gull i steinen!</h2>
+          <p id="goldText">Trykk én gang på hakka for å slå fem slag. Hver stein gir 5–25 gullklumper. Gullsmeden betaler én mynt per klump. Du finner veien i samlingen.</p>
+          <button id="goldOk" class="green" style="margin-top:14px">Vis meg hakka</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="grill" aria-labelledby="grillTitle" aria-describedby="grillStatus">
+      <header>
+        <h2 id="grillTitle">Fisk på bålet</h2>
+        <span id="grillSide"></span>
+        <button id="leaveGrill" aria-label="Tilbake til bålet">×</button>
+      </header>
+      <svg viewBox="0 0 290 120" aria-hidden="true">
+        <ellipse cx="145" cy="109" rx="101" ry="10" fill="#e9d5ad"/>
+        <path d="M84 92L210 110M80 110L202 91" stroke="#713820" stroke-width="13" stroke-linecap="round"/>
+        <g id="grillFlames">
+          <path fill="#e56229" d="M95 100Q70 82 98 53Q97 75 114 76Q126 69 132 39Q163 54 164 73L185 52Q187 80 204 70Q211 90 194 99Q140 113 95 100Z"/>
+          <path fill="#ffbf32" d="M114 101Q106 89 119 74L133 88L147 58Q170 95 182 76Q193 89 176 100Z"/>
+        </g>
+        <path d="M44 104L50 38M246 104L239 38M23 44H264" stroke="#6a3823" stroke-width="7" stroke-linecap="round"/>
+        <g id="grillCatch" stroke="#823e20" stroke-width="3" stroke-linejoin="round">
+          <path fill="#da6e34" d="M79 45L56 19L57 65ZM116 20L158 5L180 24M145 62L128 77L124 60"/>
+          <path fill="#ffb453" d="M75 45Q139 -14 222 42Q163 94 75 45Z"/>
+          <path fill="#ffdf93" stroke="none" d="M87 48Q151 70 209 48Q153 88 87 48Z"/>
+          <path d="M123 30L112 46M146 25L132 47M168 26L154 47" stroke-width="5" stroke-linecap="round"/>
+          <circle cx="195" cy="38" r="5" fill="#2c362c"/>
+        </g>
+      </svg>
+      <div id="grillMeter" aria-hidden="true"><span id="grillNeedle"></span></div>
+      <p id="grillStatus" role="status"></p>
+      <button id="turnFish" class="green" autofocus>Snu fisken</button>
+    </dialog>
+    <dialog id="errand" aria-labelledby="errandTitle" aria-describedby="errandText">
+      <div class="pickups" id="errandPops" aria-hidden="true"></div>
+      <div class="quest">
+        <div class="errand-picture">
+          <div id="jobPortrait" hidden role="img"></div>
+          <img id="perPortrait" src="PER_PORTRAIT" alt="Per med den røde riva" width="420" height="420" hidden />
+          <img id="bearPortrait" src="BEAR_PORTRAIT" alt="Brunbjørnen på veien" width="420" height="420" hidden />
+        </div>
+        <div>
+          <small id="errandFrom"></small>
+          <h2 id="errandTitle"></h2>
+          <p id="errandText"></p>
+          <div class="errand-choices">
+            <button id="questYes" class="green" autofocus></button>
+            <button id="questRepeat" class="green" hidden>Start ny runde</button>
+            <button id="sellAllWood" hidden>Selg alle</button>
+            <button id="questLater" hidden>Senere</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="firstCoin" aria-labelledby="coinTitle" aria-describedby="coinStory">
+      <div class="pickups" id="firstCoinPops" aria-hidden="true"></div>
+      <div class="quest">
+        <svg viewBox="0 0 160 164" aria-hidden="true">
+          <circle cx="77" cy="81" r="70" fill="#ffe5a3" />
+          <ellipse cx="85" cy="133" rx="60" ry="6" fill="#dda046" opacity=".4" />
+          <g transform="rotate(-16 64 75)" stroke-linejoin="round">
+            <path
+              fill="#9c4430"
+              d="M57 47 45 20 62 25 73 17 82 25 97 22 83 49Q131 115 92 124Q4 129 27 87Z"
+            />
+            <path
+              fill="#ce633a"
+              d="M59 46 48 22 63 28 73 18 82 27 90 26 79 46Q123 124 38 116Q20 97 45 66Z"
+            />
+            <path fill="#ee8850" d="m65 52-9 35-23 11 10-27Z M57 28l7 3 6 12h-6Z" />
+            <path d="m58 43 27 4m-29 2 31-6" stroke="#713921" stroke-width="7" stroke-linecap="round" />
+            <path d="m58 42 27 4m-29 2 31-6" stroke="#ffc653" stroke-width="4" stroke-linecap="round" />
+            <path fill="#572c26" d="m78 91 9 4 6-3 5 12-9 1-4 7-10-7 5-5Z" />
+          </g>
+          <defs>
+            <g id="goldCoin">
+              <circle r="21" fill="#bf6618" cy="2" />
+              <circle r="20" fill="#ffbf24" stroke="#ac5a10" stroke-width="2" />
+              <circle r="16" fill="none" stroke="#fff199" stroke-width="2" />
+              <path d="M0-10V10M-7-4H7" stroke="#bd6912" stroke-width="6" />
+              <path d="M0-11V9M-7-5H7" stroke="#fff9d0" stroke-width="4" />
+            </g>
+          </defs>
+          <use href="#goldCoin" transform="translate(98 117) rotate(-16)" />
+          <use href="#goldCoin" transform="translate(131 126) rotate(14) scale(.68)" />
+          <use href="#goldCoin" transform="translate(128 81) rotate(23) scale(.52)" />
+          <path
+            fill="#fffef0"
+            d="m115 34 4 11 10 4-10 3-4 11-3-11-11-3 11-4Z M28 70l3 7 7 3-7 3-3 8-2-8-8-3 8-3Z"
+          />
+        </svg>
+        <div>
+          <small>1 av 500 mynter</small>
+          <h2 id="coinTitle">Kollektpenger</h2>
+          <p id="coinStory">
+            Solgunn har vært uheldig. Det var hull i posen og kollektpengene er spredt over alt. Kan du
+            hjelpe henne å finne resten?
+          </p>
+          <label id="coinName" hidden>Hva skal jeg kalle deg?
+            <input id="coinNick" type="text" placeholder="Valgfritt kallenavn" maxlength="16" autocomplete="off" spellcheck="false">
+            <small>Med kallenavn blir navnet og resultatene dine offentlige på topplistene. Finn på et navn, eller la feltet stå tomt for å spille privat.</small>
+            <small id="coinError" role="alert"></small>
+          </label>
+          <button class="green" id="acceptQuest" autofocus>Jeg hjelper til!</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="firstSheep" aria-labelledby="flockTitle" aria-describedby="flockStory firstSheepBadge">
+      <div class="story-medal" id="firstSheepBadge"></div>
+      <div class="quest">
+        <svg class="little-lamb" viewBox="0 0 180 180" aria-hidden="true">
+          <defs>
+            <clipPath id="flockRim"><circle cx="90" cy="90" r="83"/></clipPath>
+            <linearGradient id="lambSky" x2="0" y2="1">
+              <stop stop-color="#428e91"/><stop offset="1" stop-color="#bfebcb"/>
+            </linearGradient>
+            <linearGradient id="fleece" x2=".2" y2="1">
+              <stop stop-color="#fff"/><stop offset=".65" stop-color="#fff7da"/><stop offset="1" stop-color="#ebce99"/>
+            </linearGradient>
+            <g id="daisy">
+              <path d="M0 2L-2 10" stroke="#456840" stroke-width="2"/>
+              <path d="M0 0L-3 -2M0 0L1 -4M0 0L4 0M0 0L1 4M0 0L-3 3" stroke="#fffceb" stroke-width="4" stroke-linecap="round"/>
+              <circle r="2.4" fill="#f9b431"/>
+            </g>
+          </defs>
+          <circle cx="90" cy="90" r="86" fill="#fff2b0" stroke="#ca8532" stroke-width="3"/>
+          <g clip-path="url(#flockRim)">
+            <path fill="url(#lambSky)" d="M0 0H180V180H0Z"/>
+            <circle cx="131" cy="47" r="21" fill="#ffdf87"/>
+            <path d="M0 100L25 68L38 78L67 54L127 97L154 74L180 90V148H0" fill="#377275"/>
+            <path d="M0 99Q37 84 122 120L170 95V160H0" fill="#4d915d"/>
+            <path d="M0 145Q92 108 180 116V180H0" fill="#98bd54"/>
+            <ellipse cx="91" cy="146" rx="47" ry="8" fill="#68973f"/>
+            <g stroke="#273b38" stroke-width="11" stroke-linecap="round">
+              <path d="M58 119L54 142M78 125L76 145M104 123L103 143M120 114L125 138"/>
+            </g>
+            <g fill="url(#fleece)" stroke="#c89553" stroke-width="1.6" stroke-linejoin="round">
+              <circle cx="40" cy="95" r="12"/>
+              <path d="M47 88Q48 71 68 73Q75 60 94 68Q123 63 130 90Q146 112 126 120Q113 139 99 130Q83 143 70 132Q50 138 47 119Q28 113 47 88Z"/>
+            </g>
+            <g transform="translate(105 78) rotate(7)">
+              <path d="M-25 15Q0 36 25 15L19 33Q0 45 -20 31Z" fill="#c5452b"/>
+              <path d="M-3 42L2 48L6 42Z" fill="#844d19"/>
+              <path d="M-8 43Q-5 28 1 30Q8 29 10 43Z" fill="#ffc335" stroke="#aa6321" stroke-width="1.7"/>
+              <path d="M-21 -9Q-62 15 -58 -9Q-50 -26 -22 -24L21 -24Q57 -27 55 -6Q50 6 22 -9Z" fill="#243533"/>
+              <path d="M-53 -8Q-42 -19 -21 -18Q-52 0 -53 -8M50 -9Q40 -18 21 -18Q45 0 50 -9" fill="#ce8563"/>
+              <path d="M-31 -13Q-33 31 0 30Q32 31 30 -13Q23 -32 0 -32T-31 -13" fill="#314542"/>
+              <path d="M-32 -14C-45 -22 -38 -35 -27 -35Q-24 -49 -7 -45Q10 -59 22 -41Q40 -41 37 -23Q37 -10 22 -13Q12 -6 3 -13Q-9 -5 -19 -14Q-26 -9 -32 -14" fill="url(#fleece)" stroke="#d4a460" stroke-width="1.4"/>
+              <path d="M-10 -34C-1 -53 21 -36 10 -25C1 -17 -7 -26 0 -31" fill="none" stroke="#d9b36f" stroke-width="3" stroke-linecap="round"/>
+              <g fill="white"><ellipse cx="-14" cy="-1" rx="6" ry="7"/><ellipse cx="14" cy="-1" rx="6" ry="7"/></g>
+              <g fill="#122929"><circle cx="-13" r="4.2"/><circle cx="13" r="4.2"/></g>
+              <g fill="white"><circle cx="-14" cy="-2" r="1.7"/><circle cx="12" cy="-2" r="1.7"/></g>
+              <path d="M-5 11Q-6 7 5 10Q5 13 0 15Z" fill="#f69986"/>
+              <path d="M-8 16Q-5 21 0 16Q5 21 8 16" fill="none" stroke="#fff3d9" stroke-linecap="round" stroke-width="1.5"/>
+            </g>
+            <use href="#daisy" transform="translate(34 135)"/>
+            <use href="#daisy" transform="translate(131 148) scale(.74)"/>
+            <use href="#daisy" transform="translate(147 130) scale(.93)"/>
+            <path d="M32 47L35 57L44 60L35 63L32 73L29 63L20 60L29 57Z" fill="#ffed9b"/>
+          </g>
+        </svg>
+        <div>
+          <small>Et nytt oppdrag</small>
+          <h2 id="flockTitle">Hvor er Lille Krølle?</h2>
+          <p id="flockStory">Lille Krølle og hele flokken hans har gått seg bort. Nå har du funnet den første sauen! Kan du hjelpe til med å finne resten?</p>
+          <button class="green" id="findFlock" autofocus>Jeg leter videre!</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="borgeReward" aria-labelledby="borgeTitle" aria-describedby="borgeStory">
+      <div class="pickups" id="borgeRewardPops" aria-hidden="true"></div>
+      <div class="quest">
+        <div class="doorway" role="img" aria-label="Børge åpner døra på Mule">
+          <div class="vestibule">
+            <img id="borgePortrait" class="borge" src="BORGE_PORTRAIT" alt="" width="576" height="720" />
+            <div class="panel-door" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b></div>
+          </div>
+        </div>
+        <div>
+          <small>Mule · 20 ekstra mynter</small>
+          <h2 id="borgeTitle">Hilsen fra Børge</h2>
+          <p id="borgeStory">Kirkevergen har funnet penger til overs på budsjettet (utrolig nok). Her er 20 mynter til en god sak!</p>
+          <button class="green" id="thankBorge" autofocus>Takk, Børge!</button>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="onSummit" aria-labelledby="summitTitle" aria-describedby="summitStory">
+      <div class="pickups" id="onSummitPops" aria-hidden="true"></div>
+      <div class="quest">
+        <div hidden id="hermannBadge">
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <clipPath id="rim"><circle cx="80" cy="80" r="72" /></clipPath>
+              <linearGradient id="sky" x2="0" y2="1">
+                <stop stop-color="#163756" />
+                <stop offset="1" stop-color="#189baa" />
+              </linearGradient>
+            </defs>
+            <circle cx="80" cy="80" r="77" fill="#f7ba48" />
+            <g clip-path="url(#rim)">
+              <path fill="url(#sky)" d="M0 0h160v160H0z" />
+              <path fill="#9bd7e4" d="m0 116 30-30 21 17 25-18 24 15 25-23 35 32v51H0" />
+              <path fill="#49839d" d="M-10 151 78 76l35 26 9-3 48 38v23H0" />
+              <path fill="#245276" d="M78 76 55 125l12-2-19 37h111l5-20-44-36-9 2Z" />
+              <path
+                fill="#fdf7e4"
+                d="M31 116 78 76l35 26 9-3 28 24-29-13-14 5-20-9-9-12-6 12-18 4-7 11Z"
+              />
+              <path
+                fill="#fffce6"
+                d="m39 41 2 9 8 2-8 2-2 8-2-8-8-2 8-2Z M119 27l2 6 6 2-6 2-2 7-2-7-7-2 7-2Z M109 61l2 5 5 2-5 1-2 6-1-6-6-1 6-2Z"
+              />
+              <path
+                fill="#75def3"
+                stroke="#eaffff"
+                stroke-width="2.5"
+                d="m52 45 11-15h34l11 15-28 28Z"
+              />
+              <path fill="#4d93dc" d="M54 45h16L80 71Z M106 45H90L80 71Z" />
+              <path fill="#ccffff" d="M70 45 80 31l10 14-10 26Z" />
+              <path fill="#fff" d="M54 45 63 31h17L70 45l-6-11Z M90 45l7-14 9 14Z" />
+            </g>
+            <circle cx="80" cy="80" r="72" stroke="#ffefbc" stroke-width="3" fill="none" />
+          </svg>
+        </div>
+        <div hidden id="haarBadge">
+          <svg viewBox="0 0 160 160" aria-hidden="true">
+            <defs>
+              <clipPath id="haarDisc"><circle cx="80" cy="80" r="72" /></clipPath>
+            </defs>
+            <circle cx="80" cy="80" r="77" fill="#df962e" />
+            <g clip-path="url(#haarDisc)">
+              <path fill="#ffbd6b" d="M0 0h160v160H0z" />
+              <circle cx="108" cy="48" r="23" fill="#fff4ae" />
+              <path fill="#da8354" d="M0 53 34 36 70 63 85 51 114 70 151 42 160 52v110H0Z" />
+              <path fill="#336a70" d="M0 58 33 60 64 82 110 84 150 65 160 77v85H0Z" />
+              <path fill="#7cc6c8" d="M0 78 80 91 154 78 160 119H0Z" />
+              <path fill="#336856" d="M0 96 34 110 96 99 149 80 160 140H0Z" />
+              <path fill="#184b45" d="M0 123 60 107 84 109 160 128v32H0Z" />
+              <path
+                fill="#293b3b"
+                d="M48 114 55 98 61 97 58 91 69 84 68 74 87 72 94 85 98 89 99 98 107 100 111 114Z"
+              />
+              <path
+                fill="#bba784"
+                d="m49 108 8-9 23 3-4 10-24 1ZM59 94l3-9 31-1 5 6-14 6H64Zm6-13 8-11h12l5 11Z"
+              />
+              <path fill="#786e63" d="m79 111 5-12 19 2 7 11Z" />
+              <path stroke="#d54625" stroke-width="6" d="M79 71V34" />
+              <path stroke="#fff4d2" stroke-width="6" d="M79 45v9" />
+              <path stroke="#fff2c6" stroke-width="3" d="M31 89h22m64-1h7" />
+            </g>
+            <circle cx="80" cy="80" r="72" stroke="#fff0be" stroke-width="3" fill="none" />
+          </svg>
+        </div>
+        <div hidden id="summitPatch"></div>
+        <div>
+          <small id="summitPlace"></small>
+          <h2 id="summitTitle"></h2>
+          <p id="summitStory"></p>
+          <small id="summitStamp"></small>
+          <strong id="peakPrize" hidden></strong>
+          <div id="victory" hidden>
+            <svg viewBox="0 0 64 65" aria-hidden="true"><use href="#tenMedal"/></svg>
+            <b>Alle ti! Du får gullmedaljen<small>+100 mynter i bonus</small></b>
+          </div>
+          <div id="summitButtons">
+            <button id="useScope" hidden>Se i kikkerten</button>
+            <button class="green" id="leaveSummit" autofocus>Tilbake til turen</button>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="scope" aria-label="Utsiktskikkerten på Stokkvola">
+      <canvas id="panorama" aria-label="Dra sidelengs for å se rundt fra Stokkvola"></canvas>
+      <footer>
+        <button id="scopePrev" aria-label="Forrige turmål">◀</button>
+        <span id="scopeDirection" aria-live="polite"></span>
+        <button id="scopeNext" aria-label="Neste turmål">▶</button>
+        <button id="scopeRoute" aria-describedby="scopeDirection" disabled>
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 10 22 2l-8 20-3-9Z"/></svg>
+          Sett kurs
+        </button>
+        <button id="closeScope" autofocus>Lukk</button>
+      </footer>
+    </dialog>
+    <dialog id="satchel" class="guidePage" aria-label="Samlingen min">
+      <header id="satchelHeader" class="guideHead">
+        <button id="packClose" class="dismiss" aria-label="Lukk" title="Lukk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="pageScroll" id="packScroll">
+        <div class="logbook">
+          <div class="sectionTitle"><h2>Samlingen min</h2><small id="packNote"></small></div>
+          <div class="chapters">
+            <div>
+              <details class="chapter honey">
+                <summary>
+                  <svg viewBox="0 0 26 26" aria-hidden="true"><use href="#found-purse"/></svg>
+                  <span><b>Mynter</b><small id="giftHint"></small></span>
+                  <strong id="allCoins"></strong>
+                </summary>
+                <div class="chapterBody">
+                  <h3>Funnet på kartet <b id="wallet"></b></h3>
+                  <progress id="coinBar" max="500" aria-label="Kollektpenger samlet"></progress>
+                  <p id="bonusCoins" hidden></p>
+                  <p id="giver"></p><button class="green" id="donate" hidden></button>
+                  <div class="stack" id="giftList"></div>
+                  <p>Du kan gi 50 spillmynter om gangen. Gavene er symbolske.</p>
+                </div>
+              </details>
+              <details class="chapter moss">
+                <summary>
+                  <svg viewBox="0 0 26 24" aria-hidden="true"><use href="#found-wool"/></svg>
+                  <span><b>Sauer</b><small>Lille Krølles flokk</small></span>
+                  <strong id="flock"></strong>
+                </summary>
+                <div class="chapterBody">
+                  <div class="stack" id="flockList"></div>
+                  <p>Se etter glitrende ull utenfor veien.</p>
+                </div>
+              </details>
+              <details class="chapter sea">
+                <summary>
+                  <svg viewBox="0 0 26 26" aria-hidden="true"><use href="#found-fish"/></svg>
+                  <span><b>Fisk</b><small id="basket"></small></span>
+                  <strong id="caughtTypes"></strong>
+                </summary>
+                <div class="chapterBody">
+                  <h3>Fiskerekorder</h3>
+                  <table id="fishBook" aria-label="Fiskerekorder">
+                    <thead><tr><th>Art</th><th>Antall</th><th>Lengst</th><th>Tyngst</th></tr></thead>
+                    <tbody id="fishList"></tbody>
+                  </table>
+                  <p>Der fisken hopper, får du raskere napp og større fisk.</p>
+                  <details class="routes">
+                    <summary>Veien til fiskehandelen</summary>
+                    <button id="route0" aria-label="Fiskehandel i Frosta">Frosta</button>
+                    <button id="route1" aria-label="Fiskehandel i Levanger">Levanger</button>
+                    <button id="route2" aria-label="Fiskehandel i Verdalsøra">Verdalsøra</button>
+                  </details>
+                </div>
+              </details>
+            </div>
+            <div>
+              <details class="chapter sea" id="summitChapter">
+                <summary>
+                  <svg viewBox="0 0 26 26" aria-hidden="true"><use href="#found-summit"/></svg>
+                  <span><b>Ti på topp</b><small id="summitHint"></small></span>
+                  <strong id="summitCount"></strong>
+                </summary>
+                <div class="chapterBody">
+                  <h3>Trimboka</h3>
+                  <progress id="summitBar" max="10" aria-label="Topper besøkt"></progress>
+                  <div id="summitMedal" hidden>
+                    <svg viewBox="0 0 64 65" aria-hidden="true"><use href="#tenMedal"/></svg>
+                    <b>Gullmedaljen er din!<small>10 topper · 100 bonusmynter</small></b>
+                  </div>
+                  <p>Gå til varden for å bli skrevet inn. Du får 10 mynter per topp og 100 ekstra når du har besøkt alle ti.</p>
+                  <div id="summitList"></div>
+                </div>
+              </details>
+              <details class="chapter rose" id="questChapter">
+                <summary>
+                  <svg viewBox="0 0 26 26" aria-hidden="true"><use href="#found-summit"/></svg>
+                  <span><b>Oppdrag</b><small>Hjelp folk på reisen</small></span>
+                  <strong id="activeTasks"></strong>
+                </summary>
+                <div class="chapterBody">
+                  <div id="errandsList" hidden><p id="errandsText"></p></div>
+                  <div id="dailyJobs" hidden></div>
+                  <p id="firstJobHint">Snakk med folk på reisen. Når du har fullført et oppdrag, kan du gjøre det igjen neste dag.</p>
+                  <button class="way" id="routesunniva">Finn Sunniva og Ricky · Skogn</button>
+                  <p id="pilgrimBadge" hidden><svg viewBox="0 0 40 44" aria-hidden="true">
+                    <path fill="#286354" d="M3 0H15L20 12L25 0H37L26 23H14Z"/>
+                    <circle cx="20" cy="26" r="16" fill="#f6ba40" stroke="#b16120" stroke-width="2"/>
+                    <path d="M20 16V37M11 24H29" stroke="#9a341e" stroke-width="4"/>
+                    <circle cx="20" cy="24" r="6" fill="none" stroke="#9a341e" stroke-width="2"/>
+                  </svg>Pilegrimsmerket · Sul</p>
+                  <button class="way" id="routepilgrim">Finn Einar · Olskjelda i Sul</button>
+                  <button class="way" id="routedagpetter">Finn Dag Petter · Hovatnet</button>
+                </div>
+              </details>
+              <details class="chapter honey">
+                <summary>
+                  <svg viewBox="0 0 26 26" aria-hidden="true"><use href="#found-gold"/></svg>
+                  <span><b>Gull</b><small>Gullklumper</small></span>
+                  <strong id="gold"></strong>
+                </summary>
+                <div class="chapterBody">
+                  <p id="goldSold"></p>
+                  <p>Gullsmeden betaler én mynt per gullklump.</p>
+                  <details class="routes">
+                    <summary>Veien til gullsmeden</summary>
+                    <button id="route3" aria-label="Gullsmed i Frosta">Frosta</button>
+                    <button id="route4" aria-label="Gullsmed i Levanger">Levanger</button>
+                    <button id="route5" aria-label="Gullsmed i Verdalsøra">Verdalsøra</button>
+                  </details>
+                </div>
+              </details>
+              <details class="chapter moss">
+                <summary>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#found-timber"/></svg>
+                  <span><b>Skog</b><small>Tømmer og frø</small></span>
+                  <strong id="woodCount"></strong>
+                </summary>
+                <div class="chapterBody">
+                  <strong id="supplies"></strong>
+                  <p>Tre trær gir ei bru. Per Steinar betaler én mynt og ett trefrø per tre.</p>
+                  <button class="way" id="routepersteinar">Finn Per Steinar · Stiklestad</button>
+                  <p id="seedCount"></p>
+                  <p>Finn ledig jord. Trykk på spiren når ringen er grønn. Grana er utvokst etter to minutter.</p>
+                  <button id="plantStart" hidden>Så trefrø</button>
+                  <p>Bygg ei hytte for 10 tømmer. Du kan reise dit fra kartet, hvile på benken eller sove til neste morgen.</p>
+                  <button id="cabinStart"></button>
+                </div>
+              </details>
+            </div>
+          </div>
+        </div>
+      </div>
+    </dialog>
+    <dialog id="offering" aria-labelledby="giftTitle">
+      <div class="pickups" id="offeringPops" aria-hidden="true"></div>
+      <header>
+        <div>
+          <small id="giftLeft"></small>
+          <h2 id="giftTitle"></h2>
+        </div>
+        <button id="later">Velg senere</button>
+      </header>
+      <div id="causes"></div>
+      <p>Du gir spillmynter. Ingen ekte penger overføres.</p>
+    </dialog>
+    <dialog id="journal" class="guidePage" aria-label="Reisekart og besøk">
+      <header id="journalHeader" class="guideHead">
+        <nav id="guideNav" aria-label="Reisebok">
+          <button id="tabMap" aria-pressed="true" aria-controls="mapScreen">
+            <svg viewBox="0 0 24 24"><path d="m2 5 7-3 6 3 7-3v17l-7 3-6-3-7 3ZM9 2v17m6-14v17"/></svg>Kart
+          </button>
+          <button id="tabBook" aria-pressed="false" aria-controls="book">
+            <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><path d="m9 10 2 2 4-4"/></svg>Besøk
+          </button>
+          <button id="seePack" aria-pressed="false" aria-controls="satchel">
+            <svg viewBox="0 0 24 24"><path d="M9 5a3 3 0 0 1 6 0M4 19V11a6 6 0 0 1 6-6h4a6 6 0 0 1 6 6v8q0 3-3 3H7q-3 0-3-3ZM8 22v-7h8v7M10 10h4"/></svg>Samling
+          </button>
+          <button id="openRanks" aria-pressed="false" aria-controls="ranks">
+            <svg viewBox="0 0 24 24"><path d="M6 3h12v5q0 7-6 7T6 8ZM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v5m-5 1h10"/></svg>Topplister
+          </button>
+        </nav>
+        <button id="close" class="dismiss" aria-label="Lukk" title="Lukk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <section id="mapScreen" aria-label="Reisekart">
+        <div id="mapFrame">
+          <div
+            id="map"
+            tabindex="0"
+            aria-label="Reisekart. Trykk på et merke eller hvor som helst på kartet for å velge mål. Bruk piltastene til å flytte kartet og pluss og minus til å zoome."
+          >
+            <div id="land"></div>
+            <div id="labels"></div>
+            <div id="pins"></div>
+            <div id="here" aria-label="Her er du"></div>
+            <div id="waypoint" aria-hidden="true" hidden>
+              <svg width="30" height="36" viewBox="0 0 30 36">
+                <path fill="#ffbf36" stroke="#153f37" stroke-width="2.5"
+                  d="M15 34C12 30 2 22 2 14a13 13 0 1 1 26 0c0 8-10 16-13 20Z" />
+                <circle cx="15" cy="14" r="6" fill="#153f37" />
+              </svg>
+            </div>
+          </div>
+          <div id="mapTools">
+            <button id="plus" aria-label="Zoom inn">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14" /></svg>
+            </button>
+            <button id="minus" aria-label="Zoom ut">
+              <svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg>
+            </button>
+            <button id="fit" aria-label="Vis hele kartet">
+              <svg viewBox="0 0 24 24"><path d="M4 9V4H9M15 4h5v5M20 15v5h-5M9 20H4v-5" /></svg>
+            </button>
+            <button id="locate" aria-label="Vis hvor jeg er">
+              <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="12" r="7" />
+                <path d="M12 2v3m0 14v3M2 12h3m14 0h3" />
+                <circle cx="12" cy="12" r="1.6" fill="currentColor" />
+              </svg>
+            </button>
+          </div>
+          <small id="credit"
+            >©
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"
+              >Kartverket · CC BY 4.0</a
+            >
+            · N50, DTM1, SSR · <a href="https://kart.nve.no/enterprise/rest/services/Elvenett1/MapServer" target="_blank" rel="noopener">NVE · ELVIS</a> · SSB · <a href="https://nvdb-docs.atlas.vegvesen.no/nvdbapil/Vegnett/" target="_blank" rel="noopener">Statens vegvesen · NVDB</a> ·
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+              >© OpenStreetMap-bidragsytere</a
+            ></small
+          >
+          <div id="choice" class="popup" role="group" aria-labelledby="title" hidden>
+            <i id="tip" aria-hidden="true"></i>
+            <div id="selection" aria-live="polite">
+              <strong id="title"></strong><small id="status"></small>
+            </div>
+            <button id="unselect" aria-label="Fjern markering">×</button>
+            <div id="mapActions">
+              <button id="choose" class="green">Velg som mål</button>
+              <button id="jump" hidden disabled>Hurtigreise</button>
+            </div>
+          </div>
+        </div>
+        <div id="mapBar">
+          <div id="legend">
+            <b>Trykk på kartet for å velge mål</b>
+            <button id="endHike" data-short="Avslutt tur" hidden>Avslutt turen</button>
+            <details id="mapKey">
+              <summary aria-label="Tegnforklaring" title="Tegnforklaring">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6m0-10v.25"/></svg>
+                <span>Tegnforklaring</span>
+              </summary>
+              <div class="keyList">
+            <span><i class="dot player"></i>Du</span>
+            <span><b class="clusterHint">+2</b>Flere mål</span>
+            <span><i class="dot"></i>Kirke</span>
+            <span><i class="dot extra"></i>Sted</span>
+            <span><i class="dot visited"></i>Besøkt</span>
+            <span><svg class="tradeMark" viewBox="0 0 32 32" aria-hidden="true"><use href="#map-cod"/></svg>Fiskehandel</span>
+            <span><svg class="tradeMark ring" viewBox="0 0 32 32" aria-hidden="true"><use href="#map-ring"/></svg>Gullsmed</span>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+      <section id="book" hidden aria-label="Mine besøk">
+        <div id="filterRow">
+          <div class="switch" aria-label="Vis steder">
+            <button id="showAll" aria-pressed="true">Alle</button>
+            <button id="showNew" aria-pressed="false">Ikke besøkt</button>
+            <button id="showDone" aria-pressed="false">Besøkt</button>
+          </div>
+          <strong id="progress"></strong>
+        </div>
+        <div id="records">
+          <div class="columns">
+            <section>
+              <h2>Kirker og kapeller <span id="churchTotal"></span></h2>
+              <div id="churchList"></div>
+            </section>
+            <section>
+              <h2>Andre steder <span id="otherTotal"></span></h2>
+              <div id="otherList"></div>
+            </section>
+          </div>
+          <div id="saveRow">
+            <small id="save"></small><details><summary>Flere valg</summary><button id="clear">Start på nytt</button></details>
+          </div>
+        </div>
+      </section>
+    </dialog>
+    <dialog id="confirm">
+      <h2>Starte på nytt?</h2>
+      <p>Alle besøk, samlinger, gaver, fiskerekorder og bygde bruer i spillet blir nullstilt. En eventuell reisekode beholder siste skylagring.</p>
+      <br />
+      <div class="line">
+        <button id="cancel">Avbryt</button><button class="green" id="again">Ja, start på nytt</button>
+      </div>
+    </dialog>
+    <dialog
+      id="rotate"
+      class="paper"
+      aria-labelledby="rotateTitle"
+      aria-describedby="rotateHint"
+      closedby="none"
+    >
+      <svg viewBox="0 0 200 146" aria-hidden="true">
+        <rect
+          x="17"
+          y="5"
+          width="74"
+          height="126"
+          rx="12"
+          fill="#f5ecd5"
+          stroke="#96afa1"
+          stroke-width="4"
+          stroke-dasharray="7 5"
+        />
+        <path
+          d="M110 13Q147 14 160 47M143 40L161 49L168 30"
+          fill="none"
+          stroke="#d76039"
+          stroke-width="7"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        />
+        <rect x="36" y="60" width="150" height="84" rx="14" fill="#163d38" />
+        <svg x="44" y="68" width="134" height="68" viewBox="0 0 134 68">
+          <rect width="134" height="68" rx="6" fill="#87d6f5" />
+          <circle cx="106" cy="17" r="10" fill="#ffe082" />
+          <path d="M0 40L25 10L57 46L88 29L110 42L134 22V59H0Z" fill="#579ca6" />
+          <path d="M0 49L27 46L93 54L134 43V62Q134 68 128 68H6Q0 68 0 62Z" fill="#9bca66" />
+          <path d="M48 68L66 55H71L74 68" fill="#ffe19c" />
+          <path d="M48 56V23H61V36L74 22L91 40V56Z" fill="#fff5db" />
+          <path
+            d="M46 24L54 5L63 24ZM60 32L74 19L94 39H88L74 25L60 38ZM63 56V47Q68 40 73 47V56Z"
+            fill="#294553"
+          />
+          <circle cx="54" cy="29" r="3.4" fill="#bc6237" />
+          <path d="M22 55L32 28L42 55ZM105 58L114 34L123 58Z" fill="#24715d" />
+        </svg>
+      </svg>
+      <h2 id="rotateTitle">Spill i liggende format</h2>
+      <p id="rotateHint">Snu enheten eller gjør vinduet bredere enn det er høyt.</p>
+    </dialog>
+    <!--BUNDLE-->
+  </body>
+</html>

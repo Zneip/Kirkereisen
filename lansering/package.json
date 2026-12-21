@@ -1,0 +1,17 @@
+{
+  "name": "lansering",
+  "version": "1.0.0",
+  "description": "Kirkereisen – opptak og miks for lanseringsfilmen",
+  "main": "capture.cjs",
+  "scripts": {
+    "draft": "electron capture.cjs draft alle 960 30",
+    "movie": "electron capture.cjs movie alle 2560 30"
+  },
+  "type": "commonjs",
+  "dependencies": {
+    "@ffmpeg-installer/ffmpeg": "^1.1.0",
+    "@ffprobe-installer/ffprobe": "^2.1.2",
+    "electron": "^39.8.10"
+  },
+  "private": true
+}

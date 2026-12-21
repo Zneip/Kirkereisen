@@ -1,0 +1,268 @@
+{
+  "type": "FeatureCollection",
+  "name": "Kirkepass – 13 foreslåtte reisemål",
+  "source": "Kartverket © N50 Kartdata, Stedsnavn og Høydedata DTM1. Utvalg og kobling av kartpunkter til navn for planlegging.",
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "features": [
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          10.753936,
+          63.587187
+        ]
+      },
+      "properties": {
+        "navn": "Frosta kirke",
+        "sted": "Frosta",
+        "kommune": "Frosta",
+        "terreng_moh": 68.8,
+        "ost_25833": 289373.91,
+        "nord_25833": 7058008.94,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=289373.91&nord=7058008.94"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.038236,
+          63.606232
+        ]
+      },
+      "properties": {
+        "navn": "Åsen kirke",
+        "sted": "Åsen",
+        "kommune": "Levanger",
+        "terreng_moh": 84.6,
+        "ost_25833": 303593.94,
+        "nord_25833": 7059222.6,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=303593.94&nord=7059222.6"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.041409,
+          63.698676
+        ]
+      },
+      "properties": {
+        "navn": "Ekne kirke",
+        "sted": "Ekne",
+        "kommune": "Levanger",
+        "terreng_moh": 8.6,
+        "ost_25833": 304388.98,
+        "nord_25833": 7069498.77,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=304388.98&nord=7069498.77"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.27484,
+          63.636633
+        ]
+      },
+      "properties": {
+        "navn": "Markabygd kirke",
+        "sted": "Markabygda",
+        "kommune": "Levanger",
+        "terreng_moh": 136.1,
+        "ost_25833": 315510.69,
+        "nord_25833": 7061900.51,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=315510.69&nord=7061900.51"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.224759,
+          63.723883
+        ]
+      },
+      "properties": {
+        "navn": "Alstadhaug kirke",
+        "sted": "Alstadhaug",
+        "kommune": "Levanger",
+        "terreng_moh": 57.9,
+        "ost_25833": 313606.85,
+        "nord_25833": 7071755.24,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=313606.85&nord=7071755.24"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.29544,
+          63.745137
+        ]
+      },
+      "properties": {
+        "navn": "Levanger kirke",
+        "sted": "Levanger",
+        "kommune": "Levanger",
+        "terreng_moh": 8.4,
+        "ost_25833": 317230.88,
+        "nord_25833": 7073916.23,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=317230.88&nord=7073916.23"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.45168,
+          63.728431
+        ]
+      },
+      "properties": {
+        "navn": "Okkenhaug kirke",
+        "sted": "Okkenhaug",
+        "kommune": "Levanger",
+        "terreng_moh": 163.1,
+        "ost_25833": 324829.67,
+        "nord_25833": 7071619.05,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=324829.67&nord=7071619.05"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.527068,
+          63.772217
+        ]
+      },
+      "properties": {
+        "navn": "Vinne kirke",
+        "sted": "Vinne",
+        "kommune": "Verdal",
+        "terreng_moh": 40.8,
+        "ost_25833": 328813.81,
+        "nord_25833": 7076288.02,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=328813.81&nord=7076288.02"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.560126,
+          63.796906
+        ]
+      },
+      "properties": {
+        "navn": "Stiklestad kirke",
+        "sted": "Stiklestad",
+        "kommune": "Verdal",
+        "terreng_moh": 20.8,
+        "ost_25833": 330590.29,
+        "nord_25833": 7078947.91,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=330590.29&nord=7078947.91"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.750386,
+          63.773759
+        ]
+      },
+      "properties": {
+        "navn": "Vuku kirke",
+        "sted": "Vuku",
+        "kommune": "Verdal",
+        "terreng_moh": 27.5,
+        "ost_25833": 339822.81,
+        "nord_25833": 7075880.18,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=339822.81&nord=7075880.18"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.143454,
+          63.801755
+        ]
+      },
+      "properties": {
+        "navn": "Ytterøy kirke",
+        "sted": "Ytterøy",
+        "kommune": "Levanger",
+        "terreng_moh": 33.4,
+        "ost_25833": 310120.24,
+        "nord_25833": 7080660.35,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=310120.24&nord=7080660.35"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          12.349329,
+          63.801151
+        ]
+      },
+      "properties": {
+        "navn": "Vera kapell",
+        "sted": "Vera",
+        "kommune": "Verdal",
+        "terreng_moh": 367.7,
+        "ost_25833": 369457.78,
+        "nord_25833": 7077566.24,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=369457.78&nord=7077566.24"
+      }
+    },
+    {
+      "type": "Feature",
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          11.302579,
+          63.748099
+        ]
+      },
+      "properties": {
+        "navn": "Levanger kapell",
+        "sted": "Levanger",
+        "kommune": "Levanger",
+        "terreng_moh": 5.2,
+        "ost_25833": 317601.93,
+        "nord_25833": 7074225.39,
+        "kilde": "Kartverket, N50 bygning og DTM1 terreng, CC BY 4.0",
+        "kilde_hoyde": "https://ws.geonorge.no/hoydedata/v1/punkt?koordsys=25833&ost=317601.93&nord=7074225.39"
+      }
+    }
+  ]
+}

@@ -1,0 +1,407 @@
+# Kirkereisen · Fra Frosta til Vera
+
+En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
+
+## Spill først
+
+Åpne [Kirkereisen 0.49.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+
+Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
+
+### Nytt i 0.49.1 · Juletre og fri vei
+
+Har du et trefrø fra Per Steinar? Trykk på treknappen og velg **Juletre**. Det vokser på to minutter med fargede lys og en gullstjerne i toppen. Slå på lyden og gå bort til treet for å høre «Du grønne, glitrende tre, god dag».
+
+Kornåkeren ved skiltet «Sul 28» følger nå kanten av rv. 72. I Levanger ligger brua ved siden av krysset ved blomsterbutikken, med rekkverk langs brua. Alle fire veier inn i krysset er åpne.
+
+### Nytt i 0.49.0 · Langs Jämtlandsvegen
+
+Følg veien fra Vinne via Sul og Sandvika til Sverige. Underveis ligger 50 nye mynter og en gullsau i området ved grensa. Velg **Olskjelda i Sul** som mål på kartet, eller finn Einar under **Samling → Oppdrag**. Ved kilden kan du lese sagnet om Olav og kornåkeren.
+
+Einar trenger varme og mat. Hogg tre trær, tenn bålet og bruk én fisk fra kurven. Du kan fiske i Inna like ved. Trykk når markøren er i det grønne feltet, først for å snu fisken og så for å ta den av grillen. Server fisken til Einar for å få 20 mynter og pilegrimsmerket. Du kan gjøre oppdraget igjen neste dag og få 20 nye mynter.
+
+Elver har fått sammenhengende løp og tilknytning til innsjøer. Ved Hovatnet er det en ny gangbru på stien rundt vannet. Skardstjønna har fått navn i kartet og ved fiske. Når du flytter hytta, minner spillet deg på at du kan sette ut det nedpakkede tilbehøret gratis.
+
+### Nytt i 0.48.2 · Bygg i skråninger
+
+Det er lettere å finne tomt til hytte, terrasse, vedbod, anneks, bålplass og brygge. Grunnmur, trapp og stolper går ned i bakken på den lave siden. Du kan også flytte det du har bygd til mer kupert terreng. Unngå bratte stup og hold adkomsten fri.
+
+### Nytt i 0.48.1 · Stiklestad 2030 og friere plassering på hyttetunet
+
+Se mot inngangen til Stiklestad kirke fra veien. Monumentet står til høyre, litt bakover langs kirkegårdsmuren. Stopp ved monumentet og trykk **Les om jubileet** eller **E**. Finn det også under **Prøvemeny → På tur → Stiklestad 2030**.
+
+Historien bygger på Stiklestad Nasjonale Kultursenters tekster om [slaget og alteret](https://stiklestad.no/historie/slaget-pa-stiklestad-1030/), [Olav den hellige](https://stiklestad.no/historisk-bakteppe-spelet/) og [nasjonaljubileet](https://stiklestad.no/historie/hva-er-det-med-stiklestad/).
+
+### Nytt i 0.48.0 · Velg treslag og bygg ut hyttetunet
+
+Velg **gran, furu, bjørk eller rogn** med treknappen. Du ser treslaget i ringen før du sår. Tidligere plantede grantrær vokser videre. [Prøv planting](dist/kontroll/Planting-48.html).
+
+Åpne **Hytta mi → Bygg tilbehør** ved hytta. For bålplass, vedbod, anneks og brygge kan du trykke på bakken, dra modellen eller finjustere med piltastene eller WASD. Pila viser forsida. Bruk **Snu 45°** eller **R** for å snu, **Nærmere** for å zoome inn og **Forslag** for å se andre egnede plasser. Sett brygga med foten på land og pila ut mot åpent vann.
+
+Når markeringen er grønn kan du bekrefte med byggeknappen eller **E**. Rød markering betyr at du må velge en annen plass eller retning. Velg tilbehøret på nytt for å flytte det gratis. **Avbryt** eller **Esc** beholder gammel plassering og tømmer. Terrassen sitter fast på hytta og robåten følger brygga.
+
+| Tilbehør | Tømmer | Dette får du |
+|---|---:|---|
+| Større terrasse | 5 | Bredere uteplass med bord, kaffekanne og blomster |
+| Bålplass | 5 | Velg «Varm deg» ved bålet for 30 sekunder med ekstra fart |
+| Vedbod | 8 | Overbygd vedstabel |
+| Anneks | 10 | Laftet småhus i samme stil som hytta |
+| Brygge | 10 | Gangbar brygge ved en egnet strand nær hytta, ved innsjø eller fjord |
+| Robåt | 10 | Egen båt ved brygga. Stopp for å fiske og følg pila tilbake for å legge til. |
+
+Ved flytting følger terrassen med. Velg **Plasser gratis** for å sette ut resten. Båten følger brygga når du setter den ut igjen. Tilbehøret og treslagene lagres med reisen. [Prøv hyttetunet ved Hovatnet](dist/kontroll/Hyttetun-48.html) med 54 tømmer og tre frø i en egen prøvesekk.
+
+### Nytt i 0.47.0 · Veier til Okkenhaug og nordenden av Leksdalsvatnet
+
+Du kan gå fra **Mule til Okkenhaug** og videre til **Markabygd** forbi Tomtvatnet. Se etter de nye veiviserne i kryssene. 10 nye mynter ligger langs Mule-veien og 40 langs veien til Markabygd. Noen ligger i veikanten. Det er nå **450 kollektmynter** på kartet. De første 400 beholder plassene og numrene sine i gamle lagringer.
+
+Ved **Leksdalsvatnet** kan du følge land rundt nordenden fra den ene bredden til den andre uten å bygge bru.
+
+### Nytt i 0.46.0 · Dagsoppdrag
+
+Gå til **Samling → Oppdrag** eller snakk med en du har hjulpet før. De tolv lokale oppdragene, Per og bjørnen kan gi 20 mynter hver per dag. Leterundene får nye gjemmesteder og større leteområder etter hvert. Velg **Utsett** for å beholde fremdriften eller **Gi opp** for å starte runden på nytt. Du finner også en egen prøve under **Oppdrag → Dagsoppdrag**.
+
+Se [slik fungerer dagsoppdragene](OPPDRAG.md#dagsoppdrag) for regler om døgnskifte og reisekoder.
+
+### Nytt i 0.45.3 · Fri sikt til vardene
+
+Det er ryddet en lysning rundt alle ti vardene. Plant trær litt lenger ned i bakken. Har du plantet et tre i en av lysningene tidligere, får du frøet tilbake i sekken når du åpner reisen.
+
+### Nytt i 0.45.2 · Sett kurs fra Stokkvola
+
+Kompasset og retningsviseren står sammen øverst til venstre. Kirkeknappen er flyttet ned til venstre. I kikkerten på Stokkvola kan du dra eller bruke pilene for å finne en topp. Trykk **Sett kurs** for å gå tilbake til turen med den markerte toppen som mål. **Lukk** beholder målet du hadde fra før.
+
+### Nytt i 0.45.1 · Ti på topp
+
+Åpne **Samling → Ti på topp**. Trykk på pila ved et navn for å velge en topp som mål. Du kan også zoome inn på kartet og trykke på toppnavnet. På tur til Ytterøy viser pila først veien til ferja.
+
+Gå bort til varden. Første gang blir turen skrevet inn i trimboka og du får et illustrert toppminne og **10 mynter**. Når du har vært på alle ti toppene, får du **gullmedaljen og 100 ekstra mynter**. Det blir 200 til sammen. Gamle toppminner teller også. De vises som «Tidligere besøk» når datoen mangler.
+
+Trykk på en besøkt topp i trimboka for å se minnet på nytt. Ved varden på Stokkvola kan du også trykke på kikkerten over spilleren eller bruke **E**. Dra utsikten sidelengs eller velg neste turmål med pilene.
+
+[Prøv den siste varden på Stokkvola](dist/kontroll/Ti-pa-topp-45.html). Den samme prøven finnes under **Funn → Ti på topp** i prøvemenyen. Prøven bruker en midlertidig trimbok og påvirker ikke reisen din.
+
+### Nytt i 0.44.0 · Egen hytte og lyse netter
+
+[Prøv å bygge ved Hovatnet i solnedgangen](dist/kontroll/Hytte-44.html) eller [start ved ei ferdig hytte om natta](dist/kontroll/Hyttenatt-44.html). Prøvene har sin egen sekk og egen klokke. Den vanlige reisen din er uendret når du kommer tilbake.
+
+1. Samle **10 tømmer**. Trykk på hytteknappen ved kameraet eller gå til **Samling → Skog**.
+2. Velg **Fjellstua**, **Seterbua** eller **Skogshytta**. Skriv navnet du vil ha på skiltet. Et tomt felt gir hytta modellnavnet.
+3. Velg tomt ved å gå og snu kameraet. Grønn hytte betyr ledig tomt. Med **Snu 45°** eller **R** velger du hvilken vei døra skal vende. Trykk **Bygg** eller **E** for å bekrefte. Du kan avbryte gratis med **Avbryt** eller **Esc**.
+4. Du kan ha én hytte per reise. Bruk hyttesymbolet på kartet for å velge den som mål eller reise rett til trappa. Du kan flytte hytta for **5 tømmer**.
+
+Et døgn tar **20 minutter** i spillet. Etter 15 minutter med morgen, dag og solnedgang følger fem minutter lys natt med morgengry. Du kan fortsette å gå, ro og fiske. Ved trappa kan du velge **Sov til i morgen** for å hoppe rett til dagslys. **Hvil på benken** gir 50 % ekstra gangfart i 20 sekunder og lar klokka gå som vanlig.
+
+### Nytt i 0.43.0 · Fisketur på Hovatnet
+
+Du kan nå gå rundt hele Hovatnet. Hytta til Dag Petter er trukket én enhet inn på land, og båten har drevet til et nytt sted. [Start leteoppdraget ved hytta](dist/kontroll/Hovatnet-43.html).
+
+Når du har fått lønna, kan du låne båten så ofte du vil. Velg **Lån båten** hos Dag Petter. Ro med styrespaken eller piltastene, stopp og velg **Fisk fra båten** eller trykk **F**. Fangsten havner i fiskekurven. Velg **Avslutt fiske** for å ro videre. Pila viser veien tilbake til hytta, der du velger **Legg til**.
+
+[Prøv båtlån og fiske direkte](dist/kontroll/Baatlaan-43.html). Begge prøvene har midlertidig framdrift.
+
+### Nytt i 0.42.0 · Hovatnet
+
+Åtte tømmerhytter ligger ved seks fjellvann. Utenfor hytta med torvtak og veranda ved Hovatnet står Dag Petter. Han har mistet båten sin. Igjen.
+
+Velg **Samling → Oppdrag → Finn Dag Petter · Hovatnet** for å finne veien til ham. [Prøv oppdraget direkte ved hytta](dist/kontroll/Hovatnet-43.html) hvis du vil spille med midlertidig framdrift.
+
+Let etter båten uten retningspil. Når du finner den, trykker du **Øs ut vann** fem ganger. Velg **Ta årene** og ro tilbake med styrespaken, piltastene eller WASD. Velg **Legg til** ved hytta og snakk med Dag Petter for å få 20 mynter.
+
+### Nytt i 0.41.0
+
+Ta ferja til Ytterøy. Følg veien forbi kirka for en lang rundtur i vest, eller ta østover fra kaia for en kortere tur. Langs veiene er det to gårdstun, ti andre hus og 50 nye kollektmynter. På Frosta kan du lete etter en ny gullsau sør for Logtun.
+
+**Rydd i topplistene** i nettutgaven. Trykk på kirken ved kompasset, tast prøve-PIN-en og velg **Topplister**. Velg den private filen `Kirkereisen-toppliste.txt`. Søk etter navn, sjekk kort ID og poeng, trykk **Fjern** og bekreft. Under **Fjernet** kan du gjenopprette en spiller. Endringen gjelder alle kategorier, også når samme profil senere sender nye resultater. Historikken er fortsatt tilgjengelig i de offentlige resultatdataene. Lagrede reiser påvirkes ikke.
+
+Nøkkelfilen er privat og må oppbevares trygt. Den leses lokalt og følger ikke med spillfilene. Velg den på nytt neste gang du åpner administrasjonen.
+
+### Nytt i 0.40.5
+
+Veiviserne i kryssene har faste, dobbeltsidige skiltarmer. Følg den spisse enden langs veien. Ved Alstadhaug går veien til Ekne via Skogn. Fra Levanger kirke følger du ferjesymbolet til svingen og deretter ned til kaia.
+
+### Nytt i 0.40.4
+
+Kryssene har fått færre tavler. Pilene viser veien videre når du allerede står ved en kirke. Der to veier møter samme skiltflate, tilpasses pilene til veien du kommer på. På Skogn står veien til Markabygd og Åsen nå på den synlige siden av skiltet. Følg ferjesymbolet gjennom Levanger og ned til Ytterøykaia.
+
+### Nytt i 0.40.3
+
+Ved Frosta kirke viser to dobbeltsidige tavler vei fra Tautra, Åsen, Logtun og Ekne. En skrå pil betyr at du skal ta den neste av to avkjørsler på samme side. Også i Levanger, ved Åsen, på Skogn, ved avkjørselen til Verdalsøra og ved Vinne deler flere veivisere stolper.
+
+### Nytt i 0.40.2
+
+Når du trykker på kartet, åpnes valgene ved punktet du valgte. På mobil finner du **Tegnforklaring** under **i** ved siden av lukkekrysset. Dra for å flytte kartet. Valgene følger punktet så lenge det er synlig, og kommer tilbake når du drar det inn i bildet igjen.
+
+### Nytt i 0.40.1
+
+Ricky traver ved siden av deg, litt foran. Når han bjeffer og pilen forsvinner, stopp og se hvor han peker med snuten. De seks hundekjeksene ligger nå litt lenger ut fra veien. Du kan følge blikket hans også når lyden er av. Velg **Lokale → Ricky på sporet** i prøvemenyen for å starte like før første spor.
+
+### Nytt i 0.40.0
+
+**Kart**, **Besøk**, **Samling** og **Topplister** er faner i samme reisebok. Den aktive fanen er gyllen. Krysset øverst til høyre tar deg tilbake til spillet. Åpne et felt i samlingen for å se detaljer, gi kollekt, finne en butikk eller følge et oppdrag. På kartet forklarer **Tegnforklaring** symbolene.
+
+### Nytt i 0.39.2
+
+Styrespaken nullstilles når du løfter fingeren eller berøringen blir avbrutt. Du kan holde en retning så lenge du vil og bruke den andre fingeren til å styre kameraet samtidig.
+
+### Nytt i 0.39
+
+- **Per Steinar** står ved glassinngangen til Stiklestad Nasjonale Kultursenter. Følg grusgangen fra veien ved Stiklestad kirke. Tre langhus ligger like ved. Per Steinar kjøper tømmer til vikingbyen for én mynt og ett trefrø per tre. Du kan selge ett tre om gangen eller alt du bærer. Husk at ei bru koster tre stokker.
+- **Så trefrø** med treknappen til venstre for kameraet. Den vises bare når du har frø i sekken. Du kan også starte fra **Tømmer og trefrø** i samlingen. Gå eller snu kameraet for å flytte ringen. Trykk på spiren over spilleren eller bruk **E** når ringen er grønn. Du kan plante flere trær på rad. Bytt treslag når du vil. Trykk på **×** eller **Esc** for å gå tilbake. Alle fire treslag vokser i to minutter, også når spillet er lukket. Et fullvoksent tre kan hogges på vanlig måte.
+- **Sunniva og Ricky** venter ved veien ut av Skogn mot Markabygda. Let etter seks beinformede hundekjeks på begge sider av veien. Når pilen forsvinner, se hvor Ricky snur snuten. Trykk på kjeksen over spilleren for å plukke den opp. Gå tilbake til Sunniva for å få 20 mynter.
+- Samlingen har veivisere til begge. Under **Lokale** i prøvemenyen kan du gå rett til **Per Steinar**, **Så trefrø**, **Sunniva** og **Ricky på sporet** uten å endre den lagrede reisen.
+
+Se skiltplasseringen i [Levanger](dist/kontroll/Vegskilt-Levanger.jpg), ved [Vinne](dist/kontroll/Vegskilt-Vinne.jpg) og på [Stiklestad](dist/kontroll/Vegskilt-Stiklestad.jpg).
+
+På kartet kan du knipe med to fingre, bruke **+** og **−** eller rulle med musen. Dra for å flytte utsnittet. Mørke merker med plusstegn samler flere steder. Trykk på gruppen for å zoome inn. Den blå prikken viser hvor du er. Knappen med fire hjørner viser hele kartet, og siktekorset finner deg igjen.
+
+Trykk på et merke eller sett en gul nål hvor som helst på kartet. Trykk **Velg som mål** for å lukke kartet og fortsette fra der du står. Pila peker mot målet eller ferjekaia. Når du kommer fram til et eget kartpunkt, forsvinner nålen. **Krysset** tar deg tilbake uten å endre målet.
+
+**Hurtigreise** vises bare for steder du har besøkt og kan reise tilbake til. Første tur til Ytterøy går med ferja. Egne kartpunkter gir ingen besøk eller hurtigreise.
+
+Fra **Tautra klosterruin** til **Vera kirke** kan du følge veien med røde og hvite stolper. Hele turen tar omtrent sju minutter uten stopp.
+
+## Fortsett reisen på en annen enhet eller adresse
+
+Figuren starter der du sist gikk, med samme kamera, kartmål og samling, når du åpner spillet på samme adresse i samme nettleser. Den første gangen etter oppgradering fra 0.30 starter du i Levanger med de gamle funnene. Eldre utgaver lagret ikke posisjonen. Avslutter du om bord i ferja, starter du ved kaia du reiste fra.
+
+Har du spilt på [den gamle adressen](https://cosmic-pillar-k3dq.here.now/)? Lokal fremgang ligger igjen der. Gjør trinn 1 og 2 i den gamle fanen eller nettleseren. Åpne deretter [reise.kirkepass.no](https://reise.kirkepass.no/) for å hente reisen med koden. Du kan også bruke [kirkepass.no/reise](https://kirkepass.no/reise).
+
+1. I spillet der du har fremgangen din, velger du **Innstillinger → Min reise → Aktiver reisekode**. Det er frivillig og krever ingen konto.
+2. Ta vare på de åtte tegnene i reisekoden. Du kan skrive koden med eller uten bindestrek. Velg **Lagre nå** før du bytter enhet. Vent til du ser **Lagret i skyen**.
+3. Velg **Vis reisekode og QR**. Skann med kameraet på den andre mobilen, eller åpne **Min reise** på den andre enheten, skriv inn koden og trykk **Hent reise**.
+4. Kontroller sted, tidspunkt og funn. Trykk **Fortsett reisen**. Du kan hente tilbake den forrige reisen på enheten og inntil tre eldre lagringer fra skyen.
+
+Har du allerede en reise fra 0.31? Velg **Vis reisekode og QR** når du er på nett. Du får en fast kode på åtte tegn for samme reise. Gamle koder med 20 tegn og tidligere QR-bilder virker fortsatt.
+
+**Hold koden og QR-bildet privat.** Alle med koden kan spille videre som deg, inkludert å bruke en eventuell topplisteprofil. Du kan vise koden igjen på en tilkoblet enhet. Mister du både koden og alle tilkoblede nettlesere, kan ingen slå den opp med kallenavnet.
+
+Ved nettbrudd lagres endringer på enheten. Åpne **Min reise** når du har nett igjen. Hvis en annen enhet har lagret, kan du sammenligne **Denne enheten**, **Skyen** og **Slå sammen**. Trykk på et alternativ og bekreft. Alle tre beholder reisekoden. **Avbryt** lar deg fortsette lokalt med opplastingen på pause.
+
+Ved sammenslåing fortsetter du fra posisjonen på enheten du bruker. Hver kartmynt, gullstein, sau, besøksadresse og engangsbelønning teller én gang. Spillet beholder den høyeste summen for hver av fiskesalg, tømmersalg og gaver. Separate salg av samme type på to enheter kan dermed falle bort. Sjekk **Hvordan telles myntene?** før du bekrefter. Gå til **Min reise → Flere valg** for å finne den forrige lokale reisen, tidligere skylagringer eller slå av skylagring her.
+
+## Oppstart på nett
+
+Fra versjon 0.31 kan du starte spillet i **fullskjerm på Android**. Åpne spillet i Chrome, trykk **⋮ → Installer og opprett snarvei → Installer** og start fra det nye kirkeikonet. En gammel snarvei med Chrome-logo kan fortsatt åpne en nettleserfane. Du kan fjerne den fra startskjermen uten å slette nettstedsdata.
+
+Spiller du i en vanlig nettleserfane, velg **⚙ Innstillinger → Fullskjerm**. Velg **Avslutt fullskjerm** samme sted for å gå tilbake. Knappen vises når nettleseren støtter bytte av skjermmodus.
+
+Nettutgaven viser fremdriften mens den henter kart, lyd og modeller. Ved nettbrudd prøver den automatisk igjen. Hvis knappen **Prøv igjen** vises, kan du bruke den for å hente de manglende delene. Spillet beholder besøk og funn i samme nettleser på samme adresse.
+
+`npm.cmd run build` bygger og tester nettutgaven i `dist/nett`. Publiser filene i `dist/nett-filer.json` fra denne mappen med `index.html` på rot. `dist/Spill.html` er fortsatt den selvstendige utgaven du kan åpne lokalt.
+
+## Plukk epler og bringebær
+
+Gå inntil de store røde eplene eller en busk med glitrende bringebær. Du plukker automatisk og får **50 % høyere gangfart**. Over hodet ditt ser du et eple eller bringebær og **+10 sek**. Du kan spare opp **maksimalt 30 sekunder**. Har du 26 sekunder igjen, viser merket **+4 sek**. Måleren under føttene dine viser hvor mye tid du har igjen. Den teller ned også når du står stille. Du kan trygt ta en pause i kartet eller menyene. Frukten vokser tilbake etter ett minutt med spillet i gang, så lenge treet fortsatt står. Gå litt unna og kom tilbake for å plukke på nytt.
+
+Kompasset står til høyre for **Kirkereisen** eller kirkesymbolet. På de smaleste skjermene flyttes det under symbolet. Bokstavene følger kompassnåla og står oppreist mens kameraet roterer.
+
+Fra Vuku til Vera står det 19 bringebærbusker i veikantene. Hold øye med begge sider av veien. Blåbærene i skogen er fortsatt til bjørnen.
+
+## Fiskehandel, gullsmed og topplister
+
+Frosta sentrum, Levanger og Verdalsøra har hver sin fiskehandel og gullsmed. Trykk på **fisken** eller **ringen** i kartet og deretter **Velg som mål**. En strek viser hvor butikken ligger når merkene står tett. Du kan også bruke samlingen. Åpne **Samling** ved å trykke på mynttelleren eller **C**. Velg **Veien til fiskehandelen** eller **Veien til gullsmeden** og trykk på stedet. Pila leder deg til døra. Trykk på fisken eller ringen over hodet ditt, eller bruk **E**. Du får se prisen før du velger å selge.
+
+- Fiskehandleren gir **én mynt per kilo**. Selger du 2,6 kg, får du to mynter og har 600 gram til gode hos alle tre fiskehandlerne. Fangstene teller fortsatt i rekordboka. Eldre lagringer har antall og rekorder, så bare ny fangst går i kurven.
+- Gullsmeden gir **én mynt per gullklump**. Tallet ved gullmerket viser hvor mange klumper du fant. I samlingen ser du hvor mange du har i sekken. Gull fra eldre spill er allerede vekslet.
+- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt og sauer, eller hvem som har fått tyngst fisk av hver art. Myntlista teller alle mynter du har tjent, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
+
+I nettutgaven kan du skrive inn et oppdiktet kallenavn hos Solgunn ved første mynt, eller velge **Bli med** i topplistene senere. Når du blir med, deles kallenavnet og resultatene offentlig. Lar du feltet stå tomt, spiller du privat. Du kan endre navnet eller stoppe delingen i samme meny. Tidligere resultater er fortsatt offentlige. Med reisekode kan du beholde samme spiller-ID i flere nettlesere. Prøvene gir ingen plassering. Den lokale spillfilen har personlige rekorder og butikker.
+
+## Ferja til Ytterøy
+
+[Start på ferjekaia i Levanger](dist/kontroll/Ferja.html). Stopp på kaia og trykk **Ta ferja** over hodet på figuren, eller bruk **E**. Knappen viser hvor ferja går. Dra for å se ferja fra siden eller inn på bildekket. Ved ankomst kan du ta ferja tilbake. Prøven har egen midlertidig lagring. Kjør `node tests/preview-ferry.mjs` etter `npm run build` for å bygge prøvefilen på nytt.
+
+## Langs veien til Vera
+
+Fra Vuku til Vera ligger det 50 nye mynter. Følg veien for å finne 40 av dem, og ta korte avstikkere for å finne de siste ti. Stopp ved **Skjækerfossen**. I kulpen hopper det stor laks og ørret. Trykk på fiskestanga når navnet på fossen vises.
+
+I skogen kan du skimte en gammel gruvegang. Følg skinnene og se etter gullglimt. Inne i gruva viser telleren hvor mange av de ti steinene du har tatt, og pila peker mot utgangen. Gullsmeden kjøper gullklumpene. I prøvemenyen finner du **Skjækerfossen** og **Gruvegangen** under **På tur**.
+
+## Prøvemeny
+
+Trykk på **kirkesymbolet nederst til venstre** og tast **5859**. Velg blant 47 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Under **Lokale** kan du starte ved Dag Petter, Sunniva, Per Steinar eller de ti andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler** og **Plukk bringebær**. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
+
+Mens du prøver, har kirken gul bakgrunn. Trykk på den igjen for å bytte prøve eller velge **Tilbake til reisen**. Da kommer du tilbake til samme sted med samlingen, besøkene og oppdragene du hadde. Prøvefunn forsvinner når du bytter prøve eller går tilbake. Lyd og innstillinger er felles. Koden sjekkes i nettleseren og er bare en snarvei til prøvefunksjonene.
+
+## Lokale oppdrag
+
+Ved **Vuku kirke** har kirketjener Peter fått hull i lomma. Han savner to små nøkler og den store kirkenøkkelen med kors og buer. Se etter glimt og lytt etter klirring. Snakker du med Peter igjen, får du hint om nøklene som gjenstår. Du kan også starte rett ved Peter fra **Lokale** i prøvemenyen.
+
+Se etter et gult utropstegn. Gå bort og trykk på portrettet over spilleren eller bruk **E**. Under **Samling** ser du hvordan det går med oppdragene du har startet. Hvert av de tolv oppdragene gir 20 mynter én gang. Per Steinar betaler per stokk hver gang. [Se hvem som trenger hjelp og hvordan oppdragene fungerer](OPPDRAG.md).
+
+## Gull, bjørnen og Pers plen
+
+[Prøv oppdragene og gulljakten](dist/kontroll/Oppdrag-40.2.html). Velg blant seks startsteder. Last siden på nytt for å velge på nytt. Prøven har sin egen midlertidige lagring.
+
+Hold utkikk etter **gull** som blinker i steinene, særlig i høyden. Stopp ved steinen og trykk én gang på hakka over hodet. Det gnistrer og klinger i stålet ved hvert treff. Når steinen sprekker, kan du gå videre der den sto. Den første steinen forklarer hvordan det virker. En stein gir 5–25 gullklumper. Ser du **+12** over hodet, har du fått tolv gullklumper som du kan selge for tolv mynter. Knuste steiner blir borte til du starter en ny reise.
+
+På veien til **Vera** venter en sulten brunbjørn. Prøver du å ta en snarvei gjennom skogen, dukker bjørnen opp der også. Let etter en av tre blåbærbusker blant trærne mellom vannene. Pila forsvinner når du kommer til skogen. Trykk på blåbærene over hodet for å plukke en neve. Trykk på symbolet igjen hos bjørnen for å gi den bærene. Når du har funnet dem, viser pila vei tilbake til bjørnen. Du må gi den bærene én gang, også hvis du har besøkt Vera i en tidligere utgave. Besøket står fortsatt i boka. Hurtigreise til Vera åpner når både besøket og oppdraget er registrert.
+
+Trykk på symbolet eller teksten **over hodet på spilleren**, eller bruk **E**. Bjørnen og Per har hvert sitt roterende portrett. Den røde klipperen vises både når du kan hente den, og når du kan levere den til Per. Gress og en blomst markerer plenjobben. Gullmynten viser at du kan hente lønna.
+
+Ved **Verdalsøra kapell** trenger Per kirketjener hjelp med å finne gressklipperen. Velger du **Senere**, kan du gå tilbake til Per og spørre på nytt. Klipperen kjører i ring i en lysning et godt stykke unna. Følg kompasset mot nordøst, mellom N og Ø, og lytt etter motoren. Den røde spissen viser nord. Gå nær den når den passerer, hent den og kjør den tilbake til Per. Styr som når du går. Se etter klippesporet bak deg.
+
+**Klipp plenen for Per** når du har levert klipperen. Har du levert den tidligere, kan du spørre Per om jobben. Du starter med vanlig spillkamera. Dra for å se deg rundt. Trykk på kameraet nederst til høyre for å se alle stripene ovenfra. Trykk igjen for å gå tilbake. På PC kan du også bytte med **V**. I oversikten er nord alltid opp, og du styrer rett på skjermen med spaken, WASD eller piltastene. Kjør i striper mellom de fire hvite merkene øst for kapellet. Du kan rygge uten å snu klipperen. Når mesteparten er klippet, peker pila mot det som er igjen. Gå tilbake til Per for å hente de 20 myntene. Se i **Samling** for å huske hva du holder på med. Trykk på handlingsknappene eller bruk **E** i spillverdenen.
+
+## Funn og fortellinger i 0.19
+
+[Prøv de nye merkene og åpne døra hos Børge](dist/kontroll/Funn-19.html). Prøven er uavhengig av lagringen i spillet. Den viser også de sjeldne funnene.
+
+Ved første besøk på en kirke, et kapell eller et interessepunkt vises navnet under **Du har funnet**. Når du kommer tilbake til fots eller med hurtigreise, får du en velkomst med navnet. Hvert sted telles bare én gang. Logtun kirke hører fremdeles til blant interessepunktene.
+
+Den første sauen starter et oppdrag om [Lille Krølle](https://kirken.namdal.no/Artikler/DNNArticle-Detail-View/ArticleId/1159/Krollesamling-for-3-aringer) og flokken hans. Merket har fargen og navnet til sauen du fant. Har du allerede funnet sauer, fortsetter du som før. På Mule åpner Børge døra når du banker på. [Se portrettet](blender/borge.webp).
+
+## Andre funn
+
+Se etter **+1** over figuren når du for eksempel finner en mynt. Merket spretter opp i en lysring med gylne stjerner, vokser og toner ut. Symbolet viser hva du fant. Ved fiske vises merket ved siden av fangsten. Har du valgt redusert bevegelse på enheten, toner merket rolig ut.
+
+Du kan gå videre uten en ny tekstmelding for hvert funn. Du får fortsatt Solgunns oppdrag ved første mynt og gavevalget ved hver 50. mynt. Børges hilsen og toppminnene har egne bilder og fortellinger.
+
+## Lytt etter sauene
+
+Fra 0.18 er lyden på som standard. Hvis det er stille ved oppstart, trykk i spillet eller begynn å gå. Du kan slå av lyden nederst til høyre. Nettleseren husker valget når lagring er tillatt.
+
+Med hodetelefoner kan du høre hvilken vei du skal gå for å finne en sau. Brekingen blir kraftigere jo nærmere du kommer. En sau du allerede har funnet, holder seg stille.
+
+Hør hvordan skrittene skifter mellom grus, gress og treverk. Ved elva hører du vannet sildre, og ved fjorden slår bølgene mot land. På ferja kan du høre avgangssignalet og motoren. Ved fiske er det forskjell på små napp og et skikkelig bitt. Følg fortsatt med på duppen.
+
+[Lytt til en kort lydprøve](dist/Lydproeve.mp3) eller se [opptak, lisenser og fremgangsmåte](LYD.md).
+
+## En overraskelse på Mule i 0.16
+
+Gå fra Levanger mot Verdalsøra. Se etter [et hvitt hus med garasje](dist/kontroll/Tun-16.jpg) på venstre side mot slutten av Mule. Stans ved inngangsdøra. Trykk **E**, dørhammeren eller **Bank på døra**. Du får 20 mynter én gang per spill. De kommer i tillegg til de 450 myntene i spillverdenen. I [Blender-modellen](dist/blender/Mule-2.blend) kan du se bygningene fra alle sider.
+
+Fra 0.16.1 er hver gave på **50 mynter**. Du får spørsmål ved hver 50. mynt, og bonusen teller med. Du kan utsette valget og gi senere fra **Samlingen**. Gaver du allerede har gitt, beholder det opprinnelige beløpet.
+
+## Bildeflyt i 0.15
+
+Velg **Innstillinger → Grafikk** med tannhjulet. Valget lagres i samme nettleser som styringen.
+
+- **Automatisk** starter med full kvalitet. Ved vedvarende lav bildefrekvens tilpasses grafikken trinnvis på PC. På berøringsskjerm beholdes den tidligere grensen på 25 bilder/s.
+- **Prioriter flyt** reduserer oppløsningen i 3D-visningen og avstanden til detaljer, og slår av dynamiske skygger. Kart og knapper beholder størrelsen.
+- **Høy kvalitet** beholder lengst sikt, høyeste oppløsningsgrense og skygger.
+
+På PC slår **F3** måleren av og på. «95 % ≤ 17 ms» betyr at minst 95 % av bildene i siste måling tok høyst 17 millisekunder. Lavere tall betyr kortere ventetid mellom bildene. Prøv samme gate med ulike grafikkvalg.
+
+## Fra fjorden til fjellet i 0.14
+
+Besøk [Aker Solutions Verdal på Ørin](dist/kontroll/Aker-14.jpg) og [Norske Skog Skogn på Fiborgtangen](dist/kontroll/Skogn-14.jpg). Velg dem i **Besøk** for å få en retningspil. Du kan bruke hurtigreise etter første besøk.
+
+Gå bort til varden på [Hårskallen](dist/kontroll/Haar-14.jpg) eller [Hermannssnasa](dist/kontroll/Hermann-14.jpg) for å få et eget toppminne. Du kan åpne minnet igjen under sauene i **Samlingen**. Tidligere funn av sauen på hver topp gir deg også minnet.
+
+Trær beholder fargene når du går mot dem. Du kan se gjennom treet mens selve kameraet er inne i stammen eller trekronen. Trykk på [øksa](dist/kontroll/Hogg-14.jpg) én gang for å hugge tre ganger. Du får trevirke ved tredje treff. Ei bru krever fremdeles tre trær.
+
+## Kamera og samling i 0.13
+
+En husvegg som skjuler spilleren blir gjennomsiktig til du har fri sikt. Kameraet beholder avstanden og vinkelen du valgte. Terrenget setter fortsatt en nedre grense for høyden.
+
+[Samlingen](dist/kontroll/Samling-13.jpg) viser 500 kollektmynter og 56 sauer. Det finnes minst én sau et lite stykke fra hver kirke og hvert kapell, også ved Logtun. Se bak hus, mellom trær og på baksiden av kirkegårdsmurene. Tidligere funn og gaver er med videre når du bruker samme nettleser og spilladresse.
+
+## Kirkegårder og Ytterøy i 0.12
+
+Alle de 14 hovedmålene og Logtun kirke har fått egne kirkegårder. Følg grusgangen gjennom den åpne porten. Murene og gravminnene er faste hindringer. Tomtene har ulike former, og flere har smale sideganger. Sammenlign [Stiklestad](dist/kontroll/Stiklestad-12.jpg), [Levanger kapell](dist/kontroll/Kapell-12.jpg) og [Alstadhaug i spillet](dist/kontroll/Alstadhaug-12.jpg).
+
+[Ytterøy kirke](dist/kontroll/Ytteroy-12.jpg) har fått ny fasade etter bildet fra brukeren. Legg merke til den røde hoveddøren, det smale vinduet i tårntilbygget og de tre høye vinduene på langsiden. Uteområdene er komponert for spillet og har fiktive gravminner uten navn.
+
+## Kirkebygg og vegetasjon i 0.11
+
+Gå langs [sørsiden av Alstadhaug kirke](dist/kontroll/Alstadhaug-11.jpg) og rundt hjørnet mot øst for å se oktogonen. Se også [de 13 nye modellene](dist/kontroll/Kirkene-11.jpg) og [bildene modellene bygger på](KIRKER.md). Levanger kirke og Verdalsøra kapell beholder sine egne modeller.
+
+Du kan kjenne igjen bjørka på den lyse stammen og rogna på røde bær. Se etter osp med smal krone, høy gran og furu med åpne greiner. Blomster og busker varierer fra [Kirkegata](dist/kontroll/Start-11.jpg) til [åkrene på Frosta](dist/kontroll/Frosta-11.jpg) og [skogen ved Vera](dist/kontroll/Vera-11.jpg). Alle fem treslag kan hogges.
+
+## Styring og kollekt i 0.10
+
+Trykk på [tannhjulet nederst til høyre](dist/kontroll/Start-10.jpg) for å åpne [Innstillinger](dist/kontroll/Styring-10.jpg). Valget lagres på enheten når nettleseren tillater det.
+
+- **Fri bevegelse** er standard. Du går sidelengs når du drar spaken til siden. Dra på høyre skjermhalvdel med en annen finger eller bruk musen for å se rundt.
+- **Sving og gå** gir deg styring med én hånd. Skyv spaken opp for å gå og litt til siden for å svinge. Dra rett til siden for å snu på stedet. Trekk spaken ned for å rygge. Kameraet følger deg i både nærbilde og oversikt. På tastatur bruker du W/S for å gå og A/D for å svinge. Piltastene fungerer på samme måte.
+
+Ved den første gullmynten får du [en beskjed om Solgunns kollektpenger](dist/kontroll/Solgunn-10.jpg). Trykk **Jeg hjelper til!** for å gå videre. Har du allerede funnet mynter, fortsetter du der du slapp. Ved hver 50. mynt kan du velge et formål eller gi senere fra **Samlingen**.
+
+## Jevnere veier i 0.9
+
+Veikantene følger nå jevne buer gjennom svingene. Der turen går fram og tilbake på samme vei, deler begge retningene én sammenhengende veibane. Se svingen ved Markabygd [før](dist/kontroll/Marka2For-09.jpg) og [etter](dist/kontroll/Marka2Etter-09.jpg), og sammenlign veien ved Åsen [før](dist/kontroll/AsenFor-09.jpg) og [etter](dist/kontroll/AsenEtter-09.jpg).
+
+## Verktøy og valg i 0.22
+
+Stopp et øyeblikk ved et tre eller i vannkanten. Etter omtrent et tredels sekund vises én knapp per handling over capsen. Trykk på verktøyet eller teksten. På fiskeknappen står navnet på vannet eller elva over «Kast ut snøret». Når du går videre, forsvinner valgene.
+
+- **Øksa** får figuren til å vende seg mot treet og hugge. Du får trevirke ved tredje hugg.
+- **Fiskestanga** starter fisket. Følg med på duppen.
+- **Brua** vises ved egnede elvebredder. Trykk for å bygge når du har tre trestokker. Mangler du trevirke, får du et tips.
+
+Står du ved et tre på elvebredden, kan øks, bru og fiskestang dukke opp på én rad. Trykk rett på det du vil gjøre. Når treet er hogd, forsvinner øksa og du ser hvor mange trestokker du har til brua.
+
+[Spillfiguren](dist/Vandrer.png) har ledd i armer og bein, turstøvler, skjerf og en sekk med liggeunderlag og drikkeflaske.
+
+## Fiske fra bredden
+
+Gå bort til en elv, innsjø eller fjorden. Ved åpent vann vises **Kast ut snøret** med vannets navn der det er kjent. Du kan blant annet prøve fiskelykken i Levangerelva, Forra, Asklundvatnet og Hibergtjønna. Se etter hoppende fisk for å finne gode kastesteder.
+
+Se etter fiskeskygger under vannet. Det tar **4–12 sekunder** fra duppen lander til første napp. Et lite rykk kan være et blindnapp. Vent til hele duppen forsvinner. Da har du omtrent ett sekund på å trykke **Dra inn**, **E** eller **mellomrom**.
+
+Hold inne for å sveive. Når måleren går i rødt og du ser **Slipp nå!**, slipper du knappen eller tasten. La snøret slakke litt før du sveiver videre. Avstanden viser hvor langt du har igjen. Stor fisk krever flere pauser. Ryker snøret, kan du velge **Kast igjen**.
+
+Se etter fisk som hopper. Når ringen rundt fiskestanga blir grønn, får du raskere napp og større fisk. Fordelen varer i 30 sekunder i nærheten av hoppet. Små vann gir mindre fisk selv om du ser vak.
+
+| Fiskeplass | Arter |
+| --- | --- |
+| Fjord | Torsk, sei, sjøørret og hyse |
+| Elv | Laks og sjøørret |
+| Innsjø og tjern | Ørret, røye og abbor |
+
+**Samlingen** viser antall fangster, største lengde og høyeste vekt for hver art. Gamle rekorder beholdes. Se [alle åtte fiskene](dist/Fisk.png), [en fangst ved Flåtjønna](dist/kontroll/Tjernfisk-07.jpg) og [fiskerekordene](dist/kontroll/Rekorder-07.jpg).
+
+## Fra 0.6
+
+- **Kollektpengene** er 500 spinnende gullmynter. Gå inntil dem for å samle dem. Du blir spurt om en gave ved hver 50. mynt. Hver gave er på 50 spillmynter. Du kan utsette valget. Åpne samlingen med mynt- og saueknappen eller **C**. Du ser både totalen, hvor mange du har igjen og hva du har gitt. Ingen ekte penger overføres.
+- Let etter **55 glitrende sauer**. Det finnes 27 i bronse, 18 i sølv og 10 i gull. Se ut mellom trærne, og ta gjerne turen helt til enden av en øy eller opp på en fjelltopp.
+- **Bygg bru** når du kommer til ei elv uten bru i nærheten. Stå tett på tre ulike trær og velg **Hogg tre** ved hvert. Gå mot vannet på en åpen elvebredd. Du får bygge når det er mulig å nå land på den andre siden. Hver bru koster tre trær. Bruer blir stående når du laster inn spillet på nytt.
+- Gå gjennom butikkgata fra **Levanger kirke** mot **Mule**. Kapellet ligger på høyre side i den andre enden av trehusbyen. Veien fra **Ekne til Frosta** gir et nytt alternativ til turen om Åsen. Navnet **Vera kirke** er oppdatert uten at gamle besøk endres.
+
+## Fra 0.5
+
+- Finn **Verdalsøra kapell** på kartet som nummer 14. Følg skiltene til Verdalsøra på hovedveien og kartpila den siste korte avkjørselen. Gamle besøk beholdes i samme nettleser på samme adresse. Kapellet åpnes for hurtigreise etter første besøk.
+- Se på elva ved Vuku. Følg lyse striper i strømmen rundt svingen og se etter fisk som hopper mot strømmen. Se også etter vak i fjorden ved Tautra. Stå med åpent vann i synsfeltet en liten stund.
+
+## En kort runde i Levanger
+
+1. Pakk ut hele ZIP-filen. Åpne `dist/Spill.html` i en moderne nettleser med WebGL 2. Bruk **liggende skjerm**. På PC må spillvinduet være bredere enn det er høyt. Spillet krever verken innlogging, nett eller Blender.
+2. Gå mot den gule markøren ved Levanger kirke. Sving til høyre foran kirken og følg butikkgata mot Mule til kapellet. Du får et funn når du kommer nær nok.
+3. Gå til kaia nordvest for kirken. Trykk **E** eller **Ta ferja** over hodet på figuren. Følg pila til kirken på Ytterøy. Du kan ta ferja tilbake.
+4. Åpne **Besøk**, velg **Levanger kirke** og trykk **Hurtigreise**. Sjekk at telleren står på tre etter returen. Velg et nytt mål på kartet. Slå på lyd for å høre klokkespillet.
+
+| Handling | Styring |
+|---|---|
+| Velg styring | Tannhjulet → Fri bevegelse eller Sving og gå |
+| Gå | Piltaster, WASD eller dra på venstre skjermhalvdel på mobil |
+| Se rundt | Dra med musen eller på høyre skjermhalvdel. Dra mot høyre for å se mot høyre, mot venstre for å se mot venstre. J og L vrir kameraet. Rullehjulet justerer avstanden |
+| Sentrer bak figuren | Q |
+| Veksle mellom nærkamera og oversikt | V eller kameraknappen. Piler utover gir oversikt, piler innover tar deg nærmere |
+| Kart og hurtigreise | M eller Kart. Trykk hvor som helst på kartet eller velg et sted i Besøk |
+| Flytt eller zoom på kartet | Dra eller bruk piltastene. Knip eller bruk + og −. Trykk 0 for å vise hele kartet |
+| Samling | C eller mynt- og saueknappen. Herfra kan du også åpne Besøk |
+| Hogge og bygge | Trykk på handlingsknappen eller bruk E |
+| Fiske | Kast med F eller knappen ved vannet. Hold inne mellomrom, E eller sveiveknappen. Slipp på rødt. Avslutt med Esc |
+| Ferje | E eller knappen ved kaia. Overfarten tar 14 sekunder |
+| Vis bilder/s, bildetid og omtrentlig terrenghøyde | F3 |
+| Lyd | Trykk på høyttaleren nederst til høyre. Lydbølger betyr på, kryss betyr av |
+| Nullstill besøk, samlinger og bruer | Besøk → Flere valg → Start på nytt → bekreft |
+
+**Når du snur skjermen** til stående format, settes spillet på pause. Snu tilbake til liggende for å fortsette på samme sted, også om bord på ferja.
+
+**Fremdrift** lagres i nettleseren så langt den tillater det. Min reise lagrer også posisjon, kameraretning og valgt mål. Bytte av nettleser, filplassering eller nettadresse kan gi et annet lokalt pass. Utenfor den merkede turen viser pila retningen i luftlinje. Følg stiene rundt hindringer. Spillfunn gir ingen GPS- eller QR-stempler i Kirkepass.
+
+Hvis lokal filåpning er sperret, kan Astra starte `node dev.mjs` i mappen og åpne [lokal utgave](http://127.0.0.1:5173/). ZIP-filen har ferdig spill og redigerbare Blender-filer. For å bygge spillet på nytt med avhengighetene i låsefilen, kjør `npm ci`, `npm test` og `npm run build`. Kartet, vannlaget og alle GLB-filene følger med.
+
+## Prosjektdokumenter
+
+- [Overlevering til Astra](ASTRA.md) gir oppsett, filoversikt og testløype.
+- [Plan for spillet](SPILLPLAN.md) skiller dagens prototype fra neste utgave.
+- [Kartgrunnlag og koordinater](KART.md) forklarer kartfiler, kilder og usikkerhet.
+- [Den opprinnelige kartskissen](kart/kartskisse.png) viser de første 13 hovedmålene og fem avstikkere. Det oppdaterte kartet i spillet viser også Verdalsøra kapell, Aker Solutions Verdal og Norske Skog Skogn.
+
+## Hvis du vil se modellen selv
+
+Se [prøvebildet av Levanger kirke](dist/Levanger-kirke.png). ZIP-filen har også [vardene og industrianleggene](dist/blender/Landemerker-2.blend), [byggesettet til kirkegårdene](dist/blender/Kirkegard-1.blend), [de tretten lokale kirkebyggene](dist/blender/Kirker-4.blend), [spillfiguren og utstyret](dist/blender/Vandrer-2.blend), [Levanger kirke](dist/blender/Levanger-1.blend), [Verdalsøra kapell](dist/blender/Verdalsora-1.blend), [alle åtte fiskearter](dist/blender/Fisk-3.blend), [Kollekt og sauer](dist/blender/Funn-4.blend) og [klokketårnet](dist/blender/Klokketarn-2.blend) for Blender. Dra med midtre museknapp for å rotere og bruk rullehjulet for å zoome. Velg en del, trykk **G** og flytt musen for å prøve å flytte den. **Esc** avbryter. **Ctrl+Z** angrer. Lagre eventuelle egne endringer som en separat kopi. Si fra til Astra hvilken kopi du vil bygge videre på.

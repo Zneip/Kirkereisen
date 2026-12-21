@@ -1,0 +1,50 @@
+import {buildWeb} from './web-build.mjs'
+import { build } from 'esbuild'
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import { watch } from 'node:fs'
+
+async function pack() {
+  const { outputFiles } = await build({
+    entryPoints: ['src/game.js'],
+    bundle: true,
+    format: 'iife',
+    target: 'es2020',
+    loader: { '.glb': 'binary' },
+    minify: true,
+    write: false,
+    legalComments: 'inline',
+  })
+  let template = await readFile('src/index.html', 'utf8')
+  for (const name of ['borge', 'per', 'bear','lokale']) {
+    const image = await readFile('blender/' + name + '.webp')
+    template = template.replace(name.toUpperCase() + '_PORTRAIT', 'data:image/webp;base64,' + image.toString('base64'))
+  }
+  const license = (await readFile('node_modules/three/LICENSE', 'utf8')).replace('three.js authors', 'three.js authors\nqrcode-generator · Copyright (c) 2009 Kazuhiko Arase')
+  const js = outputFiles[0].text.replaceAll('</script', '<\\/script')
+  const page = template.replace(
+    '<!--BUNDLE-->',
+    () => '<script>\n/* Three.js\n' + license + '*/\n' + js + '\n</script>',
+  )
+  await mkdir('dist', { recursive: true })
+  await writeFile('dist/Spill.html', page)
+  await mkdir('dist/kontroll', { recursive: true })
+  await writeFile('dist/kontroll/Ti-pa-topp-45.html', page.replace('<body>', '<body data-preview="Ti på topp">'))
+  await writeFile('dist/kontroll/Hyttetun-48.html', page.replace('<body>', '<body data-preview="Hyttetun">'))
+  await writeFile('dist/kontroll/Planting-48.html', page.replace('<body>', '<body data-preview="Så trefrø">'))
+  await writeFile('dist/kontroll/Hytte-44.html', page.replace('<body>', '<body data-preview="Bygg hytte">'))
+  await writeFile('dist/kontroll/Hyttenatt-44.html', page.replace('<body>', '<body data-preview="Natt på hytta">'))
+  await writeFile('dist/kontroll/Hovatnet-43.html', page.replace('<body>', '<body data-preview="Dag Petter">'))
+  await writeFile('dist/kontroll/Baatlaan-43.html', page.replace('<body>', '<body data-preview="Lån båten">'))
+  console.log('Åpne dist/Spill.html i nettleseren.')
+  await buildWeb(template,license)
+}
+await pack()
+if (process.argv.includes('--watch')) {
+  await import('./dev.mjs')
+  let timer
+  for (const path of ['src', 'blender'])
+    watch(path, () => {
+      clearTimeout(timer)
+      timer = setTimeout(() => pack().catch(console.error), 150)
+    })
+}

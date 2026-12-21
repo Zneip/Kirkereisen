@@ -1,0 +1,40 @@
+// Offline capture of the actual Kirkereisen scene. Never accesses a player's saves.
+const {app, BrowserWindow, ipcMain} = require('electron')
+const fs = require('fs')
+const path = require('path')
+const {build} = require('esbuild')
+process.on('uncaughtException',e=>{console.error(String(e.stack));app.exit(1)})
+const base = __dirname, portrait = process.argv[6] === 'portrait'
+const src = path.resolve(base, process.env.KIRKEREISEN_FILM_ROOT || '..', 'src')
+const [mode='draft',list='', width='960', fps='30']=process.argv.slice(2)
+const folder = path.join(base,mode==='movie'?'frames':'proofs',portrait?'portrait':'')
+fs.mkdirSync(folder,{recursive:true})
+app.setPath('userData',path.join(base,'cache'))
+app.commandLine.appendSwitch('force_high_performance_gpu')
+app.commandLine.appendSwitch('disable-backgrounding-occluded-windows')
+const read=(file)=>fs.readFileSync(file,'utf8')
+app.whenReady().then(async()=>{
+ const cfg = {mode,list,width:+width,fps:+fps,portrait}
+ const film = (portrait?read(path.join(base,'portrait.js'))+'\n':'')+read(path.join(base,'shots.js'))+'\n'+read(path.join(base,'design.js'))+'\n'+read(path.join(base,'render.js'))
+ let code=read(path.join(src,'game.js')).replaceAll('\r','').replace('  requestAnimationFrame(frame)\n}',()=> '  const cfg='+JSON.stringify(cfg)+'\ntry{\n'+film+'\n}catch(e){window.capture.done(e.stack)}\n}')
+ if(!code.includes('const cfg='))throw Error('Missing camera hook')
+ const bundle=await build({stdin:{contents:code,resolveDir:src},bundle:true,format:'iife',target:'chrome138',loader:{'.glb':'binary'},write:false,
+ plugins:[{name:'director',setup(build){
+  build.onLoad({filter:/[\\/]fish\.js$/},({path})=>({contents:read(path).replace('const spot = jumpSpot(pos, camera, rng)','const spot = window.jumpAt || jumpSpot(pos, camera, rng)')}))
+ }}]})
+ const html=read(path.join(src,'index.html')).replace('<!--BUNDLE-->',()=>'<script>\n'+bundle.outputFiles[0].text.replaceAll('</script','<\\/script')+'</script>')
+ const file=path.join(base,'cache','stage.html')
+ fs.mkdirSync(path.dirname(file),{recursive:true});fs.writeFileSync(file,html)
+ const win=new BrowserWindow({show:false,width:1920,height:1080,useContentSize:true,webPreferences:{partition:'offscreen-film',preload:path.join(base,'preload.cjs'),contextIsolation:true,nodeIntegration:false,backgroundThrottling:false}})
+ win.webContents.session.webRequest.onBeforeRequest({urls:['http://*/*','https://*/*']},(d,cb)=>cb({cancel:true}))
+ win.webContents.on('console-message',(ev)=>{const m=String(ev.message);if(!m.includes('Electron Security')&&!m.includes('WebGLProgram'))console.log(m.substring(0,500))})
+ win.webContents.on('did-finish-load',()=>console.log('Stage loaded'))
+ setTimeout(()=>{console.error('Opptaket tok for lang tid');app.exit(1)},1200000)
+ win.webContents.on('render-process-gone',(_,d)=>{console.log('Renderer exit',d.reason);app.exit(1)})
+ ipcMain.handle('save',(_,name,buffer)=>{
+   if(!/^[a-z0-9_-]+\.jpg$/.test(name))throw Error('invalid name')
+   return fs.promises.writeFile(path.join(folder,name),new Uint8Array(buffer))
+ })
+ ipcMain.on('finish',(_,err)=>{if(err)console.error(err);app.exit(err?1:0)})
+ await win.loadFile(file)
+}).catch(e=>{console.error(e);app.exit(1)})

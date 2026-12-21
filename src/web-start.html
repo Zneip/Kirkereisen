@@ -1,0 +1,61 @@
+<style>
+  #loadScreen {
+    position:fixed;inset:0;z-index:10000;isolation:isolate;display:grid;place-items:center;
+    background:linear-gradient(#80cce7 0%,#ccefdc 62%,#a9d16c 62%);
+    font-family:system-ui,sans-serif;overflow:auto;padding:14px;
+  }
+  #loadScreen .valley{position:absolute;inset:0;width:100%;height:100%;z-index:-1}
+  #loadScreen section{
+    width:min(396px,86vw);text-align:center;background:#fff9e9;color:#173d36;
+    border:3px solid #fffef5;border-radius:26px;box-shadow:0 5px #18463624,0 12px 36px #17453630;
+    padding:clamp(14px,4vh,32px) clamp(23px,5vw,44px);
+  }
+  #loadScreen h1{font:700 clamp(30px,6vw,46px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:3px 0 0}
+  #loadScreen small{color:#87532a;font-size:13px;letter-spacing:.02em}
+  #loadStatus{font-size:14px;line-height:1.4}
+  #loadMeter{display:block;width:100%;height:12px;appearance:none;border:0;background:#dce8d6;
+    border-radius:9px;overflow:hidden;accent-color:#287361;margin:clamp(12px,4vh,24px) 0 10px}
+  #loadMeter::-webkit-progress-bar{background:#dce8d6}
+  #loadMeter::-webkit-progress-value{background:#287361;border-radius:9px;transition:width .2s}
+  #loadMeter::-moz-progress-bar{background:#287361;border-radius:9px}
+  #loadRetry{background:#17483d;color:#fff9e5;margin-top:12px}
+</style>
+<div id="loadScreen">
+  <svg class="valley" viewBox="0 0 960 450" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+    <defs>
+      <g id="loadFir"><path fill="#644134" d="M-4 0H4V-41H-4Z"/><path fill="#1b5b4b" d="M-31 -15L-14 -48H-24L-9 -79H-17L0 -120L17 -79H9L24 -48H14L31 -15Z"/><path fill="#32765c" d="M0 -120V-15H-31L-14 -48H-24L-9 -79H-17Z"/></g>
+      <path id="loadWindow" d="M0 0V-19L5 -24L10 -19V0Z" fill="#49655f"/>
+    </defs>
+    <circle cx="765" cy="97" r="43" fill="#fff5be"/>
+    <path fill="#fbffef" opacity=".86" d="M34 94Q40 77 69 77Q89 41 117 72Q150 65 164 94ZM782 133Q789 117 813 117Q838 74 876 115Q907 113 926 133Z"/>
+    <path fill="#7aabaa" d="M0 174L83 202L208 124L358 252L526 139L672 220L817 153L960 215V335H0Z"/>
+    <path fill="#578e78" d="M0 257L135 215L271 267L471 183L643 266L749 215L836 248L960 201V364H0Z"/>
+    <path fill="#72c6c7" d="M0 276H960V410H0Z"/>
+    <path fill="#95bc5b" d="M0 254Q261 287 451 372L799 307L960 293V450H0Z"/>
+    <use href="#loadFir" transform="translate(76 273) scale(.79)"/><use href="#loadFir" transform="translate(48 280)"/>
+    <path fill="#fff7db" d="M119 288V222H228V302Z"/>
+    <path fill="#354d50" d="M108 230L147 182L226 188L245 231Z"/>
+    <path fill="#fff8e6" d="M116 288V174L134 160L152 174V293Z"/>
+    <path fill="#cfdbcc" d="M152 174L163 180V294L152 293Z"/>
+    <path fill="#215653" d="M109 179L134 100L166 182L135 165Z"/>
+    <path stroke="#775836" stroke-width="3.5" d="M134 111V84M125 93H143"/>
+    <use href="#loadWindow" x="129" y="209"/><use href="#loadWindow" x="175" y="269"/><use href="#loadWindow" x="199" y="269"/>
+    <path fill="#a0462c" d="M125 290V260L134 254L143 260V292Z"/>
+    <path fill="#a6cf66" d="M0 289Q216 264 475 395Q718 348 960 267V450H0Z"/>
+    <path fill="#ffe0a0" d="M126 288Q5 327 172 355T276 450H425Q445 370 223 343T143 289Z"/>
+    <use href="#loadFir" transform="translate(846 325) scale(1.1)"/><use href="#loadFir" transform="translate(795 364) scale(.77)"/>
+    <use href="#loadFir" transform="translate(909 351) scale(1.54)"/>
+    <path fill="#71a54d" d="M0 349L200 450H0ZM960 328L587 450H960Z"/>
+    <use href="#loadFir" transform="translate(903 455) scale(1.75)"/>
+    <use href="#loadFir" transform="translate(811 435) scale(1.04)"/>
+    <use href="#loadFir" transform="translate(29 433) scale(1.22)"/>
+  </svg>
+  <section>
+    <small>Fra Frosta til Vera</small>
+    <h1>Kirkereisen</h1>
+    <progress id="loadMeter" aria-label="Nedlasting" max="100" value="0"></progress>
+    <div id="loadStatus" role="status">Laster spillverdenen …</div>
+    <button hidden id="loadRetry">Prøv igjen</button>
+    <noscript>Slå på JavaScript for å spille.</noscript>
+  </section>
+</div>

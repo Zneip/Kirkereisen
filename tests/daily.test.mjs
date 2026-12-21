@@ -1,0 +1,126 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { inventory, totalCoins } from '../src/collection.js'
+import { available, changeRound, complete, dailyIds, gameDay, repeatCoins } from '../src/daily.js'
+import { spots } from '../src/daily-places.js'
+import { veraLocked } from '../src/errand-sites.js'
+import { jobs } from '../src/jobs.js'
+import { mergeJourneys } from '../src/merge-journey.js'
+import { waypoint } from '../src/checkpoint.js'
+import { start } from '../src/world.js'
+
+const t = Date.parse('2026-01-01T12:00Z'), day = 86400000
+const reload = s => inventory(JSON.parse(JSON.stringify(s)))
+const legacy = () => inventory({ per: 'paid', bear: 'fed',
+  jobs: Object.fromEntries(jobs.map(j => [j.id, { stage: 'paid' }])) })
+const trip = bag => ({ version: 1, visits: [], bag, profile: null,
+  point: waypoint(start, { yaw: 0, tilt: 0.3, distance: 4.75 }, 0) })
+const merge = (a, b) => mergeJourneys(trip(a), trip(b)).bag
+
+test('Døgnet følger norsk midnatt gjennom sommertid og vintertid', () => {
+  for (const date of ['2026-01-01T23:00Z', '2026-06-01T22:00Z', '2026-10-25T23:00Z']) {
+    const now = Date.parse(date)
+    assert.equal(gameDay(now), gameDay(now - 1) + 1)
+    assert.equal(gameDay(now), gameDay(now + 3600000))
+  }
+})
+
+test('15 oppdrag gir én ny lønn hver per dag og bevarer førsterundene', () => {
+  let s = legacy()
+  assert.equal(dailyIds.length, 15)
+  assert.equal(totalCoins(s), 280)
+  for (let i = 0; i < 9; i++) {
+    const time = t + i * day
+    for (const id of dailyIds) {
+      const n = totalCoins(s)
+      assert.ok(changeRound(s, id, 'start', time))
+      assert.ok(!changeRound(s, id, 'start', time))
+      s = reload(s)
+      assert.equal(totalCoins(s), n)
+      assert.ok(changeRound(s, id, 'pause', time + 1))
+      assert.ok(!complete(s, id, time + 2))
+      s = reload(s)
+      assert.ok(changeRound(s, id, 'resume', time + 3))
+      assert.ok(complete(s, id, time + 4))
+      assert.ok(!complete(s, id, time + 5))
+      s = reload(s)
+      assert.equal(totalCoins(s), n + 20)
+      assert.ok(!changeRound(s, id, 'start', time + 6))
+      assert.equal(veraLocked(s, { id: 'vera' }), false)
+    }
+    assert.equal(repeatCoins(s), 300 * (i + 1))
+  }
+})
+
+test('Første dag, utsettelse over midnatt, avbrudd, ny start og utbetaling på leveringsdagen', () => {
+  let s = inventory({ jobs: { gudrun: { stage: 'active' } } })
+  assert.equal(changeRound(s, 'gudrun', 'abandon', t), false)
+  assert.equal(changeRound(s, 'gudrun', 'start', t), false)
+  assert.ok(complete(s, 'gudrun', t))
+  assert.equal(available(s, 'gudrun', gameDay(t)), false)
+  assert.ok(changeRound(s, 'gudrun', 'start', t + day))
+  const first = spots(s, 'gudrun')
+  s.jobs.gudrun.found.push(2, 4)
+  assert.ok(changeRound(s, 'gudrun', 'pause', t + day + 10))
+  s = reload(s)
+  assert.equal(spots(s, 'gudrun'), undefined)
+  assert.ok(changeRound(s, 'gudrun', 'resume', t + day * 2))
+  assert.deepEqual(s.jobs.gudrun.found, [2, 4])
+  assert.deepEqual(spots(s, 'gudrun'), first)
+  assert.ok(complete(s, 'gudrun', t + day * 2 + 1))
+  assert.equal(totalCoins(s), 40)
+  assert.equal(available(s, 'gudrun', gameDay(t + day * 2)), false)
+  assert.ok(changeRound(s, 'gudrun', 'start', t + day * 3))
+  assert.notDeepEqual(spots(s, 'gudrun'), first)
+  s.jobs.gudrun.found.push(8)
+  assert.ok(changeRound(s, 'gudrun', 'abandon', t + day * 3 + 1))
+  assert.ok(changeRound(s, 'gudrun', 'start', t + day * 3 + 2))
+  assert.deepEqual(s.jobs.gudrun.found, [])
+  assert.equal(totalCoins(s), 40)
+})
+
+test('Samme oppdrag på to enheter gir bare én lønn og gamle lagringer gjenåpner ikke oppdrag', () => {
+  const a = legacy(), b = legacy()
+  for (const bag of [a,b]) {
+    changeRound(bag, 'ole', 'start', t)
+    complete(bag, 'ole', t+10)
+    changeRound(bag, 'ole', 'start', t+day)
+  }
+  a.jobs.ole.found = [1]
+  b.jobs.ole.found = [2]
+  const both = merge(a,b)
+  assert.deepEqual(both.jobs.ole.found, [1,2])
+  assert.equal(totalCoins(both), 300)
+  changeRound(both, 'ole', 'pause', t+day+10)
+  const paused = merge(a, both)
+  assert.deepEqual(paused.daily.ole.run.held.found, [1,2])
+  changeRound(both, 'ole', 'abandon', t+day+11)
+  assert.equal(merge(both, paused).daily.ole.run, undefined)
+  complete(b, 'ole', t+day+12)
+  complete(a, 'ole', t+day+14)
+  const merged = merge(merge(b, both),merge(a, paused))
+  assert.equal(totalCoins(merged), 320)
+  assert.equal(totalCoins(merge(merged, merged)), 320)
+  assert.equal(merged.daily.ole.run, undefined)
+})
+
+test('Utsatte deloppgaver bevarer klipping, vask, øsing, reparasjon og blåbær', () => {
+  let s = legacy()
+  for (const id of ['per','bjorn','henning','selmar','dagpetter','bear']) changeRound(s,id,'start',t)
+  s.per = 'mowing'
+  s.lawn = [12,34]
+  s.bear = 'carrying'
+  s.jobs.bjorn = { stage: 'mowing', lawn: [244] }
+  s.jobs.henning.cleaned = [5,6]
+  s.jobs.selmar.fixed = [0,1]
+  s.jobs.dagpetter.emptied = 4
+  const before = reload(s)
+  for (const id of dailyIds) if (s.daily[id].run) changeRound(s,id,'pause',t+1)
+  s = reload(s)
+  for (const id of dailyIds) if (s.daily[id].run) changeRound(s,id,'resume',t+day)
+  assert.deepEqual(s.jobs, before.jobs)
+  assert.equal(s.per, 'mowing')
+  assert.deepEqual(s.lawn, [12,34])
+  assert.equal(s.bear, 'carrying')
+  assert.ok(!veraLocked(s, {id:'vera'}))
+})
