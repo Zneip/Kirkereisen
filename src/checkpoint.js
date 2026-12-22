@@ -4,6 +4,8 @@ import { district } from './journey.js'
 import { inventory, totalCoins } from './collection.js'
 import { nickname } from './rankings.js'
 import { peaks, summitTarget } from './landmarks.js'
+import { lines, startTarget } from './runs.js'
+import { tingTarget } from './frosta.js'
 
 export const keys = {
   visits: 'kirkereisen.local.v1',
@@ -27,7 +29,7 @@ export function waypoint(pos, view, rotation, focus, travel, trail) {
     ? { id: focus.id }
     : focus?.town
       ? { shop: shops.indexOf(focus) }
-      : focus
+      : focus?.startLine ? { startLine: focus.startLine } : focus
         ? focus.cabin ? { cabin: true } : focus.peak ? { peak: focus.peak } : { pin: [focus.x, focus.z] }
         : null
   return {
@@ -62,7 +64,10 @@ export function resume(p, free, home = null) {
   }
   const { id, shop, pin } = p.target ?? {}
   const peak = peaks.find((s) => s.id === p.target?.peak)
+  const line = lines.find((s) => s.name === p.target?.startLine)
   const focus =
+    (line ? startTarget(line) : null) ??
+    (pair(pin) && pin[0] === tingTarget.x && pin[1] === tingTarget.z ? tingTarget : null) ??
     (peak ? summitTarget(peak) : null) ??
     (p.target?.cabin === true ? home : null) ??
     destinations.find((s) => s.id === id) ??

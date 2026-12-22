@@ -61,14 +61,16 @@ import {
   ferryPosition,
 } from './world.js'
 import { hike, district } from './journey.js'
-import { atlas, targetFor } from './atlas.js'
+import { atlas, distanceText, targetFor } from './atlas.js'
 import { atSummit, peaks } from './landmarks.js'
 import { landscape, ferry } from './art.js'
 import { memorial, atMemorial } from './stiklestad.js'
+import { byTing, ting, tingTarget } from './frosta.js'
 import { carDeck, rampPhase } from './ferry.js'
 import explorerBytes from '../blender/vandrer.glb'
 import { explorer } from './explorer.js'
 import { actionIcons, restTimer } from './actions.js'
+import { races } from './race.js'
 
 const $ = (id) => document.getElementById(id)
 const scene = new T.Scene()
@@ -268,6 +270,7 @@ async function play() {
       pack.paused ||
       tasks.paused ||
       $('jubilee').open ||
+      $('frostating').open ||
       $('goldStory').open
     )
   }
@@ -315,6 +318,8 @@ async function play() {
     },
   })
   ui.walkFloor = (x,z) => Math.max(surface(x,z), forest.deck(x,z), house.deck(x,z), house.steps(x,z))
+  const race = races(scene, ui, pack, pos, () => onLand() && !paused() && !house.active && !house.building && !house.furnishing)
+  ui.racing = () => race.active
   ui.onFerry = () => !!travel
   for (const j of [buyer, jobById.sunniva, jobById.birthday, jobById.dagpetter, jobById.pilgrim]) {
     $('route' + j.id).onclick = () => {
@@ -376,6 +381,17 @@ async function play() {
     },
   }
   $('jubileeClose').onclick = () => $('jubilee').close()
+  const assembly = {
+    model: 'Tinghaugen',
+    figure: terrain.assembly,
+    speaker: ting,
+    text: 'Les om Frostatinget',
+    detail: 'Tinghaugen · E',
+    run() {
+      if (byTing(...pos)) $('frostating').showModal()
+    },
+  }
+  $('closeTing').onclick = () => $('frostating').close()
   const knock = {
     text: 'Bank på døra',
     detail: 'Hos Børge · E',
@@ -415,6 +431,10 @@ async function play() {
       actions = { local: jubilee }
       return
     }
+    if (byTing(...pos)) {
+      actions = { local: assembly }
+      return
+    }
     const scope = pack.atScope(pos)
     if (scope) {
       actions = { local: scope }
@@ -451,7 +471,8 @@ async function play() {
     cabin: () => house.target,
     openMap,
     pos,
-    travelBlocked: (site) => veraLocked(pack.s, site),
+    travelBlocked: (site) => race.active ? 'Avslutt løpet før hurtigreise'
+      : veraLocked(pack.s, site) ? 'Gi bjørnen blåbær på veien til Vera først' : '',
     found,
     visit,
     choose(s) {
@@ -692,6 +713,7 @@ async function play() {
       $('myJourney').open ||
       $('otherTab').open ||
       $('jubilee').open ||
+      $('frostating').open ||
       $('goldStory').open ||
       rotate.open ||
       e.altKey ||
@@ -811,6 +833,7 @@ async function play() {
   }
   // Enforce the same rule on the actual move as on the map controls.
   function visit(s) {
+    if (race.active) return
     if (journal.open && s.cabin) return house.travel()
     if (!journal.open || travel || skiff.aboard || skiff.bailing || !found.has(s.id) || veraLocked(pack.s, s)) return
     const spawn = approach(s, free)
@@ -847,7 +870,7 @@ async function play() {
     house.cancel()
     grove.cancel()
     release()
-    screens.open(book, remember, !!trailGuide, focus, !!travel || skiff.aboard || skiff.bailing)
+    screens.open(book, remember, !!trailGuide, !!travel || skiff.aboard || skiff.bailing)
   }
   $('endHike').onclick = () => {
     if (!journal.open || travel || !trailGuide) return
@@ -861,6 +884,7 @@ async function play() {
   $('cancel').onclick = () => $('confirm').close()
   $('again').onclick = () => {
     if (!saves.reset()) return
+    race.cancel()
     house.reset()
     clock.restore(0)
     hero.cancel()
@@ -903,6 +927,7 @@ async function play() {
   )
 
   function swapTrial(trial) {
+    race.cancel()
     if (trial && !journey) saves.leave()
     release()
     hero.cancel()
@@ -1018,7 +1043,7 @@ async function play() {
         target = destination(pos, found)
       }
     } else if (focus) target = targetFor(focus, pos)
-    const task = underground(...pos)
+    const task = race.guide ?? (underground(...pos)
       ? {
           title:
             'Gullsteiner · ' +
@@ -1028,13 +1053,14 @@ async function play() {
           label: 'Til utgangen',
           point: [gate[0], gate[1] - 2],
         }
-      : !travel && (tasks.guide() || (!trailGuide && guiding(pack.s.pilgrims, focus)) || grove.growthInfo())
+      : !travel && (tasks.guide() || (!trailGuide && guiding(pack.s.pilgrims, focus)) || grove.growthInfo()))
     if (task) target = task
     updateCompass(bearing)
     $('lawnMeter').hidden = task?.progress === undefined
     if (task?.progress !== undefined) $('lawnMeter').value = task.progress
     const hideArrow = !target?.point || !!travel
     $('arrow').toggleAttribute('hidden', hideArrow)
+    display($('distance'), hideArrow ? '' : distanceText(target.point, pos))
     display(
       $('direction'),
       travel
@@ -1044,7 +1070,7 @@ async function play() {
           : trailGuide
             ? location || 'Gangtid igjen'
             : target
-              ? 'Retning til målet'
+              ? 'Til målet'
               : sites.length + ' av ' + sites.length + ' steder',
     )
     display(
@@ -1201,10 +1227,11 @@ async function play() {
     else {
       if (focus?.cabin && (focus.x !== pack.s.cabin?.x || focus.z !== pack.s.cabin?.z)) focus = house.target
       if (focus?.peak && atSummit(pos, peaks.find((p) => p.id === focus.peak))) {
-        if (pack.s.summits.includes(focus.peak)) note('Velkommen tilbake til ' + focus.name)
         focus = null
       } else if (focus?.custom && near(pos, focus)) {
-        if (focus.cabin) note('Velkommen til ' + focus.name)
+        if (focus === tingTarget) note('Velkommen til Tinghaugen')
+        else if (focus.startLine) note('Du er ved startlinjen på ' + focus.startLine)
+        else if (focus.cabin) note('Velkommen til ' + focus.name)
         else if (!focus.town && !guiding(pack.s.pilgrims, focus)) note('Du er framme ved kartpunktet')
         focus = null
       }
@@ -1276,6 +1303,7 @@ async function play() {
     skiff.wake(waterMat.uniforms)
     mine.update(now, pos, camera)
     const waterName = activities(dt, walking)
+    race.update(ms, dt * speed * boost, onFoot && !skiff.bailing)
     guide(waterName, boatView)
     sound.update(pos, heading(), pack.s, travel, false, paused(), tasks.mowerPosition, tasks.local)
     terrain.prepareView(camera)

@@ -4,7 +4,7 @@ import { createHash } from 'node:crypto'
 import { basename } from 'node:path'
 import { gzipSync } from 'node:zlib'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
-import { build } from 'esbuild'
+import { build, transformSync } from 'esbuild'
 
 // Only the unbuilt source file needs a shortcut to the playable offline copy.
 export async function gameTemplate() {
@@ -115,7 +115,8 @@ export async function buildWeb(template, license) {
   }
   parts.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
   const page = template
-    .replace(/<style>[\s\S]*?<\/style>/g, css => css.replace(/^[ \t]+/gm, ''))
+    .replace(/<style>([\s\S]*?)<\/style>/g, (_, css) =>
+      '<style>' + transformSync(css, { loader: 'css', minifyWhitespace: true }).code + '</style>')
     .replace(/^[ \t]+(?=<)/gm, '')
     .replace(
       '<link rel="icon" href="data:," />',

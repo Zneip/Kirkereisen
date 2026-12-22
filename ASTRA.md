@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.52.2
+## Start her · Kirkereisen 0.53.0
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [synkronisert bildevisning](#synkronisert-bildevisning-i-0522), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.53.0](#løp-og-frosta-i-0530), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,13 +14,21 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.52.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.53.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
-**Kjent avvik fra 0.49.2 som fortsatt gjelder.** [Samlingen](src/collection.js) sender 57 sauer når alle er funnet, inkludert diamantsauen. Både [resultatkontrollen](src/rankings.js) og [skjemaet hos here.now](src/site-data.json) tillater høyst 56. Det hindrer innsending av hele resultatet. Ved retting må begge grenser og testen av full samling følge hverandre.
+### Løp og Frosta i 0.53.0
+
+- [Spillerveiledningen](README.md#løp-og-turmål-i-0530) beskriver fem toveis løp. [Løypene og tidtakingen](src/runs.js) bruker samme felt for begge retninger. [Portene](src/race.js) viser START og MÅL. Bare pil og luftavstand leder spilleren underveis. Tid i menyer teller. Hurtigreise er sperret, og et pågående forsøk avsluttes ved omlasting. [Spillet](src/game.js) og [kartet](src/atlas.js) skiller mellom aktivt mål og åpent kartkort. [Samlingen](src/collection.js) viser velkomst ved nytt besøk på en topp.
+- Personlige tider i hundredeler lagres i `runs` i eksisterende `kirkereisen.samling.v1`. [Sammenslåing](src/merge-journey.js) tar korteste gyldige tid per løp. [Reisepunktet](src/checkpoint.js) husker valgt start. [Topplistene](src/rankings.js) følger fiskelistene og eksisterende frivillig deling. Gamle signerte resultater kan fortsatt leses. Behold rekkefølgen på de fem valgfrie tidsfeltene i signaturen og ta med [Site Data](src/site-data.json) ved publisering. Feilen med full saueflokk fra 0.49.2 er rettet begge steder. 56 sauer pluss diamantsauen gir 57.
+- [Kartnotatet](KART.md#0530--tinghaugen-og-vestenden-av-frosta) har kildebilder, plassering og vei. Se [Tinghaugen](src/tinghaugen.js), [Frosta](src/frosta.js), [terreng og fjellhylle](src/world.js), [vegetasjon](src/art.js), [byggegrenser](src/planting.js) og [handlingsikoner](src/actions.js). Den eksisterende gullsauen er beholdt. Tinghaugen gir ingen ekstra oppføring i besøkstelleren.
+- [Mobil og skygger](YTELSE.md#mobil-og-skygger-i-0530) forklarer standarden i [innstillingene](src/settings.js) og normalene i [terrenget](src/terrain.js). [Grensesnittet](src/index.html) viser klokka og løpslistene. [Nettbygget](web-build.mjs) komprimerer mellomrom i CSS for å holde startfilen under 400 000 byte.
+- Tester omfatter [løp](tests/runs.test.mjs), [terreng og passasje](tests/routes.test.mjs), [grafikk](tests/graphics.test.mjs), [historiske og nye resultater](tests/market.test.mjs), [reise](tests/travel.test.mjs), [funn](tests/activities.test.mjs) og [styrespak](tests/touch.test.mjs). Kontrollert i mobilformat i nettleser ved alle ti linjer og på Tinghaugen. Styrespaktesten løper Stiklestad–Okkenhaug og går fra Tinghaugen til gullsauen i en egen test. Fysisk mobiltest av 0.53.0 gjenstår. Testresultater er holdt utenfor den offentlige topplisten.
+
+Teststatus for 0.53.0 er 49 beståtte berøringstester og 222 beståtte øvrige tester etter ny kjøring av sistnevnte gruppe. Første kjøring fanget opp endret avstand til mynten vest på Frosta. De fem byggkontrollene og fem målrettede berøringstester besto også etter siste justering.
 
 ### Synkronisert bildevisning i 0.52.2
 
-- [Menyen](src/index.html) tilbyr synkronisering på berøringsskjermer. [Innstillinger](src/settings.js) lagrer `sync` i `kirkereisen.innstillinger.v1` bare ved et aktivt valg. [Spillet](src/game.js) leser det før WebGL starter. Uten valg fortsetter tidligere standard på alle modeller. Reise, skylagring og grafikkprofil er uendret. Se [brukerveiledningen](README.md#synkronisert-bildevisning-i-0522).
+- [Menyen](src/index.html) tilbyr synkronisering på berøringsskjermer. [Innstillinger](src/settings.js) lagrer `sync` i `kirkereisen.innstillinger.v1` bare ved et aktivt valg. [Spillet](src/game.js) leser det før WebGL starter. Uten valg fortsetter tidligere standard på alle modeller. Reise, skylagring og grafikkprofil er uendret. Se [brukerveiledningen](README.md#synkronisert-bildevisning-på-mobil).
 - På Samsung S22 frøs bildet i 0.52.1 med vanlig adresse, mens [testlenken](https://reise.kirkepass.no/?fps=1&sync=1) virket også med Høy kvalitet. «Behold» gjør dette til nettleserens standard. Ingen modellgjenkjenning. FPS alene viser ikke om nye bilder faktisk når skjermen.
 - Fem byggkontroller, 215 tester utenfor berøringspakken og fem utvalgte [berøringstester](tests/touch.test.mjs) besto. Se også [grafikktestene](tests/graphics.test.mjs). Kontrollert i 780 × 360 med simulert berøring, inkludert «Behold», omstart, av og på med Høy kvalitet. Ingen fysisk mobiltest av 0.52.2 ennå.
 

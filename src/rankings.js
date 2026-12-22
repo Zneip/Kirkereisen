@@ -2,6 +2,7 @@ import { boardOwner, readRecords, request } from './score-store.js'
 import { fishIds, species } from './species.js'
 import { openPage } from './guide.js'
 import { shopWeight } from './market.js'
+import { courses, runFields, runTime, startTarget, validTime } from './runs.js'
 
 const endpoint = './.herenow/data/scores'
 const profileKey = 'kirkereisen.toppliste.v1'
@@ -9,7 +10,7 @@ const fields = ['coins', 'gifts', 'sheep', ...fishIds.map((id) => id.toLowerCase
 export const limits = [
   100000000,
   100000000,
-  56,
+  57,
   ...fishIds.map((id) => {
     const { max, condition } = species[id]
     return Math.ceil((condition[1] * max ** 3) / 1000) * 10
@@ -26,6 +27,7 @@ export function validScore(d) {
     nickname(d.nick) === d.nick &&
     !!d.nick &&
     fields.every((f, i) => Number.isSafeInteger(d[f]) && d[f] >= 0 && d[f] <= limits[i]) &&
+    courses.every(c => d[c.id] === undefined || validTime(c, d[c.id])) &&
     d.gifts <= d.coins &&
     d.gifts % 10 === 0
   )
@@ -34,8 +36,13 @@ const to64 = (buf) => btoa(String.fromCharCode(...new Uint8Array(buf)))
 const from64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0))
 const scheme = { name: 'ECDSA', namedCurve: 'P-256' }
 const signAlgorithm = { name: 'ECDSA', hash: 'SHA-256' }
-const payload = (d) =>
-  new TextEncoder().encode(JSON.stringify(['Kirkereisen 1', d.nick, ...fields.map((f) => d[f])]))
+function payload(d) {
+  // Preserve the exact signed payload for players without any race times.
+  const record = ['Kirkereisen 1', d.nick, ...fields.map(f => d[f])]
+  if (runFields.some(f => d[f] !== undefined))
+    record.push('Løp 1', ...runFields.map(f => d[f] ?? 0))
+  return new TextEncoder().encode(JSON.stringify(record))
+}
 // Only voluntary encrypted travel backups include the private signing key.
 // The leaderboard receives just the public key. Anyone can check the public
 // signature, so another player cannot take over a row by copying its name or ID.
@@ -72,19 +79,24 @@ export async function verified(d) {
   }
 }
 // Here.now keeps the submitted records. The newest signature supplies the
-// player's name. Take one maximum per category, never add successive snapshots.
+// player's name. Keep one personal best across successive snapshots.
 export function standings(rows, field, limit = 10) {
+  const timed = runFields.includes(field)
   const seen = new Map()
   for (const row of rows) {
-    const best = seen.get(row.player)
-    if (!best) seen.set(row.player, { player: row.player, nick: row.nick, value: row[field] })
-    else best.value = Math.max(best.value, row[field])
+    let best = seen.get(row.player)
+    if (!best) {
+      best = { player: row.player, nick: row.nick, value: 0 }
+      seen.set(row.player, best)
+    }
+    const value = row[field]
+    if (value > 0 && (!best.value || (timed ? value < best.value : value > best.value))) best.value = value
   }
   return [...seen.values()]
     .filter((r) => r.value > 0)
     .sort(
       (a, b) =>
-        b.value - a.value || a.nick.localeCompare(b.nick, 'nb') || a.player.localeCompare(b.player),
+        (timed ? a.value - b.value : b.value - a.value) || a.nick.localeCompare(b.nick, 'nb') || a.player.localeCompare(b.player),
     )
     .slice(0, limit)
 }
@@ -92,12 +104,13 @@ export const readResults = (get) => readRecords(endpoint, verified, get)
 export function visibleResults(rows, changes) {
   return rows.filter((r) => !changes.get(r.player)?.removed)
 }
-const labels = ['Mynter', 'Kollekt', 'Sauer', 'Fisk']
+const labels = ['Mynter', 'Kollekt', 'Sauer', 'Fisk', 'Løp']
 const titles = [
   'Flest mynter samlet',
   'Flest mynter gitt i kollekt',
   'Flest sauer funnet',
   'Tyngste fisk av hver art',
+  'Raskeste løp',
 ]
 export function rankings(ui, getScore, testing) {
   const { $, release, note } = ui
@@ -145,43 +158,71 @@ export function rankings(ui, getScore, testing) {
     })
   }
   // Keep the native disclosures in place when refreshing or switching tabs.
-  const fishLists = new Map()
-  function renderFish(id) {
-    const title = species[id].name
-    const top = standings(rows, id.toLowerCase())
-    let details = fishLists.get(id)
+  const lists = new Map()
+  function renderGroup(id, title, course, personal) {
+    const format = course ? runTime : shopWeight
+    const top = standings(rows ?? [], id.toLowerCase())
+    let details = lists.get(id)
     if (!details) {
       details = element('details')
-      fishLists.set(id, details)
-      $('fishRanks').append(details)
+      lists.set(id, details)
+      $(course ? 'runRanks' : 'fishRanks').append(details)
     }
     const summary = element('summary')
     summary.append(element('strong', title))
+    const content = [summary]
     const [first, second] = top
-    if (!first) {
+    if (first) {
+      const leader = first.value === second?.value ? 'Delt førsteplass' : name(first)
+      summary.append(element('span', leader), element('b', format(first.value)))
+      const table = element('table')
+      table.setAttribute('aria-label', course ? 'Raskeste tider · ' + title : 'Tyngste fangster av ' + title.toLowerCase())
+      const body = element('tbody')
+      body.replaceChildren(...rankedRows(top, format))
+      table.append(body)
+      content.push(table)
+    } else if (course) {
+      summary.append(element('span', personal ? 'Din tid' : rows ? 'Ingen tider ennå' : 'Finn start'))
+      if (personal) summary.append(element('b', format(personal)))
+    } else {
       summary.append(element('span', 'Ingen fangster ennå'))
-      details.replaceChildren(summary, element('p', 'Ingen har delt en fangst av denne arten ennå.'))
-      return
+      content.push(element('p', 'Ingen har delt en fangst av denne arten ennå.'))
     }
-    const leader = first.value === second?.value ? 'Delt førsteplass' : name(first)
-    summary.append(element('span', leader), element('b', shopWeight(first.value)))
-    const table = element('table')
-    table.setAttribute('aria-label', 'Tyngste fangster av ' + title.toLowerCase())
-    const body = element('tbody')
-    body.replaceChildren(...rankedRows(top, shopWeight))
-    table.append(body)
-    details.replaceChildren(summary, table)
+    if (course) {
+      if (personal) content.push(element('p', 'Din beste tid · ' + format(personal)))
+      if (ui.racing?.()) content.push(element('p', 'Fullfør eller avbryt løpet før du velger en ny start.'))
+      else {
+        const buttons = element('div')
+        buttons.setAttribute('class', 'routes')
+        for (const end of course.ends) {
+          const button = element('button', 'Finn start · ' + end.name)
+          button.onclick = () => {
+            panel.close()
+            ui.navigate(startTarget(end))
+          }
+          buttons.append(button)
+        }
+        content.push(buttons)
+      }
+    }
+    details.replaceChildren(...content)
   }
   function render() {
     $('rankTitle').textContent = titles[tab]
     for (let i = 0; i < labels.length; i++)
       $('rankTab' + i).setAttribute('aria-pressed', String(tab === i))
     const fish = tab === 3
-    $('rankTable').hidden = fish || !rows
+    const runs = tab === 4
+    $('rankTable').hidden = fish || runs || !rows
     $('fishRanks').hidden = !fish || !rows
+    $('runRanks').hidden = !runs
     $('rankEmpty').hidden = true
+    if (runs) {
+      const personal = getScore()
+      return courses.forEach(c => renderGroup(c.id, c.ends.map(e => e.name).join(' – '), c, personal[c.id]))
+    }
     if (!rows) return
-    if (fish) return fishIds.forEach(renderFish)
+    if (fish) return fishIds.forEach(id => renderGroup(id, species[id].name))
     const top = standings(rows, fields[tab])
     $('rankRows').replaceChildren(...rankedRows(top, (n) => n.toLocaleString('nb-NO')))
     $('rankEmpty').hidden = top.length !== 0
@@ -258,7 +299,7 @@ export function rankings(ui, getScore, testing) {
     rows = null
     render()
     if (!online) {
-      status('Åpne nettversjonen for å se felles topplister. Rekordene dine er lagret i samlingen.')
+      status('Åpne nettversjonen for å se felles topplister. Dine egne rekorder lagres lokalt.')
       return
     }
     status('Henter resultater …')

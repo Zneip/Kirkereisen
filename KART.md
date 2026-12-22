@@ -1,5 +1,13 @@
 # Kartgrunnlag
 
+### 0.53.0 · Tinghaugen og vestenden av Frosta
+
+[Tinghaugen](src/tinghaugen.js) ligger nordøst for Logtun kirke. I spillet er avstanden økt for å gi plass til kirkegården, løpslinjen og steinringen. Den lave haugen er en del av gangterrenget. Den høye bautaen og de tolv fylkessteinene har kollisjon. Kjettingene er dekorative og har to åpninger. Stopp på haugen for å lese historiekortet. Tinghaugen er et valgbart navn på kartet og påvirker ikke besøkstallene.
+
+Form og farger bygger på [fotografiet fra Pilegrimsleden](https://www.pilegrimsleden.no/interessepunkter/tinghaugen) og bildene av [bautaen](https://snl.no/norsk_rettshistorie) og [steinringen](https://media.snl.no/media/322423/standard_compressed_frosta.jpg) hos Store norske leksikon. Se [Visit Frosta](https://visitfrosta.no/opplevelse/historiske-frosta/) om fylkessteinene og tradisjonen om lovboka i kirka. [Frosta kommune](https://www.frosta.kommune.no/tjenester/landbruk-miljo-og-naring/landbruk/frostating-utvalgte-kulturlandskap-ukl/) beskriver landskapet. Ingen fotografier følger med spillet.
+
+[Veien vestover](src/frosta.js) er en tilpasset spillvei fra enden av Logtun-veien. Den går rundt neset og ender en kort spasertur fra gullsau 54. En tidligere fjern mynt ved (−802, 463) ligger nå nærmere veien. Alle funn beholdt sine posisjoner. [Terrenget](src/world.js) og [vegetasjonen](src/art.js) lar den opprinnelige skogen beholde nummereringen. Nye trær og bygg holdes unna haugen og [løpslinjene](src/runs.js).
+
 ### 0.49.1 · Levanger og Vinne
 
 Levangerelva krysser hovedgata mellom fiskehandelen og krysset ved blomsterbutikken. Løpet er smalere forbi butikken. Ved Vinne tilpasses åkerkanten etter at rv. 72 er lagt inn. Dette bevarer rekkefølgen på trær og steiner i gamle lagringer.

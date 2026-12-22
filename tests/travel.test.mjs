@@ -22,6 +22,7 @@ import { shops } from '../src/market.js'
 import { start, landing, destinations } from '../src/world.js'
 import { hike } from '../src/journey.js'
 import { peaks, summitTarget } from '../src/landmarks.js'
+import { lines, startTarget } from '../src/runs.js'
 
 const origin = new URL(gameUrl).origin
 const view = { yaw: 2, tilt: 0.3, distance: 4.75, overhead: true }
@@ -103,6 +104,17 @@ test('Begge spilladressene kan dele en reise, og nye QR-koder åpner Kirkepass',
   assert.equal((await oldGame.load())[0].rev, updated.rev)
 })
 
+
+test('Reisen husker valgt start og tar den raskeste tiden i hver løype fra to enheter', () => {
+  const a = trip(), b = trip()
+  const goal = startTarget(lines[3])
+  assert.deepEqual(resume(waypoint(start, view, 0, goal), () => true).focus, goal)
+  a.bag.runs = { runstiklestad: 3460, runtautra: 48532, runskog: -1 }
+  b.bag.runs = { runstiklestad: 5520, runalstadhaug: 12457, invalid: 500 }
+  const best = { runstiklestad: 3460, runtautra: 48532, runalstadhaug: 12457 }
+  assert.deepEqual(mergeJourneys(a,b).bag.runs, best)
+  assert.deepEqual(mergeJourneys(b,a).bag.runs, best)
+})
 
 test('Bøtter telles én gang og levert båt beholdes ved sammenslåing', () => {
   const a = trip(), b = trip()

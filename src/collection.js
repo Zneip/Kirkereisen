@@ -6,6 +6,7 @@ import { wood, seeds, sellTimber, loadGrove } from './timber.js'
 export { wood } from './timber.js'
 import { market, loadBasket, soldCoins, shops, oreTotal, coinText } from './market.js'
 import { rankings } from './rankings.js'
+import { bestRuns } from './runs.js'
 import { gameDay, changeRound, complete, readDaily, repeatCoins, firstFindCoins, takeMower } from './daily.js'
 import { dailyPanel } from './daily-panel.js'
 import { jobs, jobCoins, jobPay, jobStatus, readJobs, jobById } from './jobs.js'
@@ -144,6 +145,7 @@ export function inventory(raw = {}) {
     diamond,
     summits,
     summitDates,
+    runs: bestRuns(raw?.runs),
     gifts: savedGifts(raw?.gifts, totalCoins({ coins, borge, ...tasks, daily, gold, ore, soldGrams, grove, summits, pilgrims })),
     fish,
     cut,
@@ -283,6 +285,7 @@ export function collection(scene, assets, ui, samples) {
     coins: totalCoins(s),
     gifts: given(s),
     sheep: s.sheep.length + Number(s.diamond),
+    ...s.runs,
     ...Object.fromEntries(fishIds.map((id) => [id.toLowerCase(), s.fish[id].weight])),
   })
   const board = rankings(ui, scores, () => temporary)
@@ -569,12 +572,19 @@ export function collection(scene, assets, ui, samples) {
     }
     if (refreshView) refresh()
   }
+  let currentPeak = null
   function update(time, pos, camera, playing, swinging = false) {
-    const unlock =
-      playing &&
-      !peak.open && !flockIntro.open && !intro.open && !gift.open &&
-      peaks.find((p) => !s.summits.includes(p.id) && atSummit(pos, p))
-    if (unlock) register.visit(unlock)
+    if (playing && !peak.open && !flockIntro.open && !intro.open && !gift.open) {
+      if (currentPeak && Math.hypot(pos[0] - currentPeak.point[0], pos[1] - currentPeak.point[1]) > 6)
+        currentPeak = null
+      if (!currentPeak) {
+        currentPeak = peaks.find((p) => atSummit(pos, p))
+        if (currentPeak) {
+          if (s.summits.includes(currentPeak.id)) pop('poiCount', currentPeak.name, 0)
+          else register.visit(currentPeak)
+        }
+      }
+    }
     for (const { obj, material, stars, key, id, p, kind, isCoin, y } of objects) {
       const dist = (pos[0] - p[0]) ** 2 + (pos[1] - p[1]) ** 2
       const secret = kind === 3
@@ -672,6 +682,7 @@ export function collection(scene, assets, ui, samples) {
     market: store,
     update,
     loadJourney(raw, isTrial) {
+      currentPeak = null
       temporary = isTrial
       register.clear()
       Object.assign(s, inventory(raw))
@@ -679,6 +690,7 @@ export function collection(scene, assets, ui, samples) {
       refresh()
     },
     reset() {
+      currentPeak = null
       register.clear()
       Object.assign(s, inventory())
       save()

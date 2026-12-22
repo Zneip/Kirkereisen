@@ -1,6 +1,9 @@
 import { factories, peaks, clearForIndustry, inSummitClearing } from './landmarks.js'
 import { clearGallery, cliff, oreBeds } from './verdalen.js'
 import { onSet, installCentre, memorial, atMemorial } from './stiklestad.js'
+import { byTing } from './frosta.js'
+import { buildTing } from './tinghaugen.js'
+import { lines } from './runs.js'
 import { buildCabins } from './cabins.js'
 import { stranded } from './rowboat.js'
 import { shops } from './market.js'
@@ -732,7 +735,7 @@ export function landscape(
           size = 0.84 + rng() * 0.32
         // Trim both soil and crops against newer roads. The midpoint check
         // drops isolated tips across the road. Keep the original forest seed.
-        if (roadDistance(px, pz) < 2.55 || roadDistance((x + px) / 2, (z + pz) / 2) < 2) continue
+        if (byTing(px,pz,.55) || roadDistance(px, pz) < 2.55 || roadDistance((x + px) / 2, (z + pz) / 2) < 2) continue
         const level = ground(px, pz)
         part(
           g,
@@ -939,6 +942,9 @@ export function landscape(
     const mowerClearance = !rock && (onLawn([x, z], 2) || onLawn([x, z], 4, bjornCenter))
     if (
       mowerClearance || atCamp(x, z, canopy) || water(zone(x, z)) ||
+      byTing(x, z, canopy) ||
+      lines.some(({point: [a,b],u,v}) =>
+        Math.abs((x-a)*u + (z-b)*v) < 1.85 + canopy && Math.abs((z-b)*u - (x-a)*v) < 7) ||
       distance([x, z], stranded) < 4.8 ||
       (verge < canopy + 1.6 && (zone(x, z) === 5 || roadDistance(x, z, true) > verge)) ||
       (!rock && (onSet(x, z) || atMemorial(item) || inSummitClearing(x, z, canopy))) ||
@@ -1265,6 +1271,7 @@ export function landscape(
   }
   for (const ob of oldClearance) ob.cut = true
   const monument = buildMemorial(scene, separate)
+  const assembly = buildTing(scene, separate, reserve, mesh)
   reserve(...memorial, 1.32, 3.5)
   const yards = churchyards(yardLibrary, blocked, add, mesh, stamp, shrub, wildflowers)
   for (const item of lotObstacles) item.cut = true
@@ -1405,6 +1412,7 @@ export function landscape(
   return {
     blocked,
     monument: monument.children[0],
+    assembly: assembly.children[0],
     fade,
     steam,
     updateScenery,

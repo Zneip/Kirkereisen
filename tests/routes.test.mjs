@@ -6,6 +6,8 @@ import { Scene, Box3, Matrix4, Mesh, Raycaster, Vector3 } from 'three'
 import { signFaces } from '../src/signs.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { landscape } from '../src/art.js'
+import { lines, halfWidth } from '../src/runs.js'
+import { peaks } from '../src/landmarks.js'
 import {
   sites,
   destinations,
@@ -75,6 +77,24 @@ const { blocked, signs, trees, updateScenery, fell, yards } = landscape(
   })),
 )
 const free = (x, z) => navigable(blocked, x, z)
+
+test('Ti linjer med fri passasje i begge retninger utenfor besøksstedene', () => {
+  assert.equal(lines.length, 10)
+  for (const {name, point: [x,z], u, v} of lines) {
+    assert.ok(!destinations.some(s => near([x,z], s)), name)
+    assert.ok(!signs.some(s => Math.hypot(s.x-x, s.z-z) < 4), name)
+    for (let i = -6; i <= 6; i++)
+      for (let j = -6; j <= 6; j++) {
+        const a = halfWidth * i / 6, b = j / 3
+        assert.ok(free(x + u*a - v*b, z + v*a + u*b), name + ' ' + i + ',' + j)
+      }
+    const peak = peaks.find(p => p.name === name)
+    if (peak) {
+      assert.ok(ground(x, z) < ground(...peak.point))
+      assert.ok(Math.hypot(x-peak.point[0], z-peak.point[1]) > 7)
+    }
+  }
+})
 
 test('Kirkegårdene har åpne porter fra vei til trapp, med gravfelt og mur på land', () => {
   const ids = sites.filter((s) => !s.poi || s.id === 'logtun').map((s) => s.id)

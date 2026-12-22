@@ -623,7 +623,11 @@ test('Alle de 500 myntene, 56 sauene, diamantsauen og fiskeplassene er forskjell
     for (const other of targets.slice(0, i)) assert.ok(distance(p, other) > 5)
   }
   assert.ok(coins.filter((p) => roadDistance(...p) < 1.65).length >= 150)
-  assert.ok(coins.filter((p) => roadDistance(...p) > 27).length >= 50)
+  // The new road west of Logtun passes one of the 50 remote coins.
+  // Leave its saved ID and position intact, still a walk off the road.
+  const west = coins.find(([x,z]) => x === -802 && z === 463)
+  assert.ok(roadDistance(...west) > 10 && roadDistance(...west) < 27)
+  assert.ok(coins.filter((p) => p !== west && roadDistance(...p) > 27).length >= 49)
   for (const p of sheep.slice(3)) assert.ok(roadDistance(...p) > 8)
   for (const p of sheep.slice(18, 24)) assert.ok(roadDistance(...p) > 32)
   for (const s of sites.filter((s) => !s.poi || s.id === 'logtun')) {
@@ -1085,6 +1089,24 @@ test('Sau og varde gir egne meldinger i begge rekkefølger, også etter omlastin
   assert.ok($('onSummit').open && !$('firstSheep').open)
   assert.match($('summitTitle').textContent, /Hårskallen/)
   assert.equal(totalCoins(restored.s), 10)
+})
+
+test('Gjenbesøk på varden uten veiviser gir én velkomst per ankomst og ingen ny belønning', async t => {
+  const peak = peaks.find(p => p.id === 'stokk')
+  const { ui, loadBag, cam, $ } = await testPack(t, { summits: [peak.id] })
+  const greetings = []
+  ui.pop = (...args) => greetings.push(args)
+  const pack = loadBag()
+  const enter = pos => pack.update(1, pos, cam, true)
+  enter(peak.point)
+  enter(peak.cairn)
+  enter([peak.point[0]+3, peak.point[1]])
+  enter(peak.point)
+  assert.deepEqual(greetings, [['poiCount', peak.name, 0]])
+  enter([peak.point[0]+9, peak.point[1]])
+  enter(peak.point)
+  assert.equal(greetings.length, 2)
+  assert.ok(!$('onSummit').open)
 })
 
 test('Ti på topp betaler én gang, bevarer trimboka og viser kollekt etter siste toppminne', async (t) => {

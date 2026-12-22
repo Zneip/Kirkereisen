@@ -4,6 +4,7 @@ import { jamtland, toSpring } from './sul.js'
 import { peaks, summitTarget } from './landmarks.js'
 import { destinations as sites, terrain, piers, islandAt, ground, zone, water } from './world.js'
 import { terrainMap } from './journey.js'
+import { ting, tingTarget } from './frosta.js'
 
 const $ = (id) => document.getElementById(id)
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
@@ -214,10 +215,14 @@ export function targetFor(s, pos) {
   return { point: [s.x, s.z], label: s.name }
 }
 
+export function distanceText(point, pos) {
+  const metres = Math.round(gap(point, pos) * 40)
+  return metres < 1000 ? metres + ' m' : (metres / 1000).toFixed(1).replace('.', ',') + ' km'
+}
+
 function pointInfo({ x, z }, pos) {
   const kind = zone(x, z)
-  const metres = Math.round(gap([x, z], pos) * 40)
-  const distance = metres < 1000 ? metres + ' m' : (metres / 1000).toFixed(1).replace('.', ',') + ' km'
+  const distance = distanceText([x, z], pos)
   if (kind === 4) return 'Utenfor spillområdet · ' + distance
   return water(kind) ? 'På vannet · ' + distance : distance + ' i luftlinje'
 }
@@ -277,12 +282,12 @@ export function atlas({ openMap, found, pos, choose, visit, onClose, cabin = () 
     $('mapKey').open = false
     const visited = !!s && (s.cabin || (!s.custom && found.has(s.id)))
     const blocked = visited && travelBlocked(s)
-    jump.hidden = jump.disabled = !visited || onFerry || blocked
+    jump.hidden = jump.disabled = !visited || onFerry || !!blocked
     if (!s) return
     $('title').textContent = s.name
-    if (s.cabin) $('status').textContent = 'Hytta mi · ' + pointInfo(s, pos)
+    if (blocked) $('status').textContent = blocked
+    else if (s.cabin) $('status').textContent = 'Hytta mi · ' + pointInfo(s, pos)
     else if (s.custom) $('status').textContent = pointInfo(s, pos)
-    else if (blocked) $('status').textContent = 'Gi bjørnen blåbær på veien til Vera først'
     else
       $('status').textContent =
         status(s, found) + ' · ' + Math.round(s.moh ?? ground(s.x, s.z) * 18) + ' moh.'
@@ -355,11 +360,11 @@ export function atlas({ openMap, found, pos, choose, visit, onClose, cabin = () 
     el.onclick = () => select(summitTarget(p), false)
     return { point, scale, el }
   })
-  for (const [name, point] of [['Olskjelda i Sul', toSpring[1]], ['Sandvika', jamtland[96]], ['Svenskegrensa', jamtland.at(-1)], ['Skardstjønna', [-536,241]]]) {
+  for (const [name, point] of [['Tinghaugen', ting], ['Olskjelda i Sul', toSpring[1]], ['Sandvika', jamtland[96]], ['Svenskegrensa', jamtland.at(-1)], ['Skardstjønna', [-536,241]]]) {
     const el = document.createElement('button')
     el.textContent = name
     el.className = 'landmark'
-    el.onclick = () => select({ custom: true, name, x: point[0], z: point[1], radius: 2.5 }, false)
+    el.onclick = () => select(point === ting ? tingTarget : { custom: true, name, x: point[0], z: point[1], radius: 2.5 }, false)
     landmarks.push({ point, scale: name === 'Skardstjønna' ? 1.4 : 0.36, el })
   }
   function placeChoice([x, y], w, h, credit) {
@@ -599,6 +604,7 @@ export function atlas({ openMap, found, pos, choose, visit, onClose, cabin = () 
   }
   function switchTo(book) {
     stop()
+    highlight(null)
     $('mapKey').open = false
     reading = book
     $('tabMap').setAttribute('aria-pressed', String(!book))
@@ -623,11 +629,10 @@ export function atlas({ openMap, found, pos, choose, visit, onClose, cabin = () 
   return {
     resize,
     stop,
-    open(book, remember, active, focus, sailing) {
+    open(book, remember, active, sailing) {
       const home = cabin()
       shopPins.length = shops.length
       if (home) shopPins.push(storePin(home))
-      if (focus?.cabin) focus = home
       onFerry = sailing
       $('clear').hidden = sailing
       $('endHike').hidden = sailing || !active
@@ -641,7 +646,6 @@ export function atlas({ openMap, found, pos, choose, visit, onClose, cabin = () 
       }
       lastKey = ''
       filter = 'showAll'
-      highlight(focus)
       view.reset()
       openPage($, dialog)
       switchTo(book)

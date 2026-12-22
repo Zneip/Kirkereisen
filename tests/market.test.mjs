@@ -154,6 +154,41 @@ function mockBoard(t) {
   }
   return { $, saved, writes }
 }
+test('Løp viser fem uavhengige lister med raskeste tid, delt plass og start i begge ender', async t => {
+  const { $, writes } = mockBoard(t)
+  const anna = { ...(await newPlayer()), nick: 'Anna' }
+  const old = await signedScore(anna, stats)
+  const best = await signedScore(anna, { ...stats, sheep: 57, runstiklestad: 3250 })
+  assert.ok(await verified(old) && await verified(best))
+  assert.ok(!await verified({ ...old, runstiklestad: 3250 }))
+  assert.ok(!await verified({ ...best, runstiklestad: 3100 }))
+  assert.ok(!await verified({ ...best, runstiklestad: undefined }))
+  await assert.rejects(signedScore(anna, { ...stats, runstiklestad: 15 }))
+  writes.push(old, best, await signedScore(anna, { ...stats, runstiklestad: 3456 }))
+  for (let i = 0; i < 11; i++)
+    writes.push(await signedScore({ ...(await newPlayer()), nick: 'Birk ' + i }, { ...stats, runstiklestad: 3250 + 100*i }))
+  const goals = []
+  $('ranks').close = () => {}
+  rankings({ $, navigate: end => goals.push(end) }, () => ({ ...stats, runtautra: 32345 }), () => false)
+  $('rankTab4').onclick()
+  const groups = $('runRanks').children
+  assert.equal(groups.length, 5)
+  const text = el => el.children.map(c => c.textContent)
+  assert.deepEqual(text(groups[1].children[0]), ['Tautra – Vera', 'Din tid', '5:23,45'])
+  groups[0].open = true
+  await $('rankReload').onclick()
+  assert.deepEqual(text(groups[0].children[0]), ['Stiklestad – Okkenhaug', 'Delt førsteplass', '0:32,50'])
+  const entries = groups[0].children[1].children[0].children
+  assert.equal(entries.length, 10)
+  assert.deepEqual(entries.slice(0,3).map(text), [
+    ['1.', 'Anna', '0:32,50'], ['1.', 'Birk 0', '0:32,50'], ['3.', 'Birk 1', '0:33,50'],
+  ])
+  assert.ok(groups[0].open && !groups[1].open)
+  for (const button of groups[2].children.at(-1).children) button.onclick()
+  assert.deepEqual(goals.map(g => g.startLine), ['Stokkvola', 'Hermannssnasa'])
+  assert.deepEqual(standings([old, best], 'sheep').map(r => r.value), [57])
+})
+
 test('Fisketoppen viser opptil ti fiskere per art, delt plass, egen rekord og tomme lister', async (t) => {
   const { $, saved, writes } = mockBoard(t)
   const me = { ...(await newPlayer()), nick: 'Lin', paused: true }

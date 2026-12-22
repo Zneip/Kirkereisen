@@ -2,6 +2,7 @@ import { inside, spent, readCabin, packed } from './home-data.js'
 import { unbox } from './checkpoint.js'
 import { mergeDaily } from './daily.js'
 import { inventory } from './collection.js'
+import { bestRuns } from './runs.js'
 import { quote } from './market.js'
 
 const union = (a = [], b = []) => [...new Set([...a, ...b])]
@@ -109,6 +110,7 @@ export function mergeJourneys(local, cloud) {
     sheep: union(a.sheep, b.sheep),
     diamond: a.diamond || b.diamond,
     summits: union(a.summits, b.summits),
+    runs: bestRuns(a.runs, b.runs),
     pilgrims: {
       safe: union(a.pilgrims.safe, b.pilgrims.safe),
       following: union(a.pilgrims.following, b.pilgrims.following),

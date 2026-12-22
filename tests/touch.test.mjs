@@ -1,6 +1,7 @@
 import { sites, roads, landing, speed, start as origin } from '../src/world.js'
 import { shops } from '../src/market.js'
 import { rotateInput } from '../src/camera.js'
+import { courses } from '../src/runs.js'
 import { mowerSpeed } from '../src/lawn.js'
 import { jobById } from '../src/jobs.js'
 import { launchCourse, stranded, mooring } from '../src/rowboat.js'
@@ -294,7 +295,6 @@ async function startGame(
 test('Spillehjelp venter på landskapet, pauser styringen og viser berøringstips', async () => {
   const { get, tick, rotate, hold, pose, key, renders, helpSeen } = await startGame([], {}, {}, null, null, {
     firstVisit: true,
-    expectDesynchronized: true,
     location: { search: '?fps=1' },
     matchMedia: (q) => ({ matches: q === '(pointer: coarse)' }),
   })
@@ -591,6 +591,43 @@ test('Rundt nordenden av Leksdalsvatnet med styrespak i begge retninger', async 
   }
 })
 
+test('Løp med styrespak fra Stiklestad til Okkenhaug, uten hurtigreise, og klar for retur', async () => {
+  const [start, finish] = courses[0].ends
+  const spawn = [start.point[0] + 2, start.point[1]]
+  const { get, rotate, tick, follow, pose, bag } = await startGame(['levanger'], { coins: [0] }, {}, spawn)
+  rotate()
+  tick(2)
+  assert.equal(get('beginRun').textContent, 'Start løp til Okkenhaug')
+  get('beginRun').onclick()
+  tick(2)
+  assert.equal(get('runTime').textContent, '0:00,00')
+  follow([spawn, start.point])
+  tick(10)
+  assert.equal(get('next').textContent, 'Okkenhaug')
+  assert.match(get('distance').textContent, /km$/)
+  assert.notEqual(get('runTime').textContent, '0:00,00')
+  get('count').onclick()
+  get('churchList').children[sites.findIndex(s => s.id === 'levanger')].onclick()
+  assert.ok(get('jump').hidden && get('jump').disabled)
+  assert.match(get('status').textContent, /løpet/)
+  get('jump').onclick()
+  assert.ok(get('journal').open)
+  get('close').onclick()
+  const back = roads[5].toReversed()
+  const route = [start.point, ...roads[6].slice(1), ...back.slice(1, back.findIndex(p => p[0] === 202)), finish.point]
+  follow(route)
+  tick(2)
+  assert.ok(get('runTimer').hidden, 'Stoppet ved ' + pose())
+  assert.ok(bag().runs.runstiklestad > 2000)
+  assert.match(get('toast').textContent, /Ny personlig rekord/)
+  assert.equal(get('beginRun').textContent, 'Start løp til Stiklestad')
+  get('beginRun').onclick()
+  tick(2)
+  assert.equal(get('next').textContent, 'Stiklestad')
+  get('cancelRun').onclick()
+  assert.ok(get('runTimer').hidden)
+})
+
 test('Fra Mule til Markabygd via Okkenhaug med styrespak og gammel myntsamling', async () => {
   const { fromMule, fromMarkabygd } = await import('../src/tomtvatnet.js')
   const path = [...fromMule, ...fromMarkabygd.toReversed().slice(1)]
@@ -789,8 +826,8 @@ test('Eget kartpunkt følger kartet, viser retning og fullføres uten å registr
   assert.equal(get('next').textContent, 'Kartpunkt')
   assert.deepEqual(pose().slice(0, 2), origin)
   get('open').onclick()
-  assert.ok(!get('waypoint').hidden)
-  assert.equal(get('status').textContent, '400 m i luftlinje')
+  assert.ok(get('choice').hidden && get('waypoint').hidden)
+  assert.equal(get('distance').textContent, '400 m')
   tap(20, 22)
   get('close').onclick()
   tick(1)
@@ -897,8 +934,10 @@ test('Lagrede besøk åpner hurtigreise til egne interessepunkter og ingen andre
   get('open').onclick()
   assert.ok(get('endHike').hidden)
   get('endHike').onclick()
-  assert.ok(get('journal').open && !get('jump').hidden)
-  assert.equal(get('title').textContent, 'Aker Solutions Verdal')
+  assert.ok(get('journal').open && get('jump').hidden && get('choice').hidden)
+  get('close').onclick()
+  tick(1)
+  assert.equal(get('next').textContent, 'Aker Solutions Verdal')
 })
 
 test('Et pass fra 0.4 beholder 18 funn og får to nye industribesøk i tillegg til kapellet', async () => {
@@ -1321,7 +1360,7 @@ test('Synkronisert bildevisning er valgfri på mobil og huskes uavhengig av Høy
     location: { search: '', reload() { reloads++ } },
     matchMedia: q => ({ matches: q === '(pointer: coarse)' }),
   }
-  const a = await startGame([], {}, { graphics: 'quality' }, null, null, {
+  const a = await startGame([], {}, { graphics: 'quality', sync: false }, null, null, {
     ...phone, expectDesynchronized: true,
   })
   a.rotate()
@@ -1373,10 +1412,8 @@ test('Tannhjul, sving på stedet, diagonal sving og bytte tilbake til fri bevege
   assert.equal(get('antialiasNote').hidden, false)
   assert.deepEqual(preferences(), { steering: 'turn', graphics: 'speed' })
   assert.equal(get('syncDisplay').checked, true)
-  assert.equal(get('syncAction').textContent, 'Behold')
-  get('syncAction').onclick()
   assert.equal(get('syncAction').hidden, true)
-  assert.deepEqual(preferences(), { steering: 'turn', graphics: 'speed', sync: true })
+  assert.deepEqual(preferences(), { steering: 'turn', graphics: 'speed' })
   rotate()
   rotate()
   assert.ok(get('settings').open)
@@ -2307,6 +2344,29 @@ test('Juletre velges på mobil og er fremdeles et juletre ved gjenåpning', asyn
   later.rotate()
   later.tick(35)
   assert.equal(later.get('workTitle').textContent, 'Hogg juletre')
+})
+
+test('Tinghaugen kan leses på mobil og med E. Veien fra Logtun fører ut til gullsauen', async () => {
+  const { frostaWest, ting } = await import('../src/frosta.js')
+  const here = [ting[0]+1,ting[1]+2]
+  const { get, rotate, tick, key, pose, follow, bag } = await startGame([], { coins:[0], sheep:[0] }, {}, here)
+  rotate()
+  tick(50)
+  assert.equal(get('localTitle').textContent, 'Les om Frostatinget')
+  get('localIcon').onclick()
+  assert.ok(get('frostating').open)
+  key('w', true)
+  tick(10)
+  key('w', false)
+  assert.deepEqual(pose().slice(0,2), here)
+  get('closeTing').onclick()
+  tick(50)
+  key('e', true)
+  key('e', false)
+  assert.ok(get('frostating').open)
+  get('closeTing').onclick()
+  follow([here, [-752,444], [-752,449], ...frostaWest, [-833.5,520]])
+  assert.ok(bag().sheep.includes(54), 'Stoppet ved ' + pose())
 })
 
 test('Jubileet på Stiklestad åpnes på trykk eller E, pauser spillet og kan leses på nytt', async () => {

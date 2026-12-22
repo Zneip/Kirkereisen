@@ -20,7 +20,7 @@ export function savedSettings() {
 // Context attributes are fixed at creation. A test link never writes a preference.
 export function displaySync(touch, values, search = globalThis.location?.search) {
   const trial = touch && new URLSearchParams(search).get('sync') === '1'
-  return { touch, trial, active: !touch || trial || values.sync === true }
+  return { touch, trial, active: !touch || trial || values.sync !== false }
 }
 
 export function settings({ $, release, note }, rig, applyGraphics, values = savedSettings(), sync) {
@@ -48,7 +48,7 @@ export function settings({ $, release, note }, rig, applyGraphics, values = save
     box.checked = sync.active
     function updateSync() {
       const restart = box.checked !== sync.active
-      const keep = !restart && sync.trial && values.sync !== true
+      const keep = !restart && sync.trial && values.sync === false
       action.hidden = !restart && !keep
       action.textContent = restart ? 'Last inn på nytt' : 'Behold'
       hint.textContent = restart ? 'Valget er lagret. Last inn spillet på nytt for å bruke det.'

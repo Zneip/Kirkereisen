@@ -2,6 +2,8 @@ import { cultureBlocked } from './stiklestad.js'
 import { cabinWall } from './cabins.js'
 import { factories, peaks, lotAt, industryBlocked } from './landmarks.js'
 import { blocksYard, gradeYard } from './mule.js'
+import { frostaWest, raiseTing } from './frosta.js'
+import { mountainLine } from './runs.js'
 import { waterKind } from './hydrology.js'
 import { gradeRoads } from './roads.js'
 import { jamtland, toSpring } from './sul.js'
@@ -13,7 +15,7 @@ import map from './kartdata.json' with { type: 'json' }
 // Local axes are east and south. Each terrain cell covers 80 m of the source map.
 import { galleryBlock, gate, galleryLevel, galleryLength, cliff, upperReach } from './verdalen.js'
 export const { towns, piers } = map
-const extensions = [...islandRoads, fromMule, fromMarkabygd, jamtland, toSpring]
+const extensions = [...islandRoads, fromMule, fromMarkabygd, jamtland, toSpring, frostaWest]
 export const roads = [...map.roads, ...extensions]
 // The last plank ends 1.49 units beyond the pier marker. Let the lowered
 // ramp rest on it, and keep the last few metres of both approaches straight.
@@ -176,14 +178,15 @@ for (const road of roads)
       dx = u - x,
       dz = v - z
     const length = Math.hypot(dx, dz)
-    const s = { x, z, dx, dz, length, main: road === roads[0], extension: extensions.includes(road), border: road === jamtland || road === toSpring }
+    const s = { x, z, dx, dz, length, main: road === roads[0], extension: extensions.includes(road),
+      newer: road === jamtland || road === toSpring || road === frostaWest }
     paths.add(s, x, z, u, v)
     segments.push(s)
   }
 export function roadDistance(x, z, original = false) {
   let min = Infinity
   for (const s of paths.at(x, z)) {
-    if (original === 'legacy' ? s.border : original && s.extension) continue
+    if (original === 'legacy' ? s.newer : original && s.extension) continue
     const a = x - s.x,
       b = z - s.z
     const t = Math.max(0, Math.min(1, (a * s.dx + b * s.dz) / (s.length * s.length)))
@@ -196,6 +199,17 @@ const footbridge = [[-138,428.26],[-130.4,428.85]]
 export const roadMesh = gradeRoads({ roads: [...roads, footbridge], sites, terrain, heights, ground, zone, water, spatial })
 gradeIsland(ground, heights, index, zone, roadDistance)
 gradeYard(terrain, roadDistance)
+raiseTing(heights, index)
+// Shape a short shelf across the steep slope below Hermannssnasa. Blend it
+// into the mountainside before the summit, without moving the cairn.
+const [shelfX, shelfZ] = mountainLine.point
+const shelfLevel = ground(shelfX, shelfZ)
+for (let z = -8; z <= 8; z += 2)
+  for (let x = -8; x <= 8; x += 2) {
+    const t = Math.max(0, Math.min(1, (8 - Math.hypot(x, z)) / 4))
+    const i = index(shelfX+x, shelfZ+z)
+    heights[i] += (shelfLevel - heights[i]) * .94 * t*t*(3-2*t)
+  }
 for (let z = -244; z <= -212; z += 2)
   for (let x = 906; x <= 954; x += 2) {
     const i = index(x, z)

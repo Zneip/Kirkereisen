@@ -294,6 +294,12 @@ export function actionIcons(library, $, press, boat, actors, items, fish, localM
       if (name === 'local' && a.model !== badge.name) {
         const figure = a.model === 'Binoculars' ? (scopeModel ??= binoculars()).clone()
           : (a.figure ?? localModels.getObjectByName(a.model)).clone()
+        // Monuments are frozen in world space. Their rotating HUD copies
+        // must follow the icon camera even if the original is fading out.
+        if (a.figure) {
+          figure.matrixAutoUpdate = figure.matrixWorldAutoUpdate = true
+          figure.visible = true
+        }
         const box = new T.Box3().setFromObject(figure)
         figure.position.sub(box.getCenter(new T.Vector3()))
         badge.clear()

@@ -36,8 +36,13 @@
           "type": "integer",
           "required": true,
           "minimum": 0,
-          "maximum": 56
+          "maximum": 57
         },
+        "runstiklestad": { "type": "integer", "minimum": 1, "maximum": 8640000 },
+        "runtautra": { "type": "integer", "minimum": 1, "maximum": 8640000 },
+        "runstokkvola": { "type": "integer", "minimum": 1, "maximum": 8640000 },
+        "runskog": { "type": "integer", "minimum": 1, "maximum": 8640000 },
+        "runalstadhaug": { "type": "integer", "minimum": 1, "maximum": 8640000 },
         "torsk": {
           "type": "integer",
           "required": true,

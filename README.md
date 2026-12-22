@@ -12,9 +12,29 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.52.2 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.53.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
+
+### Løp og turmål i 0.53.0
+
+Åpne **Kart → Topplister → Løp**. Trykk på en strekning for å se plasseringene og velg **Finn start** i den enden du vil løpe fra. Veiviseren peker til den rutete linjen.
+
+| Strekning | Her finner du linjene |
+| --- | --- |
+| Stiklestad – Okkenhaug | På veien vest for Stiklestad kirke og øst for Okkenhaug kirke |
+| Tautra – Vera | På gresset vest for klokketårnet og i bakken nordvest for Vera kirke |
+| Stokkvola – Hermannssnasa | Nedenfor vardene, på østsiden av Stokkvola og sørvest for toppen av Hermannssnasa |
+| Norske Skog – Aker | Ved veien sør for Norske Skog og på sletta øst for Aker |
+| Alstadhaug – Logtun | På veien sørvest for Alstadhaug og øst for Logtun kirke |
+
+Trykk **Start løp** ved porten. Klokka starter når du når streken, eller med én gang hvis du står på den. Velg veien selv. Du kan bruke frukt og hvilebonus. Følg pilen og kryss **MÅL** til fots. Tid i kartet og andre menyer teller. Hurtigreise er sperret. Avbryt med knappen ved klokka. Bytte til båt, klipper eller prøvespill og ny innlasting av spillet avslutter forsøket.
+
+Den raskeste tiden din per strekning lagres på reisen. Begge retninger teller på samme liste. Med frivillig deling i nettutgaven vises de ti raskeste spillerne på hver strekning. Like tider gir delt plassering. Du kan ha flere lister åpne samtidig.
+
+Kartet åpner uten et valgt merke. Du kan se deg rundt og lukke kartet uten å miste målet. Avstanden ved pilen er i luftlinje til punktet pilen viser. Når du kommer tilbake til en fjelltopp, får du en ny velkomst. Du får fortsatt belønningen bare én gang.
+
+Zoom inn ved Logtun kirke og velg **Tinghaugen**. Stopp ved bautaen og trykk **Les om Frostatinget** eller **E**. Fra kirka kan du følge veien vestover langs fjorden og lete etter en gullsau.
 
 ### Ni savnede pilegrimer i 0.52.0
 
@@ -232,7 +252,7 @@ Frosta sentrum, Levanger og Verdalsøra har hver sin fiskehandel og gullsmed. Tr
 
 - Fiskehandleren gir **én mynt per kilo**. Selger du 2,6 kg, får du to mynter og har 600 gram til gode hos alle tre fiskehandlerne. Fangstene teller fortsatt i rekordboka. Eldre lagringer har antall og rekorder, så bare ny fangst går i kurven.
 - Gullsmeden gir **én mynt per gullklump**. Tallet ved gullmerket viser hvor mange klumper du fant. I samlingen ser du hvor mange du har i sekken. Gull fra eldre spill er allerede vekslet.
-- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer og fisk. Myntlista teller alle mynter du har tjent, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
+- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer, fisk og løp. Myntlista teller alle mynter du har tjent, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
 - Under **Topplister → Fisk** ser du rekorden for hver art. Trykk på en art for å se plassering, kallenavn og vekt for opptil ti fiskere. Bare spillerens tyngste fisk av hver art teller. Like tunge fisk gir delt plassering. Flere lister kan være åpne samtidig.
 
 I nettutgaven kan du skrive inn et oppdiktet kallenavn hos Solgunn ved første mynt, eller velge **Bli med** i topplistene senere. Når du blir med, deles kallenavnet og resultatene offentlig. Lar du feltet stå tomt, spiller du privat. Du kan endre navnet eller stoppe delingen i samme meny. Tidligere resultater er fortsatt offentlige. Med reisekode kan du beholde samme spiller-ID i flere nettlesere. Prøvene gir ingen plassering. Den lokale spillfilen har personlige rekorder og butikker.
@@ -303,11 +323,11 @@ Gå fra Levanger mot Verdalsøra. Se etter [et hvitt hus med garasje](dist/kontr
 
 Fra 0.16.1 er hver gave på **50 mynter**. Du får spørsmål ved hver 50. mynt, og bonusen teller med. Du kan utsette valget og gi senere fra **Samlingen**. Gaver du allerede har gitt, beholder det opprinnelige beløpet.
 
-## Synkronisert bildevisning i 0.52.2
+## Synkronisert bildevisning på mobil
 
-Hvis bildet fryser på mobilen mens du fremdeles hører skritt, åpne tannhjulet og slå på **Synkronisert bildevisning**. Trykk **Last inn på nytt**. Nettleseren husker valget. Du kan beholde **Høy kvalitet**.
+Fra 0.53.0 er **Synkronisert bildevisning** på som standard på mobil. Et tidligere valg om å slå den av beholdes. Trykk på tannhjulet for å endre valget og deretter **Last inn på nytt**. Nettleseren husker valget uavhengig av grafikkvaliteten.
 
-Med [testlenken for synkronisering](https://reise.kirkepass.no/?fps=1&sync=1) kan du velge **Behold** under tannhjulet. Da brukes synkronisering også neste gang du åpner [den vanlige adressen](https://reise.kirkepass.no/). Du kan slå av valget igjen i samme meny.
+Har du slått av synkronisering og bildet fryser, kan du åpne [testlenken for synkronisering](https://reise.kirkepass.no/?fps=1&sync=1) og velge **Behold** under tannhjulet.
 
 ## Bildeflyt i 0.52.1
 

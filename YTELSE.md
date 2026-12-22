@@ -1,4 +1,12 @@
-# Bildeflyt i Kirkereisen 0.52.1
+# Bildeflyt i Kirkereisen
+
+## Mobil og skygger i 0.53.0
+
+På enheter med grov primærpeker er synkronisert bildevisning standard. [Innstillingene](src/settings.js) respekterer tidligere aktivt fravalg. På Samsung S22 meldte spilleren at synkronisering fjernet frysingen også med Høy kvalitet. Ved sammenligning på iPhone så spilleren ingen forskjell. Dette er observasjoner fra testlenkene før versjon 0.53.0.
+
+Veien hadde normalvektorer i hvert hjørne av trekantene. Gress og berg brukte flat belysning og manglet disse vektorene. Three.js r180 bruker dem også til å forskyve skyggeoppslaget. [Terrenget](src/terrain.js) beregner dem nå ved oppstart. Skyggene er fortsatt slått av i Prioriter flyt og på de laveste automatiske nivåene. Tallene nedenfor gjelder den tidligere versjonen.
+
+## Målinger i 0.52.1
 
 Utgangspunktet var 0.52.0, commit `6eaf87a`, med Three.js r180. Kjøringene 22. desember 2026 brukte Chrome på Windows med integrert AMD Radeon 860M via ANGLE og Direct3D 11. Testbygget ba om integrert grafikk og leste av faktisk GPU. Spillet har fortsatt sin vanlige forespørsel om høy ytelse.
 
@@ -73,7 +81,7 @@ I skyggeforsøket vekslet testen mellom to bilder med og to uten spillerskygge. 
 
 ## Gjenta målingen
 
-På en telefon kan du først prøve [vanlig bildevisning med måler](https://reise.kirkepass.no/?fps=1) og deretter [samme spill med synkronisert bildevisning](https://reise.kirkepass.no/?fps=1&sync=1). Fra 0.52.2 må [synkronisering i menyen](README.md#synkronisert-bildevisning-i-0522) være avslått ved første test for at det skal bli en forskjell. I den andre testen ber spillet om `desynchronized: false` ved oppstart. Bruk samme fane, sted og grafikkvalg. Sjekk både tallet i måleren og om figuren faktisk beveger seg. Måleren kan oppdatere selv om 3D-bildet står stille.
+På en telefon kan du først prøve [vanlig bildevisning med måler](https://reise.kirkepass.no/?fps=1) og deretter [samme spill med synkronisert bildevisning](https://reise.kirkepass.no/?fps=1&sync=1). Fra 0.52.2 må [synkronisering i menyen](README.md#synkronisert-bildevisning-på-mobil) være avslått ved første test for at det skal bli en forskjell. I den andre testen ber spillet om `desynchronized: false` ved oppstart. Bruk samme fane, sted og grafikkvalg. Sjekk både tallet i måleren og om figuren faktisk beveger seg. Måleren kan oppdatere selv om 3D-bildet står stille.
 
 1. Kjør `npm run fps -- --integrated` fra prosjektmappen og åpne [FPS.html](dist/kontroll/FPS.html) i Chrome. Bruk `npm run fps` for samme GPU-preferanse som i spillet. Testen bruker sitt eget minne til lagring. Den vanlige reisen blir ikke åpnet.
 2. Hold fanen synlig i liggende format. Testen står i ro i 10 sekunder, dreier kameraet 360 grader på 4 sekunder og går i 30 sekunder med W, D, S og A i 2,5 sekunder hver, tre ganger. Vanlige kollisjoner gjelder. Den gjør dette ved Levanger start, handlegata (27, 8), hurtigreisepunktene ved Verdalsøra kapell og Frosta, og skogen før Vera (900, −125). Klokken er låst til 360 sekunder.

@@ -36,7 +36,9 @@ function build(g, vertices, colors, indices, mat) {
   geom.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
   geom.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
   geom.setIndex(indices)
-  if (!mat.flatShading) geom.computeVertexNormals()
+  // Three offsets shadow samples along the vertex normal even when the
+  // fragment shader computes flat lighting from the face derivatives.
+  geom.computeVertexNormals()
   const mesh = new T.Mesh(geom, mat)
   mesh.receiveShadow = true
   g.add(mesh)

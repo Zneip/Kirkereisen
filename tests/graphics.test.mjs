@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import * as T from 'three'
 import { graphics, resolution, shadowSchedule } from '../src/graphics.js'
 import { sightTest } from '../src/occlusion.js'
-import { terrainView } from '../src/terrain.js'
+import { relief, terrainView } from '../src/terrain.js'
 import { lawn, cells, lawnCenter, bjornCenter } from '../src/lawn.js'
 import { warmShaders } from '../src/shaders.js'
 import { displaySync } from '../src/settings.js'
@@ -11,16 +11,35 @@ import { displaySync } from '../src/settings.js'
 test('Bildevisningen følger nettleserens lagrede valg uten å gjette på telefonmodell', () => {
   for (const graphics of ['auto', 'quality', 'speed']) {
     for (const search of ['', '?fps=1', '?sync=0']) {
-      assert.equal(displaySync(true, { graphics }, search).active, false)
+      assert.equal(displaySync(true, { graphics }, search).active, true)
       assert.equal(displaySync(true, { graphics, sync: false }, search).active, false)
       assert.equal(displaySync(true, { graphics, sync: true }, search).active, true)
       assert.equal(displaySync(false, { graphics, sync: false }, search).active, true)
     }
-    assert.equal(displaySync(true, { graphics, sync: 'false' }, '').active, false)
+    assert.equal(displaySync(true, { graphics, sync: 'false' }, '').active, true)
     const values = { graphics }
     assert.deepEqual(displaySync(true, values, '?fps=1&sync=1'), { touch: true, active: true, trial: true })
     assert.deepEqual(values, { graphics })
   }
+})
+
+test('Gress, berg og grus har normaler for skyggeoppslaget på alle terrengfliser', () => {
+  const scene = new T.Scene()
+  relief(scene)
+  const types = new Set()
+  for (const mesh of scene.children) {
+    if (!mesh.material.isMeshLambertMaterial) continue
+    types.add(mesh.material.flatShading)
+    assert.ok(mesh.receiveShadow)
+    const { normal, position } = mesh.geometry.attributes
+    assert.equal(normal.count, position.count)
+    for (const i of mesh.geometry.index.array) {
+      if (!Number.isFinite(normal.getY(i))) assert.fail('Ugyldig normal')
+      // The two-sided vertical banks at the waterline face horizontally.
+      if (mesh.material.flatShading && normal.getY(i) < 0) assert.fail('Bakken vender feil vei')
+    }
+  }
+  assert.deepEqual(types, new Set([true, false]))
 })
 
 test('Oppvarming bruker begge lysprofiler og slipper gruve og foss før første bilde', async () => {

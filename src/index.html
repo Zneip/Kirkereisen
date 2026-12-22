@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.52.2" />
+    <meta name="application-name" content="Kirkereisen 0.53.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -124,6 +124,7 @@
       #arrow {
         color: #ffd368;
       }
+      #distance { color: #ffdc87; font-size: .85em; font-variant-numeric: tabular-nums; white-space: nowrap }
       #toast {
         position: absolute;
         text-align: center;
@@ -1278,7 +1279,21 @@
       }
       #hud[data-lawn] #help, #hud[data-lawn] #count, #hud[data-lawn]:not([data-repeat]) #pack {display:none}
       #hud[data-lawn] .hudActions {justify-content:flex-end}
-      #hudHeader {container-type:inline-size;justify-content:flex-start}
+      #hudHeader {container-type:inline-size;justify-content:flex-start;position:relative}
+      #runHud { position:absolute; left:0; top:calc(100% + 8px); font-size:15px }
+      #beginRun, #runTimer {
+        display:flex; align-items:center; gap:9px; min-height:44px; padding:0 12px;
+        border-radius:15px; background:#ffdb79; color:#123e36; border:2px solid #fff6d8;
+        box-shadow:0 4px 0 #173c3433,0 5px 16px #173c3426;
+      }
+      #runTimer { background:#143d36; color:#ffdc87; padding-right:0; gap:5px }
+      #runTime { font-size:18px; font-variant-numeric:tabular-nums; min-width:4.2em }
+      #cancelRun { min-height:42px; padding:0 10px; background:transparent; color:#fff9e8; font-size:13px }
+      #beginRun::before, #runTimer::before {
+        content:""; width:20px; height:15px; background:repeating-conic-gradient(#143d36 0 25%,#fff9ea 0 50%) 0 0/10px 10px;
+        border:1px solid currentColor; transform:skew(-7deg)
+      }
+      #hud:has(#runTimer:not([hidden]),#beginRun:not([hidden])) #performance { top:42% !important }
       #hudButtons {flex:none;margin-left:auto}
       #compass {
         width:clamp(54px,8.3vh,72px);
@@ -1519,10 +1534,10 @@
           gap: 6px;
         }
       }
-      #jubilee { width: min(642px, 94vw) }
-      #jubilee header { gap: 12px }
-      #jubilee header h2 { letter-spacing: -0.025em }
-      #jubilee article {
+      :is(#jubilee,#frostating) { width: min(642px, 94vw) }
+      :is(#jubilee,#frostating) header { gap: 12px }
+      :is(#jubilee,#frostating) header h2 { letter-spacing: -0.025em }
+      :is(#jubilee,#frostating) article {
         display: grid;
         grid-template-columns: 25% 1fr;
         gap: 22px;
@@ -1532,12 +1547,12 @@
         line-height: 1.44;
         font-weight: 500;
       }
-      #jubilee h3 { margin: 0; color: #964421; font: bold 23px Georgia, serif }
-      #jubilee p { margin-top: 9px }
+      :is(#jubilee,#frostating) h3 { margin: 0; color: #964421; font: bold 23px Georgia, serif }
+      :is(#jubilee,#frostating) p { margin-top: 9px }
       @media (max-height: 420px), (max-width: 640px) {
-        #jubilee article { padding: 12px 17px; gap: 16px; font-size: 14px; line-height: 1.32 }
-        #jubilee h3 { font-size: 20px }
-        #jubilee p { margin-top: 6px }
+        :is(#jubilee,#frostating) article { padding: 12px 17px; gap: 16px; font-size: 14px; line-height: 1.32 }
+        :is(#jubilee,#frostating) h3 { font-size: 20px }
+        :is(#jubilee,#frostating) p { margin-top: 6px }
       }
       #settings,
       #goldStory,
@@ -2655,9 +2670,9 @@
         padding: 11px clamp(10px,1.55vw,20px);
         list-style: none;
       }
-      .chapter>summary::-webkit-details-marker, #fishRanks summary::-webkit-details-marker { display: none }
-      .chapter>summary:focus-visible, #fishRanks summary:focus-visible { outline: 3px solid #c17f0e; outline-offset: -4px; border-radius: 12px }
-      .chapter>summary::after, #fishRanks summary::after {
+      .chapter>summary::-webkit-details-marker, :is(#fishRanks,#runRanks) summary::-webkit-details-marker { display: none }
+      .chapter>summary:focus-visible, :is(#fishRanks,#runRanks) summary:focus-visible { outline: 3px solid #c17f0e; outline-offset: -4px; border-radius: 12px }
+      .chapter>summary::after, :is(#fishRanks,#runRanks) summary::after {
         content: "";
         width: 8px; height: 8px;
         flex: none;
@@ -2665,7 +2680,7 @@
         transform: translateY(-2px) rotate(45deg);
         margin: 0 2px;
       }
-      .chapter[open]>summary::after, #fishRanks details[open] summary::after { transform: translateY(2px) rotate(225deg) }
+      .chapter[open]>summary::after, :is(#fishRanks,#runRanks) details[open] summary::after { transform: translateY(2px) rotate(225deg) }
       .chapter[open] { border-color: #689281 }
       .chapter[open]>summary { background: #eaf2e6 }
       .chapter>summary svg {
@@ -2739,9 +2754,9 @@
       #rankTabs button { text-align: center; min-height: 44px; border-radius: 12px; background: #e3e6d8 }
       #ranks .receipt { background: #fffef8; border-radius: 18px }
       #ranks .receipt>.line { justify-content: space-between }
-      #fishRanks > p { margin: 2px 0 12px; color: #466355; font-size: 14px }
-      #fishRanks details { margin: 6px 0; border: 1px solid #d8e2d2; border-radius: 12px; overflow: hidden }
-      #fishRanks summary {
+      :is(#fishRanks,#runRanks) > p { margin: 2px 0 12px; color: #466355; font-size: 14px }
+      :is(#fishRanks,#runRanks) details { margin: 6px 0; border: 1px solid #d8e2d2; border-radius: 12px; overflow: hidden }
+      :is(#fishRanks,#runRanks) summary {
         display: grid;
         grid-template-columns: minmax(5em, 26%) 1fr auto auto;
         align-items: center;
@@ -2752,15 +2767,26 @@
         background: #eef3e8;
         font-size: clamp(14px, 2.4vw, 16px);
       }
-      #fishRanks summary span { min-width: 0; overflow-wrap: anywhere; font-weight: 500 }
-      #fishRanks summary b { white-space: nowrap }
-      #fishRanks summary::after { grid-column: -2 }
-      #fishRanks summary:hover { background: #e3ecdc }
-      #fishRanks details[open] { border-color: #689281 }
-      #fishRanks details[open] summary { background: #16463a; color: #fff9eb; grid-template-columns: 1fr auto }
-      #fishRanks details[open] summary::after { border-color: #ffda80 }
-      #fishRanks details[open] summary :is(span,b) { display: none }
-      #fishRanks details p { padding: 0 12px }
+      :is(#fishRanks,#runRanks) summary span { min-width: 0; overflow-wrap: anywhere; font-weight: 500 }
+      :is(#fishRanks,#runRanks) summary b { white-space: nowrap }
+      :is(#fishRanks,#runRanks) summary::after { grid-column: -2 }
+      :is(#fishRanks,#runRanks) summary:hover { background: #e3ecdc }
+      :is(#fishRanks,#runRanks) details[open] { border-color: #689281 }
+      :is(#fishRanks,#runRanks) details[open] summary { background: #16463a; color: #fff9eb; grid-template-columns: 1fr auto }
+      :is(#fishRanks,#runRanks) details[open] summary::after { border-color: #ffda80 }
+      :is(#fishRanks,#runRanks) details[open] summary :is(span,b) { display: none }
+      :is(#fishRanks,#runRanks) details p { padding: 0 12px }
+      #runRanks .routes { margin:6px 10px 10px }
+      #runRanks details:not([open]) summary { grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) auto auto; font-variant-numeric:tabular-nums }
+      #runRanks summary strong { overflow-wrap:anywhere }
+      #runRanks summary span { font-size:.92em }
+      @media (max-width:540px) {
+        #rankTabs button { font-size:13px; padding-inline:1px }
+        #runRanks details:not([open]) summary { grid-template-columns:1fr auto auto; gap:3px 8px }
+        #runRanks details:not([open]) strong { grid-column:1/3 }
+        #runRanks details:not([open]) summary::after { grid-row:1/3; grid-column:3 }
+        #runRanks details:not([open]) summary span { grid-row:2 }
+      }
       #rankReload { margin: 0 }
       #rankForm { padding: 0 }
       #rankForm label { display: block }
@@ -3138,7 +3164,7 @@
             <path d="M16 1L29 29L16 23L3 29Z" fill="currentColor" />
           </svg>
           <div>
-            <small id="direction">Neste stopp</small>
+            <small id="direction">Neste stopp</small> <span id="distance" title="Avstand i luftlinje"></span>
             <div id="next"></div>
             <progress id="lawnMeter" aria-label="Klippet plen" max="100" value="0" hidden></progress>
           </div>
@@ -3194,6 +3220,13 @@
               <path d="M2 5L9 2L15 5L22 2V19L15 22L9 19L2 22ZM9 2V19M15 5V22" /></svg
             ><span>Kart</span>
           </button>
+        </div>
+        <div id="runHud">
+          <button id="beginRun" hidden>Start løp</button>
+          <div id="runTimer" hidden>
+            <b id="runTime" role="timer" aria-label="Løpstid"></b>
+            <button id="cancelRun" aria-label="Avbryt løpet">Avbryt</button>
+          </div>
         </div>
       </header>
       <small
@@ -3563,7 +3596,7 @@
             <p>Skyen · <span id="extra-cloud"></span></p>
             <p>Samlet · <span id="extra-merge"></span></p>
             <p>Hver kartmynt, gullstein og oppdragslønn teller én gang. For fiskesalg, tømmersalg og gaver beholdes den høyeste summen per kategori. Hvis du har spilt på begge enheter, kan separate salg derfor falle bort.</p>
-            <p>Beste fangst og høyeste antall fisk beholdes per art. Fiskekurven følger lagringen med mest fiskesalg.</p>
+            <p>Raskeste tid beholdes per løp. Beste fangst og høyeste antall fisk beholdes per art. Fiskekurven følger lagringen med mest fiskesalg.</p>
           </details>
           <div class="routeButtons">
             <button id="compareCancel">Avbryt</button>
@@ -3721,12 +3754,17 @@
         <button id="rankTab1">Kollekt</button>
         <button id="rankTab2">Sauer</button>
         <button id="rankTab3">Fisk</button>
+        <button id="rankTab4">Løp</button>
       </nav>
       <div class="receipt">
         <div class="line"><h3 id="rankTitle"></h3><button id="rankReload">Oppdater</button></div>
         <table id="rankTable" aria-labelledby="rankTitle"><tbody id="rankRows"></tbody></table>
         <div id="fishRanks" hidden>
           <p>Velg en art for å se de ti beste. Bare den tyngste fisken til hver spiller teller.</p>
+        </div>
+        <div id="runRanks" hidden>
+          <p>Velg strekning og finn start i valgfri ende. Trykk «Start løp» og kryss linjen. Klokka går også i menyene.</p>
+          <p>De ti raskeste vises. Beste tid per spiller teller i begge retninger.</p>
         </div>
         <p id="rankEmpty">Ingen resultater ennå.</p>
         <p id="rankStatus" role="status"></p>
@@ -3787,6 +3825,37 @@
           <p>Her på Stiklestad falt kong Olav Haraldsson i slaget 29. juli 1030. Året etter ble han kåret til helgen. I dag kjenner vi ham som Olav den hellige.</p>
           <p>Ser du steinkirka ved siden av monumentet? Ifølge tradisjonen står alteret akkurat der Olav falt.</p>
           <p>I 2030 markerer hele Norge at det er tusen år siden slaget. Jubileet handler om hvordan landet vårt ble til, og hva slags Norge vi vil skape sammen.</p>
+        </div>
+      </article>
+    </dialog>
+    <dialog class="paper" id="frostating" aria-labelledby="tingTitle" aria-describedby="tingText">
+      <header>
+        <h2 id="tingTitle">Tinghaugen ved Logtun</h2>
+        <button id="closeTing" class="dismiss" aria-label="Lukk" title="Lukk">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <article>
+        <svg viewBox="0 0 144 174" width="100%" aria-hidden="true">
+          <clipPath id="tingArch"><path d="M3 167V72a69 69 0 0 1 138 0v95Z"/></clipPath>
+          <g clip-path="url(#tingArch)">
+            <path fill="#a9dcd4" d="M0 0h144v174H0Z"/>
+            <circle cx="98" cy="46" r="20" fill="#ffe49b"/>
+            <path fill="#669a8a" d="M0 108 42 84 78 102 115 77 144 92V174H0Z"/>
+            <path fill="#8eae52" d="M0 130Q70 82 144 130V174H0Z"/>
+            <path fill="#547b43" d="M0 142Q82 131 144 160V174H0Z"/>
+            <path fill="#d6cca9" d="M61 109 64 37 78 34 83 109Z"/>
+            <path fill="#847f6b" d="M61 109 64 37 69 38 68 109Z"/>
+            <path fill="none" stroke="#443f34" d="M70 63h9m-9 3h9m-9 3h9m-9 3h7"/>
+            <path fill="none" stroke="#373c38" stroke-width="2" d="M0 110Q16 134 27 114Q75 159 118 114Q130 128 144 108"/>
+            <path fill="#aaa89c" stroke="#686e69" stroke-width="2" d="M19 142v-38h15v38ZM110 142v-38h15v38Z"/>
+          </g>
+        </svg>
+        <div id="tingText">
+          <h3>Hvem bestemte lovene?</h3>
+          <p>Tenk deg at to naboer er uenige om hvem som får fiske i ei elv. I middelalderen kunne de få saken avgjort på tinget.</p>
+          <p>Folk reiste til Frosta for å møtes på Frostatinget. Her diskuterte de lover og løste tvister. Etter tradisjonen lå lovboka i en kiste i Logtun kirke.</p>
+          <p>Tell steinene rundt bautaen. Hver av de tolv steinene står for et område som sendte folk til tinget.</p>
         </div>
       </article>
     </dialog>
@@ -4360,7 +4429,7 @@
     </dialog>
     <dialog id="confirm">
       <h2>Starte på nytt?</h2>
-      <p>Alle besøk, samlinger, gaver, fiskerekorder og bygde bruer i spillet blir nullstilt. En eventuell reisekode beholder siste skylagring.</p>
+      <p>Alle besøk, samlinger, gaver, fiske- og løpsrekorder og bygde bruer i spillet blir nullstilt. En eventuell reisekode beholder siste skylagring.</p>
       <br />
       <div class="line">
         <button id="cancel">Avbryt</button><button class="green" id="again">Ja, start på nytt</button>

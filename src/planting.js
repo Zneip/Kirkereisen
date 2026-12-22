@@ -15,6 +15,8 @@ import { underground } from './verdalen.js'
 import { shops } from './market.js'
 import places from './funn.json' with { type: 'json' }
 import { peaks, inSummitClearing } from './landmarks.js'
+import { byTing } from './frosta.js'
+import { lines } from './runs.js'
 
 const protectedPoints = [
   stranded,
@@ -37,6 +39,8 @@ export function openGround(terrain, forest, x, z, maxStep = 0.52) {
     !waterKind(x, z) &&
     !underground(x, z) &&
     roadDistance(x, z) > 2.3 &&
+    !byTing(x, z) &&
+    !lines.some(({ point }) => distance(p, point) < 4.5) &&
     !onSet(x, z) &&
     !cabinWall(x, z, 1.45) &&
     !onLawn(p, 2) &&
