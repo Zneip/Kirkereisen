@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.52.0
+## Start her · Kirkereisen 0.52.1
 
-Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://github.com/Zneip/Kirkereisen/tree/main) og [pilegrimene i 0.52.0](#pilegrimene-i-0520). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [bildeflyt i 0.52.1](#bildeflyt-i-0521), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,9 +14,19 @@ Se [nettspillet](https://reise.kirkepass.no/), [kildekoden på main](https://git
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.52.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.52.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 **Kjent avvik fra 0.49.2 som fortsatt gjelder.** [Samlingen](src/collection.js) sender 57 sauer når alle er funnet, inkludert diamantsauen. Både [resultatkontrollen](src/rankings.js) og [skjemaet hos here.now](src/site-data.json) tillater høyst 56. Det hindrer innsending av hele resultatet. Ved retting må begge grenser og testen av full samling følge hverandre.
+
+### Bildeflyt i 0.52.1
+
+- Samsung S22 med 0.52.0 hadde lyd og kompass mens 3D-bildet sto stille mellom grafikkbytter. [Nettstarten](src/web-start.js) viser F3-panelet ved `?fps=1`. Sammenlign med [samme visning med synkronisering](https://reise.kirkepass.no/?fps=1&sync=1). Der ber [spillet](src/game.js) om `desynchronized: false` ved oppstart også på berøringsskjerm. Ingen av valgene lagres. Måleren teller spilløkker og kan fortsette selv om bildet har stoppet. Feilen er ikke bekreftet løst på telefonen.
+- Åpner du [HTML-malen](src/index.html) som lokal fil, sender den deg videre til [det ferdige spillet](dist/Spill.html). Kjør `npm run build` først i en ny kopi av repoet. [Byggeverktøyet](web-build.mjs) tar ut videresendingen i alle ferdige bygg, også [FPS-testen](tests/fps.mjs). [Byggkontrollen](tests/web-check.mjs) dekker dette.
+- [Spillet](src/game.js) venter på [shaderne](src/shaders.js) og [ikonene](src/actions.js) før første bilde. [Samlingen](src/collection.js), [gruva](src/gruve.js) og [fossen](src/skjaeker.js) bidrar med modeller som ellers mangler ved oppstart. Begge skyggetilstander er med. [Grafikkstyringen](src/graphics.js) gjenbruker skyggekartet i ett bilde ved høy takt og beholder full takt ved 30 bilder/s.
+- [Innstillinger](src/settings.js) leser eksisterende grafikkvalg før WebGL starter. [Spillveiledningen](README.md#bildeflyt-i-0521) forklarer automatikk, kantutjevning ved neste start og F3. Ingen endring i lagringsformat, funn, tilfeldige plasseringer eller indekser for trær, steiner og plen.
+- [Landskap](src/art.js), [Stiklestad](src/stiklestad.js) og [kamerasikt](src/occlusion.js) holder fjerne, faste grupper utenfor scenen. Kontroller rotens tilknytning til scenen ved uttoning. [Plenene](src/lawn.js) tegnes i fire fliser, med færre strå på avstand og delvise oppdateringer ved klipping.
+- `npm test` besto alle 260 tester før mobiladressene ble lagt til. Etterpå besto alle fem byggkontroller i `npm run build`, 15 tester for [grafikk](tests/graphics.test.mjs) og [kamera](tests/camera.test.mjs) og tre [berøringstester](tests/touch.test.mjs) med begge mobiladressene. Se også [områdene](tests/activities.test.mjs). I det lokale nettbygget ble F3, profilvalg og omstart kontrollert i Chrome. Kjør `npm run fps -- --integrated` for å bygge [måleruten](tests/fps-route.js) med midlertidig lagring.
+- På Radeon 860M holdt programtallet seg på 77. Kontrollbildene for dag, solnedgang og natt i Levanger var uendret. Oppstarten kan ta lengre tid. Med vanlig bildeklokke var medianen 33,3–33,4 ms. I siste kjøring kom det bare rundt ett bilde i sekundet ved Frosta og Vera. Se [målingene](YTELSE.md) for variasjon mellom kjøringer og gjenstående forsøk. Fysisk Android og iPhone gjenstår.
 
 ### Pilegrimene i 0.52.0
 

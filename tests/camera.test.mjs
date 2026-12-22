@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { Vector3, Scene, Mesh, InstancedMesh, MeshStandardMaterial, BoxGeometry, Matrix4 } from 'three'
+import { Vector3, Scene, Group, Mesh, InstancedMesh, MeshStandardMaterial, BoxGeometry, Matrix4 } from 'three'
 import { cameraFade } from '../src/occlusion.js'
 import { followCamera, rotateInput } from '../src/camera.js'
 import { start, spatial } from '../src/world.js'
@@ -128,4 +128,24 @@ test('En vegg ved linsen slipper sikten fri. En vegg helt bak kameraet og skiltt
   assert.ok(!front.visible && rear.visible && !label)
   fade.clear()
   assert.ok(front.visible && rear.visible && label)
+})
+test('En frakoblet husgruppe tar med seg spøkelset og kan tones ut på nytt etter retur', () => {
+  const scene = new Scene(), root = new Group(), fade = cameraFade(scene)
+  const wall = new Mesh(new BoxGeometry(3, 4, .5), new MeshStandardMaterial())
+  root.position.set(0, 2, 3)
+  root.add(wall)
+  scene.add(root)
+  let label = true
+  fade.track(wall, undefined, undefined, v => label = v, true, null, root)
+  const camera = followCamera().update([0, 0], .1, false, 0)
+  const update = () => fade.update(camera, [0, 0], 0, .1)
+  update()
+  assert.ok(!wall.visible && !label)
+  root.removeFromParent()
+  update()
+  assert.ok(wall.visible && label && wall.parent === root)
+  assert.equal(scene.getObjectByName('Kameragjennomsiktighet'), undefined)
+  scene.add(root)
+  update()
+  assert.ok(!wall.visible && !label)
 })

@@ -31,13 +31,14 @@ export function cultureBlocked(x, z) {
 export function installCentre(library, separate, ground, surface, scene) {
   footpaths(scene, surface)
   for (const [name, x, z, , , scale] of buildings) {
-    const g = separate(x, z, ground(x, z))
+    const labels = name === 'Kulturhus' && typeof document !== 'undefined' ? new T.Group() : null
+    const g = separate(x, z, ground(x, z), labels)
     const m = library.getObjectByName(name).clone()
     m.scale.setScalar(scale)
     g.add(m)
-    if (name === 'Kulturhus' && typeof document !== 'undefined') {
-      const title = plaque(scene, 'STIKLESTAD', 4.67, 0.698, '#fcf4d9', '#243834')
-      const label = plaque(scene, 'NASJONALE KULTURSENTER', 4.65, 0.428, '#fcf4d9', '#243834')
+    if (labels) {
+      const title = plaque(labels, 'STIKLESTAD', 4.67, 0.698, '#fcf4d9', '#243834')
+      const label = plaque(labels, 'NASJONALE KULTURSENTER', 4.65, 0.428, '#fcf4d9', '#243834')
       title?.position.set(x + 5.4, g.position.y + 3.19, z + 3.93)
       label?.position.set(x + 5.4, g.position.y + 2.652, z + 3.93)
     }

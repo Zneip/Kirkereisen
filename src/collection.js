@@ -203,7 +203,7 @@ function template(asset, tint) {
   return new T.Mesh(mergeGeometries(pieces), mat)
 }
 
-export function collection(scene, assets, ui) {
+export function collection(scene, assets, ui, samples) {
   const { $, note, cue = () => {}, release, pop } = ui
   let temporary = false
   let s = inventory(),
@@ -240,6 +240,11 @@ export function collection(scene, assets, ui) {
     new T.ShapeGeometry(star),
     new T.MeshBasicMaterial({ color: 0xfffadd, side: T.DoubleSide }),
   )
+  if (samples) {
+    samples.add(coin, wool[0], spark)
+    for (const model of [coin, wool[0]])
+      samples.add(new T.Mesh(model.geometry, faint.get(model.material)))
+  }
   const pickups = { coins: places.coins, sheep: [...places.sheep, peaks[0].sheep] }
   for (const key of ['coins', 'sheep'])
     pickups[key].forEach((p, id) => {

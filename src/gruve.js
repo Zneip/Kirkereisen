@@ -24,7 +24,7 @@ function facets(parent) {
   return { face, mesh }
 }
 
-export function gallery(scene, library, hero) {
+export function gallery(scene, library, hero, samples) {
   const [x0, z0] = gate
   const group = new T.Group()
   group.name = 'Gruvegangen'
@@ -180,6 +180,7 @@ export function gallery(scene, library, hero) {
     if (o.isLight) o.layers.enable(1)
   })
   const dark = new T.Color(0x21202b)
+  samples?.add(group)
   // When orbiting the hiker behind the rock face, show a cutaway. Restore
   // the ordinary camera layer before the action icons and the next frame.
   return function draw(renderer, camera, [x, z]) {

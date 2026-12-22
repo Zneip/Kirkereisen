@@ -12,7 +12,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.52.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.52.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -303,15 +303,19 @@ Gå fra Levanger mot Verdalsøra. Se etter [et hvitt hus med garasje](dist/kontr
 
 Fra 0.16.1 er hver gave på **50 mynter**. Du får spørsmål ved hver 50. mynt, og bonusen teller med. Du kan utsette valget og gi senere fra **Samlingen**. Gaver du allerede har gitt, beholder det opprinnelige beløpet.
 
-## Bildeflyt i 0.15
+## Bildeflyt i 0.52.1
+
+På mobil kan du [åpne spillet med FPS-måleren på](https://reise.kirkepass.no/?fps=1). Hold mobilen på siden og spill i et par sekunder. [Vanlig spillstart](https://reise.kirkepass.no/) skjuler måleren igjen. Begge adressene bruker samme reise.
+
+Hvis 3D-bildet står stille mens kompasset beveger seg, prøv [FPS med synkronisert bildevisning](https://reise.kirkepass.no/?fps=1&sync=1) i samme fane. Behold samme grafikkvalg for å sammenligne. Måleren teller oppdateringer i spilløkken, så den kan vise høy FPS selv når skjermbildet står stille.
 
 Velg **Innstillinger → Grafikk** med tannhjulet. Valget lagres i samme nettleser som styringen.
 
-- **Automatisk** starter med full kvalitet. Ved vedvarende lav bildefrekvens tilpasses grafikken trinnvis på PC. På berøringsskjerm beholdes den tidligere grensen på 25 bilder/s.
-- **Prioriter flyt** reduserer oppløsningen i 3D-visningen og avstanden til detaljer, og slår av dynamiske skygger. Kart og knapper beholder størrelsen.
+- **Automatisk** starter med full kvalitet. Ved vedvarende lav bildefrekvens senkes vanligvis oppløsningen før skygger og sikt endres. På berøringsskjerm prøver spillet ett trinn om gangen under 45 bilder/s. Gir forsøket mindre enn to ekstra bilder/s, går spillet tilbake og lar grafikken være i fred resten av økten.
+- **Prioriter flyt** velger laveste 3D-oppløsning, kortere sikt og ingen dynamiske skygger. Kart og knapper beholder størrelsen. Kantutjevningen slås av ved neste oppstart. Når du går tilbake til et annet valg, starter du spillet på nytt for å få den på igjen.
 - **Høy kvalitet** beholder lengst sikt, høyeste oppløsningsgrense og skygger.
 
-På PC slår **F3** måleren av og på. «95 % ≤ 17 ms» betyr at minst 95 % av bildene i siste måling tok høyst 17 millisekunder. Lavere tall betyr kortere ventetid mellom bildene. Prøv samme gate med ulike grafikkvalg.
+På PC slår **F3** måleren av og på. Median, p95, p99 og maks viser tiden mellom bildene de siste 1,4 sekundene. «p95 16.7» betyr at 95 prosent av bildene tok høyst 16,7 ms. Du ser også grafikknivå (0–3), faktisk 3D-oppløsning, tegnekall, trekanter, shaderprogrammer og høyde over havet. Skygger og ikoner er med i tallene for siste ferdige bilde. Se [måleruten og resultatene](YTELSE.md).
 
 ## Fra fjorden til fjellet i 0.14
 

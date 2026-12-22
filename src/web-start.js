@@ -102,6 +102,8 @@ async function launch() {
     status.textContent = 'Gjør landskapet klart …'
     await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)))
     const assets = Object.fromEntries(files.map((f) => [f.name, unpack(f)]))
+    // Phones can open the same live counter as F3, without saving a preference.
+    if (new URLSearchParams(location.search).get('fps') === '1') byId('performance').hidden = false
     await window.launchKirkereisen(assets)
     delete window.launchKirkereisen
     delete window.kirkereisenQR

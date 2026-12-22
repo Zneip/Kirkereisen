@@ -1291,7 +1291,10 @@ export function landscape(
     ) {
       child.castShadow = child.receiveShadow = true
     } else batch(g)
-    fade.track(g.children[0], undefined, undefined, label, true)
+    // Keep text out of the geometry batch, but move and fade it with its owner.
+    if (label?.isObject3D) g.attach(label)
+    const show = label?.isObject3D ? (visible) => (label.visible = visible) : label
+    fade.track(g.children[0], undefined, undefined, show, true, null, g)
   }
   // Keep only nearby instances in the scene graph. Three otherwise walks even
   // hidden objects for the matrix updates on every frame.
@@ -1300,6 +1303,33 @@ export function landscape(
   const instanceBounds = new T.Sphere()
   const hidden = new T.Matrix4().makeScale(0, 0, 0)
   const place = new T.Vector3()
+  function districtFor({ center, radius }, distance) {
+    const key = Math.floor(center.x / 80) + 4096 * Math.floor(center.z / 80)
+    if (!districts.has(key))
+      districts.set(key, { bounds: new T.Box3(), chunks: [], fixed: [], active: false })
+    const district = districts.get(key)
+    const reach = radius + distance
+    district.bounds.expandByPoint(place.set(center.x - reach, 0, center.z - reach))
+    district.bounds.expandByPoint(place.set(center.x + reach, 0, center.z + reach))
+    return district
+  }
+  function freeze(root) {
+    root.updateMatrixWorld(true)
+    root.traverse(obj => {
+      obj.matrixAutoUpdate = obj.matrixWorldAutoUpdate = false
+    })
+  }
+  // Keep fixed roots in the initial scene for compilation. Include the full
+  // model radius, far plane, camera offset and the 3 m scenery update interval.
+  const reach = 165
+  for (const root of [...groups.values(), ...singles.map(s => s.g)]) {
+    freeze(root)
+    const bounds = new T.Box3().setFromObject(root).getBoundingSphere(new T.Sphere())
+    const district = districtFor(bounds, reach)
+    district.fixed.push({ root, center: bounds.center, limit: (bounds.radius + reach) ** 2 })
+    district.active = true
+  }
+  businesses.forEach(freeze)
   for (const copy of copies.values()) {
     const { geom, matrices, detail } = copy
     const mesh = new T.InstancedMesh(geom, material, matrices.length)
@@ -1334,13 +1364,7 @@ export function landscape(
     mesh.receiveShadow = !detail
     copy.mesh = mesh
     if (mesh.boundingSphere.isEmpty()) continue
-    const { center, radius } = mesh.boundingSphere
-    const key = Math.floor(center.x / 80) + 4096 * Math.floor(center.z / 80)
-    if (!districts.has(key)) districts.set(key, { bounds: new T.Box3(), chunks: [], active: false })
-    const district = districts.get(key)
-    const reach = radius + (detail ? 45 : 104)
-    district.bounds.expandByPoint(place.set(center.x - reach, 0, center.z - reach))
-    district.bounds.expandByPoint(place.set(center.x + reach, 0, center.z + reach))
+    const district = districtFor(mesh.boundingSphere, detail ? 45 : 104)
     district.chunks.push({ mesh, detail })
   }
   function updateScenery(x, z, limited) {
@@ -1351,6 +1375,11 @@ export function landscape(
       const near = district.bounds.containsPoint(place)
       if (!near && !district.active) continue
       district.active = near
+      for (const { root, center, limit } of district.fixed) {
+        const visible = near && (x - center.x) ** 2 + (z - center.z) ** 2 < limit
+        if (visible && !root.parent) scene.add(root)
+        else if (!visible && root.parent) root.removeFromParent()
+      }
       for (const { mesh, detail } of district.chunks) {
         const { center, radius } = mesh.boundingSphere
         const d = (x - center.x) ** 2 + (z - center.z) ** 2
@@ -1394,7 +1423,7 @@ export function landscape(
 function buildMemorial(scene, separate) {
   const [x, z] = memorial, y = ground(x, z)
   const inscription = group(scene, x, y, z)
-  const stone = separate(x, z, y, (visible) => { inscription.visible = visible })
+  const stone = separate(x, z, y, inscription)
   inscription.rotation.y = stone.rotation.y = -0.46
   // Sink the plinth into the rise, with a level top clear of the uphill corner.
   part(stone, 0x7d7c71, 0, -0.08, 0, 2.46, 0.88, 1.95)
@@ -1421,7 +1450,7 @@ function installYard(scene, library, separate, add, reserve) {
   const [x, z] = houseSign
   const y = ground(x, z)
   const lettering = group(scene, x, y, z)
-  const board = separate(x, z, y, (v) => (lettering.visible = v))
+  const board = separate(x, z, y, lettering)
   board.rotation.y = lettering.rotation.y = mule.angle - 0.37
   for (const side of [-1, 1]) {
     const u = x + Math.cos(board.rotation.y) * side * 1.21
@@ -1498,7 +1527,7 @@ function installLandmarks(scene, library, separate) {
           sign?.position.set(0, signHeight - i * 0.347, side > 0 ? 0.16 : 0.056)
         }
     }
-    const root = separate(x, z, ground(x, z), labels && ((v) => (labels.visible = v)))
+    const root = separate(x, z, ground(x, z), labels)
     root.name = 'Varde · ' + s.name
     root.rotation.y = s.angle
     root.add(model)
@@ -1516,16 +1545,7 @@ function installLandmarks(scene, library, separate) {
       const hall = obj.name.endsWith('_hall')
       const root = obj.name.endsWith('_dekke')
         ? group(scene, s.x, s.base, s.z)
-        : separate(
-            s.x,
-            s.z,
-            s.base,
-            hall
-              ? (v) => {
-                  labelGroup.visible = v
-                }
-              : null,
-          )
+        : separate(s.x, s.z, s.base, hall ? labelGroup : null)
       root.name = s.name + ' · ' + obj.name
       root.rotation.y = s.angle
       root.add(obj.clone())

@@ -6,6 +6,17 @@ import { gzipSync } from 'node:zlib'
 import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { build } from 'esbuild'
 
+// Only the unbuilt source file needs a shortcut to the playable offline copy.
+export async function gameTemplate() {
+  const source = await readFile('src/index.html', 'utf8')
+  let html = source.replace(/^[ \t]*<script id="local-launch">[\s\S]*?<\/script>\r?\n/m, '')
+  for (const name of ['borge', 'per', 'bear', 'lokale']) {
+    const portrait = await readFile('blender/' + name + '.webp')
+    html = html.replace(name.toUpperCase() + '_PORTRAIT', 'data:image/webp;base64,' + portrait.toString('base64'))
+  }
+  return html
+}
+
 export async function buildWeb(template, license) {
   const dir = 'dist/nett'
   await mkdir(dir, { recursive: true })

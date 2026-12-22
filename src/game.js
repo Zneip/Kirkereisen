@@ -9,10 +9,11 @@ import { trialMenu } from './trials.js'
 import { mowerSpeed } from './lawn.js'
 import { lawnCamera } from './mowing.js'
 import { followCamera } from './camera.js'
-import { graphics, resolution } from './graphics.js'
+import { graphics, resolution, shadowSchedule } from './graphics.js'
+import { warmShaders } from './shaders.js'
 import { journeySave } from './journey-save.js'
 import { keys as saveKeys, read, resume, waypoint, traveler } from './checkpoint.js'
-import { settings, movementHelp } from './settings.js'
+import { savedSettings, settings, movementHelp } from './settings.js'
 import { tutorial } from './tutorial.js'
 import fishBytes from '../blender/fisk.glb'
 import itemsBytes from '../blender/funn.glb'
@@ -74,25 +75,30 @@ const scene = new T.Scene()
 scene.background = new T.Color(0x61c3ef)
 scene.fog = new T.Fog(0xafe0ed, 32, 137)
 const touch = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false
+const options = savedSettings()
+const antialias = options.graphics !== 'speed'
 let renderer
 try {
   const field = document.createElement('canvas')
   const context = field.getContext('webgl2', {
     alpha: false,
-    antialias: true,
+    antialias,
     powerPreference: 'high-performance',
-    desynchronized: touch,
+    // Compare canvas presentation on phones without changing the graphics profile.
+    desynchronized: touch && new URLSearchParams(globalThis.location?.search).get('sync') !== '1',
   })
-  renderer = new T.WebGLRenderer({ canvas: field, context, antialias: true })
+  renderer = new T.WebGLRenderer({ canvas: field, context, antialias })
 } catch (e) {
   document.body.innerHTML =
     '<p style="padding:28px">Kirkereisen trenger WebGL 2. Prøv en oppdatert nettleser med maskinvareakselerasjon.</p>'
   throw e
 }
 const canvas = renderer.domElement
+renderer.info.autoReset = false
 document.body.prepend(canvas)
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFSoftShadowMap
+const scheduleShadow = shadowSchedule(renderer.shadowMap)
 const sun = new T.DirectionalLight(0xffefd6, 2.25)
 sun.castShadow = true
 sun.shadow.mapSize.set(1024, 1024)
@@ -127,9 +133,10 @@ async function play() {
     hero = explorer(scene, explorerLibrary),
     boat = ferry(scene)
   const galleryModels = (await new GLTFLoader().parseAsync(galleryBytes.buffer, '')).scene
-  const drawWorld = gallery(scene, galleryModels, hero.root)
+  const samples = new T.Group()
+  const drawWorld = gallery(scene, galleryModels, hero.root, samples)
   const clock = daylight(scene, sun, ambient, waterMat)
-  const cascade = waterfall(scene)
+  const cascade = waterfall(scene, samples)
   const fishLibrary = (await new GLTFLoader().parseAsync(fishBytes.buffer, '')).scene
   const sound = gameSound($, note)
   const updateFish = wildlife(scene, fishLibrary, waterMat, Math.random, sound.cue)
@@ -214,7 +221,7 @@ async function play() {
   }
   const ui = { $, release, note, cue: sound.cue, pop: pickupPop($), fade: terrain.fade }
   const quality = graphics(touch)
-  const preferences = settings(ui, rig, applyGraphics)
+  const preferences = settings(ui, rig, applyGraphics, options)
   const help = tutorial(ui, rig, touch)
   const items = (await new GLTFLoader().parseAsync(itemsBytes.buffer, '')).scene
   ui.navigate = (target) => {
@@ -223,7 +230,7 @@ async function play() {
     focus = target
     note('Mål valgt · ' + target.name)
   }
-  const pack = collection(scene, items, ui)
+  const pack = collection(scene, items, ui, samples)
   const fruit = orchard(scene, terrain, ui)
   const mine = goldHunt(scene, terrain, pack, ui)
   const taskModels = (await new GLTFLoader().parseAsync(taskBytes.buffer, '')).scene
@@ -498,7 +505,12 @@ async function play() {
   function updateGraphics() {
     const profile = quality.current
     limited = profile.limited
+    const enabling = profile.shadows && !sun.castShadow
     renderer.shadowMap.enabled = sun.castShadow = profile.shadows
+    renderer.shadowMap.needsUpdate = profile.shadows
+    // r180 draws depth before setupLights(). Prime the light counts or the first
+    // shadow pass after speed mode compiles a third set of depth programs.
+    if (enabling && lastCamera) renderer.compile(new T.Group(), lastCamera, scene)
     scene.fog.far = profile.horizon
     lastX = Infinity
     sample = 0
@@ -1115,6 +1127,7 @@ async function play() {
     if (!document.hidden) saves.tick(ms)
     if (tasks.wash.open && !document.hidden && !rotate.open && !$('otherTab').open && !saves.closed) {
       sound.update(pos, rig.heading, pack.s, null, false, true, null, null, tasks.wash.spraying)
+      renderer.info.reset()
       tasks.wash.frame(dt, lastWidth, lastHeight, renderer)
       quality.restart()
       sample = 0
@@ -1138,20 +1151,21 @@ async function play() {
       const fps = ((frames - 1) * 1000) / (ms - sample)
       if (!$('performance').hidden && frameTimes.length) {
         frameTimes.sort((a, b) => a - b)
-        const p95 = frameTimes[Math.ceil(0.95 * frameTimes.length) - 1]
+        const msAt = q => frameTimes[Math.ceil(q * frameTimes.length) - 1].toFixed(1)
+        const { calls, triangles } = renderer.info.render
         display(
           $('performance'),
-          Math.round(fps) +
-            ' bilder/s · 95 % ≤ ' +
-            Math.ceil(p95) +
-            ' ms · ' +
-            Math.max(0, Math.round(ground(pos[0], pos[1]) * 18)) +
-            ' moh.',
+          `${Math.round(fps)} bilder/s · nivå ${quality.level} · ${canvas.width}×${canvas.height}\n` +
+          `Median ${msAt(.5)} · p95 ${msAt(.95)} · p99 ${msAt(.99)} · maks ${msAt(1)} ms\n` +
+          `${calls} kall · ${triangles} trekanter · ${renderer.info.programs.length} programmer · ` +
+          Math.max(0, Math.round(ground(pos[0], pos[1]) * 18)) + ' moh.',
         )
       }
       if (quality.sample(fps)) updateGraphics()
       sample = 0
     }
+    // Reset after sampling the previous complete frame, including shadows and icons.
+    renderer.info.reset()
     now += dt
     waterMat.uniforms.time.value = now
     cascade(now, pos)
@@ -1163,6 +1177,7 @@ async function play() {
       terrain.fade.clear()
       hero.root.visible = false
       terrain.prepareView(camera)
+      scheduleShadow(elapsed, pos, pack.s, clock.time)
       renderer.render(scene, camera)
       hero.root.visible = true
       return
@@ -1265,6 +1280,7 @@ async function play() {
     sound.update(pos, heading(), pack.s, travel, false, paused(), tasks.mowerPosition, tasks.local)
     terrain.prepareView(camera)
     terrain.fade.update(camera, pos, floor, dt)
+    scheduleShadow(elapsed, pos, pack.s, clock.time)
     drawWorld(renderer, camera, pos)
     fruit.display(camera, hero.root.position, lastHeight, onFoot)
     icons.render(renderer, camera, hero.head, actions, now, lastWidth, lastHeight)
@@ -1273,6 +1289,7 @@ async function play() {
     lastCamera = camera
   }
   if (document.body.dataset?.preview) preview(document.body.dataset.preview)
+  await warmShaders(renderer, scene, sun, icons, samples)
   requestAnimationFrame(frame)
 }
 export const startup = play()

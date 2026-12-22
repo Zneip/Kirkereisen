@@ -11,6 +11,21 @@ const page = read('index.html').toString()
 const manifest = JSON.parse(read('manifest.json'))
 const inline = page.slice(page.lastIndexOf('<script>') + 8, page.lastIndexOf('</script>'))
 
+test('Den lokale HTML-malen åpner det ferdige spillet, uten omdirigering i byggene', () => {
+  const source = readFileSync('src/index.html', 'utf8')
+  const launch = source.match(/<script id="local-launch">([\s\S]*?)<\/script>/)[1]
+  const redirects = []
+  for (const url of ['file:///C:/Kirkereisen/src/index.html', 'file:///C:/Kirkereisen/dist/Spill.html', 'https://example.org/src/index.html']) {
+    const location = new URL(url)
+    location.replace = path => redirects.push(new URL(path, location).href)
+    runInNewContext(launch, { location })
+  }
+  assert.deepEqual(redirects, ['file:///C:/Kirkereisen/dist/Spill.html'])
+  const game = readFileSync('dist/Spill.html', 'utf8')
+  assert.ok(game.includes('/* Three.js') && !game.includes('<!--BUNDLE-->'))
+  assert.ok(!game.includes('id="local-launch"') && !page.includes('id="local-launch"'))
+})
+
 test('Nettappen starter i fullskjerm med egne ikoner for iPhone og Android', () => {
   assert.match(page, /<link rel="manifest" href="manifest\.json"/)
   assert.ok(files.includes('manifest.json'))
@@ -66,7 +81,10 @@ test('Startfilen er liten og alle versjonerte filer brukes av spillet eller mani
   }
 })
 
-test('En kort nedlasting og tre nettfeil krever bare nye forsøk for de berørte delene', async () => {
+test('Nettbygget starter med skjult måler og prøver bare avbrutte deler på nytt', () => checkLaunch('', true))
+test('Mobiladressen åpner F3-måleren også etter en avbrutt nedlasting', () => checkLaunch('?fps=1', false))
+
+async function checkLaunch(search, expectedHidden) {
   const log = new Map()
   const window = {},
     elements = {}
@@ -77,6 +95,8 @@ test('En kort nedlasting og tre nettfeil krever bare nye forsøk for de berørte
       },
       removeAttribute() {},
     })
+  assert.match(page, /id="performance"[^>]*\bhidden\b/)
+  get('performance').hidden = true
   let assets,
     attempts = 0
   const game = async (data) => {
@@ -118,6 +138,8 @@ test('En kort nedlasting og tre nettfeil krever bare nye forsøk for de berørte
   const ctx = {
     document,
     window,
+    location: { search },
+    URLSearchParams,
     fetch,
     AbortController,
     clearTimeout,
@@ -139,6 +161,7 @@ test('En kort nedlasting og tre nettfeil krever bare nye forsøk for de berørte
   assert.equal(get('loadRetry').hidden, false)
   await get('loadRetry').onclick()
   assert.equal(attempts, 1)
+  assert.equal(get('performance').hidden, expectedHidden)
   assert.ok(get('loadScreen').removed)
   for (const name of files.filter((f) => f.endsWith('.bin'))) {
     assert.equal(
@@ -155,4 +178,4 @@ test('En kort nedlasting og tre nettfeil krever bare nye forsøk for de berørte
     } else assert.ok(Buffer.from(value).equals(readFileSync('blender/' + name)), name)
   }
   assert.ok(assets['kirker.glb'] && assets['lyd.json'] && assets['kartdata.json'])
-})
+}

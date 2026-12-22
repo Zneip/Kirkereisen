@@ -372,5 +372,5 @@ export function actionIcons(library, $, press, boat, actors, items, fish, localM
       renderer.autoClear = auto
     }
   }
-  return { hide, render }
+  return { hide, render, warm: (renderer) => renderer.compileAsync(scene, ortho) }
 }

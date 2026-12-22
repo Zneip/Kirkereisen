@@ -85,6 +85,10 @@ export function sightTest(geometry) {
   }
 }
 
+export function ghostMaterial() {
+  return new T.MeshLambertMaterial({ vertexColors: true, flatShading: true, transparent: true })
+}
+
 // The camera and the walker have independent collisions. Query only props
 // near the sightline, including the part that contains the lens itself.
 export function cameraFade(scene) {
@@ -109,7 +113,7 @@ export function cameraFade(scene) {
   function follow(mesh) {
     mesh.updateWorldMatrix(true, false)
     if (!mesh.geometry.boundingBox) mesh.geometry.computeBoundingBox()
-    const e = { mesh, matrix: mesh.matrixWorld, test: preciseTest(mesh.geometry) }
+    const e = { mesh, root: mesh, matrix: mesh.matrixWorld, test: preciseTest(mesh.geometry) }
     moving.add(e)
     return () => {
       if (active.has(e)) finish(e, active.get(e))
@@ -117,7 +121,7 @@ export function cameraFade(scene) {
     }
   }
 
-  function track(mesh, index, matrix, label, precise = false, inside = null) {
+  function track(mesh, index, matrix, label, precise = false, inside = null, root = mesh) {
     if (!matrix) {
       mesh.updateWorldMatrix(true, false)
       matrix = mesh.matrixWorld
@@ -128,6 +132,7 @@ export function cameraFade(scene) {
     if (box.max.y - box.min.y < 0.46) return
     const entry = {
       mesh,
+      root,
       index,
       matrix,
       label,
@@ -172,17 +177,7 @@ export function cameraFade(scene) {
   function begin(e) {
     if (e.index !== undefined) setInstance(e, hidden)
     else e.mesh.visible = false
-    const ghost =
-      pool.pop() ||
-      new T.Mesh(
-        e.mesh.geometry,
-        new T.MeshLambertMaterial({
-          vertexColors: true,
-          flatShading: true,
-          transparent: true,
-          depthWrite: true,
-        }),
-      )
+    const ghost = pool.pop() || new T.Mesh(e.mesh.geometry, ghostMaterial())
     ghost.name = 'Kameragjennomsiktighet'
     ghost.matrixAutoUpdate = false
     ghost.matrix.copy(e.matrix)
@@ -227,7 +222,7 @@ export function cameraFade(scene) {
     for (let j = 0; j <= steps; j++) {
       const t = j / steps
       for (const e of cells.at(x + t * dx, z + t * dz)) {
-        if (e.cut || e.seen === frame || !e.mesh.parent) continue
+        if (e.cut || e.seen === frame || !e.root.parent) continue
         e.seen = frame
         if (!crosses(e, eye)) continue
         if (!active.has(e)) begin(e)
@@ -249,7 +244,7 @@ export function cameraFade(scene) {
     }
     for (const [e, ghost] of active) {
       const obstructs = e.hit === frame
-      if (!obstructs && (e.inside || !e.mesh.parent || ghost.material.opacity >= 0.985)) {
+      if (!obstructs && (e.inside || !e.root.parent || ghost.material.opacity >= 0.985)) {
         finish(e, ghost)
         continue
       }

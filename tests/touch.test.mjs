@@ -88,7 +88,7 @@ class Element extends EventTarget {
 
 async function startGame(
   visited = [], bag = {}, preferences = {}, spawn = null, checkpoint = null,
-  { firstVisit = false, ...network } = {},
+  { firstVisit = false, expectDesynchronized = false, ...network } = {},
 ) {
   const saves = new Map([
     ['kirkereisen.sted.v1', JSON.stringify(checkpoint)],
@@ -127,7 +127,14 @@ async function startGame(
   const sizes = []
   class Renderer {
     domElement = canvas
+    info = { programs: [], render: { calls: 4, triangles: 20 }, reset() {} }
     shadowMap = {}
+    constructor(options) {
+      assert.equal(options.antialias, preferences.graphics !== 'speed')
+    }
+    async compileAsync() {}
+    compile() {}
+    setRenderTarget() {}
     clearDepth() {}
     setDrawingBufferSize(width, height, ratio) {
       sizes.push([width, height, ratio])
@@ -168,6 +175,7 @@ async function startGame(
     Uint8Array,
     TextDecoder,
     URL,
+    URLSearchParams,
     Blob,
     Buffer,
     devicePixelRatio: 1,
@@ -183,7 +191,13 @@ async function startGame(
     document: {
       addEventListener: window.addEventListener.bind(window),
       createElement: (tag) =>
-        tag === 'canvas' ? Object.assign(canvas, { getContext: () => null }) : new Element(),
+        tag === 'canvas' ? Object.assign(canvas, { getContext(type, config) {
+          if (type === 'webgl2') {
+            assert.equal(config.antialias, preferences.graphics !== 'speed')
+            assert.equal(config.desynchronized, expectDesynchronized)
+          }
+          return null
+        } }) : new Element(),
       body: { prepend() {} },
       getElementById: get,
     },
@@ -280,6 +294,8 @@ async function startGame(
 test('Spillehjelp venter på landskapet, pauser styringen og viser berøringstips', async () => {
   const { get, tick, rotate, hold, pose, key, renders, helpSeen } = await startGame([], {}, {}, null, null, {
     firstVisit: true,
+    expectDesynchronized: true,
+    location: { search: '?fps=1' },
     matchMedia: (q) => ({ matches: q === '(pointer: coarse)' }),
   })
   tick(3)
@@ -1300,7 +1316,10 @@ test('Tapt berøring, nye fingre og lange trykk på styrespaken', async () => {
 })
 
 test('Tannhjul, sving på stedet, diagonal sving og bytte tilbake til fri bevegelse', async () => {
-  const { rotate, get, pose, hold, tick, walk, key, preferences, renders } = await startGame()
+  const { rotate, get, pose, hold, tick, walk, key, preferences, renders } = await startGame([], {}, {}, null, null, {
+    location: { search: '?fps=1&sync=1' },
+    matchMedia: q => ({ matches: q === '(pointer: coarse)' }),
+  })
   rotate()
   assert.ok(get('walkSideways').checked)
   const initial = pose()
@@ -1318,6 +1337,7 @@ test('Tannhjul, sving på stedet, diagonal sving og bytte tilbake til fri bevege
   assert.equal(get('graphics').value, 'auto')
   get('graphics').value = 'speed'
   get('graphics').onchange()
+  assert.equal(get('antialiasNote').hidden, false)
   assert.deepEqual(preferences(), { steering: 'turn', graphics: 'speed' })
   rotate()
   rotate()
@@ -1329,7 +1349,9 @@ test('Tannhjul, sving på stedet, diagonal sving og bytte tilbake til fri bevege
   key('F3', true)
   tick(90)
   assert.equal(get('performance').hidden, false)
-  assert.match(get('performance').textContent, /60 bilder\/s · 95 % ≤ 17 ms/)
+  assert.match(get('performance').textContent, /60 bilder\/s · nivå 3/)
+  assert.match(get('performance').textContent, /Median 16.7 · p95 16.7 · p99 16.7 · maks 16.7 ms/)
+  assert.match(get('performance').textContent, /4 kall · 20 trekanter · 0 programmer/)
   key('F3', true)
   assert.equal(get('performance').hidden, true)
   // A horizontal drag reaches the same full turn rate as a held key.
@@ -1365,10 +1387,17 @@ test('Lagret styring, første kollektmynt og pause til spilleren svarer Solgunn'
   const { get, rotate, pose, hold, key, tick, bag, renders, walk } = await startGame(
     [],
     {},
-    { steering: 'turn' },
+    { steering: 'turn', graphics: 'speed' },
     beforeCoin,
   )
   rotate()
+  assert.equal(get('graphics').value, 'speed')
+  get('graphics').value = 'quality'
+  get('graphics').onchange()
+  assert.equal(get('antialiasNote').hidden, false)
+  get('graphics').value = 'speed'
+  get('graphics').onchange()
+  assert.equal(get('antialiasNote').hidden, true)
   assert.ok(get('turnAround').checked)
   hold(0, -1)
   tick(45)

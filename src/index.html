@@ -2,10 +2,14 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.52.0" />
+    <meta name="application-name" content="Kirkereisen 0.52.1" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
+    <script id="local-launch">
+      if (location.protocol === 'file:' && /\/src\/index\.html$/i.test(location.pathname))
+        location.replace('../dist/Spill.html' + location.search + location.hash)
+    </script>
     <style>
       * {
         box-sizing: border-box;
@@ -3170,7 +3174,7 @@
       <small
         class="paper"
         id="performance"
-        style="position: absolute; top: 24%; left: 2%"
+        style="position: absolute; top: 24%; left: 2%; white-space: pre-line; max-width: 94%; font-variant-numeric: tabular-nums"
         hidden
       ></small>
       <div id="toast" class="paper" role="status" hidden></div>
@@ -3395,6 +3399,7 @@
         </select>
         <button id="fullscreen" hidden>Fullskjerm</button>
       </div>
+      <p id="antialiasNote" hidden>Kantutjevningen endres neste gang du starter spillet. «Prioriter flyt» slår den av.</p>
       <fieldset>
         <legend>Styring</legend>
         <div class="modes">

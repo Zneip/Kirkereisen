@@ -7,15 +7,19 @@ export function movementHelp(turn, rowing = false) {
     : 'WASD · ' + verb + '　 Dra · Se rundt　 Q · Sentrer'
 }
 
-export function settings({ $, release, note }, rig, applyGraphics) {
-  const dialog = $('settings')
-  let values = {}
+export function savedSettings() {
   try {
     const saved = JSON.parse(localStorage.getItem(key))
-    if (saved && typeof saved === 'object' && !Array.isArray(saved)) values = saved
+    if (saved && typeof saved === 'object' && !Array.isArray(saved)) return saved
   } catch {
     // Private browsing may disable storage. Controls still work for this session.
   }
+  return {}
+}
+
+export function settings({ $, release, note }, rig, applyGraphics, values = savedSettings()) {
+  const dialog = $('settings')
+  const startedInSpeed = values.graphics === 'speed'
   function choose(mode) {
     const turn = mode === 'turn'
     $('walkSideways').checked = !turn
@@ -34,6 +38,7 @@ export function settings({ $, release, note }, rig, applyGraphics) {
   quality.value = values.graphics === 'quality' || values.graphics === 'speed' ? values.graphics : 'auto'
   quality.onchange = () => {
     values.graphics = quality.value
+    $('antialiasNote').hidden = (quality.value === 'speed') === startedInSpeed
     applyGraphics()
     save()
   }

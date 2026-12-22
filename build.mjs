@@ -1,4 +1,4 @@
-import {buildWeb} from './web-build.mjs'
+import { buildWeb, gameTemplate } from './web-build.mjs'
 import { build } from 'esbuild'
 import { readFile, writeFile, mkdir } from 'node:fs/promises'
 import { watch } from 'node:fs'
@@ -14,11 +14,7 @@ async function pack() {
     write: false,
     legalComments: 'inline',
   })
-  let template = await readFile('src/index.html', 'utf8')
-  for (const name of ['borge', 'per', 'bear','lokale']) {
-    const image = await readFile('blender/' + name + '.webp')
-    template = template.replace(name.toUpperCase() + '_PORTRAIT', 'data:image/webp;base64,' + image.toString('base64'))
-  }
+  const template = await gameTemplate()
   const license = (await readFile('node_modules/three/LICENSE', 'utf8')).replace('three.js authors', 'three.js authors\nqrcode-generator · Copyright (c) 2009 Kazuhiko Arase')
   const js = outputFiles[0].text.replaceAll('</script', '<\\/script')
   const page = template.replace(

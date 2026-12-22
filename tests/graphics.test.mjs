@@ -1,9 +1,43 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
-import { graphics, resolution } from '../src/graphics.js'
+import { graphics, resolution, shadowSchedule } from '../src/graphics.js'
 import { sightTest } from '../src/occlusion.js'
 import { terrainView } from '../src/terrain.js'
+import { lawn, cells, lawnCenter, bjornCenter } from '../src/lawn.js'
+import { warmShaders } from '../src/shaders.js'
+
+test('Oppvarming bruker begge lysprofiler og slipper gruve og foss før første bilde', async () => {
+  for (const enabled of [true, false]) {
+    const world = new T.Scene(), samples = new T.Group(), mine = new T.Group()
+    const sun = new T.DirectionalLight()
+    sun.castShadow = enabled
+    world.add(sun)
+    samples.add(mine)
+    let target = null, icons = false
+    const profiles = []
+    const renderer = {
+      shadowMap: { enabled },
+      setRenderTarget(value) { target = value },
+      async compileAsync(source, camera, scene) {
+        assert.ok(camera.isPerspectiveCamera)
+        if (source === world) profiles.push(sun.castShadow)
+        if (source === samples) {
+          assert.equal(scene, world)
+          assert.ok(source.children.some(m => m.isInstancedMesh && m.instanceColor))
+          assert.ok(source.children.some(m => m.isInstancedMesh && !m.instanceColor))
+          assert.equal(mine.parent, samples)
+        }
+        if (target) assert.ok(source.children.every(m => m.material.isMeshDepthMaterial))
+      },
+    }
+    await warmShaders(renderer, world, sun, { warm() { icons = true } }, samples)
+    assert.deepEqual(profiles, [!enabled, enabled])
+    assert.equal(renderer.shadowMap.enabled, enabled)
+    assert.equal(sun.castShadow, enabled)
+    assert.ok(icons && !target && !mine.parent && !samples.children.length)
+  }
+})
 
 test('Grafikken reagerer på vedvarende lav FPS. Ingen pendling etter et mislykket forsøk på høyere kvalitet', () => {
   const g = graphics(),
@@ -31,13 +65,47 @@ test('Grafikken reagerer på vedvarende lav FPS. Ingen pendling etter et mislykk
   g.sample(18)
   assert.ok(!g.current.shadows)
 })
-test('Mobil beholder profilen ved 30 FPS. Grafikkvalgene overstyrer automatikk og begrenser bare 3D-oppløsningen', () => {
+test('Mobil prøver ett trinn, går tilbake ved 30 Hz-tak og slutter å endre oppløsning', () => {
   const g = graphics(true),
     full = g.current
-  for (let i = 0; i < 20; i++) g.sample(30)
+  assert.equal(g.sample(30), false)
+  assert.equal(g.sample(30), true)
+  assert.equal(g.level, 1)
+  assert.equal(g.current.horizon, full.horizon)
+  assert.ok(g.current.shadows)
+  assert.equal(g.sample(31), false)
+  assert.equal(g.sample(30), true)
+  for (let i = 0; i < 20; i++) assert.equal(g.sample(30), false)
   assert.equal(g.current, full)
+  g.select('auto')
+  for (const fps of [45, 45, 44, 45]) assert.equal(g.sample(fps), false)
+  g.sample(38)
+  assert.equal(g.sample(38), true)
+  for (let i = 0; i < 8; i++) g.sample(50)
+  assert.equal(g.level, 1)
+})
+test('Mobil øker flyten i små trinn før den endrer skygger og sikt', () => {
+  const g = graphics(true)
+  let last = 1
+  for (const [fps, level, pixels] of [[18, 1, 1350000], [25, 1, 1080000], [33, 2, 1080000], [40, 3, 690000]]) {
+    if (g.level > 0) {
+      assert.equal(g.sample(fps), false)
+      assert.equal(g.sample(fps), false)
+    }
+    assert.equal(g.sample(fps), false)
+    assert.equal(g.sample(fps), true)
+    assert.equal(g.level, level)
+    assert.equal(g.current.pixels, pixels)
+    const ratio = resolution(g.current, 1280, 720, 1)
+    assert.ok(ratio <= last)
+    last = ratio
+  }
+})
+test('Manuelle grafikkvalg låser kvaliteten. Flyt velger laveste budsjett', () => {
+  const g = graphics(true), full = g.current
   for (const mode of ['speed', 'quality']) {
     g.select(mode)
+    assert.equal(g.current.pixels, mode === 'speed' ? 690000 : 1750000)
     for (let i = 0; i < 24; i++) g.sample(i < 10 ? 16 : 120)
     assert.equal(g.current.shadows, mode === 'quality')
     for (const [w, h, d] of [
@@ -50,6 +118,55 @@ test('Mobil beholder profilen ved 30 FPS. Grafikkvalgene overstyrer automatikk o
     }
   }
   assert.equal(resolution(full, 844, 390, 3), 1.45)
+})
+test('Skygger følger reise, tid, hytte, tre og profil umiddelbart, med full takt ved 30 Hz', () => {
+  const map = { enabled: true }, run = shadowSchedule(map)
+  const bag = {cut: []}
+  const frame = (dt = 16, x = 0, time = 3) => {
+    run(dt, [x,4], bag, time)
+    const update = map.needsUpdate
+    map.needsUpdate = false // WebGLShadowMap.render
+    return update
+  }
+  assert.equal(map.autoUpdate, false)
+  assert.deepEqual([frame(), frame(), frame()], [true, false, true])
+  bag.cut.push(3)
+  assert.ok(frame())
+  bag.cabin = {x:1}
+  assert.ok(frame())
+  assert.ok(frame(16, 120))
+  assert.ok(frame(16, 120, 50))
+  assert.ok(frame(33) && frame(33) && frame(33))
+  map.enabled = false
+  assert.equal(frame(), false)
+  map.enabled = true
+  assert.ok(frame())
+})
+test('Begge plener beholder celle-ID, avgrenser flisene og sender bare endrede strå', () => {
+  for (const center of [lawnCenter, bjornCenter]) {
+    const scene = new T.Scene(), bag = { per: 'mowing', lawn: [0] }
+    const grass = lawn(scene, bag, () => {}, center)
+    grass.update(0, center)
+    const tiles = scene.children[0].children.filter(m => m.isInstancedMesh)
+    assert.equal(tiles.length, 4)
+    assert.equal(tiles.reduce((n,t) => n + t.count, 0), cells)
+    assert.ok(tiles.every(t => t.frustumCulled && t.boundingSphere.radius < 8))
+    const m = new T.Matrix4()
+    tiles[0].getMatrixAt(0, m)
+    assert.ok(m.elements[5] < .06)
+    const deck = [center[0]-2, center[1]-3]
+    grass.update(1, deck, deck)
+    assert.ok(bag.lawn.length > 1)
+    for (const key of ['instanceMatrix', 'instanceColor']) {
+      const changed = tiles.filter(t => t[key].updateRanges.length)
+      assert.deepEqual(changed, [tiles[0]])
+      assert.equal(changed[0][key].updateRanges.length, bag.lawn.length - 1)
+    }
+    grass.update(2, [center[0]+40, center[1]])
+    assert.ok(tiles.every(t => t.geometry.drawRange.count === 42))
+    grass.update(3, center)
+    assert.ok(tiles.every(t => t.geometry.drawRange.count === Infinity))
+  }
 })
 test('Terreng følger kameraet etter vending, bytte til oversikt og hurtigreise over regiongrenser', () => {
   const scene = new T.Scene()

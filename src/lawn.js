@@ -76,7 +76,7 @@ export function cutting(saved, onCut = () => {}, center = lawnCenter) {
   return { sweep, nearest }
 }
 
-// One draw for the whole patch. Each instance has a floor, bent blades and seed heads.
+// Tile only the render data. The mower and saved cuts still use row-major IDs.
 function meadow(scene, center) {
   const west = center[0] - (columns * step) / 2,
     north = center[1] - (rows * step) / 2
@@ -107,14 +107,16 @@ function meadow(scene, center) {
   const geo = new T.BufferGeometry()
   geo.setAttribute('position', new T.Float32BufferAttribute(vertices, 3))
   geo.setAttribute('color', new T.Float32BufferAttribute(colors, 3))
-  const field = new T.InstancedMesh(
-    geo,
-    new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide }),
-    cells,
-  )
-  field.name = center === lawnCenter ? 'Pers plen' : 'Bjørns plen'
-  field.instanceMatrix.setUsage(T.DynamicDrawUsage)
-  field.frustumCulled = false
+  const far = geo.clone()
+  far.setDrawRange(0, (2 + 4 * 3) * 3) // floor and four blades instead of eight
+  const material = new T.MeshBasicMaterial({ vertexColors: true, side: T.DoubleSide })
+  const tiles = Array.from({ length: 4 }, () => {
+    const field = new T.InstancedMesh(geo, material, cells / 4)
+    field.name = center === lawnCenter ? 'Pers plen' : 'Bjørns plen'
+    field.instanceMatrix.setUsage(T.DynamicDrawUsage)
+    return field
+  })
+  const dirty = new Set()
   const m = new T.Object3D(),
     color = new T.Color()
   function change(i, short) {
@@ -124,20 +126,45 @@ function meadow(scene, center) {
     m.rotation.y = Math.PI * 0.5 * (i % 4)
     m.scale.y = short ? 0.055 : 0.96 + seed * 0.26
     m.updateMatrix()
-    field.setMatrixAt(i, m.matrix)
+    const row = Math.floor(i / columns), col = i % columns
+    const field = tiles[Number(col >= columns / 2) + 2 * Number(row >= rows / 2)]
+    const slot = (row % (rows / 2)) * (columns / 2) + col % (columns / 2)
+    field.setMatrixAt(slot, m.matrix)
     field.setColorAt(
-      i,
+      slot,
       color
         .setHex(short ? (Math.floor((i % columns) / 4) % 2 ? 0xbde45f : 0xb2dd57) : 0x80b63e)
         .multiplyScalar(1 + seed * (short ? 0.035 : 0.18)),
     )
+    dirty.add(field)
+    // Three merges adjacent ranges on upload. Preserve pending writes on culled tiles.
+    if (field.boundingSphere) {
+      field.instanceMatrix.addUpdateRange(slot * 16, 16)
+      field.instanceColor.addUpdateRange(slot * 3, 3)
+    }
   }
   function flush() {
-    field.instanceMatrix.needsUpdate = true
-    field.instanceColor.needsUpdate = true
+    for (const field of dirty) {
+      if (!field.boundingSphere) {
+        field.instanceColor.setUsage(T.DynamicDrawUsage)
+        field.computeBoundingSphere()
+        field.boundingSphere.radius += .7 // allow a saved, short lawn to grow back
+      }
+      field.instanceMatrix.needsUpdate = true
+      field.instanceColor.needsUpdate = true
+    }
+    dirty.clear()
+  }
+  function detail([x,z]) {
+    for (const field of tiles) {
+      const c = field.boundingSphere.center
+      const d2 = (x - c.x) ** 2 + (z - c.z) ** 2
+      if (d2 > 34 ** 2) field.geometry = far
+      else if (d2 < 31 ** 2) field.geometry = geo
+    }
   }
   const plot = new T.Group()
-  plot.add(field)
+  plot.add(...tiles)
   scene.add(plot)
   // Small white-tipped stakes mark the four corners without blocking turns.
   const post = new T.BoxGeometry(0.085, 0.58, 0.085),
@@ -153,7 +180,7 @@ function meadow(scene, center) {
       cap.position.y += 0.22
       plot.add(stick, cap)
     }
-  return { change, flush, plot }
+  return { change, flush, detail, plot }
 }
 
 // A bounded strip of freshly mown grass for the drive back. Leave paths and water intact.
@@ -281,6 +308,7 @@ export function lawn(scene, s, save, center = lawnCenter) {
       )
     }
     turf.plot.visible = true
+    turf.detail(pos)
     if (!deck || s.per !== 'mowing') {
       last = null
       return false

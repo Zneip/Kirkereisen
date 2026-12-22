@@ -468,9 +468,23 @@ test('Alle seks tretypene er tette foran spilleren og slipper bare gjennom kamer
   }
   assert.equal(tested.size, 6)
 })
+test('Statiske bygg kobles fra og på med samme matrise, barn og objektidentitet', () => {
+  const root = scenery.monument.parent
+  const matrix = scenery.monument.matrixWorld.clone()
+  scenery.updateScenery(...memorial, false)
+  assert.equal(root.parent, scene)
+  root.traverse(obj => assert.ok(!obj.matrixAutoUpdate && !obj.matrixWorldAutoUpdate))
+  scenery.updateScenery(900, -125, false)
+  assert.equal(root.parent, null)
+  scenery.updateScenery(...memorial, false)
+  assert.equal(root.parent, scene)
+  assert.equal(scenery.monument.parent, root)
+  assert.ok(matrix.equals(scenery.monument.matrixWorld))
+})
 test('Begge anlegg har gangvei fra nærmeste veibane og fri sikt fra hurtigreisen', () => {
   for (const s of factories) {
     const spawn = approach(s, free)
+    scenery.updateScenery(...spawn, false)
     assert.ok(scene.getObjectByName(s.name + ' · ' + s.prefix + '_hall'))
     assert.equal(surface(s.x, s.z), s.base)
     assert.ok(free(...s.entry) && near(s.entry, s) && !near(spawn, s))
@@ -540,6 +554,7 @@ test('Alle ti vardene har kollisjon, fri topp og bakoverkompatible toppminner', 
   assert.equal(new Set(peaks.map(p => p.model)).size, 10)
   assert.equal(new Set(peaks.map(p => p.id)).size, 10)
   for (const s of peaks) {
+    scenery.updateScenery(...s.point, false)
     assert.ok(scene.getObjectByName('Varde · ' + s.name))
     assert.ok(free(...s.point) && !free(...s.cairn))
     for (const sheep of [...places.sheep, peaks[0].sheep]) {

@@ -5,7 +5,7 @@ import { falls } from './verdalen.js'
 // A stepped chute and two narrower streams break over the same rock shelf.
 // The longitudinal texture coordinate measures travel time, so streaks
 // accelerate over the lip and slow down as they reach the plunge pool.
-export function waterfall(scene) {
+export function waterfall(scene, samples) {
   const group = new T.Group()
   group.name = 'Skjækerfossen'
   const clock = { value: 0 }
@@ -152,6 +152,7 @@ export function waterfall(scene) {
       size: 0.077 + 0.035 * Math.sin(i * 2.34),
     }
   })
+  samples?.add(group)
   return (time, [x, z]) => {
     const dist = Math.hypot(x - falls[0], z - falls[1])
     if (dist > 95) {
