@@ -1,9 +1,37 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { Scene, Vector3 } from 'three'
+import { cameraFade } from '../src/occlusion.js'
+import { races } from '../src/race.js'
+import { surface } from '../src/world.js'
 import { courses, crossing, stopwatch, bestRuns, runTime } from '../src/runs.js'
 
 const side = (e, d, w = 0) => [e.point[0] - d*e.v + w*e.u, e.point[1] + d*e.u + w*e.v]
+
+test('Alle ti porter tilbyr riktig mål og slipper kameraet forbi startskiltet', t => {
+  globalThis.document = { createElement: () => ({ getContext: () => null }) }
+  t.after(() => { delete globalThis.document })
+  const scene = new Scene(), fade = cameraFade(scene), pos = [0, 0]
+  const race = races(scene, { fade, $: () => ({}) }, {}, pos, () => true)
+  function move(end, distance) {
+    [pos[0], pos[1]] = side(end, distance)
+    race.update(0, 0, true)
+  }
+  for (const { ends } of courses) for (const end of ends) {
+    const finish = ends.find(other => other !== end)
+    move(end, 4)
+    assert.equal(race.prompt.detail, 'Til ' + finish.name + ' · E')
+    const floor = surface(...pos)
+    const [x, z] = side(end, -.18)
+    const y = surface(...end.point) + 2.84 - .16
+    fade.update({ position: new Vector3(x, y, z) }, pos, floor, .1)
+    assert.ok(scene.getObjectByName('Kameragjennomsiktighet'), end.name)
+    fade.clear()
+    move(end, 5)
+    assert.equal(race.prompt, null)
+  }
+})
 
 test('Hver løype har én resultatkolonne med to mulige retninger', () => {
   const schema = JSON.parse(readFileSync('src/site-data.json')).collections.scores.fields

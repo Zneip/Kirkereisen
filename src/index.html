@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.53.0" />
+    <meta name="application-name" content="Kirkereisen 0.53.1" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -1280,20 +1280,19 @@
       #hud[data-lawn] #help, #hud[data-lawn] #count, #hud[data-lawn]:not([data-repeat]) #pack {display:none}
       #hud[data-lawn] .hudActions {justify-content:flex-end}
       #hudHeader {container-type:inline-size;justify-content:flex-start;position:relative}
-      #runHud { position:absolute; left:0; top:calc(100% + 8px); font-size:15px }
-      #beginRun, #runTimer {
-        display:flex; align-items:center; gap:9px; min-height:44px; padding:0 12px;
-        border-radius:15px; background:#ffdb79; color:#123e36; border:2px solid #fff6d8;
+      #runTimer {
+        position:absolute; left:0; top:calc(100% + 8px); font-size:15px;
+        display:flex; align-items:center; gap:5px; min-height:44px; padding-left:12px;
+        border-radius:15px; background:#143d36; color:#ffdc87; border:2px solid #fff6d8;
         box-shadow:0 4px 0 #173c3433,0 5px 16px #173c3426;
       }
-      #runTimer { background:#143d36; color:#ffdc87; padding-right:0; gap:5px }
       #runTime { font-size:18px; font-variant-numeric:tabular-nums; min-width:4.2em }
       #cancelRun { min-height:42px; padding:0 10px; background:transparent; color:#fff9e8; font-size:13px }
-      #beginRun::before, #runTimer::before {
+      #runTimer::before {
         content:""; width:20px; height:15px; background:repeating-conic-gradient(#143d36 0 25%,#fff9ea 0 50%) 0 0/10px 10px;
         border:1px solid currentColor; transform:skew(-7deg)
       }
-      #hud:has(#runTimer:not([hidden]),#beginRun:not([hidden])) #performance { top:42% !important }
+      #hud:has(#runTimer:not([hidden])) #performance { top:42% !important }
       #hudButtons {flex:none;margin-left:auto}
       #compass {
         width:clamp(54px,8.3vh,72px);
@@ -3221,12 +3220,9 @@
             ><span>Kart</span>
           </button>
         </div>
-        <div id="runHud">
-          <button id="beginRun" hidden>Start løp</button>
-          <div id="runTimer" hidden>
-            <b id="runTime" role="timer" aria-label="Løpstid"></b>
-            <button id="cancelRun" aria-label="Avbryt løpet">Avbryt</button>
-          </div>
+        <div id="runTimer" hidden>
+          <b id="runTime" role="timer" aria-label="Løpstid"></b>
+          <button id="cancelRun" aria-label="Avbryt løpet">Avbryt</button>
         </div>
       </header>
       <small
@@ -3763,7 +3759,7 @@
           <p>Velg en art for å se de ti beste. Bare den tyngste fisken til hver spiller teller.</p>
         </div>
         <div id="runRanks" hidden>
-          <p>Velg strekning og finn start i valgfri ende. Trykk «Start løp» og kryss linjen. Klokka går også i menyene.</p>
+          <p>Stopp ved en av portene. Trykk «Start løp» over hodet på spilleren eller bruk E. Kryss startlinjen. Klokka går også i menyene.</p>
           <p>De ti raskeste vises. Beste tid per spiller teller i begge retninger.</p>
         </div>
         <p id="rankEmpty">Ingen resultater ennå.</p>

@@ -12,7 +12,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.53.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.53.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -28,7 +28,7 @@ Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet
 | Norske Skog – Aker | Ved veien sør for Norske Skog og på sletta øst for Aker |
 | Alstadhaug – Logtun | På veien sørvest for Alstadhaug og øst for Logtun kirke |
 
-Trykk **Start løp** ved porten. Klokka starter når du når streken, eller med én gang hvis du står på den. Velg veien selv. Du kan bruke frukt og hvilebonus. Følg pilen og kryss **MÅL** til fots. Tid i kartet og andre menyer teller. Hurtigreise er sperret. Avbryt med knappen ved klokka. Bytte til båt, klipper eller prøvespill og ny innlasting av spillet avslutter forsøket.
+Stopp ved porten. Knappen over hodet på spilleren viser et ruteflagg og navnet på målet. Trykk på **Start løp** eller bruk **E**. Klokka starter når du krysser streken, eller med én gang hvis du står på den. Velg veien selv. Du kan bruke frukt og hvilebonus. Følg pilen og kryss **MÅL** til fots. Tid i kartet og andre menyer teller. Hurtigreise er sperret. Avbryt med knappen ved klokka. Bytte til båt, klipper eller prøvespill og ny innlasting av spillet avslutter forsøket.
 
 Den raskeste tiden din per strekning lagres på reisen. Begge retninger teller på samme liste. Med frivillig deling i nettutgaven vises de ti raskeste spillerne på hver strekning. Like tider gir delt plassering. Du kan ha flere lister åpne samtidig.
 

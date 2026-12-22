@@ -427,6 +427,10 @@ async function play() {
       return cast?.waterName
     }
     if (pack.paused) return hideActions()
+    if (race.prompt) {
+      actions = { local: race.prompt }
+      return
+    }
     if (atMemorial(pos)) {
       actions = { local: jubilee }
       return
@@ -1302,8 +1306,8 @@ async function play() {
     tasks.update(now, dt, camera, !travel && !hero.busy && !pack.paused && !placing, hero, walking)
     skiff.wake(waterMat.uniforms)
     mine.update(now, pos, camera)
-    const waterName = activities(dt, walking)
     race.update(ms, dt * speed * boost, onFoot && !skiff.bailing)
+    const waterName = activities(dt, walking)
     guide(waterName, boatView)
     sound.update(pos, heading(), pack.s, travel, false, paused(), tasks.mowerPosition, tasks.local)
     terrain.prepareView(camera)

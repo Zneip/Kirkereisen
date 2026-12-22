@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.53.0
+## Start her · Kirkereisen 0.53.1
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.53.0](#løp-og-frosta-i-0530), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.53.1](#løpsstart-i-0531), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,7 +14,12 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.53.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.53.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Løpsstart i 0.53.1
+
+- Når spilleren stopper ved en port, viser [spillet](src/game.js) «Start løp» med ruteflagg og mål i den vanlige [handlingsknappen](src/actions.js) over hodet. [Løpsportene](src/race.js) tones ned hvis de kommer i veien for kameraet. Klokka og «Avbryt» er fortsatt under kompasset i [spillvinduet](src/index.html). Se [spillerveiledningen](README.md#løp-og-turmål-i-0530).
+- Lagringer, tidtaking og topplister er uendret. Fem byggkontroller, 223 tester utenom berøringspakken og tre utvalgte [berøringstester](tests/touch.test.mjs) besto. [Løpstestene](tests/runs.test.mjs) sjekker riktig mål og fri sikt ved alle ti porter. Start med trykk og E er kontrollert i nettleser ved Stiklestad og Stokkvola, med skjermstørrelser fra 640 × 320 til 1120 × 620. Fysisk mobiltest av 0.53.1 gjenstår.
 
 ### Løp og Frosta i 0.53.0
 

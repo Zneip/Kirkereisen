@@ -304,7 +304,8 @@ export function actionIcons(library, $, press, boat, actors, items, fish, localM
         figure.position.sub(box.getCenter(new T.Vector3()))
         badge.clear()
         badge.add(figure)
-        badge.scale.setScalar(0.78 / Math.max(...box.getSize(new T.Vector3()).toArray()))
+        const span = a.model === 'RaceFlag' ? 0.64 : 0.78
+        badge.scale.setScalar(span / Math.max(...box.getSize(new T.Vector3()).toArray()))
         badge.name = a.model
         // Give the dark forged iron contrast against the small action disk.
         icons.local.inset.material.color.setHex(a.model === 'VukuKey' ? 0xffdf94 : 0x194e48)

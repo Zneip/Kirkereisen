@@ -5,13 +5,7 @@ import { plaque } from './plaque.js'
 import { courses, halfDepth, halfWidth, lines, runTime, stopwatch } from './runs.js'
 
 const cream = 0xfff5d6, pine = 0x113d36, gold = 0xf9b332
-function buildGate(end) {
-  const [x, z] = end.point, { u, v } = end
-  const base = surface(x, z)
-  const floor = (a, b) => surface(x + a*u - b*v, z + a*v + b*u) - base
-  const root = new T.Group()
-  root.position.set(x, base, z)
-  root.rotation.y = -Math.atan2(v, u)
+function coloredBoxes() {
   const parts = []
   const color = new T.Color()
   function box(w, h, d, x, y, z, paint) {
@@ -24,6 +18,25 @@ function buildGate(end) {
     parts.push(g)
     return g.attributes.position
   }
+  return { box, merge: () => mergeGeometries(parts) }
+}
+
+function raceFlag() {
+  const { box, merge } = coloredBoxes()
+  box(.09, 1.1, .09, 0, 0, 0, gold)
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 3; j++)
+    box(.21, .21, .06, .15 + i*.21, .39 - j*.21, 0, (i+j)%2 ? 0x101c28 : cream)
+  return new T.Mesh(merge().rotateZ(-.18), new T.MeshBasicMaterial({ vertexColors: true }))
+}
+
+function buildGate(end, fade) {
+  const [x, z] = end.point, { u, v } = end
+  const base = surface(x, z)
+  const floor = (a, b) => surface(x + a*u - b*v, z + a*v + b*u) - base
+  const root = new T.Group()
+  root.position.set(x, base, z)
+  root.rotation.y = -Math.atan2(v, u)
+  const { box, merge } = coloredBoxes()
   const top = 2.84 + Math.max(0, floor(-halfWidth, 0), floor(halfWidth, 0))
   for (const side of [-1, 1]) {
     const a = side * (halfWidth + .07), low = floor(a, 0)
@@ -33,6 +46,8 @@ function buildGate(end) {
     box(.2, .22, .2, a, top+.21, 0, gold)
   }
   box(halfWidth*2+.18, .15, .12, 0, top, 0, pine)
+  // Give the camera's sight test the full area of the double-sided sign.
+  box(2.45, .72, .14, 0, top, 0, pine)
   // Fit every square to the road crown or mountainside.
   const w = halfWidth * 2 / 16
   for (let i = 0; i < 16; i++) for (let j = 0; j < 2; j++) {
@@ -40,16 +55,17 @@ function buildGate(end) {
       (j-.5)*halfDepth, (i+j)%2 ? cream : pine)
     for (let k = 0; k < p.count; k++) p.setY(k, p.getY(k) + floor(p.getX(k), p.getZ(k)))
   }
-  const frame = new T.Mesh(mergeGeometries(parts), new T.MeshLambertMaterial({ vertexColors: true }))
+  const frame = new T.Mesh(merge(), new T.MeshLambertMaterial({ vertexColors: true }))
   frame.receiveShadow = frame.castShadow = true
   root.add(frame)
+  fade.track(frame, undefined, undefined, null, true, null, root)
   const signs = ['START', 'MÅL'].map((title, i) => {
     const sign = new T.Group()
     for (const reverse of [true, false]) {
       const face = plaque(sign, title, 2.45, .72, i ? '#fff9e3' : '#113d36', i ? '#b63e24' : '#ffcf55', reverse)
       if (face) face.position.set(0, top, reverse ? -.075 : .075)
     }
-    root.add(sign)
+    frame.add(sign)
     return sign
   })
   return { root, signs }
@@ -57,9 +73,9 @@ function buildGate(end) {
 
 export function races(scene, ui, pack, pos, canStart) {
   const { $, note } = ui
-  const button = $('beginRun'), timer = $('runTimer'), time = $('runTime')
+  const timer = $('runTimer'), time = $('runTime')
   const gates = new Map()
-  let race = null, near = null, lastMs = 0
+  let race = null, near = null, lastMs = 0, flag, prompt = null
   function cancel(message) {
     if (!race) return
     race = null
@@ -69,13 +85,19 @@ export function races(scene, ui, pack, pos, canStart) {
   function offer(end) {
     if (near === end) return
     near = end
-    button.hidden = !near
-    if (near) {
-      const course = courses.find(c => c.ends.includes(near))
-      button.textContent = 'Start løp til ' + course.ends.find(e => e !== near).name
+    prompt = null
+    if (!near) return
+    const course = courses.find(c => c.ends.includes(near))
+    const finish = course.ends.find(e => e !== near)
+    prompt = {
+      model: 'RaceFlag',
+      figure: flag ??= raceFlag(),
+      text: 'Start løp',
+      detail: 'Til ' + finish.name + ' · E',
+      run: start,
     }
   }
-  button.onclick = () => {
+  function start() {
     if (!near || race || !canStart()) return
     race = stopwatch(near, pos, lastMs)
     offer(null)
@@ -115,7 +137,7 @@ export function races(scene, ui, pack, pos, canStart) {
         if (gate?.root.parent) scene.remove(gate.root)
         continue
       }
-      if (!gate) gates.set(end, gate = buildGate(end))
+      if (!gate) gates.set(end, gate = buildGate(end, ui.fade))
       if (!gate.root.parent) scene.add(gate.root)
       gate.signs[0].visible = end !== race?.finish
       gate.signs[1].visible = end === race?.finish
@@ -125,6 +147,7 @@ export function races(scene, ui, pack, pos, canStart) {
   }
   return {
     update, cancel,
+    get prompt() { return prompt },
     get active() { return !!race },
     get guide() {
       if (!race) return null
