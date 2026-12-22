@@ -13,7 +13,7 @@ import { graphics, resolution, shadowSchedule } from './graphics.js'
 import { warmShaders } from './shaders.js'
 import { journeySave } from './journey-save.js'
 import { keys as saveKeys, read, resume, waypoint, traveler } from './checkpoint.js'
-import { savedSettings, settings, movementHelp } from './settings.js'
+import { displaySync, savedSettings, settings, movementHelp } from './settings.js'
 import { tutorial } from './tutorial.js'
 import fishBytes from '../blender/fisk.glb'
 import itemsBytes from '../blender/funn.glb'
@@ -76,6 +76,7 @@ scene.background = new T.Color(0x61c3ef)
 scene.fog = new T.Fog(0xafe0ed, 32, 137)
 const touch = globalThis.matchMedia?.('(pointer: coarse)').matches ?? false
 const options = savedSettings()
+const sync = displaySync(touch, options)
 const antialias = options.graphics !== 'speed'
 let renderer
 try {
@@ -84,8 +85,7 @@ try {
     alpha: false,
     antialias,
     powerPreference: 'high-performance',
-    // Compare canvas presentation on phones without changing the graphics profile.
-    desynchronized: touch && new URLSearchParams(globalThis.location?.search).get('sync') !== '1',
+    desynchronized: !sync.active,
   })
   renderer = new T.WebGLRenderer({ canvas: field, context, antialias })
 } catch (e) {
@@ -221,7 +221,7 @@ async function play() {
   }
   const ui = { $, release, note, cue: sound.cue, pop: pickupPop($), fade: terrain.fade }
   const quality = graphics(touch)
-  const preferences = settings(ui, rig, applyGraphics, options)
+  const preferences = settings(ui, rig, applyGraphics, options, sync)
   const help = tutorial(ui, rig, touch)
   const items = (await new GLTFLoader().parseAsync(itemsBytes.buffer, '')).scene
   ui.navigate = (target) => {

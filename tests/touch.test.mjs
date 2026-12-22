@@ -1315,6 +1315,39 @@ test('Tapt berøring, nye fingre og lange trykk på styrespaken', async () => {
   assert.equal(pad.style.display, 'none')
 })
 
+test('Synkronisert bildevisning er valgfri på mobil og huskes uavhengig av Høy kvalitet', async () => {
+  let reloads = 0
+  const phone = {
+    location: { search: '', reload() { reloads++ } },
+    matchMedia: q => ({ matches: q === '(pointer: coarse)' }),
+  }
+  const a = await startGame([], {}, { graphics: 'quality' }, null, null, {
+    ...phone, expectDesynchronized: true,
+  })
+  a.rotate()
+  a.get('gear').onclick()
+  assert.equal(a.get('syncRow').hidden, false)
+  assert.equal(a.get('syncDisplay').checked, false)
+  assert.equal(a.get('syncAction').hidden, true)
+  a.get('syncDisplay').checked = true
+  a.get('syncDisplay').onchange()
+  assert.deepEqual(a.preferences(), { graphics: 'quality', sync: true })
+  assert.equal(a.get('syncAction').hidden, false)
+  assert.equal(reloads, 0)
+  a.get('syncAction').onclick()
+  assert.equal(reloads, 1)
+  const b = await startGame([], {}, a.preferences(), null, null, phone)
+  b.rotate()
+  b.get('gear').onclick()
+  assert.equal(b.get('graphics').value, 'quality')
+  assert.equal(b.get('syncDisplay').checked, true)
+  assert.equal(b.get('syncAction').hidden, true)
+  b.get('syncDisplay').checked = false
+  b.get('syncDisplay').onchange()
+  assert.deepEqual(b.preferences(), { graphics: 'quality', sync: false })
+  assert.equal(b.get('syncAction').hidden, false)
+})
+
 test('Tannhjul, sving på stedet, diagonal sving og bytte tilbake til fri bevegelse', async () => {
   const { rotate, get, pose, hold, tick, walk, key, preferences, renders } = await startGame([], {}, {}, null, null, {
     location: { search: '?fps=1&sync=1' },
@@ -1339,6 +1372,11 @@ test('Tannhjul, sving på stedet, diagonal sving og bytte tilbake til fri bevege
   get('graphics').onchange()
   assert.equal(get('antialiasNote').hidden, false)
   assert.deepEqual(preferences(), { steering: 'turn', graphics: 'speed' })
+  assert.equal(get('syncDisplay').checked, true)
+  assert.equal(get('syncAction').textContent, 'Behold')
+  get('syncAction').onclick()
+  assert.equal(get('syncAction').hidden, true)
+  assert.deepEqual(preferences(), { steering: 'turn', graphics: 'speed', sync: true })
   rotate()
   rotate()
   assert.ok(get('settings').open)

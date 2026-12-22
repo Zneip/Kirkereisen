@@ -17,7 +17,13 @@ export function savedSettings() {
   return {}
 }
 
-export function settings({ $, release, note }, rig, applyGraphics, values = savedSettings()) {
+// Context attributes are fixed at creation. A test link never writes a preference.
+export function displaySync(touch, values, search = globalThis.location?.search) {
+  const trial = touch && new URLSearchParams(search).get('sync') === '1'
+  return { touch, trial, active: !touch || trial || values.sync === true }
+}
+
+export function settings({ $, release, note }, rig, applyGraphics, values = savedSettings(), sync) {
   const dialog = $('settings')
   const startedInSpeed = values.graphics === 'speed'
   function choose(mode) {
@@ -30,9 +36,48 @@ export function settings({ $, release, note }, rig, applyGraphics, values = save
   function save() {
     try {
       localStorage.setItem(key, JSON.stringify(values))
+      return true
     } catch {
       $('settingsNote').textContent = 'Valget gjelder bare i denne økten.'
+      return false
     }
+  }
+  if (sync?.touch) {
+    const box = $('syncDisplay'), hint = $('syncHint'), action = $('syncAction')
+    $('syncRow').hidden = false
+    box.checked = sync.active
+    function updateSync() {
+      const restart = box.checked !== sync.active
+      const keep = !restart && sync.trial && values.sync !== true
+      action.hidden = !restart && !keep
+      action.textContent = restart ? 'Last inn på nytt' : 'Behold'
+      hint.textContent = restart ? 'Valget er lagret. Last inn spillet på nytt for å bruke det.'
+        : keep ? 'På som prøve. Velg «Behold» for å huske valget.'
+        : box.checked ? 'På i denne nettleseren.' : 'Slå på hvis bildet fryser mens lyden fortsetter.'
+    }
+    function saveSync() {
+      const previous = values.sync
+      values.sync = box.checked
+      if (!save()) {
+        values.sync = previous
+        box.checked = sync.active
+        action.hidden = true
+        hint.textContent = 'Nettleseren kunne ikke lagre valget.'
+        return
+      }
+      updateSync()
+    }
+    box.onchange = saveSync
+    action.onclick = () => {
+      if (box.checked === sync.active) return saveSync()
+      if (sync.trial) {
+        const url = new URL(location.href)
+        url.searchParams.delete('sync')
+        return location.replace(url.href)
+      }
+      location.reload()
+    }
+    updateSync()
   }
   const quality = $('graphics')
   quality.value = values.graphics === 'quality' || values.graphics === 'speed' ? values.graphics : 'auto'

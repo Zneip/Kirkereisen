@@ -12,7 +12,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.52.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.52.2 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -302,6 +302,12 @@ Hør hvordan skrittene skifter mellom grus, gress og treverk. Ved elva hører du
 Gå fra Levanger mot Verdalsøra. Se etter [et hvitt hus med garasje](dist/kontroll/Tun-16.jpg) på venstre side mot slutten av Mule. Stans ved inngangsdøra. Trykk **E**, dørhammeren eller **Bank på døra**. Du får 20 mynter én gang per spill. De kommer i tillegg til de 450 myntene i spillverdenen. I [Blender-modellen](dist/blender/Mule-2.blend) kan du se bygningene fra alle sider.
 
 Fra 0.16.1 er hver gave på **50 mynter**. Du får spørsmål ved hver 50. mynt, og bonusen teller med. Du kan utsette valget og gi senere fra **Samlingen**. Gaver du allerede har gitt, beholder det opprinnelige beløpet.
+
+## Synkronisert bildevisning i 0.52.2
+
+Hvis bildet fryser på mobilen mens du fremdeles hører skritt, åpne tannhjulet og slå på **Synkronisert bildevisning**. Trykk **Last inn på nytt**. Nettleseren husker valget. Du kan beholde **Høy kvalitet**.
+
+Med [testlenken for synkronisering](https://reise.kirkepass.no/?fps=1&sync=1) kan du velge **Behold** under tannhjulet. Da brukes synkronisering også neste gang du åpner [den vanlige adressen](https://reise.kirkepass.no/). Du kan slå av valget igjen i samme meny.
 
 ## Bildeflyt i 0.52.1
 

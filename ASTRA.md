@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.52.1
+## Start her · Kirkereisen 0.52.2
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [bildeflyt i 0.52.1](#bildeflyt-i-0521), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [synkronisert bildevisning](#synkronisert-bildevisning-i-0522), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,13 +14,19 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.52.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.52.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 **Kjent avvik fra 0.49.2 som fortsatt gjelder.** [Samlingen](src/collection.js) sender 57 sauer når alle er funnet, inkludert diamantsauen. Både [resultatkontrollen](src/rankings.js) og [skjemaet hos here.now](src/site-data.json) tillater høyst 56. Det hindrer innsending av hele resultatet. Ved retting må begge grenser og testen av full samling følge hverandre.
 
+### Synkronisert bildevisning i 0.52.2
+
+- [Menyen](src/index.html) tilbyr synkronisering på berøringsskjermer. [Innstillinger](src/settings.js) lagrer `sync` i `kirkereisen.innstillinger.v1` bare ved et aktivt valg. [Spillet](src/game.js) leser det før WebGL starter. Uten valg fortsetter tidligere standard på alle modeller. Reise, skylagring og grafikkprofil er uendret. Se [brukerveiledningen](README.md#synkronisert-bildevisning-i-0522).
+- På Samsung S22 frøs bildet i 0.52.1 med vanlig adresse, mens [testlenken](https://reise.kirkepass.no/?fps=1&sync=1) virket også med Høy kvalitet. «Behold» gjør dette til nettleserens standard. Ingen modellgjenkjenning. FPS alene viser ikke om nye bilder faktisk når skjermen.
+- Fem byggkontroller, 215 tester utenfor berøringspakken og fem utvalgte [berøringstester](tests/touch.test.mjs) besto. Se også [grafikktestene](tests/graphics.test.mjs). Kontrollert i 780 × 360 med simulert berøring, inkludert «Behold», omstart, av og på med Høy kvalitet. Ingen fysisk mobiltest av 0.52.2 ennå.
+
 ### Bildeflyt i 0.52.1
 
-- Samsung S22 med 0.52.0 hadde lyd og kompass mens 3D-bildet sto stille mellom grafikkbytter. [Nettstarten](src/web-start.js) viser F3-panelet ved `?fps=1`. Sammenlign med [samme visning med synkronisering](https://reise.kirkepass.no/?fps=1&sync=1). Der ber [spillet](src/game.js) om `desynchronized: false` ved oppstart også på berøringsskjerm. Ingen av valgene lagres. Måleren teller spilløkker og kan fortsette selv om bildet har stoppet. Feilen er ikke bekreftet løst på telefonen.
+- [Nettstarten](src/web-start.js) viser F3-panelet ved `?fps=1`. Med `?fps=1&sync=1` ber [spillet](src/game.js) om `desynchronized: false` ved oppstart også på berøringsskjerm. Å åpne lenken alene endrer ingen lagrede valg.
 - Åpner du [HTML-malen](src/index.html) som lokal fil, sender den deg videre til [det ferdige spillet](dist/Spill.html). Kjør `npm run build` først i en ny kopi av repoet. [Byggeverktøyet](web-build.mjs) tar ut videresendingen i alle ferdige bygg, også [FPS-testen](tests/fps.mjs). [Byggkontrollen](tests/web-check.mjs) dekker dette.
 - [Spillet](src/game.js) venter på [shaderne](src/shaders.js) og [ikonene](src/actions.js) før første bilde. [Samlingen](src/collection.js), [gruva](src/gruve.js) og [fossen](src/skjaeker.js) bidrar med modeller som ellers mangler ved oppstart. Begge skyggetilstander er med. [Grafikkstyringen](src/graphics.js) gjenbruker skyggekartet i ett bilde ved høy takt og beholder full takt ved 30 bilder/s.
 - [Innstillinger](src/settings.js) leser eksisterende grafikkvalg før WebGL starter. [Spillveiledningen](README.md#bildeflyt-i-0521) forklarer automatikk, kantutjevning ved neste start og F3. Ingen endring i lagringsformat, funn, tilfeldige plasseringer eller indekser for trær, steiner og plen.

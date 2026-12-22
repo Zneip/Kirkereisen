@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.52.1" />
+    <meta name="application-name" content="Kirkereisen 0.52.2" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -1652,6 +1652,31 @@
       }
       .graphicsRow label {
         font-weight: 750;
+      }
+      #syncRow label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 44px;
+        cursor: pointer;
+      }
+      #syncDisplay {
+        width: 22px;
+        height: 22px;
+        flex: none;
+        margin: 0;
+        accent-color: #17634f;
+      }
+      #syncHint {
+        display: block;
+        font-weight: 500;
+        font-size: 13px;
+        margin-top: 2px;
+      }
+      #syncAction {
+        min-height: 44px;
+        padding: 6px 14px;
+        font-size: 15px;
       }
       #graphics {
         border: 1px solid #a6bdb3;
@@ -3400,6 +3425,13 @@
         <button id="fullscreen" hidden>Fullskjerm</button>
       </div>
       <p id="antialiasNote" hidden>Kantutjevningen endres neste gang du starter spillet. «Prioriter flyt» slår den av.</p>
+      <div class="graphicsRow" id="syncRow" hidden>
+        <label>
+          <input id="syncDisplay" type="checkbox" aria-labelledby="syncLabel" aria-describedby="syncHint" />
+          <span><span id="syncLabel">Synkronisert bildevisning</span><small id="syncHint" aria-live="polite"></small></span>
+        </label>
+        <button id="syncAction" class="green" hidden>Last inn på nytt</button>
+      </div>
       <fieldset>
         <legend>Styring</legend>
         <div class="modes">

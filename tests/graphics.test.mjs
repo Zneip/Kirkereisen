@@ -6,6 +6,22 @@ import { sightTest } from '../src/occlusion.js'
 import { terrainView } from '../src/terrain.js'
 import { lawn, cells, lawnCenter, bjornCenter } from '../src/lawn.js'
 import { warmShaders } from '../src/shaders.js'
+import { displaySync } from '../src/settings.js'
+
+test('Bildevisningen følger nettleserens lagrede valg uten å gjette på telefonmodell', () => {
+  for (const graphics of ['auto', 'quality', 'speed']) {
+    for (const search of ['', '?fps=1', '?sync=0']) {
+      assert.equal(displaySync(true, { graphics }, search).active, false)
+      assert.equal(displaySync(true, { graphics, sync: false }, search).active, false)
+      assert.equal(displaySync(true, { graphics, sync: true }, search).active, true)
+      assert.equal(displaySync(false, { graphics, sync: false }, search).active, true)
+    }
+    assert.equal(displaySync(true, { graphics, sync: 'false' }, '').active, false)
+    const values = { graphics }
+    assert.deepEqual(displaySync(true, values, '?fps=1&sync=1'), { touch: true, active: true, trial: true })
+    assert.deepEqual(values, { graphics })
+  }
+})
 
 test('Oppvarming bruker begge lysprofiler og slipper gruve og foss før første bilde', async () => {
   for (const enabled of [true, false]) {
