@@ -414,6 +414,14 @@ export function journeySave({ $, note, release, snapshot, testing, canPrompt }) 
   if (pending === null) reconnect()
   return {
     tick,
+    get canUpdate() {
+      return !blocked() && !busy && pending === null && !store.conflict && !nextPrompt
+    },
+    prepareUpdate() {
+      if (!this.canUpdate) return false
+      store.checkpoint(true)
+      return store.localOK
+    },
     reset,
     changed,
     leave,

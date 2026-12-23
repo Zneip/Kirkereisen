@@ -1,4 +1,5 @@
 import { partyPanel, pilgrimCoins, readPilgrims } from './pilgrims.js'
+import { presentCoins, readPresents } from './christmas.js'
 import { buildPrice, readCabin } from './home-data.js'
 import * as T from 'three'
 import { openPage } from './guide.js'
@@ -45,6 +46,7 @@ const bonuses = (s) =>
   soldCoins(s) +
   jobCoins(s) + firstFindCoins(s) + repeatCoins(s) +
   summitCoins(s) + pilgrimCoins(s) +
+  (s.presents?.length ?? 0) * presentCoins +
   (s.grove?.sold ?? 0)
 export const totalCoins = (s) => s.coins.length + bonuses(s)
 const maxCoins = (s) => coinCount + bonuses(s)
@@ -128,12 +130,14 @@ export function inventory(raw = {}) {
     : []
   const grove = loadGrove(raw?.grove, cut.length - 3 * bridges.length)
   const pilgrims = readPilgrims(raw?.pilgrims)
+  const presents = readPresents(raw?.presents)
   const cabin = readCabin(raw?.cabin, wood({ cut, bridges, grove }))
   const campLogs = Number.isSafeInteger(raw?.campLogs) && raw.campLogs > 0
     ? 3 * Math.floor(Math.min(raw.campLogs, wood({ cut, bridges, grove, cabin })) / 3) : 0
   return {
     coins,
     pilgrims,
+    presents,
     gold,
     ore,
     soldGrams,
@@ -146,7 +150,7 @@ export function inventory(raw = {}) {
     summits,
     summitDates,
     runs: bestRuns(raw?.runs),
-    gifts: savedGifts(raw?.gifts, totalCoins({ coins, borge, ...tasks, daily, gold, ore, soldGrams, grove, summits, pilgrims })),
+    gifts: savedGifts(raw?.gifts, totalCoins({ coins, borge, ...tasks, daily, gold, ore, soldGrams, grove, summits, pilgrims, presents })),
     fish,
     cut,
     campLogs,
@@ -571,6 +575,7 @@ export function collection(scene, assets, ui, samples) {
       ui.changed?.()
     }
     if (refreshView) refresh()
+    return ok
   }
   let currentPeak = null
   function update(time, pos, camera, playing, swinging = false) {

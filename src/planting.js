@@ -2,6 +2,7 @@ import { reservedForJob } from './daily-places.js'
 import { inside } from './home-data.js'
 import * as T from 'three'
 import { nursery } from './art.js'
+import { churchChristmas } from './church-christmas.js'
 import { species, christmas, canSow, clockSeconds, growthSeconds, harvest, seeds, sow } from './timber.js'
 import { destinations, distance, navigable, roadDistance, surface, zone } from './world.js'
 import { waterKind } from './hydrology.js'
@@ -65,6 +66,7 @@ export function planting(scene, terrain, pack, ui, forest, pos, canPlant) {
   const { $, note } = ui,
     { s } = pack
   const models = nursery()
+  const holiday = churchChristmas(scene, models[christmas], pack, pos)
   let type = 0
   const marker = new T.Group()
   const ring = new T.Mesh(
@@ -174,6 +176,7 @@ export function planting(scene, terrain, pack, ui, forest, pos, canPlant) {
   }
   let young
   function update(camera) {
+    holiday.update(camera)
     if (marker.visible && (!canPlant() || !seeds(s))) cancel()
     if (marker.visible && type === christmas)
       previewStar.rotation.y = Math.atan2(camera.position.x - marker.position.x, camera.position.z - marker.position.z)
@@ -236,6 +239,7 @@ export function planting(scene, terrain, pack, ui, forest, pos, canPlant) {
   }
   return {
     update,
+    get present() { return holiday.prompt },
     nearbyTree,
     cancel,
     preview,
@@ -261,6 +265,7 @@ export function planting(scene, terrain, pack, ui, forest, pos, canPlant) {
         }
     },
     reset() {
+      holiday.clear()
       cancel()
       type = 0
       for (const p of visible.keys()) remove(p)

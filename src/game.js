@@ -14,6 +14,7 @@ import { warmShaders } from './shaders.js'
 import { journeySave } from './journey-save.js'
 import { keys as saveKeys, read, resume, waypoint, traveler } from './checkpoint.js'
 import { activityId, activityTracker } from './activity.js'
+import { watchUpdates } from './auto-update.js'
 import { displaySync, savedSettings, settings, movementHelp } from './settings.js'
 import { tutorial } from './tutorial.js'
 import fishBytes from '../blender/fisk.glb'
@@ -429,6 +430,10 @@ async function play() {
       return cast?.waterName
     }
     if (pack.paused) return hideActions()
+    if (grove.present) {
+      actions = { local: grove.present }
+      return
+    }
     if (race.prompt) {
       // A tree planted beside a start gate must remain harvestable.
       actions = { local: race.prompt, work: grove.nearbyTree() }
@@ -1134,6 +1139,10 @@ async function play() {
   })
   ui.changed = saves.changed
   ui.closed = () => saves.closed
+  const wake = typeof WEB_VERSION !== 'undefined' && watchUpdates(WEB_VERSION,
+    () => saves.canUpdate && !paused() && !race.active && onLand() && !grove.active &&
+      !house.active && !house.building && !house.furnishing && !stick && !keys.size && !pack.board.waiting,
+    () => remember && pack.save(false) && saves.prepareUpdate())
   const frameTimes = []
   let now = 0,
     prev = 0
@@ -1164,6 +1173,7 @@ async function play() {
     prev = ms
     // Window occlusion can throttle animation frames even when document.hidden stays false.
     if (elapsed > 500) {
+      if (wake && elapsed > 3000) wake()
       sample = 0
       quality.restart()
     }

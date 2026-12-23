@@ -19,6 +19,8 @@ export async function gameTemplate() {
 
 export async function buildWeb(template, license) {
   const dir = 'dist/nett'
+  const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+  if (!template.includes('content="Kirkereisen ' + version + '"')) throw Error('Ulik spillversjon i HTML og package.json')
   await mkdir(dir, { recursive: true })
   const parts = new Map()
   const data = new Map()
@@ -75,6 +77,7 @@ export async function buildWeb(template, license) {
   const engine = file('three', 'js', Buffer.from('/* Three.js\n' + license + '*/\n' + three.outputFiles[0].text))
   const game = await build({
     ...options,
+    define: { WEB_VERSION: JSON.stringify(version) },
     entryPoints: ['src/game.js'],
     plugins: [assets],
     globalName: 'gameEntry',
@@ -104,6 +107,7 @@ export async function buildWeb(template, license) {
   const maskable = file('kirke', 'png', await readFile('src/kirke-maskable-512.png'))
   const manifest = {
     name: 'Kirkereisen',
+    version,
     short_name: 'Kirkereisen',
     lang: 'nb',
     start_url: './',

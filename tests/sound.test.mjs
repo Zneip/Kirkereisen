@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { nearbySheep, waterNear, surfaceSound, environment } from '../src/soundscape.js'
 import { musicBox } from '../src/carol.js'
+import { churchTrees } from '../src/christmas.js'
 import { gameSound, createMix } from '../src/sound.js'
 import { start, piers, summit } from '../src/world.js'
 import { peaks } from '../src/landmarks.js'
@@ -10,7 +11,8 @@ import bank from '../src/lyd.json' with { type: 'json' }
 
 test('Juletreet spiller én melodi som dempes med avstand og stopper når treet er borte', () => {
   const output = { gain: 0 }, notes = [], levels = []
-  const play = musicBox(output, (f, v) => { if (v > .06) notes.push(f) }, (_, v) => levels.push(v))
+  const music = musicBox(output, (f, v) => { if (v > .06) notes.push(f) }, (_, v) => levels.push(v))
+  const play = (t,pos,plots) => music(t,pos,plots,Date.parse('2027-01-02T12:00Z'))
   const group = [[1, 0, 0, 4], [2, 0, 0, 4]]
   play(0, [0,0], [[1,0,0,2]])
   play(1, [11,0], group)
@@ -28,6 +30,31 @@ test('Juletreet spiller én melodi som dempes med avstand og stopper når treet 
   assert.ok(Math.abs(notes.at(-1) - 622.25) < .1)
   play(36, [0,0], null)
   assert.equal(levels.at(-1), 0)
+})
+
+test('Kirketrær og egenplantede trær spiller samme Weyse-melodi i roligere tempo, med C på «så»', () => {
+  const end = Date.parse('2027-01-01T00:00:00+01:00')
+  function opening(pos,plots,when) {
+    const notes = []
+    let time = 0
+    const play = musicBox({}, (f,gain,duration,delay) => {
+      if (gain > .06) notes.push([Math.round(69 + 12*Math.log2(f/440)), time + delay])
+    }, () => {})
+    for (let i=0; i<80; i++) {
+      time = i/10
+      play(time, pos, plots, when)
+    }
+    return notes
+  }
+  const own = opening([20,40], [[20,40,0,4]], end+1)
+  assert.deepEqual(own.slice(16,20).map(n=>n[0]), [77,72,75,74])
+  assert.ok(Math.abs(own[17][1] - own[16][1] - .608) < .001)
+  for (const {gift,id} of churchTrees) {
+    assert.deepEqual(opening(gift, [], end-10000), own, id)
+    assert.deepEqual(opening(gift, [[...gift,0,4]], end-10000), own, id)
+    assert.deepEqual(opening(gift, [], end), [], id)
+    assert.deepEqual(opening(gift, false, end-10000), [], id)
+  }
 })
 
 test('Hele lydbanken finnes i spillet med skille mellom hvert klipp', () => {

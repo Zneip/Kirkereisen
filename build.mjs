@@ -6,6 +6,7 @@ import { watch } from 'node:fs'
 async function pack() {
   const { outputFiles } = await build({
     entryPoints: ['src/game.js'],
+    define: { WEB_VERSION: 'undefined' },
     bundle: true,
     format: 'iife',
     target: 'es2020',

@@ -6,6 +6,10 @@ import { Scene, Box3, Matrix4, Mesh, Raycaster, Vector3 } from 'three'
 import { signFaces } from '../src/signs.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { landscape } from '../src/art.js'
+import { churchTrees } from '../src/christmas.js'
+import { waterKind } from '../src/hydrology.js'
+import { residents } from '../src/jobs.js'
+import { per } from '../src/errand-sites.js'
 import { lines, halfWidth } from '../src/runs.js'
 import { peaks } from '../src/landmarks.js'
 import {
@@ -77,6 +81,26 @@ const { blocked, signs, trees, updateScenery, fell, yards } = landscape(
   })),
 )
 const free = (x, z) => navigable(blocked, x, z)
+
+test('Alle kirker og kapeller, også Logtun, har egen tilgjengelig julegave utenfor porten', () => {
+  assert.deepEqual(churchTrees.map(p => p.id), yards.map(y => y.id))
+  assert.equal(churchTrees.length, 15)
+  for (const {id, tree, gift, angle} of churchTrees) {
+    const place = sites.find(s => s.id === id)
+    const approach = [gift[0] + .66*Math.sin(angle), gift[1] + .66*Math.cos(angle)]
+    for (const [x,z] of [tree, gift, approach]) {
+      assert.ok(free(x,z) && !waterKind(x,z), id)
+      assert.ok(Number.isFinite(surface(x,z)), id)
+    }
+    assert.ok(Math.abs(surface(...tree)-surface(...gift)) < .11, id)
+    assert.ok(Math.hypot(tree[0]-place.x,tree[1]-place.z) < place.radius+2, id)
+    assert.ok(roadDistance(...tree)>1.4 && roadDistance(...gift)>1.43, id)
+    for (const [x,z] of [per, ...residents.map(j => j.at)])
+      assert.ok(Math.hypot(x-gift[0],z-gift[1]) > 4.8, id)
+    for (const [x,z] of yards.find(y => y.id === id).gate)
+      assert.ok(Math.hypot(x-gift[0],z-gift[1]) > 1.9, id)
+  }
+})
 
 test('Ti linjer med fri passasje i begge retninger utenfor besøksstedene', () => {
   assert.equal(lines.length, 10)

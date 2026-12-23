@@ -1543,6 +1543,28 @@ test('Lagret styring, første kollektmynt og pause til spilleren svarer Solgunn'
   assert.deepEqual(bag().coins, [])
 })
 
+test('Julepakken ved Levanger åpnes på berøring og gir bare ti mynter ved dobbelttrykk', async () => {
+  const { churchTrees } = await import('../src/christmas.js')
+  const { gift } = churchTrees.find(p => p.id === 'levanger')
+  const Christmas = class extends Date { static now() { return Date.parse('2026-12-24T12:00:00Z') } }
+  const { get, rotate, tick, bag, key } = await startGame(['levanger'],
+    { coins: Array.from({ length: 40 }, (_, i) => i) }, {}, gift, null, { Date: Christmas })
+  rotate()
+  tick(50)
+  assert.equal(get('localTitle').textContent, 'Åpne julegave')
+  assert.ok(!get('localIcon').hidden)
+  get('localIcon').onclick()
+  get('localIcon').onclick()
+  assert.ok(get('offering').open)
+  get('later').onclick()
+  tick(45)
+  key('e', true)
+  key('e', false)
+  assert.deepEqual(bag().presents, ['levanger'])
+  assert.equal(get('purse').textContent, '50 / 510')
+  assert.ok(get('localIcon').hidden)
+})
+
 test('Gjenbesøk viser navnet én gang per ankomst, også med lagret kirkefunn', async () => {
   const { get, rotate, follow, tick } = await startGame(['levanger'], { coins: [0] })
   rotate()

@@ -23,6 +23,7 @@ import { start, landing, destinations } from '../src/world.js'
 import { hike } from '../src/journey.js'
 import { peaks, summitTarget } from '../src/landmarks.js'
 import { lines, startTarget } from '../src/runs.js'
+import { churchTrees, openPresent } from '../src/christmas.js'
 
 const origin = new URL(gameUrl).origin
 const view = { yaw: 2, tilt: 0.3, distance: 4.75, overhead: true }
@@ -436,6 +437,29 @@ test('Avbrutt svar etter lagring kan gjenopptas uten å lage en ekstra kopi', as
   assert.equal(store.link.dirty, false)
   assert.equal((await store.readCloud(store.link.code)).length, 2)
 })
+test('Julegavene følger reisen. Samme pakke på to enheter betaler bare én gang, også etter nyttår', () => {
+  const now = Date.parse('2026-12-31T22:59:59Z')
+  const a = trip(), b = trip()
+  const before = totalCoins(a.bag)
+  assert.equal(openPresent(a.bag, 'ukjent', now), false)
+  for (const trip of [a,b]) {
+    assert.ok(openPresent(trip.bag, 'vera', now))
+    assert.ok(!openPresent(trip.bag, 'vera', now))
+    assert.equal(totalCoins(trip.bag), before + 10)
+  }
+  assert.ok(openPresent(a.bag, 'levanger', now))
+  assert.ok(openPresent(b.bag, 'logtun', now))
+  const merged = mergeJourneys(a,b)
+  assert.equal(totalCoins(merged.bag), before + 30)
+  assert.deepEqual(mergeJourneys(merged,a).bag.presents, merged.bag.presents)
+  assert.ok(!openPresent(merged.bag, 'ekne', now+1000))
+  for (const {id} of churchTrees) openPresent(merged.bag,id,now)
+  const bag = inventory({ ...merged.bag, presents: [...merged.bag.presents, 'vera', 'flere'], gifts: [{recipient:0,amount:50}] })
+  assert.equal(totalCoins(bag), before+150)
+  assert.equal(bag.gifts.length, 1)
+  assert.deepEqual(unbox({...merged,bag}).bag.presents, bag.presents)
+})
+
 test('Sammenslåing, gjenoppretting og ny reise bruker riktig statistikk-ID', () => {
   storage()
   const a = trip(), b = trip()

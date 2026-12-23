@@ -232,6 +232,31 @@ export function nursery() {
   models.push(christmasTree(models[0]))
   return models
 }
+
+// One shared parcel for the church grounds and the rotating action button.
+export function christmasParcel() {
+  const box = new T.Group(), lid = new T.Group()
+  const gold = 0xffc337, light = 0xffea88
+  part(box, 0xc4142e, 0, .165, 0, .67, .33, .56)
+  part(box, gold, 0, .165, 0, .107, .334, .57)
+  part(box, gold, 0, .165, 0, .68, .334, .106)
+  batch(box)
+  part(lid, 0xf5313a, 0, .36, 0, .716, .105, .604)
+  part(lid, light, 0, .36, 0, .11, .116, .614)
+  part(lid, gold, 0, .36, 0, .724, .114, .11)
+  for (const side of [-1, 1]) {
+    const loop = mesh(lid, new T.TorusGeometry(.087, .024, 5, 10), light, side*.113, .497, 0)
+    loop.scale.set(1.38, .72, 1)
+    loop.rotation.z = side*.45
+    part(lid, gold, side*.117, .44, .063, .23, .028, .07).rotation.y = side*-.52
+  }
+  orb(lid, 0xffaa15, 0, .48, 0, .076)
+  batch(lid)
+  lid.name = 'Gavelokk'
+  box.add(lid)
+  return box
+}
+
 function townhouse(g, i) {
   const fishmonger = i === 10,
     smith = i === 11

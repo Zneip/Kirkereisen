@@ -1,6 +1,6 @@
 # Lyden av Kirkereisen
 
-Ved et plantet juletre spiller en spilledåse **Du grønne, glitrende tre, god dag** av C. E. F. Weyse (1833). Melodien er lagt inn etter [notene til salme 52 hos Den norske kirke](https://www.kirken.no/contentassets/0e0ebd671c7b4ef1ab164cd0b354e271/du%20gr%C3%B8nne%20glitrende%20n13%2052.pdf). Spillet lager klokkeklangen i Web Audio. Nærmeste juletre styrer lydstyrken. Det er en liten pause mellom hvert vers.
+Ved kirketrærne og ved juletrær spilleren planter selv, spiller en spilledåse **Du grønne, glitrende tre, god dag** av C. E. F. Weyse (1833). Melodien er lagt inn etter [notene til salme 52 hos Den norske kirke](https://www.kirken.no/contentassets/0e0ebd671c7b4ef1ab164cd0b354e271/du%20gr%C3%B8nne%20glitrende%20n13%2052.pdf). Spillet lager klokkeklangen i Web Audio. Nærmeste juletre styrer lydstyrken. Det er en liten pause mellom hvert vers. I 0.55.0 ble «så» i «ser så gjerne» rettet fra D til C i Ess-dur og tempoet satt ned fra omtrent 73 til 66 punkterte firedeler i minuttet. [Spilledåsen](src/carol.js) bruker samme melodi ved alle trær og fortsetter ved egenplantede juletrær etter nyttår.
 
 Nøklene i Vuku har en kort, retningsbestemt klirring. Fire toner i Web Audio gir metallklang. Den store kirkenøkkelen klinger dypere enn de to små. Avstanden til den nærmeste nøkkelen som fortsatt mangler, styrer styrken og tiden mellom lydene.
 
