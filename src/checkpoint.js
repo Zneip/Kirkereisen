@@ -2,7 +2,8 @@ import { destinations, landing, zone } from './world.js'
 import { shops } from './market.js'
 import { district } from './journey.js'
 import { inventory, totalCoins } from './collection.js'
-import { nickname } from './rankings.js'
+import { savedNickname } from './rankings.js'
+import { validActivityId } from './activity-data.js'
 import { peaks, summitTarget } from './landmarks.js'
 import { lines, startTarget } from './runs.js'
 import { tingTarget } from './frosta.js'
@@ -11,6 +12,7 @@ export const keys = {
   visits: 'kirkereisen.local.v1',
   bag: 'kirkereisen.samling.v1',
   profile: 'kirkereisen.toppliste.v1',
+  activity: 'kirkereisen.statistikk.v1',
   point: 'kirkereisen.sted.v1',
   link: 'kirkereisen.sky.v1',
   previous: 'kirkereisen.forrige.v1',
@@ -94,7 +96,7 @@ export function traveler(profile) {
   const { nick, player, key, paused } = profile
   if (
     typeof nick !== 'string' ||
-    !nickname(nick) ||
+    !savedNickname(nick) ||
     typeof player !== 'string' ||
     player.length !== 88 ||
     typeof key !== 'string' ||
@@ -117,7 +119,8 @@ export function unbox(value) {
   const bag = inventory(value.bag)
   if (bag.bridges.length > 3000 || bag.bridges.some((p) => p.some((v) => Math.abs(v) > 2000)))
     throw Error('invalid')
-  return { version: 1, point: value.point, bag, visits, profile: traveler(value.profile) }
+  return { version: 1, point: value.point, bag, visits, profile: traveler(value.profile),
+    ...(validActivityId(value.activityId) ? { activityId: value.activityId } : {}) }
 }
 export function summary(value, withCoins = true) {
   const churches = destinations.filter((s) => !s.poi && value.visits.includes(s.id)).length
@@ -136,6 +139,7 @@ export function install(save, link, previous) {
     [keys.visits, save.visits],
     [keys.bag, save.bag],
     [keys.profile, save.profile],
+    [keys.activity, save.activityId ?? null],
     [keys.point, save.point],
     [keys.link, link],
   ]

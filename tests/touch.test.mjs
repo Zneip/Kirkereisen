@@ -172,8 +172,10 @@ async function startGame(
     module: { exports: {} },
     console,
     atob,
+    btoa,
     ArrayBuffer,
     Uint8Array,
+    TextEncoder,
     TextDecoder,
     URL,
     URLSearchParams,
@@ -393,13 +395,36 @@ test('Spillehjelp kan hoppes over og åpnes igjen med valgt styring og inndata',
   assert.ok(!get('tutorial').open && !get('settings').open)
 })
 
-test('Fra spillehjelpen til Gudrun uten avbrudd, så valgfritt kallenavn på første mynt på nett', async () => {
+test('Kallenavn eller reisekode før start, deretter spillehjelp og Solgunn uten ny registrering', async () => {
+  const reports = []
   const { get, rotate, tick, follow, key, walk, bag } = await startGame([], {}, {}, null, null, {
     firstVisit: true,
     location: { protocol: 'https:', origin: 'https://reise.kirkepass.no' },
     crypto: globalThis.crypto,
+    fetch: async (url, opts) => {
+      assert.ok(url.endsWith('/activity'))
+      reports.push(JSON.parse(opts.body))
+      return { ok: true }
+    },
   })
   rotate()
+  tick(2)
+  assert.ok(get('welcome').open && !get('tutorial').open)
+  get('welcomeLoad').onclick()
+  assert.ok(get('myJourney').open)
+  get('journeyClose').onclick()
+  assert.ok(get('welcome').open)
+  const register = () => get('welcomeForm').onsubmit({ preventDefault() {} })
+  get('welcomeNick').value = 'Bo'
+  await register()
+  assert.match(get('welcomeError').textContent, /3–16/)
+  assert.ok(get('welcome').open)
+  assert.equal(reports.length, 0)
+  get('welcomeNick').value = 'Bodil'
+  await register()
+  assert.ok(!get('welcome').open, get('welcomeError').textContent)
+  assert.equal(reports.length, 0)
+  tick(1)
   tick(1)
   assert.ok(get('tutorial').open)
   for (let i = 0; i < 4; i++) get('tutorialNext').onclick()
@@ -424,7 +449,9 @@ test('Fra spillehjelpen til Gudrun uten avbrudd, så valgfritt kallenavn på fø
   follow([origin, [-3.6, 30], [-8, 34], [-14, 38], [-20, 38], [-27, 45]])
   walk(-1, 1, 35)
   assert.ok(get('firstCoin').open)
-  assert.equal(get('coinName').hidden, false)
+  assert.equal(get('welcome').open, false)
+  assert.ok(reports.length && reports[0].named)
+  assert.ok(!JSON.stringify(reports).includes('Bodil'))
   assert.deepEqual(bag().coins, [0])
 })
 
@@ -1211,7 +1238,7 @@ test('Mynt 50, utsatt gave, fiskelykke ved kaia og full nullstilling på mobil',
   assert.deepEqual(bag().coins, [])
   walk(-1, 1, 35)
   assert.ok(get('firstCoin').open)
-  assert.equal(get('coinName').hidden, true)
+  assert.ok(!get('welcome').open)
 })
 
 test('Bygg bru uten tre viser hogsttipset over spilleren mens fiskeknappen er synlig', async () => {
@@ -1678,7 +1705,11 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
       fetch: async (url, opts) => {
         if (url.startsWith('./.herenow/data/')) return Response.json({ records: [] })
         assert.ok(url.endsWith('/admin'))
-        const { pin } = JSON.parse(opts.body)
+        const { pin, op, token } = JSON.parse(opts.body)
+        if (op === 'statistics') {
+          assert.ok(token)
+          return Response.json({ total: 5, named: 4, day: 1, week: 3, churches: 2, average: 750, tasks: [1,3] })
+        }
         attempts.push(pin)
         return pin === '246813' ? Response.json({ token: crypto.randomUUID() }) : new Response(null, { status: 401 })
       },
@@ -1704,7 +1735,14 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
   assert.match(get('pinStatus').textContent, /Feil/)
   await enter('246813')
   assert.equal(get('trialSelect').hidden, false)
+  click('trialStats')
+  await new Promise(r => setImmediate(r))
+  assert.equal(get('trialReport').hidden, false)
+  assert.equal(get('reportTotals').children.length, 7)
+  assert.equal(get('reportTasks').children[0].children[0].textContent, 'Blåbær til bjørnen')
   click('trialRanks')
+  assert.equal(get('trialReport').hidden, true)
+  assert.equal(get('reportTotals').children.length, 0)
   assert.equal(get('trialAdmin').hidden, false)
   assert.ok(get('trialCards').hidden)
   assert.deepEqual(bag(), original)
@@ -2351,6 +2389,8 @@ test('Juletre velges på mobil og er fremdeles et juletre ved gjenåpning', asyn
   const later = await startGame([], saved, {}, pos)
   later.rotate()
   later.tick(35)
+  assert.equal(later.get('localTitle').textContent, 'Start løp')
+  assert.ok(!later.get('workIcon').hidden && !later.get('localIcon').hidden)
   assert.equal(later.get('workTitle').textContent, 'Hogg juletre')
 })
 

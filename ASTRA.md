@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.53.1
+## Start her · Kirkereisen 0.54.0
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.53.1](#løpsstart-i-0531), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.54.0](#spillstatistikk-og-kallenavn-i-0540), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,7 +14,16 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.53.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.54.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Spillstatistikk og kallenavn i 0.54.0
+
+- [Spillerveiledningen](README.md#spillstatistikk-i-0540) og [spillplanen](SPILLPLAN.md) beskriver oppstarten. I [startvinduet](src/index.html) kan man hente en reise før man velger kallenavn. [Navnevalget](src/rankings.js) krever 3–16 tegn og teller ikke mellomrom mot minimum. Eldre korte navn godtas ved innlesing, så spilleren kan beholde profilnøkkelen og velge nytt navn. Offentlig deling er frivillig. Solgunns første mynt i [samlingen](src/collection.js) spør ikke på nytt.
+- [Spillet](src/game.js) og [aktivitetsmålingen](src/activity.js) teller fra første aktivitet i nettspillet. De sender summer hvert minutt, ved åpning av Admin og når spillet skjules. [Oppdragslisten](src/activity-data.js) bruker én bit per fullført oppdrag. Legg nye oppdrag sist for å bevare rekkefølgen. [Admin](src/trials.js) viser [statistikk](src/activity-report.js) via [samme økt som topplistene](src/score-store.js).
+- Lagring v1 beholder profil og fremdrift. En ny ID i `kirkereisen.statistikk.v1` følger med som valgfri `activityId` i [reisepunktet](src/checkpoint.js). Se [gjenoppretting](src/journey-save.js) og [sammenslåing](src/merge-journey.js). Eldre profiler og eldre navnløse skyreiser får en stabil ID også ved samtidig oppgradering på to enheter. Navneendringer og valg om deling endrer ikke ID-en.
+- Publiser [Worker](cloud/worker.mjs) med [ACTIVITY](cloud/wrangler.jsonc) før nettspillet. [Statistikk](cloud/activity.mjs) bruker 16 separate R2-objekter under `activity/v1/` med betinget skriving. De lagrer en hash per identitet, tidsdata, ja/nei for navn og kirkene, oppdragsstatus og de tre siste økttellerne. [Admin](cloud/admin.mjs) returnerer kun summer til en gyldig Admin-økt. Tjenesten trenger ingen tilgang til innholdet i de krypterte reisene.
+- [Statistikk](tests/activity.test.mjs), [navn](tests/market.test.mjs), [reisekoder](tests/travel.test.mjs) og [mobilstyring](tests/touch.test.mjs) er testet. Etter første kjøring ble testmiljøet for navnevalg rettet og øksa gjort tilgjengelig ved siden av «Start løp» for plantede trær ved startporten. Alle tre tidligere feil og tre tilstøtende tester besto ved ny kjøring. 230 øvrige tester besto. Chrome mot lokal Worker-kopi viste én spiller med privat navn. Fysisk mobil er ikke prøvd.
+- Målingen starter med denne versjonen. «Uten navn» blir normalt null. Rene sidevisninger, prøver og tid før oppgraderingen teller ikke. En spiller med uavhengige lokale reiser kan telles flere ganger. En økt helt uten nett kan mangle.
 
 ### Løpsstart i 0.53.1
 

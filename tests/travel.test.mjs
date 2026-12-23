@@ -324,6 +324,7 @@ test('Kryptert overføring tar med topplisteidentiteten, bare siste og tre tidli
     b = await connect(prettyCode(code))
   const state = trip()
   state.profile = traveler({ nick: 'Testvandrer', ...(await newPlayer()), paused: true })
+  state.activityId = 'ab'.repeat(32)
   await assert.rejects(b.load(), /404/)
   let rev = null
   for (let i = 1; i <= 6; i++) {
@@ -339,7 +340,7 @@ test('Kryptert overføring tar med topplisteidentiteten, bare siste og tre tidli
   const token = JSON.parse(requests[0]).token
   const [[path, obj]] = objects
   assert.ok(!path.includes(token))
-  for (const secret of [code, state.profile.key, state.profile.nick, 'coins', 'carrying']) {
+  for (const secret of [code, state.profile.key, state.profile.nick, state.activityId, 'coins', 'carrying']) {
     assert.ok(!requests.join('').includes(secret) && !obj.body.includes(secret))
   }
   const data = JSON.parse(obj.body)
@@ -435,6 +436,18 @@ test('Avbrutt svar etter lagring kan gjenopptas uten å lage en ekstra kopi', as
   assert.equal(store.link.dirty, false)
   assert.equal((await store.readCloud(store.link.code)).length, 2)
 })
+test('Sammenslåing, gjenoppretting og ny reise bruker riktig statistikk-ID', () => {
+  storage()
+  const a = trip(), b = trip()
+  a.activityId = '12'.repeat(32)
+  assert.equal(mergeJourneys(a,b).activityId, a.activityId)
+  b.activityId = '34'.repeat(32)
+  install(mergeJourneys(a,b), null, null)
+  assert.equal(read(keys.activity), b.activityId)
+  install(trip(), null, null)
+  assert.equal(read(keys.activity), null)
+})
+
 test('Hvis nettleseren går tom for plass beholdes den gamle reisen', () => {
   const db = storage()
   const state = trip()
@@ -447,6 +460,7 @@ test('Hvis nettleseren går tom for plass beholdes den gamle reisen', () => {
   }
   state.visits = []
   state.bag.coins = []
+  state.activityId = 'ab'.repeat(32)
   assert.throws(() => install(state, null, { at: 0 }), /storage/)
   assert.deepEqual(db, before)
 })

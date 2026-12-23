@@ -133,5 +133,6 @@ export function mergeJourneys(local, cloud) {
   })
   const profile = here.profile ?? there.profile
   if (profile && there.profile?.player === profile.player) profile.paused ||= there.profile.paused
-  return unbox({ ...here, visits: union(here.visits, there.visits), bag, profile })
+  const activityId = there.activityId ?? here.activityId
+  return unbox({ ...here, visits: union(here.visits, there.visits), bag, profile, activityId })
 }

@@ -4,17 +4,27 @@ En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og 
 
 ## Spill først
 
+Velg et oppdiktet kallenavn på 3–16 tegn. Start med en bokstav. Mellomrom teller ikke mot minstekravet. Har du en reisekode, velg **Hent reise** før du skriver inn navn. En reise som allerede har et gyldig navn starter direkte. Eldre reiser uten navn eller med for kort navn får spørsmålet én gang.
+
 Velg **Vis meg** når spillet spør om du vil ha spillehjelp. Tre korte steg viser hvordan du beveger deg, velger et mål på kartet og snakker med Gudrun ved Levanger kirke. Tipsene følger styringen du har valgt og tilpasses berøringsskjerm eller tastatur og mus.
 
 Spillet står på pause mens du leser. Velg **Spill selv** for å hoppe over, eller lukk med krysset eller **Esc** når som helst. Nettleseren husker valget når lokal lagring er tilgjengelig. Du kan alltid åpne **Innstillinger → Spillehjelp** via tannhjulet nederst til høyre.
 
-Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for første mynt og første sau. Følg veiene ut av sentrum for å finne dem. I nettutgaven kan du velge et kallenavn ved første mynt eller senere i **Samling → Topplister → Bli med**.
+Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for første mynt og første sau. Følg veiene ut av sentrum for å finne dem.
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.53.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.54.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
+
+### Spillstatistikk i 0.54.0
+
+Trykk på kirken nederst til venstre i nettspillet, tast Admin-koden og velg **Statistikk**. **Oppdater** henter ferske tall. Her ser du antall spillere totalt, med og uten navn, aktive siste 24 timer og 7 dager, gjennomsnittlig spilletid og hvor mange som har besøkt alle 14 kirkene. Oppdragene rangeres etter antall ulike spillere som har fullført dem. Et gjentatt oppdrag teller bare én gang per spiller.
+
+Målingen begynner med faktisk spill fra denne versjonen. Spillere som kommer tilbake, får med seg tidligere fullførte oppdrag og kirkebesøk. Tidligere spilletid og gamle besøkstall kan ikke hentes inn. Prøvemenyen, åpne menyer og inaktivitet utover ett minutt gir ingen spilletid.
+
+Statistikken bruker en fast ID som følger den lagrede reisen. Den inneholder verken kallenavnet, reisekoden eller posisjonen. En spiller som registrerer navn, flyttes fra «Uten navn» til «Med navn» hvis reisen allerede er telt. Nye spillere må velge navn før start, så «Uten navn» vil normalt vise 0. To uavhengige lagringer kan tilhøre samme person. Bruk reisekoden for å fortsette på en annen enhet.
 
 ### Løp og turmål i 0.53.0
 
@@ -255,7 +265,7 @@ Frosta sentrum, Levanger og Verdalsøra har hver sin fiskehandel og gullsmed. Tr
 - Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer, fisk og løp. Myntlista teller alle mynter du har tjent, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
 - Under **Topplister → Fisk** ser du rekorden for hver art. Trykk på en art for å se plassering, kallenavn og vekt for opptil ti fiskere. Bare spillerens tyngste fisk av hver art teller. Like tunge fisk gir delt plassering. Flere lister kan være åpne samtidig.
 
-I nettutgaven kan du skrive inn et oppdiktet kallenavn hos Solgunn ved første mynt, eller velge **Bli med** i topplistene senere. Når du blir med, deles kallenavnet og resultatene offentlig. Lar du feltet stå tomt, spiller du privat. Du kan endre navnet eller stoppe delingen i samme meny. Tidligere resultater er fortsatt offentlige. Med reisekode kan du beholde samme spiller-ID i flere nettlesere. Prøvene gir ingen plassering. Den lokale spillfilen har personlige rekorder og butikker.
+Du velger selv om kallenavn og resultater skal vises offentlig. Kryss av ved spillstart eller velg **Topplister → Kallenavn og deling → Bli med** senere. I samme meny kan du endre navnet når du deler, eller stoppe delingen. Tidligere resultater er fortsatt offentlige. Med reisekode kan du beholde samme spiller-ID i flere nettlesere. Prøvene gir ingen plassering. Den lokale spillfilen har personlige rekorder og butikker.
 
 ## Ferja til Ytterøy
 

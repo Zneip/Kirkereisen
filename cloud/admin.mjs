@@ -1,4 +1,5 @@
 import { algorithm, bytes, message, scheme, validDecision } from '../src/moderation-protocol.js'
+import { activityReport } from './activity.mjs'
 
 // One bounded object, separate from travel saves. R2 conditional writes enforce
 // the failed-login limit across locations and prevent parallel attempts racing it.
@@ -15,8 +16,8 @@ export async function admin(body, env, ip, reply) {
   if (login) {
     if (!(await env.ADMIN_ATTEMPTS.limit({ key: ip })).success) return reply(429)
     if (typeof body.pin !== 'string' || !/^\d{6}$/.test(body.pin)) return reply(400)
-  } else if (body?.op !== 'moderate' || typeof body.token !== 'string' || body.token.length !== 36 ||
-             !validDecision(body.decision)) return reply(400)
+  } else if (!['moderate', 'statistics'].includes(body?.op) || typeof body.token !== 'string' ||
+             body.token.length !== 36 || (body.op === 'moderate' && !validDecision(body.decision))) return reply(400)
 
   const old = await env.SAVES.get(path)
   const record = old ? await old.json() : { sessions: [], failures: [] }
@@ -37,6 +38,7 @@ export async function admin(body, env, ip, reply) {
 
   const id = await hash(body.token)
   if (!sessions.some(s => s.id === id)) return reply(401)
+  if (body.op === 'statistics') return activityReport(env, reply)
   // Only sign the fixed leaderboard message. The browser checks the result
   // before submitting it to the existing public moderation collection.
   const key = await crypto.subtle.importKey('pkcs8', bytes(env.ADMIN_SIGNING_KEY), scheme, false, ['sign'])

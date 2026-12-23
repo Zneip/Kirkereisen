@@ -1,4 +1,5 @@
 import { boardOwner, readRecords, request } from './score-store.js'
+import { isGameOrigin } from './game-origins.js'
 import { fishIds, species } from './species.js'
 import { openPage } from './guide.js'
 import { shopWeight } from './market.js'
@@ -16,15 +17,22 @@ export const limits = [
     return Math.ceil((condition[1] * max ** 3) / 1000) * 10
   }),
 ]
-export function nickname(input) {
-  const name = (input || '').normalize('NFC').trim().replace(/ +/g, ' ')
+// Old signed rows and travel codes may contain one or two letters. Keep the
+// identity and require a new name at the gate, without losing the journey.
+export function savedNickname(input) {
+  if (typeof input !== 'string') return ''
+  const name = input.normalize('NFC').trim().replace(/ +/g, ' ')
   return /^[\p{L}][\p{L}0-9 _-]{0,15}$/u.test(name) && !/[0-9]{5}/.test(name) ? name : ''
+}
+export function nickname(input) {
+  const name = savedNickname(input)
+  return [...name.replaceAll(' ', '')].length >= 3 ? name : ''
 }
 export function validScore(d) {
   return (
     !!d &&
     typeof d.nick === 'string' &&
-    nickname(d.nick) === d.nick &&
+    savedNickname(d.nick) === d.nick &&
     !!d.nick &&
     fields.every((f, i) => Number.isSafeInteger(d[f]) && d[f] >= 0 && d[f] <= limits[i]) &&
     courses.every(c => d[c.id] === undefined || validTime(c, d[c.id])) &&
@@ -116,6 +124,8 @@ export function rankings(ui, getScore, testing) {
   const { $, release, note } = ui
   const panel = $('ranks')
   const online = globalThis.location?.protocol === 'https:' && !!globalThis.crypto?.subtle
+  const required = ['file:', 'http:', 'https:'].includes(globalThis.location?.protocol)
+  const gate = $('welcome')
   let profile = null,
     rows = null,
     tab = 0,
@@ -126,9 +136,10 @@ export function rankings(ui, getScore, testing) {
     lastSent = 0
   try {
     const saved = JSON.parse(localStorage.getItem(profileKey) || 'null')
-    if (saved?.key && saved?.player && nickname(saved.nick)) profile = saved
+    if (saved?.key && saved?.player && savedNickname(saved.nick)) profile = saved
   } catch {}
-  const shared = () => !ui.closed?.() && online && profile && !profile.paused && !testing()
+  const named = () => !!nickname(profile?.nick)
+  const shared = () => !ui.closed?.() && online && named() && !profile.paused && !testing()
   const remember = () => {
     if (ui.closed?.()) return false
     try {
@@ -228,7 +239,7 @@ export function rankings(ui, getScore, testing) {
     $('rankEmpty').hidden = top.length !== 0
   }
 
-  const hint = 'Velg et kallenavn på 1–16 tegn. Start med en bokstav og unngå lange tall.'
+  const hint = 'Bruk 3–16 tegn. Start med en bokstav og unngå lange tall.'
   let joining = false
   function settings() {
     $('rankForm').hidden = !online || testing()
@@ -327,31 +338,36 @@ export function rankings(ui, getScore, testing) {
       if (serial === requestId) status('Kunne ikke hente nye resultater. Prøv å oppdatere.')
     }
   }
-  async function join(nick) {
-    if (!online || testing() || joining) return
+  async function join(nick, registering = false) {
+    if ((!online && !registering) || testing() || joining || ui.closed?.()) return
     joining = true
-    $('rankJoin').disabled = true
+    $('welcomeStart').disabled = $('welcomeLoad').disabled = $('rankJoin').disabled = true
     try {
       const identity = profile || (await newPlayer())
-      if (testing()) return
+      if (testing() || ui.closed?.()) return
       const before = profile
-      profile = { ...identity, nick, paused: false }
+      profile = { ...identity, nick, paused: registering && (!online || !$('welcomeShare').checked) }
       if (!remember()) {
         profile = before
         throw Error()
       }
       pending = null
+      if (registering) {
+        gate.close()
+        release()
+      }
       ui.changed?.()
       changed()
       if (panel.open) await refresh()
       else if (!(await flush())) note('Resultatet er på vent. Prøv igjen i Topplister.')
     } catch {
-      const msg = 'Kunne ikke lagre kallenavnet. Du kan fortsatt spille lokalt.'
-      if (panel.open) status(msg)
+      const msg = 'Kunne ikke lagre kallenavnet. Sjekk at nettleseren tillater lokal lagring.'
+      if (gate.open) $('welcomeError').textContent = msg
+      else if (panel.open) status(msg)
       else note(msg)
     } finally {
       joining = false
-      $('rankJoin').disabled = false
+      $('welcomeStart').disabled = $('welcomeLoad').disabled = $('rankJoin').disabled = false
     }
   }
   $('rankPause').onclick = () => {
@@ -398,7 +414,7 @@ export function rankings(ui, getScore, testing) {
       profile = null
       try {
         const value = JSON.parse(e.newValue)
-        if (value?.key && value?.player && nickname(value.nick)) profile = value
+        if (value?.key && value?.player && savedNickname(value.nick)) profile = value
       } catch {}
       if (panel.open) settings()
     })
@@ -408,24 +424,40 @@ export function rankings(ui, getScore, testing) {
     })
     changed()
   }
+  gate.addEventListener?.('cancel', e => e.preventDefault())
+  $('welcomeForm').onsubmit = e => {
+    e.preventDefault()
+    if (!gate.open) return
+    const nick = nickname($('welcomeNick').value)
+    if (!nick) {
+      $('welcomeError').textContent = hint
+      $('welcomeNick').focus()
+      return
+    }
+    return join(nick, true)
+  }
+  $('welcomeLoad').onclick = () => {
+    if (!gate.open || joining) return
+    $('journeyOpen').onclick()
+    $('travelInput').focus()
+  }
   return {
     get open() {
       return panel.open
     },
-    prepareName() {
-      $('coinName').hidden = !online || !!profile || testing()
-      $('coinNick').value = ''
-      $('coinError').textContent = ''
+    named,
+    get waiting() {
+      return required && !testing() && !named()
     },
-    acceptName() {
-      if ($('coinName').hidden || !$('coinNick').value?.trim()) return true
-      const nick = nickname($('coinNick').value)
-      if (!nick) {
-        $('coinError').textContent = hint
-        return false
-      }
-      join(nick)
-      return true
+    welcome() {
+      if (!this.waiting || gate.open) return
+      release()
+      $('welcomeNick').value = profile?.nick || ''
+      $('welcomeError').textContent = profile ? 'Kallenavnet ditt må nå ha minst tre tegn.' : ''
+      $('welcomeLoad').hidden = !isGameOrigin(globalThis.location?.origin)
+      $('welcomePublic').hidden = !online
+      $('welcomeShare').checked = online && !!profile && !profile.paused
+      gate.showModal()
     },
     changed,
   }

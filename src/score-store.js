@@ -84,7 +84,7 @@ export function moderation(keys = [serverKey, owner], send = request) {
     latest.set(player, d)
     return latest
   }
-  return { unlock, read, change }
+  return { unlock, read, change, statistics: token => admin({ op: 'statistics', token }) }
 }
 export const boardOwner = moderation()
 

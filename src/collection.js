@@ -293,7 +293,7 @@ export function collection(scene, assets, ui, samples) {
     if (giftDue(s, amount)) showGift()
   })
   $('acceptQuest').onclick = () => {
-    if (!intro.open || !board.acceptName()) return
+    if (!intro.open) return
     intro.close()
   }
   for (const [i, shop] of shops.entries()) {
@@ -610,7 +610,6 @@ export function collection(scene, assets, ui, samples) {
           if (s.coins.length === 1) {
             release()
             $('toast').hidden = true
-            board.prepareName()
             intro.showModal()
           } else if (milestone) showGift()
         } else {
@@ -666,6 +665,7 @@ export function collection(scene, assets, ui, samples) {
   return {
     s,
     save,
+    board,
     knock,
     pickupMower,
     payPer,

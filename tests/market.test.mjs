@@ -77,7 +77,8 @@ test('Navn, artsgrenser, signering og topplister for ulike spillere med samme na
     limits,
   )
   assert.equal(nickname('  Røye  4 '), 'Røye 4')
-  for (const bad of ['', '<b>', 'Knut@nr.no', 'A12345678', '90-8', 'for langt navn på 18'])
+  assert.equal(nickname(' Åse '), 'Åse')
+  for (const bad of ['', 'A', ' Jo ', 'A B', ' A   ', '<b>', 'Knut@nr.no', 'A12345678', '90-8', 'for langt navn på 18'])
     assert.equal(nickname(bad), '')
   const a = { ...(await newPlayer()), nick: 'Fisker' }
   const b = { ...(await newPlayer()), nick: 'Fisker' }
@@ -120,6 +121,8 @@ function mockBoard(t) {
     writes = []
   const element = (tag) => ({
     tag,
+    focus() {},
+    close() { this.open = false },
     children: [],
     append(...items) { this.children.push(...items) },
     replaceChildren(...items) { this.children = items },
@@ -154,6 +157,26 @@ function mockBoard(t) {
   }
   return { $, saved, writes }
 }
+test('Et gammelt kort navn må oppdateres. Identiteten og privat deling bevares', async t => {
+  const { $, saved, writes } = mockBoard(t)
+  const key = 'kirkereisen.toppliste.v1'
+  const old = { ...(await newPlayer()), nick: 'Bo', paused: true }
+  saved.set(key, JSON.stringify(old))
+  const board = rankings({ $, release() {} }, () => stats, () => false)
+  assert.ok(board.waiting)
+  board.welcome()
+  assert.equal($('welcomeNick').value, old.nick)
+  assert.equal($('welcomeShare').checked, false)
+  for (const nick of ['', 'Å', 'A B', 'Bob']) {
+    $('welcomeNick').value = nick
+    await $('welcomeForm').onsubmit({ preventDefault() {} })
+    assert.equal(board.waiting, nick !== 'Bob')
+  }
+  assert.deepEqual(JSON.parse(saved.get(key)), { ...old, nick: 'Bob' })
+  assert.deepEqual(writes, [])
+  assert.ok(!rankings({ $ }, () => stats, () => false).waiting)
+})
+
 test('Løp viser fem uavhengige lister med raskeste tid, delt plass og start i begge ender', async t => {
   const { $, writes } = mockBoard(t)
   const anna = { ...(await newPlayer()), nick: 'Anna' }
@@ -232,7 +255,7 @@ test('Fisketoppen viser opptil ti fiskere per art, delt plass, egen rekord og to
   assert.ok(cod.open && perch.open)
   assert.deepEqual(text(cod.children[0]), ['Torsk', 'Lin (du)', '9,2 kg'])
 })
-test('Kun aktiv deling på den ordinære reisen sender resultater. Pause og tomt navn respekteres.', async (t) => {
+test('Start krever tre tegn. Kun aktiv deling på den ordinære reisen sender resultater.', async (t) => {
   const { $, writes } = mockBoard(t)
   let trial = false,
     score = { ...stats }
@@ -241,19 +264,27 @@ test('Kun aktiv deling på den ordinære reisen sender resultater. Pause og tomt
     () => score,
     () => trial,
   )
-  list.prepareName()
-  assert.ok(list.acceptName())
+  list.welcome()
+  assert.ok(list.waiting)
+  const submit = () => $('welcomeForm').onsubmit({ preventDefault() {} })
+  for (const nick of ['', ' Ab ', 'T  ']) {
+    $('welcomeNick').value = nick
+    await submit()
+    assert.ok($('welcome').open && list.waiting)
+  }
   list.changed()
   await $('rankReload').onclick()
   assert.equal(writes.length, 0)
-  $('coinNick').value = 'Turvenn'
-  assert.ok(list.acceptName())
+  $('welcomeNick').value = 'Turvenn'
+  $('welcomeShare').checked = true
+  await submit()
+  assert.ok(!list.waiting && !$('welcome').open)
   for (let i = 0; i < 100 && !writes.length; i++) await new Promise((r) => setTimeout(r, 10))
   assert.equal(writes.length, 1)
   assert.ok(await verified(writes[0]))
   trial = true
-  list.prepareName()
-  assert.equal($('coinName').hidden, true)
+  list.welcome()
+  assert.equal($('welcome').open, false)
   score = { ...stats, coins: 425 }
   list.changed()
   await $('rankReload').onclick()

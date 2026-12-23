@@ -77,8 +77,8 @@ export function journeySave({ $, note, release, snapshot, testing, canPrompt }) 
     $('journeyPlace').textContent = place(current)
     $('journeyStats').textContent = summary(current)
     $('travelOptions').hidden = !cloud
-    $('journeyIntro').hidden = !!link
-    $('linkedOptions').hidden = !link
+    $('journeyIntro').hidden = !!link || $('welcome').open
+    $('linkedOptions').hidden = !link || $('welcome').open
     $('localBackup').hidden = !read(keys.previous)
     $('olderSaves').hidden = $('detachCode').hidden = !cloud || !link
     $('saveOptions').hidden = $('olderSaves').hidden && $('localBackup').hidden

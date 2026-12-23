@@ -9,6 +9,7 @@
     { "binding": "SAVES", "bucket_name": "kirkereisen-reiser", "jurisdiction": "eu" }
   ],
   "ratelimits": [
+    { "name": "ACTIVITY", "namespace_id": "316596", "simple": { "limit": 120, "period": 60 } },
     { "name": "REQUESTS", "namespace_id": "316591", "simple": { "limit": 120, "period": 60 } },
     { "name": "CREATES", "namespace_id": "316592", "simple": { "limit": 15, "period": 60 } },
     { "name": "CODES", "namespace_id": "316593", "simple": { "limit": 10, "period": 60 } },

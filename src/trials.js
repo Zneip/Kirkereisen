@@ -9,6 +9,7 @@ import { per } from './errand-sites.js'
 import { jobs, residents, jobById, portraitPosition } from './jobs.js'
 import { shops } from './market.js'
 import { rankAdmin } from './rank-admin.js'
+import { activityReport } from './activity-report.js'
 import { boardOwner } from './score-store.js'
 import { isGameOrigin } from './game-origins.js'
 const categories = ['Oppdrag', 'På tur', 'Funn', 'Butikker', 'Lokale']
@@ -260,8 +261,10 @@ function picture(name, $) {
 // Local previews can run trials without the network, but never get admin access.
 export function trialMenu($, open, select) {
   const admin = rankAdmin($)
+  const report = activityReport($)
+  const ranksTab = categories.length, statsTab = ranksTab + 1
   const online = isGameOrigin(globalThis.location?.origin)
-  $('trialRanks').hidden = !online
+  $('trialRanks').hidden = $('trialStats').hidden = !online
   const panel = $('trials'),
     message = $('pinStatus')
   let token = null, attempt = 0, pending = false
@@ -297,7 +300,7 @@ export function trialMenu($, open, select) {
     }
     unlocked = true
     display()
-    $(category === categories.length ? 'trialRanks' : 'trialTab' + category).focus()
+    $(category === statsTab ? 'trialStats' : category === ranksTab ? 'trialRanks' : 'trialTab' + category).focus()
   }
   const digits = ['1', '2', '3', '4', '5', '6', '7', '8', '9', '0', 'Backspace']
   for (const key of digits) {
@@ -332,18 +335,23 @@ export function trialMenu($, open, select) {
   }
   const options = []
   function display() {
-    const managing = !!token && unlocked && category === categories.length
+    const managing = !!token && unlocked && category === ranksTab
+    const stats = !!token && unlocked && category === statsTab
+    $('trialReport').hidden = !stats
+    $('trialStats').setAttribute('aria-pressed', String(stats))
+    if (stats) report.start(token)
+    else report.reset()
     $('trialAdmin').hidden = !managing
-    $('trialCards').hidden = $('trialFooter').hidden = managing
+    $('trialCards').hidden = $('trialFooter').hidden = managing || stats
     $('trialRanks').setAttribute('aria-pressed', String(managing))
     if (managing) admin.start(token)
     else admin.reset()
     $('trialPin').hidden = unlocked
     $('trialSelect').hidden = !unlocked
-    $('trialsTitle').textContent = managing ? 'Administrer topplister' : unlocked ? 'Velg prøve' : 'Admin'
+    $('trialsTitle').textContent = stats ? 'Spillstatistikk' : managing ? 'Administrer topplister' : unlocked ? 'Velg prøve' : 'Admin'
     $('trialBack').hidden = !running
     if (unlocked) {
-      if (!managing) {
+      if (!managing && !stats) {
         options[category] ??= trials[category].map(makeButton)
         $('trialCards').replaceChildren(...options[category])
       }
@@ -363,7 +371,7 @@ export function trialMenu($, open, select) {
     if (panel.open || !open()) return
     code = ''
     unlocked = running || !online
-    if (!running || category === categories.length) category = 0
+    if (!running || category >= ranksTab) category = 0
     display()
     panel.showModal()
   }
@@ -374,13 +382,16 @@ export function trialMenu($, open, select) {
     token = null
     code = ''
     admin.reset()
+    report.reset()
   })
-  $('trialRanks').onclick = () => {
-    if (!online || !panel.open || !unlocked || category === categories.length) return
-    category = categories.length
+  function openAdminPage(page) {
+    if (!online || !panel.open || !unlocked || category === page) return
+    category = page
     if (!token) unlocked = false
     display()
   }
+  $('trialRanks').onclick = () => openAdminPage(ranksTab)
+  $('trialStats').onclick = () => openAdminPage(statsTab)
   $('trialBack').onclick = () => {
     if (!running || !panel.open) return
     panel.close()

@@ -13,6 +13,7 @@ import { graphics, resolution, shadowSchedule } from './graphics.js'
 import { warmShaders } from './shaders.js'
 import { journeySave } from './journey-save.js'
 import { keys as saveKeys, read, resume, waypoint, traveler } from './checkpoint.js'
+import { activityId, activityTracker } from './activity.js'
 import { displaySync, savedSettings, settings, movementHelp } from './settings.js'
 import { tutorial } from './tutorial.js'
 import fishBytes from '../blender/fisk.glb'
@@ -259,6 +260,7 @@ async function play() {
   )
   function paused() {
     return (
+      $('welcome').open ||
       $('cabinDesign').open ||
       $('trials').open ||
       $('myJourney').open ||
@@ -428,7 +430,8 @@ async function play() {
     }
     if (pack.paused) return hideActions()
     if (race.prompt) {
-      actions = { local: race.prompt }
+      // A tree planted beside a start gate must remain harvestable.
+      actions = { local: race.prompt, work: grove.nearbyTree() }
       return
     }
     if (atMemorial(pos)) {
@@ -520,7 +523,7 @@ async function play() {
       // Resize the backing store once, without assigning a CSS width or height.
       renderer.setDrawingBufferSize(width, height, ratio)
       // Resizing clears WebGL, even when the tutorial has paused the frame loop.
-      if (lastCamera && help.dialog.open) drawWorld(renderer, lastCamera, pos)
+      if (lastCamera && (help.dialog.open || $('welcome').open)) drawWorld(renderer, lastCamera, pos)
       lastWidth = width
       lastHeight = height
       lastRatio = ratio
@@ -712,6 +715,7 @@ async function play() {
   addEventListener('keydown', (e) => {
     const k = e.key.toLowerCase()
     if (
+      $('welcome').open ||
       help.dialog.open ||
       $('trials').open ||
       $('myJourney').open ||
@@ -924,6 +928,7 @@ async function play() {
         return false
       }
       if (fish.active) fish.stop()
+      if (!journey && !saves.closed) progress?.flush(true)
       release()
       return true
     },
@@ -1097,6 +1102,12 @@ async function play() {
     if (saved.trail) trailGuide = hike(saved.trail)
     showView()
   }
+  const playerId = await activityId()
+  const progress = playerId && activityTracker(playerId, () => ({
+    named: pack.board.named(),
+    churches: sites.every(site => site.poi || found.has(site.id)),
+    bag: pack.s,
+  }))
   const saves = journeySave({
     $,
     note,
@@ -1117,6 +1128,7 @@ async function play() {
         bag: pack.s,
         visits: [...found],
         profile,
+        ...(playerId ? { activityId: playerId } : {}),
       }
     },
   })
@@ -1127,6 +1139,7 @@ async function play() {
     prev = 0
   function saveLawn() {
     if (saves.closed) return
+    if (!journey) progress?.flush(true)
     if (pack.s.per === 'mowing' || pack.s.jobs.bjorn?.stage === 'mowing' || tasks.wash.open)
       pack.save(false)
     saves.leave()
@@ -1155,7 +1168,19 @@ async function play() {
       quality.restart()
     }
     if (!document.hidden) saves.tick(ms)
+    if (pack.board.waiting && !paused() && !document.hidden && !saves.closed) {
+      // Show the landscape behind the dialog without moving, collecting or
+      // starting any quests before the player has chosen a name or journey.
+      const [x,z] = pos, floor = ui.walkFloor(x,z)
+      hero.root.position.set(x, floor + .025, z)
+      lastCamera = rig.update(pos, .016, false, floor, false, false)
+      updateScenery(x,z,limited)
+      clock.update(0, pos, floor, lastCamera)
+      drawWorld(renderer, lastCamera, pos)
+      pack.board.welcome()
+    }
     if (tasks.wash.open && !document.hidden && !rotate.open && !$('otherTab').open && !saves.closed) {
+      if (!journey) progress?.tick(seconds, tasks.wash.spraying)
       sound.update(pos, rig.heading, pack.s, null, false, true, null, null, tasks.wash.spraying)
       renderer.info.reset()
       tasks.wash.frame(dt, lastWidth, lastHeight, renderer)
@@ -1200,6 +1225,7 @@ async function play() {
     waterMat.uniforms.time.value = now
     cascade(now, pos)
     if (fish.active) {
+      if (!journey) progress?.tick(seconds, true)
       updateFish(now)
       sound.update(pos, rig.heading, pack.s, travel, true, false)
       const camera = fish.view(dt, lastWidth / lastHeight)
@@ -1226,6 +1252,7 @@ async function play() {
     if (!travel && !hero.busy && !tasks.eating && !skiff.bailing && !house.building && !house.furnishing)
       for (let i = 0; i < steps; i++) backing = move(dt / steps, boost)
     const walking = Math.hypot(pos[0] - beforeX, pos[1] - beforeZ) > dt * 0.08
+    if (!journey && !saves.closed) progress?.tick(seconds, walking || hero.busy || !!travel)
     fruit.advance(dt, onFoot)
     if (travel) sailing(dt)
     else {
