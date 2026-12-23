@@ -1546,15 +1546,23 @@ test('Lagret styring, første kollektmynt og pause til spilleren svarer Solgunn'
 test('Julepakken ved Levanger åpnes på berøring og gir bare ti mynter ved dobbelttrykk', async () => {
   const { churchTrees } = await import('../src/christmas.js')
   const { gift } = churchTrees.find(p => p.id === 'levanger')
-  const Christmas = class extends Date { static now() { return Date.parse('2026-12-24T12:00:00Z') } }
+  let clock = Date.parse('2026-12-24T12:00:00Z')
+  const Christmas = class extends Date { static now() { return clock } }
   const { get, rotate, tick, bag, key } = await startGame(['levanger'],
     { coins: Array.from({ length: 40 }, (_, i) => i) }, {}, gift, null, { Date: Christmas })
   rotate()
   tick(50)
   assert.equal(get('localTitle').textContent, 'Åpne julegave')
+  assert.doesNotMatch(get('localDetail').textContent, /\d|mynt/i)
   assert.ok(!get('localIcon').hidden)
   get('localIcon').onclick()
   get('localIcon').onclick()
+  assert.equal(get('purse').textContent, '50 / 510')
+  clock += 400
+  tick(2)
+  assert.ok(!get('offering').open)
+  clock += 900
+  tick(2)
   assert.ok(get('offering').open)
   get('later').onclick()
   tick(45)

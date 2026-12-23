@@ -207,6 +207,9 @@ export function createMix(ctx, clips, random = Math.random) {
       case 'bark':
         sample('bark', 0.63, 0.97 + random() * 0.06)
         break
+      case 'parcel':
+        sample('parcel', 0.59)
+        break
       case 'fruit':
         tune([660, 988, 1320], 0, 0.061, 0.063)
         break

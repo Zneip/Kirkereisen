@@ -1,4 +1,4 @@
-"""Bake a gapless mono game bank from the CC0 field recordings in kilder/."""
+"""Bake a mono game bank from the CC0 recordings and the gift effect in kilder/."""
 from pathlib import Path
 import base64, json, subprocess, tempfile
 import numpy as np
@@ -57,6 +57,7 @@ add('cast',read(321490,.127,.63,130,8900),release=.11)
 add('splash',read(507092,.42,1.91,100,9800),attack=.054,release=.36)
 add('mower',read(431477,5,8,48,6900),.78)
 add('bark',read(277058,0,.389,100,9100),attack=.002,release=.038)
+add('parcel',read('parcel',0,1.12),attack=.001)
 # Pad both sides. The loop stays continuous with or without an MP3 decoder
 # compensating its initial delay. Never play into the next clip.
 clips, parts, total = {}, [], 0

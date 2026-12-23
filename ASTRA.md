@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.55.0
+## Start her · Kirkereisen 0.55.1
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.55.0](#jul-og-automatisk-oppdatering-i-0550), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.55.1](#gaveåpning-i-0551), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,7 +14,13 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.55.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.55.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Gaveåpning i 0.55.1
+
+- [Gaveknappen](README.md#jul-og-automatisk-oppdatering-i-0550) skjuler innholdet til pakken åpnes. I `src/church-christmas.js` følger stjerneglimt og konfetti lokket. `src/collection.js` lagrer belønningen med en gang. Et eventuelt kollektvalg venter i 1,28 sekunder. Lagringsformatet og sammenslåingen av `presents` er uendret.
+- [Pakkelyden](LYD.md) kommer fra `lyd/kilder/parcel.mp3` via `lyd/bygg.py`, `src/lyd.json` og `src/sound.js`. Effekten følger spillets lydbryter.
+- 238 tester uten berøringssuiten, 5 utvalgte berøringstester og 5 kontroller av nettbygget besto. Kontrollerte gaveknappen, partiklene og kollektvalget i Chrome ved Levanger kirke og lyttet til klippet fra lydbanken. Ingen kjente avvik. Fysisk telefon er ikke prøvd.
 
 ### Jul og automatisk oppdatering i 0.55.0
 

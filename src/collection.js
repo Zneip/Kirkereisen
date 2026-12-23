@@ -329,11 +329,18 @@ export function collection(scene, assets, ui, samples) {
     cue('gold')
     pop('gold', 'Gullklumper', amount)
   }
-  function rewardAtDialog(amount, dialog) {
+  function rewardCoins(amount, sound, dialog) {
     save()
-    cue('reward')
+    cue(sound)
     pop('purse', 'Kollektpenger', amount, dialog)
-    if (!giftDue(s, amount)) return
+    return giftDue(s, amount)
+  }
+  function rewardPresent() {
+    // Credit the gift now, then let the lid and glitter finish before the modal.
+    return rewardCoins(presentCoins, 'parcel') ? showGift : null
+  }
+  function rewardAtDialog(amount, dialog) {
+    if (!rewardCoins(amount, 'reward', dialog)) return
     if (!dialog) return showGift()
     // The sale and receipt share a dialog. Its first close event can arrive
     // after the receipt has opened, so wait until the player dismisses that too.
@@ -682,6 +689,7 @@ export function collection(scene, assets, ui, samples) {
     tradeWood,
     payJob,
     rewardAtDialog,
+    rewardPresent,
     mineGold,
     atScope: register.atScope,
     market: store,

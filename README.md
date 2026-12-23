@@ -14,13 +14,13 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.55.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.55.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
 ### Jul og automatisk oppdatering i 0.55.0
 
-Fram til midnatt ved inngangen til 1. januar 2027 står det et pyntet juletre ved alle 14 kirker og kapeller og ved Logtun kirke. Stopp ved den røde pakken og trykk på gaven over hodet, eller bruk **E**. Hver av de 15 gavene gir 10 mynter én gang per reise. Myntene beholdes etter nyttår. Juletrær du planter selv beholder lysene, stjernen og den roligere [julemelodien](LYD.md). Pakkene finnes bare ved kirkene.
+Fram til midnatt ved inngangen til 1. januar 2027 står det et pyntet juletre ved alle 14 kirker og kapeller og ved Logtun kirke. Stopp ved den røde pakken og trykk på gaven over hodet, eller bruk **E**. Når lokket spretter opp, glitrer det i gull og konfetti. Da får du se hva du har fått. Hver av de 15 gavene kan åpnes én gang per reise. Du beholder innholdet etter nyttår. Juletrær du planter selv beholder lysene, stjernen og den roligere [julemelodien](LYD.md). Pakkene finnes bare ved kirkene.
 
 Nettspillet ser etter nye versjoner når du kommer tilbake, også fra hjemskjermen. Det lagrer reisen og venter til du står i ro på land med menyene lukket. Hvis nettet eller lagringen svikter, fortsetter du med versjonen som er åpen. Har du fortsatt en eldre versjon enn 0.55.0 åpen, last spillet på nytt én gang for å få denne funksjonen.
 

@@ -75,6 +75,7 @@ test('Hele lydbanken finnes i spillet med skille mellom hvert klipp', () => {
     'horn',
     'mower',
     'bark',
+    'parcel',
     'wood',
     'split',
     'cast',
@@ -282,7 +283,7 @@ test('Demping under første dekoding varer også etter fanebytte og omlasting', 
   assert.equal(messages.length, 1)
 })
 
-test('Hvert hakk gir en kort metallklang før lyden av steinsprut og myntene', () => {
+test('Hakka har metallklang og steinsprut, mens julegaven har ett eget lydklipp', () => {
   const tones = [],
     samples = []
   const mix = createMix(
@@ -316,7 +317,7 @@ test('Hvert hakk gir en kort metallklang før lyden av steinsprut og myntene', (
         },
       }),
     },
-    { gravel0: 0, gravel1: 1, gravel2: 2, gravel3: 3, split: 'brudd' },
+    { gravel0: 0, gravel1: 1, gravel2: 2, gravel3: 3, split: 'brudd', parcel: 'papir og klirr' },
   )
   for (let i = 1; i <= 5; i++) {
     mix.cue('pick', i)
@@ -327,6 +328,11 @@ test('Hvert hakk gir en kort metallklang før lyden av steinsprut og myntene', (
   mix.cue('gold')
   assert.equal(samples[5], 'brudd')
   assert.ok(tones.length > 20)
+  samples.length = 0
+  const before = tones.length
+  mix.cue('parcel')
+  assert.deepEqual(samples, ['papir og klirr'])
+  assert.equal(tones.length, before)
 })
 
 test('Nøkler klirrer i riktig retning, sterkere på nært hold, og blir stille ved funn', () => {

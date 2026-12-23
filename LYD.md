@@ -12,6 +12,10 @@ Ricky bjeffer én gang når han er med på turen og spilleren kommer nærmere en
 
 Pers gressklipper kan høres inntil 53 spillenheter unna. Når spilleren leter etter Bjørns klipper, bruker den samme lydkurve. I begge tilfellene følger panoreringen posisjonen. Ole har tre robotklippere med hvert sitt pip. Nærmeste robot sender et dobbeltpip, som forsvinner når den er hentet. Høytrykkspyleren bruker et raskere opptak av rennende vann mens spilleren holder inne.
 
+## Gaveåpning
+
+[Lyden av pakken](lyd/kilder/parcel.mp3) ble laget med Sound. Papiret rasler og et kort klirr følger stjernene. Lyden spilles én gang ved åpning når spilleren har lyden på.
+
 ## Feltopptak
 
 Alle de 15 opptakene var merket [Creative Commons Zero (CC0)](https://creativecommons.org/publicdomain/zero/1.0/) på Freesound da de ble hentet. Tabellen lenker til hver enkelt lyd. Filene under `lyd/kilder` er MP3-utgavene fra Freesound-spilleren, med lydens nummer som filnavn.
@@ -38,7 +42,7 @@ Alle de 15 opptakene var merket [Creative Commons Zero (CC0)](https://creativeco
 
 [Byggeskriptet](lyd/bygg.py) klipper og filtrerer opptakene, jevner ut nivåene og fletter endene sammen på de fire lydene som går i sløyfe. Det blander de to bekkene, legger litt tyngde i trinnene og gir ferjehornet et dypere leie. [Lydmotoren](src/sound.js) lager kirkeklokkene og melodiene for funn og belønninger direkte med Web Audio. Tonehøyde og rytme skiller små og store funn.
 
-Den ferdige [lydbanken](src/lyd.json) inneholder 22 klipp i én komprimert lydfil med en tabell over hvor hvert klipp begynner og slutter. Spillet virker uten nettilgang. Du trenger bare å bygge lydbanken på nytt hvis du endrer lydopptak eller klipp.
+Den ferdige [lydbanken](src/lyd.json) inneholder 23 klipp i én komprimert lydfil med en tabell over hvor hvert klipp begynner og slutter. Spillet virker uten nettilgang. Du trenger bare å bygge lydbanken på nytt hvis du endrer lydopptak eller klipp.
 
 Kjør disse kommandoene fra prosjektmappen med Python og Node installert. På macOS og Linux kan du bruke `python3` i stedet for `py -3`.
 
