@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.55.1" />
+    <meta name="application-name" content="Kirkereisen 0.55.2" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -2039,7 +2039,50 @@
       #errandTitle { line-height: 1.06; text-wrap: balance; }
       .errand-choices { display: flex; gap: 9px; flex-wrap: wrap; margin-top: 17px; }
       .errand-choices button { border-radius: 13px; min-height: 46px; padding-inline: 17px; }
-      #plantCancel,#plantStart,#sellAllWood{color:#fff9eb;background:#165b4a}
+      #plantCancel,#plantStart{color:#fff9eb;background:#165b4a}
+      #woodTrade {
+        margin-top: 12px;
+        padding: 12px 15px;
+        background: #f6eed6;
+        border: 1px solid #e7d9b6;
+        border-radius: 16px;
+        font-variant-numeric: tabular-nums;
+      }
+      #woodTrade label, #woodPayment, #woodPayment span { display: flex; align-items: center; gap: 6px; }
+      #woodTrade label { justify-content: space-between; font-weight: 750; }
+      #woodLeft { font-size: .88em; color: #486257; font-weight: 600; }
+      #woodPayment { gap: 18px; flex-wrap: wrap; row-gap: 4px; }
+      #woodPayment svg { width: 21px; height: 21px; float: none; margin: 0; }
+      #woodAmount {
+        display: block;
+        width: 100%;
+        height: 46px;
+        margin: 0;
+        appearance: none;
+        -webkit-appearance: none;
+        background: transparent center / calc(100% - 18px) 8px no-repeat;
+        cursor: pointer;
+        touch-action: none;
+      }
+      #woodAmount:focus-visible { outline: 2px solid #20725c; outline-offset: -2px; border-radius: 12px; }
+      #woodAmount::-webkit-slider-thumb {
+        -webkit-appearance: none;
+        width: 30px; height: 30px; border-radius: 50%;
+        background: #ffd164; border: 3px solid #154f42; box-shadow: 0 2px 3px #173c3733;
+      }
+      #woodAmount::-moz-range-thumb {
+        width: 24px; height: 24px; border-radius: 50%;
+        background: #ffd164; border: 3px solid #154f42; box-shadow: 0 2px 3px #173c3733;
+      }
+      #woodAmount[hidden] + #woodPayment { margin-top: 6px; }
+      #woodTrade:not([hidden]) + .errand-choices #questYes { flex: 1; }
+      @media (max-height: 420px), (max-width: 720px) {
+        #errand:has(#woodTrade:not([hidden])) .quest { padding: 10px 16px; gap: 14px; grid-template-columns: 24% 1fr; }
+        #errand:has(#woodTrade:not([hidden])) h2 { font-size: 22px; margin: 3px 0 5px; }
+        #errand:has(#woodTrade:not([hidden])) p { font-size: 14px; line-height: 1.25; margin: 0; }
+        #woodTrade { margin-top: 8px; padding: 7px 12px; font-size: 14px; }
+        #woodTrade:not([hidden]) + .errand-choices { margin-top: 8px; }
+      }
       #plantTypes{display:flex;align-items:center;gap:4px;margin:auto;padding:5px;background:#133c34;border-color:#ffefcd}
       #plantTypes button{color:#fff9eb;background:#31594e;font-size:14px;min-height:48px;display:flex;align-items:center;gap:4px;padding:5px 10px;border-radius:12px}
       #plantTypes button[aria-pressed=true]{background:#ffda80;color:#163d34;box-shadow:inset 0 0 0 2px #f0ac38}
@@ -3960,10 +4003,32 @@
           <small id="errandFrom"></small>
           <h2 id="errandTitle"></h2>
           <p id="errandText"></p>
+          <div id="woodTrade" hidden>
+            <label for="woodAmount"><span id="woodChoice"></span><span id="woodLeft"></span></label>
+            <input type="range" id="woodAmount" min="1" step="1" value="1"
+              aria-label="Antall trær å selge" aria-describedby="woodLeft woodPayment" />
+            <div id="woodPayment">
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" fill="#ffca42" stroke="#c58314" stroke-width="2" />
+                  <path d="M12 5.8V18.2M7.8 10H16.2" fill="none" stroke="#8b500c" stroke-width="2.8" />
+                </svg>
+                <span id="woodCoins"></span>
+              </span>
+              <span>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M12 16Q2 16 2 6Q12 6 12 16" fill="#588934" />
+                  <path d="M12 12Q12 2 23 2Q23 13 12 12" fill="#20725c" />
+                  <path d="M12 21V11" stroke="#236045" stroke-width="2.4" />
+                  <path d="M3 22Q12 14 21 22Z" fill="#975b30" />
+                </svg>
+                <span id="woodSeeds"></span>
+              </span>
+            </div>
+          </div>
           <div class="errand-choices">
             <button id="questYes" class="green" autofocus></button>
             <button id="questRepeat" class="green" hidden>Start ny runde</button>
-            <button id="sellAllWood" hidden>Selg alle</button>
             <button id="questLater" hidden>Senere</button>
           </div>
         </div>

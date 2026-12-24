@@ -62,7 +62,7 @@ Stopp båten og velg **Fisk fra båten** eller trykk **F**. Bruk **Avslutt fiske
 
 ## Tømmer til vikingbyen
 
-Per Steinar står på tunet ved Stiklestad Nasjonale Kultursenter. For hvert tre får du én mynt og ett trefrø. Du kan selge ett tre eller hele lageret. Med frø i sekken får du en treknapp til venstre for kameraet. Velg gran, furu, bjørk, rogn eller juletre. Flytt deg til ringen blir grønn og trykk på spiren over spilleren. Etter to minutter kan treet hogges og brukes til bruer eller mer tømmerhandel.
+Per Steinar står på tunet ved Stiklestad Nasjonale Kultursenter. For hvert tre får du én mynt og ett trefrø. Bruk skyveknappen eller piltastene for å velge hvor mange trær du vil selge. Du ser antall trær du beholder, mynter og frø før du trykker **Selg**. Velg **Senere** for å gå uten å selge. Har du ett tre, kan du bekrefte direkte. Med frø i sekken får du en treknapp til venstre for kameraet. Velg gran, furu, bjørk, rogn eller juletre. Flytt deg til ringen blir grønn og trykk på spiren over spilleren. Etter to minutter kan treet hogges og brukes til bruer eller mer tømmerhandel.
 
 ## Tid og lagring
 

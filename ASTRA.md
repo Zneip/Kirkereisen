@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.55.1
+## Start her · Kirkereisen 0.55.2
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.55.1](#gaveåpning-i-0551), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.55.2](#tømmersalg-i-0552), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,7 +14,13 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.55.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.55.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Tømmersalg i 0.55.2
+
+- [Per Steinar på Stiklestad](OPPDRAG.md#tømmer-til-vikingbyen) har fått en skyveknapp i `src/index.html` og `src/local-jobs.js`. Den starter på ett tre og viser restlager, mynter og frø før bekreftelse. Ved ett tre holder det å bekrefte direkte. `src/errands.js` skjuler salgsvalget i andre samtaler.
+- Samme lagringsformat og pris som før. Først når spilleren bekrefter, går valget til `tradeWood`. «Senere» beholder alt tømmeret. Se også [spillveiledningen](README.md).
+- 239 tester uten berøringssuiten, fem utvalgte berøringstester og fem kontroller av nettbygget besto. I Chrome fungerte dra- og piltastvalg, og salg av ni av tolv trær lot tre stå igjen. Vinduet fikk plass ved 667 × 320 og 1100 × 640. Kontrollert med nettlesermål og tilgjengelighetstreet. Skjermbildefangst fikk tidsavbrudd. Fysisk telefon er ikke prøvd.
 
 ### Gaveåpning i 0.55.1
 

@@ -35,7 +35,7 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
   function show(who, title, text, yes, accept, later = false) {
     release()
     $('toast').hidden = true
-    $('sellAllWood').hidden = true
+    $('woodTrade').hidden = true
     $('questRepeat').hidden = true
     $('jobPortrait').hidden = true
     const isPer = who === 'per'

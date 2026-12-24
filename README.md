@@ -14,7 +14,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.55.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.55.2 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -210,7 +210,7 @@ Styrespaken nullstilles når du løfter fingeren eller berøringen blir avbrutt.
 
 ### Nytt i 0.39
 
-- **Per Steinar** står ved glassinngangen til Stiklestad Nasjonale Kultursenter. Følg grusgangen fra veien ved Stiklestad kirke. Tre langhus ligger like ved. Per Steinar kjøper tømmer til vikingbyen for én mynt og ett trefrø per tre. Du kan selge ett tre om gangen eller alt du bærer. Husk at ei bru koster tre stokker.
+- **Per Steinar** står ved glassinngangen til Stiklestad Nasjonale Kultursenter. Følg grusgangen fra veien ved Stiklestad kirke. Tre langhus ligger like ved. Per Steinar kjøper tømmer til vikingbyen for én mynt og ett trefrø per tre. Dra skyveknappen til antallet du vil selge. Du ser betalingen og hvor mange trær du beholder før du bekrefter. Husk at ei bru koster tre stokker.
 - **Så trefrø** med treknappen til venstre for kameraet. Den vises bare når du har frø i sekken. Du kan også starte fra **Tømmer og trefrø** i samlingen. Gå eller snu kameraet for å flytte ringen. Trykk på spiren over spilleren eller bruk **E** når ringen er grønn. Du kan plante flere trær på rad. Bytt treslag når du vil. Trykk på **×** eller **Esc** for å gå tilbake. Alle fire treslag vokser i to minutter, også når spillet er lukket. Et fullvoksent tre kan hogges på vanlig måte.
 - **Sunniva og Ricky** venter ved veien ut av Skogn mot Markabygda. Let etter seks beinformede hundekjeks på begge sider av veien. Når pilen forsvinner, se hvor Ricky snur snuten. Trykk på kjeksen over spilleren for å plukke den opp. Gå tilbake til Sunniva for å få 20 mynter.
 - Samlingen har veivisere til begge. Under **Lokale** i prøvemenyen kan du gå rett til **Per Steinar**, **Så trefrø**, **Sunniva** og **Ricky på sporet** uten å endre den lagrede reisen.

@@ -106,7 +106,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
     hintTime = 0
   function show(j, title, text, yes, accept, keyCloseup = false) {
     release()
-    $('sellAllWood').hidden = true
+    $('woodTrade').hidden = true
     $('questRepeat').hidden = true
     $('toast').hidden = true
     $('bearPortrait').hidden = $('perPortrait').hidden = true
@@ -156,10 +156,33 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
   }
   function trade(j) {
     const n = wood(s)
-    const story =
-      'Vi bygger en vikingby til filmen om Olav den hellige. For hvert tre du leverer får du én mynt og ett trefrø.'
-    function sell(amount) {
-      if (distance(pos, j.at) >= talkRange || amount > wood(s)) return
+    const story = 'Vi bygger en vikingby til filmen om Olav den hellige.'
+    if (n < 1) {
+      show(
+        j,
+        'Tømmer til vikingbyen',
+        story + ' For hvert tre du leverer får du én mynt og ett trefrø. Gå til et tre og bruk øksa. Husk at du trenger tre trær til ei bru.',
+        'Jeg skal se hva jeg finner',
+      )
+      return
+    }
+    const slider = $('woodAmount')
+    function preview() {
+      const amount = Number(slider.value)
+      const trees = amount === 1 ? '1 tre' : amount + ' trær'
+      $('woodChoice').textContent = n === 1 ? trees : amount + ' av ' + n + ' trær'
+      $('woodLeft').textContent = (n - amount) + ' igjen'
+      $('woodCoins').textContent = coinText(amount)
+      $('woodSeeds').textContent = amount + ' trefrø'
+      $('questYes').textContent = 'Selg ' + trees
+      slider.setAttribute('aria-valuetext', trees + ' av ' + n)
+      const fill = n > 1 ? (amount - 1) / (n - 1) * 100 : 100
+      slider.style.backgroundImage = 'linear-gradient(to right, #20725c ' + fill + '%, #d6c9a8 ' + fill + '%)'
+    }
+    function sell() {
+      const amount = Number(slider.value)
+      if (distance(pos, j.at) >= talkRange || wood(s) !== n ||
+          !Number.isSafeInteger(amount) || amount < 1 || amount > n) return
       show(
         j,
         'Takk for tømmeret!',
@@ -172,32 +195,14 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       )
       pack.tradeWood(amount, dialog)
     }
-    if (!n) {
-      show(
-        j,
-        'Tømmer til vikingbyen',
-        story + ' Gå til et tre og bruk øksa. Husk at du trenger tre trær til ei bru.',
-        'Jeg skal se hva jeg finner',
-      )
-      return
-    }
-    show(
-      j,
-      'Tømmer til vikingbyen',
-      story + ' Du har ' + n + ' ' + (n === 1 ? 'tre' : 'trær') + '. Spar gjerne tre til ei bru.',
-      'Selg ett',
-      () => sell(1),
-    )
-    if (n > 1) {
-      const all = $('sellAllWood')
-      all.hidden = false
-      all.textContent = 'Selg alle (' + n + ')'
-      all.onclick = () => {
-        if (!dialog.open || all.hidden || wood(s) !== n) return
-        dialog.close()
-        sell(n)
-      }
-    }
+    show(j, 'Tømmer til vikingbyen', story + ' Spar gjerne tre stokker til ei bru.', 'Selg', sell)
+    slider.max = String(n)
+    slider.value = '1'
+    slider.hidden = n === 1
+    slider.oninput = preview
+    preview()
+    $('woodTrade').hidden = false
+    if (n > 1) slider.focus?.({ preventScroll: true })
   }
   function speak(j) {
     if (j.kind === 'timber') return trade(j)
