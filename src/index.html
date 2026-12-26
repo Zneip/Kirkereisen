@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.55.3" />
+    <meta name="application-name" content="Kirkereisen 0.55.4" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -2372,7 +2372,7 @@
       #welcomeForm button{flex:1;min-height:44px}
       #welcomeLoad{background:#e0ecdf;color:#18483f}
       #welcomeForm,#rankForm{font-weight:700;font-size:15px}
-      #welcomeForm small,#rankForm small{display:block;font:500 13px/1.35 system-ui;color:#3b5349}
+      #rankForm small{display:block;font:500 13px/1.35 system-ui;color:#3b5349}
       #rankNick,#welcomeNick{width:100%;min-width:0;border-radius:10px;border:1px solid #a5bcb0;padding:9px 11px;min-height:44px;background:#fff;color:#153d36;font:500 16px system-ui;user-select:text;-webkit-user-select:text;touch-action:auto}
       @media(max-height:370px){
         #welcome h2{padding:7px 18px;font-size:21px}
@@ -3770,7 +3770,6 @@
         <label for="welcomeNick">Hva skal vi kalle deg?</label>
         <input id="welcomeNick" type="text" required minlength="3" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Finn på et kallenavn · 3–16 tegn" aria-describedby="welcomeError">
         <div id="welcomeError" role="alert"></div>
-        <small>Bruk et oppdiktet navn. Spilletid og fremdrift telles uten navn i spillstatistikken.</small>
         <div class="routeButtons">
           <button type="submit" class="green" id="welcomeStart">Start spillet</button>
           <button type="button" id="welcomeLoad">Hent reise</button>
