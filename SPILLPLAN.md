@@ -28,7 +28,7 @@ Spilleren kan velge fiskehandler og gullsmed rett fra kartet. Fisk og ring marke
 
 En tur på fjellet eller langs vannet kan avsluttes hos gullsmeden eller fiskehandleren på Frosta, i Levanger eller på Verdalsøra. Begge butikker har veivisning fra samlingen. Fisk selges samlet for én mynt per kilo. Overskytende gram tas med til neste salg. Fangstrekordene beholdes. Gullet får verdien sin idet steinen knuses og selges senere.
 
-Spilleren velger kallenavn på 3–16 tegn før start og kan hente en eksisterende reise først. Deling på topplistene er frivillig. Solgunn forteller om kollekten ved første mynt. I samlingen kan spilleren se flest opptjente mynter, mest gitt i kollekt, flest sauer og tyngste fangst av hver art. Prøveturer teller aldri. [Spillstatistikk i Admin](README.md#spillstatistikk-i-0540) følger lagret identitet på tvers av navnevalg.
+Spilleren velger kallenavn på 3–16 tegn før start og kan hente en eksisterende reise først. Nye nettspillere deler kallenavn og resultater på offentlige topplister som standard. Bryteren nederst under startknappene lar dem velge bort deling før start. Eksisterende reiser beholder sitt tidligere valg. Solgunn forteller om kollekten ved første mynt. I samlingen kan spilleren se flest opptjente mynter, mest gitt i kollekt, flest sauer og tyngste fangst av hver art. Prøveturer teller aldri. [Spillstatistikk i Admin](README.md#spillstatistikk-i-0540) følger lagret identitet på tvers av navnevalg.
 
 Spilleren kan trykke på roterende symboler over hodet for å snakke med folk, plukke opp en gave, hente en gressklipper eller få lønn. Teksten ved symbolet og E-tasten utløser samme handling.
 

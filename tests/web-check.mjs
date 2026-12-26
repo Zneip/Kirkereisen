@@ -26,6 +26,11 @@ test('Den lokale HTML-malen åpner det ferdige spillet, uten omdirigering i bygg
   assert.ok(!game.includes('id="local-launch"') && !page.includes('id="local-launch"'))
 })
 
+test('Valget om offentlige topplister står nederst etter begge startknappene', () => {
+  const form = page.match(/<form id="welcomeForm"[\s\S]*?<\/form>/)[0]
+  assert.match(form, /id="welcomeStart"[\s\S]*id="welcomeLoad"[\s\S]*id="welcomeShare"[^>]*role="switch"[^>]*>\s*<\/label>\s*<\/form>$/)
+})
+
 test('Nettappen starter i fullskjerm med egne ikoner for iPhone og Android', () => {
   assert.match(page, /<link rel="manifest" href="manifest\.json"/)
   assert.ok(files.includes('manifest.json'))

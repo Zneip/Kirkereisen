@@ -255,7 +255,37 @@ test('Fisketoppen viser opptil ti fiskere per art, delt plass, egen rekord og to
   assert.ok(cod.open && perch.open)
   assert.deepEqual(text(cod.children[0]), ['Torsk', 'Lin (du)', '9,2 kg'])
 })
-test('Start krever tre tegn. Kun aktiv deling på den ordinære reisen sender resultater.', async (t) => {
+test('En ny spiller kan velge bort topplisten før start og beholder valget etter omlasting', async t => {
+  const { $, saved, writes } = mockBoard(t)
+  const create = () => rankings({ $, release() {} }, () => stats, () => false)
+  const list = create()
+  list.welcome()
+  assert.equal($('welcomeShare').checked, true)
+  $('welcomeShare').checked = false
+  $('welcomeNick').value = 'Ola'
+  await $('welcomeForm').onsubmit({ preventDefault() {} })
+  assert.equal(JSON.parse(saved.get('kirkereisen.toppliste.v1')).paused, true)
+  const again = create()
+  again.welcome(true)
+  assert.ok(!again.waiting && !$('welcome').open)
+  await $('rankReload').onclick()
+  assert.deepEqual(writes, [])
+})
+
+test('En eldre reise uten profil og en lokal spillfil får ingen automatisk deling', t => {
+  const { $ } = mockBoard(t)
+  const create = () => rankings({ $, release() {} }, () => stats, () => false)
+  create().welcome(true)
+  assert.equal($('welcomePublic').hidden, false)
+  assert.equal($('welcomeShare').checked, false)
+  $('welcome').close()
+  globalThis.location.protocol = 'file:'
+  create().welcome()
+  assert.equal($('welcomePublic').hidden, true)
+  assert.equal($('welcomeShare').checked, false)
+})
+
+test('Start krever tre tegn. Nye spillere deler som standard først etter bekreftet navn.', async (t) => {
   const { $, writes } = mockBoard(t)
   let trial = false,
     score = { ...stats }
@@ -266,6 +296,8 @@ test('Start krever tre tegn. Kun aktiv deling på den ordinære reisen sender re
   )
   list.welcome()
   assert.ok(list.waiting)
+  assert.equal($('welcomePublic').hidden, false)
+  assert.equal($('welcomeShare').checked, true)
   const submit = () => $('welcomeForm').onsubmit({ preventDefault() {} })
   for (const nick of ['', ' Ab ', 'T  ']) {
     $('welcomeNick').value = nick
@@ -276,7 +308,6 @@ test('Start krever tre tegn. Kun aktiv deling på den ordinære reisen sender re
   await $('rankReload').onclick()
   assert.equal(writes.length, 0)
   $('welcomeNick').value = 'Turvenn'
-  $('welcomeShare').checked = true
   await submit()
   assert.ok(!list.waiting && !$('welcome').open)
   for (let i = 0; i < 100 && !writes.length; i++) await new Promise((r) => setTimeout(r, 10))

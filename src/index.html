@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.55.2" />
+    <meta name="application-name" content="Kirkereisen 0.55.3" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -2348,9 +2348,25 @@
       .nickLine button{padding:6px 10px;font-size:15px}
       #welcome{width:min(510px,94vw);max-height:94dvh;overflow:auto;background:#fff9eb;color:#173e36;padding:0;border:0;border-radius:22px;touch-action:pan-y}
       #welcome h2{display:flex;align-items:center;gap:12px;background:#18483f;color:#fff9eb;padding:13px 22px;font:700 25px Georgia;margin:0}
-      #welcomeForm{display:grid;gap:9px;padding:17px 22px 21px}
-      #welcomePublic{display:flex;gap:9px;align-items:center;font-size:14px}
-      #welcomeShare{width:20px;height:20px;accent-color:#175744}
+      #welcomeForm{display:grid;gap:9px;padding:17px 22px 12px}
+      #welcomeForm .routeButtons{margin-top:0}
+      #welcomePublic{
+        display:flex;align-items:center;justify-content:space-between;gap:12px;
+        border-top:1px solid #dfd9c5;min-height:46px;padding-top:4px;
+        font-size:14px;line-height:1.25;cursor:pointer;touch-action:manipulation;
+      }
+      #welcomeShare{
+        appearance:none;-webkit-appearance:none;cursor:pointer;flex:none;margin:0;
+        width:46px;height:26px;border-radius:15px;background:#65746d;
+        display:flex;align-items:center;padding:3px;
+      }
+      #welcomeShare::before{
+        content:"";width:20px;height:20px;border-radius:50%;background:white;
+        box-shadow:0 1px 3px #102d3660;
+      }
+      #welcomeShare:checked{background:#175744;justify-content:flex-end}
+      #welcomeShare:focus-visible{outline:3px solid #c37a17;outline-offset:2px}
+      @media(forced-colors:active){#welcomeShare{appearance:auto}#welcomeShare::before{content:none}}
       #welcomeError{color:#9c3617}
       #welcomeError:empty{display:none}
       #welcomeForm button{flex:1;min-height:44px}
@@ -3754,12 +3770,15 @@
         <label for="welcomeNick">Hva skal vi kalle deg?</label>
         <input id="welcomeNick" type="text" required minlength="3" maxlength="16" autocomplete="off" spellcheck="false" placeholder="Finn på et kallenavn · 3–16 tegn" aria-describedby="welcomeError">
         <div id="welcomeError" role="alert"></div>
-        <label id="welcomePublic"><input id="welcomeShare" type="checkbox">Vis kallenavn og resultater på offentlige topplister</label>
         <small>Bruk et oppdiktet navn. Spilletid og fremdrift telles uten navn i spillstatistikken.</small>
         <div class="routeButtons">
           <button type="submit" class="green" id="welcomeStart">Start spillet</button>
           <button type="button" id="welcomeLoad">Hent reise</button>
         </div>
+        <label id="welcomePublic" hidden>
+          Vis kallenavn og resultater på offentlige topplister
+          <input id="welcomeShare" type="checkbox" role="switch" autocomplete="off">
+        </label>
       </form>
     </dialog>
     <dialog id="trials" aria-labelledby="trialsTitle">

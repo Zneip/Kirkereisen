@@ -121,7 +121,7 @@ export async function buildWeb(template, license) {
   const page = template
     .replace(/<style>([\s\S]*?)<\/style>/g, (_, css) =>
       '<style>' + transformSync(css, { loader: 'css', minifyWhitespace: true }).code + '</style>')
-    .replace(/^[ \t]+(?=<)/gm, '')
+    .replace(/^[ \t]+(?=<|[\w:-]+=")/gm, '')
     .replace(
       '<link rel="icon" href="data:," />',
       `<link rel="manifest" href="manifest.json" />

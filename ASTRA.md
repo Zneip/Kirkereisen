@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.55.2
+## Start her · Kirkereisen 0.55.3
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.55.2](#tømmersalg-i-0552), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.55.3](#topplister-ved-spillstart-i-0553), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,7 +14,14 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.55.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.55.3 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Topplister ved spillstart i 0.55.3
+
+- [Startvinduet](src/index.html) viser en bryter nederst under «Start spillet» og «Hent reise». [Topplistene](src/rankings.js) slår på deling for nye nettspillere. Spilleren kan velge det bort før kallenavnet bekreftes. Se [spillveiledningen](README.md#fiskehandel-gullsmed-og-topplister) og [spillplanen](SPILLPLAN.md).
+- [Spillet](src/game.js) skiller nye spillere fra eldre reiser uten profil. For slike reiser er deling fortsatt slått av. Eksisterende profiler beholder valget i `paused`. Lagringsformatet er uendret. Den lokale spillfilen skjuler bryteren.
+- [Nettbygget](web-build.mjs) fjerner også innrykk foran HTML-attributter. Startfilen er 399 293 byte, tett på testgrensen på 400 000 byte.
+- 241 tester utenom berøringspakken, fire utvalgte [berøringstester](tests/touch.test.mjs) og seks [nettkontroller](tests/web-check.mjs) besto. [Profiltestene](tests/market.test.mjs) dekker deling, avmelding og omlasting. Kontrollert i nettleser med isolert startvindu i 568 × 280 og 900 × 450. Ingen kjente avvik, fysisk mobil er ikke testet.
 
 ### Tømmersalg i 0.55.2
 

@@ -449,14 +449,15 @@ export function rankings(ui, getScore, testing) {
     get waiting() {
       return required && !testing() && !named()
     },
-    welcome() {
+    welcome(hasJourney = false) {
       if (!this.waiting || gate.open) return
       release()
       $('welcomeNick').value = profile?.nick || ''
       $('welcomeError').textContent = profile ? 'Kallenavnet ditt må nå ha minst tre tegn.' : ''
       $('welcomeLoad').hidden = !isGameOrigin(globalThis.location?.origin)
       $('welcomePublic').hidden = !online
-      $('welcomeShare').checked = online && !!profile && !profile.paused
+      // Keep the existing choice, including older journeys played anonymously.
+      $('welcomeShare').checked = online && (profile ? !profile.paused : !hasJourney)
       gate.showModal()
     },
     changed,

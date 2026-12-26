@@ -1187,7 +1187,7 @@ async function play() {
       updateScenery(x,z,limited)
       clock.update(0, pos, floor, lastCamera)
       drawWorld(renderer, lastCamera, pos)
-      pack.board.welcome()
+      pack.board.welcome(!!saved || found.size > 0 || pack.s.coins.length > 0)
     }
     if (tasks.wash.open && !document.hidden && !rotate.open && !$('otherTab').open && !saves.closed) {
       if (!journey) progress?.tick(seconds, tasks.wash.spraying)

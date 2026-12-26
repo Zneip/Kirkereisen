@@ -410,6 +410,8 @@ test('Kallenavn eller reisekode før start, deretter spillehjelp og Solgunn uten
   rotate()
   tick(2)
   assert.ok(get('welcome').open && !get('tutorial').open)
+  assert.equal(get('welcomeShare').checked, true)
+  get('welcomeShare').checked = false
   get('welcomeLoad').onclick()
   assert.ok(get('myJourney').open)
   get('journeyClose').onclick()
@@ -419,6 +421,7 @@ test('Kallenavn eller reisekode før start, deretter spillehjelp og Solgunn uten
   await register()
   assert.match(get('welcomeError').textContent, /3–16/)
   assert.ok(get('welcome').open)
+  assert.equal(get('welcomeShare').checked, false)
   assert.equal(reports.length, 0)
   get('welcomeNick').value = 'Bodil'
   await register()
