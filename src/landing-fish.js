@@ -1,7 +1,8 @@
 import * as T from 'three'
 
-// The Blender walker stands 2.08 units tall including the cap. Use the same
-// metre for all catches, measuring the actual mesh from tail tip to snout.
+// Measure the mesh from tail tip to snout. Only the portrait uses a visual
+// bonus to match the walker's oversized hands. Keep growing beyond 50 cm,
+// but avoid an oversized dorsal fin hiding the face on record catches.
 export function fishScale(model, cm) {
   if (!model.geometry.boundingBox) model.geometry.computeBoundingBox()
   const { min, max } = model.geometry.boundingBox
@@ -38,14 +39,19 @@ export function trophyView(library) {
     elbow.rotation.x = angle + 0.054
   }
   function pose(model, result, age, aspect, record) {
-    const { fish } = model, length = result.length / 100
-    const one = length < 0.36
+    const { fish } = model
+    const shownCm = result.length + Math.min(result.length, 50)
+    const length = shownCm / 100
+    const one = result.length < 36
     const lift = T.MathUtils.smoothstep(age, 0, 0.54)
     const flex = Math.exp(-age * 1.6) + Math.max(0, Math.sin(age * 2.8)) ** 8 * 0.54
-    const x = one ? -0.495 : 0
-    const y = 0.715 + (one ? 0.48 : 0.36) * lift + 0.012 * Math.sin(age * 3)
+    const x = one ? -0.47 : 0
+    const large = T.MathUtils.smoothstep(length, 0.94, 1.81)
+    const start = 0.715 + 0.1 * large
+    const raised = one ? 1.195 : 1.075 - 0.145 * large
+    const y = T.MathUtils.lerp(start, raised, lift) + 0.012 * Math.sin(age * 3)
     const z = one ? 0.415 : 0.41
-    const wide = Math.min(0.33, length * 0.28)
+    const wide = Math.min(0.43, length * 0.28)
     const hand = y - (one ? 0.125 : 0.097) - length * 0.073
     actor.rotation.y = -0.105 + Math.sin(age * 1.54) * 0.044
     part('Head').rotation.set(0.36 - 0.32 * lift + 0.04 * Math.sin(age * 2.7), one ? -0.12 : 0, -0.07)
@@ -57,8 +63,8 @@ export function trophyView(library) {
     if (fish.parent !== actor) actor.add(fish)
     fish.visible = true
     // Keep the small catch in front of the scarf and just above the gloved palm.
-    fish.position.set(x, y, one ? 0.48 : 0.53)
-    fish.scale.setScalar(fishScale(fish, result.length))
+    fish.position.set(x, y, one ? 0.51 : 0.53 + 0.09 * large)
+    fish.scale.setScalar(fishScale(fish, shownCm))
     fish.rotation.set(0, 0.03, 0.022 + flex * 0.065 * Math.sin(age * 27))
     model.bend(age * 18, 0.052 * Math.sin(age * 16) * flex)
     droplets.count = stars.count = 0
@@ -83,11 +89,14 @@ export function trophyView(library) {
       }
     }
     droplets.instanceMatrix.needsUpdate = stars.instanceMatrix.needsUpdate = true
-    const width = Math.max(1.86 * aspect, 2.64)
-    camera.top = 2.17
+    // Give a trophy catch room between the card and the right screen edge.
+    const width = Math.max(1.86 * aspect, 2.94, length * 1.85 + 0.15)
+    const tail = Math.abs(x) + length / 2 + 0.08
+    const centre = Math.max(0.64 + 0.05 * large, 0.4 + tail / width)
+    camera.top = Math.max(2.17, width / aspect + 0.08)
     camera.bottom = camera.top - width / aspect
-    camera.left = -width * 0.63
-    camera.right = width * 0.37
+    camera.left = -width * centre
+    camera.right = width * (1 - centre)
     camera.updateProjectionMatrix()
   }
   function draw(renderer) {

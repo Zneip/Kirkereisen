@@ -1,6 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
+import { Box3 } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { fishingSchool, habits, flightTime } from '../src/shoal.js'
 import { hookFish, reelStep } from '../src/reeling.js'
@@ -122,7 +123,7 @@ test('Utras kan ta snøre, laksefisk hopper og småfisk er raske å lande', () =
   assert.deepEqual(jumping, new Set(['Laks','Orret','Sjoorret']))
 })
 
-test('Fem uavhengige skygger og riktig centimeterlengde på alle åtte Blender-modellene', async () => {
+test('Fem uavhengige skygger og større fangst i hendene på alle åtte Blender-modellene', async () => {
   const water = waterMaterial()
   for (let i = 0; i < 5; i++) fishShadow(water, i, -2, -18, i, 0.8, (i + 1) / 5)
   const { fishOpacity, extraFish } = water.uniforms
@@ -135,13 +136,28 @@ test('Fem uavhengige skygger og riktig centimeterlengde på alle åtte Blender-m
   const portrait = trophyView(await load('vandrer'))
   for (const id of fishIds) {
     const model = swimmer(library.getObjectByName(id))
-    for (const length of [10, 35, 36, 70, 130]) {
+    // All species use the same ruler. Check the hand switch and the 50 cm
+    // transition, including a 44 cm sea trout and the largest cod.
+    for (const [length, shown] of [[10, 20], [35, 70], [36, 72], [44, 88], [50, 100], [51, 101], [70, 120], [130, 180], [131, 181]]) {
       portrait.pose(model, { length }, 1, 2.1, true)
       const { min, max } = model.fish.geometry.boundingBox
       const width = model.fish.scale.x * (max.x - min.x)
-      assert.ok(Math.abs(width * 100 - length) < 0.001)
-      assert.equal(model.fish.scale.x, fishScale(model.fish, length))
+      assert.ok(Math.abs(width * 100 - shown) < 0.001)
+      assert.ok(Math.abs(fishScale(model.fish, length) * (max.x - min.x) * 100 - length) < 0.001)
       assert.equal(model.fish.position.x !== 0, length < 36)
+      for (const aspect of [4/3, 16/9, 844/390]) {
+        portrait.pose(model, { length }, 1, aspect, false)
+        portrait.draw({
+          clearDepth() {},
+          render(scene, camera) {
+            scene.updateMatrixWorld()
+            const { min, max } = new Box3().setFromObject(model.fish, true)
+            const cardEdge = camera.left + 0.38 * (camera.right - camera.left)
+            assert.ok(min.x > cardEdge && max.x < camera.right, id + ' ' + length)
+            assert.ok(min.y > camera.bottom && max.y < camera.top)
+          },
+        })
+      }
     }
   }
 })
