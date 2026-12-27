@@ -1,6 +1,7 @@
 // One private save object per journey plus one immutable encrypted code mapping. No list endpoint, public bucket, or
 // master key in the game. Never put the bearer or ciphertext in URLs or logs.
 import { isGameOrigin } from '../src/game-origins.js'
+import { driveBoard } from './drives.mjs'
 import { admin } from './admin.mjs'
 import { recordActivity } from './activity.mjs'
 
@@ -101,6 +102,7 @@ async function handle(request, env, pathName) {
   }
   if (!(await env.REQUESTS.limit({ key: ip })).success) return reply(429)
   const body = await readBody(request)
+  if (pathName === '/drives') return driveBoard(body, env, reply)
   if (pathName === '/admin') return admin(body, env, ip, reply)
   if (!body || typeof body.token !== 'string' || !/^[a-f0-9]{64}$/.test(body.token)) return reply(400)
   if (body.op === 'register' || body.op === 'resolve') return exchange(body, env, ip)
@@ -133,7 +135,7 @@ export default {
   async fetch(request, env) {
     const origin = request.headers.get('Origin')
     const pathName = new URL(request.url).pathname
-    if (!['/v1', '/admin', '/activity'].includes(pathName) || !isGameOrigin(origin)) return reply(403)
+    if (!['/v1', '/admin', '/activity', '/drives'].includes(pathName) || !isGameOrigin(origin)) return reply(403)
     let response
     try {
       response = await handle(request, env, pathName)

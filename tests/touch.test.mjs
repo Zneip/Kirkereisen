@@ -1749,6 +1749,7 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
       location: { origin: 'https://reise.kirkepass.no' }, AbortController,
       fetch: async (url, opts) => {
         if (url.startsWith('./.herenow/data/')) return Response.json({ records: [] })
+        if (url.endsWith('/drives')) return Response.json({rev:null,plan:null})
         assert.ok(url.endsWith('/admin'))
         const { pin, op, token } = JSON.parse(opts.body)
         if (op === 'statistics') {
@@ -1798,9 +1799,13 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
   for (const [i, card] of [...get('trialCards').children].entries()) {
     card.onclick()
     assert.ok(get('repair').open && get('trials').open)
+    await new Promise(r=>setImmediate(r))
+    assert.equal(get('driveEdit').hidden, false)
     assert.equal(get('repairTitle').textContent, i < 6 ? 'Selmars drivverk' : 'Papirmaskin 1')
     assert.equal(get('repairLevel').textContent, 'Nivå ' + (i % 6 + 1))
+    click('driveSolution')
     click('driveTest')
+    assert.equal(get('mechanicFinish').hidden,false)
     tick(1)
     click('repairClose')
     assert.ok(get('trials').open)

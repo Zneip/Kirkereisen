@@ -83,7 +83,7 @@ export function runDrive(m, layout) {
 // Enumerate simple paths from motor to first output, then, if needed,
 // the branch from that path to the second roller. Every minimal working
 // tree has this form. Test the entire assembly including incidental meshes.
-export function solutions(m, limit = 2, diagnostics) {
+export function solutions(m, limit = 2, diagnostics, budget = Infinity) {
   const out = [], seen = new Set()
   const n = m.points.length, radii = m.points.map((_,i) => m.fixed[i] || 0)
   const used = new Set(), visited = new Set([0]), pulleys = new Set(), path = []
@@ -106,6 +106,7 @@ export function solutions(m, limit = 2, diagnostics) {
     if (test.status === 'ok') out.push(path.slice())
   }
   function walk(a, target) {
+    if (--budget < 0) throw new RangeError('Search limit')
     if (out.length >= limit) return
     if (a === target) {
       if (target === 1 && m.targets.length === 2 && !visited.has(2)) {

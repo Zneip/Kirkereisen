@@ -561,9 +561,9 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
   }
   return {
     wash,
-    testDrive(id, round) {
+    testDrive(id, round, token) {
       if (jobById[id]?.kind !== 'repair') return
-      repair(jobById[id], { stage: 'active' }, () => {}, () => {}, round ? {level:round-1} : null)
+      repair(jobById[id], { stage: 'active' }, () => {}, () => {}, round ? {level:round-1} : null, {token})
     },
     get driveSpeed() { return repair.speed() },
     skiff,

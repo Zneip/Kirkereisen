@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.57.1
+## Start her · Kirkereisen 0.58.0
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.57.1](#reimer-i-0571), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.58.0](#maskineditor-i-0580), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,7 +14,14 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.57.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.58.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Maskineditor i 0.58.0
+
+- [Admin → Maskiner](README.md#redigere-et-maskinbrett) har fått «Rediger» og «Vis løsning». [Editoren](src/drive-editor.js) kan flytte akslinger, fjerne deler, rydde bort alt overflødig og gjenopprette originalen. Se [oppdrag](OPPDRAG.md#verkstedet) og [spillplan](SPILLPLAN.md#maskinverksted).
+- Publiser [Worker](cloud/worker.mjs) med eksisterende hemmeligheter før nettbygget. [Brettlageret](src/drive-store.js) leser ett brett ved åpning via `/drives`. Bare en gyldig Admin-økt får skrive med `saveDrive` på `/admin`. [Serveren](cloud/drives.mjs) lagrer brett, kontrollert løsning og revisjon i R2 under `workshop/v1/{id}/{index}`. Betinget skriving beskytter samtidige endringer. Lokalversjonen lagrer i nettleseren.
+- [Lagringen](src/drive-state.js) tar med den aktive brettplanen i `drive.plan` og knytter gjenstående deler til samme akslinger etter en endring. Ingen endring i lønn eller daglige kvitteringer. Nye lagrede brett overstyrer standardbrett uten ny publisering.
+- 276 tester besto, inkludert tre berøringstester og seks nettkontroller. [Editortestene](tests/drive-editor.test.mjs) bruker en lokal R2-etterligning for alle 82 varianter, tilgang, revisjonskonflikt og gjenåpning. Prøvd redigering og lagring i nettleser på 844 × 390 og 568 × 280. Fysisk mobil og skriving av endrede brett i produksjon er ikke testet.
 
 ### Reimer i 0.57.1
 

@@ -111,6 +111,8 @@ Selmar og Kåre har hvert sitt [verksted](OPPDRAG.md#verkstedet). Spilleren ser 
 
 Kjør `node kart/drivverk.mjs` for å gjenskape [brettene](src/drive-boards.js). Generatoren søker etter én fungerende montering per brett og behandler like deler som utskiftbare. Bevar rekkefølgen på eksisterende brett og deler av hensyn til lagrede reparasjoner. [Testene](tests/drivetrain.test.mjs) sjekker også speilvendte varianter.
 
+[Admin-redigeringen](src/drive-editor.js) bruker originale indekser for akslinger og deler. [Reglene for brett](src/drive-plans.js) er felles for nettleseren og [lagring på serveren](cloud/drives.mjs). Endringer gjelder kun den valgte maskinen og varianten, også når serien gjentas. Bevar de opprinnelige indeksene og koordinatsystemet ved endringer i generatoren.
+
 ## Fiske fra bredden
 
 Spilleren kan kaste ved åpent vann. Hoppende fisk viser gode steder å kaste. De samme [åtte modellene](blender/fisk.py) brukes både til hopp og fangst. I elver finnes laks og sjøørret. I fjorden finnes torsk, sei, sjøørret og hyse. Innsjøer har ørret, røye og abbor. [Størrelsene](src/species.js) er valgt for spillet. Små vann setter en lavere grense for hvor stor fisken kan bli.

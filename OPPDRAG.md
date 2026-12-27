@@ -34,6 +34,8 @@ Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til pe
 
 Selmar får fartskrav fra nivå 4. Kåre har fartskrav fra starten og separate valser fra nivå 3. På nivå 6 får hver maskin 18 brett og deretter de samme brettene speilvendt før serien begynner på nytt. **Admin → Maskiner** åpner alle direkte.
 
+Antallet i tabellen gjelder originalbrettene. I [Admin → Maskiner](README.md#redigere-et-maskinbrett) kan du forenkle enkeltbrett. Nye oppsett gjelder fra neste åpning av brettet. Når et oppsett er endret, beholder spillet monteringer som fortsatt passer på de samme akslingene. Spilleren beholder opptjent lønn og nivå.
+
 ## Ni savnede pilegrimer
 
 Se etter vandrere med stav og kamskjell i fjellet sør for Vuku og Vera. Trykk på figuren over hodet eller bruk **E**. Velger du å vente, blir pilegrimen stående. Velger du **Vis vei**, slår pilegrimen følge med deg. Du kan møte flere underveis og bytte mål i **Samling → Oppdrag**.

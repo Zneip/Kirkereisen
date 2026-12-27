@@ -1,4 +1,6 @@
 import { beltReach, runDrive, gearAt, detach, hasBelt, mountError, solutions } from './drivetrain.js'
+import { driveEditor } from './drive-editor.js'
+import { driveStore } from './drive-store.js'
 import { openDrive } from './drive-state.js'
 import { boardArt, partIcon, dials } from './workshop-art.js'
 import { workshopStyle } from './workshop-style.js'
@@ -34,6 +36,7 @@ export function workshop({ $, cue }) {
   let m, state, save, done, history, chosen, from, hint, answer, drag, running, result, jam
   const mounted = i => state.layout.find(p=>p[0]===i)
   const wheel = a => state.layout.find(p=>p.length===2 && p[1]===a)?.[0]
+  let editor, session
   let belts
   const rank = r => belts.length < 2 ? 1 : belts.indexOf(r)/(belts.length-1)
   const name = i => partName(m.parts[i],rank(m.parts[i]))
@@ -57,6 +60,8 @@ export function workshop({ $, cue }) {
     $('driveDials').innerHTML=dials(m,result,running,jam)
     tray.innerHTML=m.parts.map((r,i) =>
       `<button data-part="${i}" aria-label="${name(i)}" aria-pressed="${chosen===i}" class="${hint?.part===i?'tip':''}" ${mounted(i)?'disabled':''}>${partIcon(r,rank(r))}</button>`).join('')
+    $('driveEdit').hidden=!session.admin || !session.record
+    $('driveSolution').hidden=!session.admin
     $('driveUndo').disabled=!history.length
     $('driveClear').disabled=!state.layout.length
     $('driveRemove').hidden=!mounted(chosen)
@@ -134,6 +139,7 @@ export function workshop({ $, cue }) {
     draw('Velg et tannhjul i skuffen først.')
   }
   function tap(t) {
+    if (editor) return editor.select(t)
     if (t.part!=null) {
       if (chosen!==t.part) return select(t.part)
       clearChoice()
@@ -224,9 +230,13 @@ export function workshop({ $, cue }) {
   }
   panel.onpointerdown=e=>{
     const t=target(e.target)
-    if (!t || drag || e.button!==0 || !panel.open || (t.part!=null && mounted(t.part))) return
+    if (!t || drag || e.button!==0 || !panel.open || session?.loading || (!editor && t.part!=null && mounted(t.part))) return
     e.preventDefault()
     panel.setPointerCapture(e.pointerId)
+    if (editor) {
+      drag={t,edit:true,id:e.pointerId,x:e.clientX,y:e.clientY,start:pointer(e.clientX,e.clientY)}
+      return
+    }
     const onWheel=m.parts[chosen]<0 && !mounted(chosen) && t.pin!=null && gearAt(m,state.layout,t.pin)
     const part=onWheel ? chosen : t.part ?? t.belt ?? wheel(t.pin)
     drag={t,part,id:e.pointerId,x:e.clientX,y:e.clientY}
@@ -240,8 +250,10 @@ export function workshop({ $, cue }) {
     }
   }
   panel.onpointermove=e=>{
-    if (!drag || e.pointerId!==drag.id || drag.part==null) return
+    if (!drag || e.pointerId!==drag.id) return
     if (!drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return
+    if (drag.edit) return editor.move(drag,pointer(e.clientX,e.clientY))
+    if (drag.part==null) return
     if (!drag.moved) {
       drag.moved=true
       if (m.parts[drag.part]<0) {
@@ -265,6 +277,7 @@ export function workshop({ $, cue }) {
     if (!drag || e.pointerId!==drag.id) return
     const d=drag
     cancelDrag()
+    if (d.edit) return editor.drop(d,pointer(e.clientX,e.clientY))
     if (!d.moved) return tap(d.t)
     const {pin:a,px,py}=pointer(e.clientX,e.clientY)
     if (d.anchor!=null && !d.original) {
@@ -289,22 +302,25 @@ export function workshop({ $, cue }) {
     pin(a)
   }
   panel.onpointercancel=panel.onlostpointercapture=e=>{
-    if (e.pointerId===drag?.id) cancelDrag()
+    if (drag && e.pointerId===drag.id) {
+      cancelDrag()
+      editor?.cancel()
+    }
   }
   panel.onclick=e=>{
     const t=target(e.target)
-    if (t && e.detail===0 && panel.open) tap(t)
+    if (t && e.detail===0 && panel.open && !session?.loading) tap(t)
   }
   panel.onkeydown=e=>{
     const t=target(e.target)
-    if (t && (e.key==='Enter' || e.key===' ')) {
+    if (!session?.loading && t && (e.key==='Enter' || e.key===' ')) {
       e.preventDefault()
       if(!e.repeat) tap(t)
     }
   }
   panel.oncontextmenu=e=>e.preventDefault()
   $('driveTest').onclick=()=>{
-    if (!panel.open) return
+    if (!panel.open || editor || session.loading) return
     clearChoice()
     running=!running
     draw()
@@ -317,14 +333,15 @@ export function workshop({ $, cue }) {
       persist()
     }
   }
-  $('driveRemove').onclick=()=>takeOff(chosen)
-  $('driveClear').onclick=()=>commit([], 'Alle deler er i skuffen. Du kan angre.')
-  $('driveUndo').onclick=()=>{if (history.length) commit(history.pop(), 'Siste trekk angret.',true)}
+  $('driveRemove').onclick=()=>editor ? editor.remove() : takeOff(chosen)
+  $('driveClear').onclick=()=>editor ? editor.reset() : commit([], 'Alle deler er i skuffen. Du kan angre.')
+  $('driveUndo').onclick=()=>{if (editor) return editor.undo(); if (history.length) commit(history.pop(), 'Siste trekk angret.',true)}
   $('driveHint').onclick=()=>{
-    if (!panel.open || state.misses<3) return
+    if (!panel.open || editor || session.loading || state.misses<3) return
     running=false
     clearChoice()
     answer??=solutions(m,1)[0]
+    if (!answer) return draw('Brettet må lastes inn på nytt.')
     const extra=state.layout.find(p=>!answer.some(q=>same(m,p,q)))
     if (extra) {
       chosen=extra[0]
@@ -338,35 +355,90 @@ export function workshop({ $, cue }) {
     chosen=part
     draw(next.length===2 ? 'Sett det markerte hjulet på den lysende akslingen.' : 'Legg den markerte reima rundt de to lysende hjulene.')
   }
+  $('driveSolution').onclick=()=>{
+    if (!session?.admin || session.loading) return
+    if (editor) return editor.solve()
+    answer??=solutions(m,1)[0]
+    if (!answer) return draw('Fant ingen løsning.')
+    commit(answer.map(p=>p.slice()),'Løsningen er montert. Trykk på start eller angre.')
+  }
+  $('driveEdit').onclick=()=>{
+    const s=session
+    if (!s?.admin || !s.record || editor || !panel.open) return
+    cancelDrag()
+    running=false
+    editor=driveEditor({$, id:s.job.id, round:m.round, store:s.store, record:s.record, token:s.admin.token,
+      leave:(record,msg)=>{
+        if (session!==s || !panel.open) return
+        cancelDrag()
+        if (record) delete s.row.drive
+        prepare(s,record || s.record,msg)
+      },
+    })
+  }
+  $('driveTrim').onclick=()=>editor?.trim()
+  $('driveSave').onclick=()=>editor?.save()
+  panel.addEventListener('cancel',e=>{
+    if (editor) { e.preventDefault(); editor.close() }
+  })
   function close() {
     cancelDrag()
     running=false
+    session=editor=null
     if (panel.open) panel.close()
   }
-  $('repairClose').onclick=close
-  panel.addEventListener('close',()=>{ if (!panel.open) {running=false;cancelDrag()} })
+  $('repairClose').onclick=()=>editor ? editor.close() : close()
+  panel.addEventListener('close',()=>{ if (!panel.open) {running=false;cancelDrag();session=editor=null} })
   $('mechanicFinish').onclick=()=>{
     if (!panel.open || !running || runDrive(m,state.layout).status!=='ok') return
     close()
     done()
   }
-  function open(job, row, onSave, onDone, run) {
-    if (panel.open) return
-    if (!panel.querySelector?.('style')) panel.insertAdjacentHTML?.('afterbegin',workshopStyle)
-    m=openDrive(job.id,row,run)
+  function prepare(s,record,msg) {
+    editor=null
+    s.record=record
+    s.loading=false
+    panel.setAttribute('data-editor','false')
+    panel.setAttribute('data-invalid','false')
+    for (const k of ['driveTrim','driveSave']) $(k).hidden=true
+    for (const k of ['driveClear','driveRemove','driveSolution','repairClose','driveTest']) $(k).disabled=false
+    $('driveClear').textContent='Nullstill'
+    $('driveRemove').textContent='Ta av'
+    $('driveSolution').textContent='Vis løsning'
+    $('driveDials').hidden=false
+    m=openDrive(s.job.id,s.row,s.run,record?.plan)
     belts=[...new Set(m.parts.filter(r=>r<0))].sort((a,b)=>b-a)
-    state=row.drive
+    state=s.row.drive
     history=[]
-    answer=null
+    answer=record?.solution
     running=false
     clearChoice()
+    panel.setAttribute('data-paper',String(m.paper))
+    panel.setAttribute('data-trial',String(!!s.admin))
+    $('repairTitle').textContent=m.paper?'Papirmaskin 1':'Selmars drivverk'
+    $('repairLevel').textContent='Nivå '+m.level
+    draw(msg)
+  }
+  function open(job, row, onSave, onDone, run, admin) {
+    if (panel.open) return
+    if (!panel.querySelector?.('style')) panel.insertAdjacentHTML?.('afterbegin',workshopStyle)
     cancelDrag()
     done=onDone
     save=onSave
-    panel.setAttribute('data-paper',String(m.paper))
-    $('repairTitle').textContent=m.paper?'Papirmaskin 1':'Selmars drivverk'
-    $('repairLevel').textContent='Nivå '+m.level
-    draw()
+    const store=driveStore(job.id, run ? run.level+1 : 0)
+    const s=session={job,row,run,admin,store}
+    const data=store.load()
+    if (!store.online) prepare(s,data)
+    else {
+      prepare({...s, row:{}},null,'Henter brettet …')
+      s.loading=true
+      for (const k of ['driveTest','driveClear','driveSolution']) $(k).disabled=true
+      data.then(record=>{
+        if (session===s && panel.open) prepare(s,record)
+      }).catch(()=>{
+        if (session===s && panel.open) prepare(s,null,'Frakoblet. Viser lagret brett uten redigering.')
+      })
+    }
     panel.showModal()
   }
   open.close=close

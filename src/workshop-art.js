@@ -119,7 +119,7 @@ const beltGuide = `<g id="beltGuide" pointer-events="none" aria-hidden="true" vi
   <circle id="beltTip" r="7" fill="currentColor" stroke="#10272c" stroke-width="2"/>
 </g>`
 
-export function boardArt(m, layout, drive, running, selected, from, hint, jam) {
+export function boardArt(m, layout, drive, running, selected, from, hint, jam, editing=false) {
   const phase=phases(m,drive), speed=running && !jam ? drive.speed : []
   const faults=running ? drive.pins : []
   let base=foundation(m,drive.status==='ok' && running,speed), wheels='', belts='', handles='', fx=''
@@ -129,8 +129,9 @@ export function boardArt(m, layout, drive, running, selected, from, hint, jam) {
     const bad = faults.includes(a)
     const light=focus ? '#ffec84' : bad ? '#ff784e' : speed[a] ? '#69eeb0' : null
     if (r) wheels+=at(xy,turning(gear(r,!p),speed[a],phase[a]))
-    else wheels+=at(xy,ring(19,'#081f24','#122b2e',3)+ring(15,'#677d79','#a4b7a8')+
-      ring(11,'#243c40','#172c31')+ring(7,'#c2c9b3','#e9e1c7')+'<path d="M-3 -3L3 3" stroke="#253c40" stroke-width="3"/>')
+    const axle = r ? '' : ring(19,'#081f24','#122b2e',3)+ring(15,'#677d79','#a4b7a8')+
+      ring(11,'#243c40','#172c31')+ring(7,'#c2c9b3','#e9e1c7')+'<path d="M-3 -3L3 3" stroke="#253c40" stroke-width="3"/>'
+    if (!editing && !r) wheels+=at(xy,axle)
     if (light) fx+=at(xy,ring(r ? (focus? r-4:15):22,'none',light,4))
     if (a<m.fixed.length) fx+=at(xy,arrow(a?m.targets[a-1]:1))
     if (jam && bad) fx+=at(xy,`<g stroke="#ffbd37" stroke-width="4" stroke-linecap="round">
@@ -138,7 +139,7 @@ export function boardArt(m, layout, drive, running, selected, from, hint, jam) {
       <animateTransform attributeName="transform" type="scale" from=".55" to="1.35" dur=".26s" repeatCount="3"/>
       <animate attributeName="opacity" from="1" to="0" dur=".26s" repeatCount="3" fill="freeze"/></g>`)
     const name = a===0?'Motor':a<m.fixed.length ? (m.paper?'Valse '+a:'Svinghjul') : (p?'Hjul':'Ledig aksling')+' '+a
-    handles+=`<g transform="translate(${xy})" data-pin="${a}" role="button" tabindex="0" aria-label="${name}">${ring(34,'transparent','transparent')}</g>`
+    handles+=`<g transform="translate(${xy})" data-pin="${a}" role="button" tabindex="0" aria-label="${name}">${editing ? axle : ''}${ring(34,'transparent','transparent')}</g>`
   }
   for (const [i,a,b] of layout) if (b!=null) {
     const d=span(m,a,b), [x,y]=m.points[a], [u,v]=m.points[b]

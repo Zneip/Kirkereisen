@@ -345,7 +345,7 @@ export function trialMenu($, open, select, testDrive) {
         icon:'local'+residents.indexOf(j) })
       button.onclick = () => {
         if (unlocked && panel.open && category===5)
-          testDrive(id,level + (level===5 ? Number(variant.value || 0) : 0))
+          testDrive(id,level + (level===5 ? Number(variant.value || 0) : 0),token)
       }
       return button
     }))
@@ -356,7 +356,7 @@ export function trialMenu($, open, select, testDrive) {
     const stats = !!token && unlocked && category === statsTab
     $('trialMachines').hidden = !unlocked || category !== 5
     $('trialInfo').textContent = category === 5
-      ? 'Velg navn og nivå. Du kan prøve fritt uten å lagre eller få lønn.'
+      ? 'Velg et brett. Trykk «Rediger» for å endre det eller «Vis løsning» for å se fasiten.'
       : 'Prøvene lagres ikke. Trykk på kirken igjen for å bytte prøve.'
     $('trialReport').hidden = !stats
     $('trialStats').setAttribute('aria-pressed', String(stats))
@@ -385,6 +385,7 @@ export function trialMenu($, open, select, testDrive) {
     (_, i) =>
       ($('trialTab' + i).onclick = () => {
         category = i
+        if (i===5 && online && !token) unlocked=false
         display()
       }),
   )

@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.57.1" />
+    <meta name="application-name" content="Kirkereisen 0.58.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -3726,6 +3726,7 @@
     <dialog id="repair" aria-labelledby="repairTitle">
       <header>
         <h2 id="repairTitle"></h2><strong id="repairLevel"></strong>
+        <button id="driveEdit" hidden>Rediger</button>
         <button id="driveRemove" hidden>Ta av</button>
         <button id="driveUndo" aria-label="Angre" title="Angre">↶</button>
         <button id="driveClear">Nullstill</button>
@@ -3736,6 +3737,9 @@
         <div id="workbench"></div>
         <div class="drivePanel">
           <div id="driveDials"></div>
+          <button id="driveSolution" hidden>Vis løsning</button>
+          <button id="driveTrim" hidden>Fjern ekstra</button>
+          <button id="driveSave" hidden>Lagre</button>
           <button id="driveTest">Start motoren</button>
           <button id="mechanicFinish" hidden>Fullfør</button>
         </div>
