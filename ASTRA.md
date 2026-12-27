@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.56.2
+## Start her · Kirkereisen 0.56.3
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.56.2](#del-fangst-i-0562), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.56.3](#spilladresse-på-fangstbildet-i-0563), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,7 +14,12 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.56.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.56.3 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Spilladresse på fangstbildet i 0.56.3
+
+- [Fangstbildet](src/fish-share.js) har fått **reise.kirkepass.no** under en egen rad for eventuell personlig rekord. Når delingsmenyen støtter det, følger [den offentlige spilladressen](src/game-origins.js) med som lenke eller tekst. Privat reisekode holdes utenfor. Ingen endringer i lagring. Se [spillveiledningen](README.md#fiske-fra-bredden) og [spillplanen](SPILLPLAN.md#fiske-fra-bredden).
+- 251 tester inkludert [deling](tests/fish-share.test.mjs), to [berøringstester](tests/touch.test.mjs) og seks [nettkontroller](tests/web-check.mjs) besto. Kontrollert nedlastet PNG med rekord og simulert deling uten rekord. Mottakerappen avgjør om lenken er klikkbar. Fysisk telefon er ikke testet.
 
 ### Del fangst i 0.56.2
 

@@ -1,3 +1,5 @@
+import { gameUrl } from './game-origins.js'
+
 // Copy the finished WebGL frame before the browser discards it. Only the
 // game world and the posed angler are on the canvas, never the controls.
 export function catchPhoto(frame, { name, length, weight, place, record }) {
@@ -38,12 +40,18 @@ export function catchPhoto(frame, { name, length, weight, place, record }) {
   ctx.lineWidth = 3.5
   ctx.stroke(new Path2D('M15 34C11 29 1 19 1 14a14 14 0 0 1 28 0c0 5-10 15-14 20ZM20 14a5 5 0 1 1-10 0a5 5 0 1 1 10 0Z'))
   text(place, 46, 30, '600 36px system-ui,sans-serif', cream, 423)
+  // Anchor the address to the bottom, with a separate row for a record.
+  ctx.translate(0, h - y - 262)
   if (record) {
-    ctx.translate(0, h - y - 205)
     ctx.fillStyle = gold
     ctx.fill(new Path2D('M18 0l5.5 12 13 1.5-9.5 9 2 13-11-6-12 6 2.5-13-9-9L13 12Z'))
     text('Ny personlig rekord!', 52, 29, 'bold 31px system-ui,sans-serif', gold)
   }
+  ctx.translate(0, 72)
+  ctx.strokeStyle = gold
+  ctx.lineWidth = 3
+  ctx.stroke(new Path2D('M0 16a16 16 0 1 0 32 0a16 16 0 1 0-32 0M9 16a7 16 0 1 0 14 0a7 16 0 1 0-14 0M0 16h32'))
+  text(new URL(gameUrl).hostname, 46, 28, 'bold 35px system-ui,sans-serif', cream)
   return photo
 }
 
@@ -58,6 +66,22 @@ function download(file) {
     link.remove()
     setTimeout(() => URL.revokeObjectURL(link.href), 30000)
   }
+}
+
+// Never share the current page URL. It may contain a private travel code.
+function shareData(file, { name, place }) {
+  const files = [file]
+  if (!navigator.share || !navigator.canShare?.({ files })) return
+  const title = name + ' fra ' + place
+  for (const extra of [{ url: gameUrl }, { text: gameUrl }]) {
+    const data = { files, title, ...extra }
+    try {
+      if (navigator.canShare(data)) return data
+    } catch {
+      // Some share sheets only accept a file on its own.
+    }
+  }
+  return { files }
 }
 
 // Prepare the file once the arms are raised. On mobile the share sheet must
@@ -94,7 +118,7 @@ export function catchSharing(button, label) {
         if (blob) {
           try {
             shot.file = new File([blob], 'Kirkereisen-' + name + '-' + length + 'cm.png', { type: 'image/png' })
-            shot.share = navigator.share && navigator.canShare?.({ files: [shot.file] })
+            shot.share = shareData(shot.file, shot.data)
           } catch {
             shot.share = false
           }
@@ -112,7 +136,7 @@ export function catchSharing(button, label) {
     if (!shot.share) return download(shot.file)
     button.disabled = true
     try {
-      await navigator.share({ files: [shot.file], title: shot.data.name + ' fra ' + shot.data.place })
+      await navigator.share(shot.share)
     } catch (error) {
       // Cancellation leaves the picture available. On permission failures,
       // offer a download on the next tap instead of starting one silently.

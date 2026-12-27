@@ -47,13 +47,15 @@ test('Én PNG per fangst med ferdig figur, fangstmål, sted og eventuell rekord'
   const photo = photos[0]
   assert.equal(photo.ctx.source, frame)
   assert.deepEqual([photo.width, photo.height, photo.type], [1440, 810, 'image/png'])
-  assert.deepEqual(photo.texts, ['Kirkereisen', 'Sjøørret', '44 cm · 917 g', 'Trondheimsfjorden', 'Ny personlig rekord!'])
+  assert.deepEqual(photo.texts, ['Kirkereisen', 'Sjøørret', '44 cm · 917 g', 'Trondheimsfjorden', 'Ny personlig rekord!', 'reise.kirkepass.no'])
   assert.equal(button.disabled, true)
   photo.complete(png)
   assert.equal(label.textContent, 'Del fangst')
   assert.equal(shared.length, 0)
   const action = button.onclick()
   assert.equal(shared.length, 1)
+  assert.equal(shared[0].url, 'https://reise.kirkepass.no/')
+  assert.equal(shared[0].title, 'Sjøørret fra Trondheimsfjorden')
   const file = shared[0].files[0]
   assert.deepEqual([file.name, file.type, file.size], ['Kirkereisen-Sjøørret-44cm.png', 'image/png', png.size])
   await button.onclick()
@@ -69,7 +71,7 @@ test('Et nytt kast forkaster en forsinket PNG, også etter avsluttet fiske', asy
   photos[0].complete(png)
   assert.equal(button.disabled, true)
   assert.deepEqual(photos[1].ctx.box, [0, 0, 1024, 768, 0, 0, 1440, 1080])
-  assert.deepEqual(photos[1].texts, ['Kirkereisen', 'Torsk', '131 cm · 22,48 kg', 'Eidsbotn'])
+  assert.deepEqual(photos[1].texts, ['Kirkereisen', 'Torsk', '131 cm · 22,48 kg', 'Eidsbotn', 'reise.kirkepass.no'])
   photos[1].complete(png)
   await button.onclick()
   assert.equal(shared[0].files[0].name, 'Kirkereisen-Torsk-131cm.png')
@@ -77,6 +79,26 @@ test('Et nytt kast forkaster en forsinket PNG, også etter avsluttet fiske', asy
   assert.equal(button.hidden, true)
   await button.onclick()
   assert.equal(shared.length, 1)
+})
+
+test('Deling kan sende spilladressen som tekst eller bare bildet når lenker avvises', async t => {
+  const { api, photos, button, sharing, frame, shared } = setup(t)
+  api.canShare = data => !data.url
+  photos[0].complete(png)
+  await button.onclick()
+  assert.equal(shared[0].text, 'https://reise.kirkepass.no/')
+  assert.equal(shared[0].url, undefined)
+  assert.equal(shared[0].files[0].name, 'Kirkereisen-Sjøørret-44cm.png')
+  api.canShare = data => {
+    if (data.url || data.text) throw new TypeError()
+    return true
+  }
+  sharing.show(cod)
+  sharing.capture(frame)
+  photos[1].complete(png)
+  await button.onclick()
+  assert.deepEqual(Object.keys(shared[1]), ['files'])
+  assert.equal(shared[1].files[0].name, 'Kirkereisen-Torsk-131cm.png')
 })
 
 test('Avbryt beholder deling. En blokkert deling gir manuelt lagringsvalg', async t => {
