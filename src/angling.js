@@ -9,6 +9,7 @@ import { bearing, wetNode } from './hydrology.js'
 import { flightTime, stage, fishingSchool } from './shoal.js'
 import { fishingEffects } from './fishing-effects.js'
 import { fishScale, trophyView } from './landing-fish.js'
+import { catchSharing } from './fish-share.js'
 import { species, fishIds } from './species.js'
 import { findCast, framing, makeSpot, openWater } from './fishing-spots.js'
 
@@ -68,10 +69,12 @@ export function angling(scene, library, water, pack, ui, deck, hasRise, explorer
     meter = $('lineMeter'),
     needle = $('lineNeedle'),
     remaining = $('lineLeft')
+  const photo = catchSharing($('fishShare'), $('shareText'))
   function letGo(source = heldBy) {
     if (source === heldBy) heldBy = null
   }
   function resetFight() {
+    photo.reset()
     fight = null
     letGo()
     meter.hidden = true
@@ -129,9 +132,10 @@ export function angling(scene, library, water, pack, ui, deck, hasRise, explorer
       $('angling').setAttribute('data-caught', 'true')
       improved = record(pack.s, result)
       pack.save()
-      ui.pop('fish', species[result.species].name)
-      title.textContent =
-        species[result.species].name + '\n' + result.length + ' cm · ' + formatWeight(result.weight).replace(' ', ' ')
+      const name = species[result.species].name, weight = formatWeight(result.weight)
+      ui.pop('fish', name)
+      title.textContent = name + '\n' + result.length + ' cm · ' + weight.replace(' ', ' ')
+      photo.show({ name, length: result.length, weight, place: spot.title, record: improved })
       caption.textContent = improved ? 'Ny personlig rekord!' : ''
       cue(improved ? 'record' : 'caught')
     } else {
@@ -395,7 +399,9 @@ export function angling(scene, library, water, pack, ui, deck, hasRise, explorer
     view,
     jerk,
     drawCatch(renderer) {
-      if (result?.species) trophy.draw(renderer)
+      if (!result?.species) return
+      trophy.draw(renderer)
+      if (time - finished >= 0.6) photo.capture(renderer.domElement)
     },
     stop,
     reel,

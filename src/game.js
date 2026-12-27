@@ -752,6 +752,7 @@ async function play() {
     if (fish.active) {
       if (k === 'escape') fish.stop()
       if (k === 'r') fish.jerk()
+      if (k === ' ' && e.target === $('fishShare')) return
       if (k === 'e' || k === ' ') {
         e.preventDefault()
         fish.reel(k)

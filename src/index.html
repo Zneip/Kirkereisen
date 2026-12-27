@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.56.1" />
+    <meta name="application-name" content="Kirkereisen 0.56.2" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -1245,6 +1245,14 @@
       #angling[data-caught=true] section{max-width:34vw;text-align:left}
       #angling[data-caught=true] #fishMessage{white-space:pre-line;font-size:clamp(16px,4.6vh,26px);margin:4px 0}
       #angling[data-caught=true] #fishDetail{color:#955b08;font-weight:800}
+      #fishShare{min-width:155px;justify-content:center;gap:8px}
+      #fishShare:disabled{opacity:.8}
+      #fishShare[data-save] path+path{transform:translateY(17px) scaleY(-1)}
+      @media(max-height:340px){
+        #angling[data-caught=true]{gap:8px}
+        #angling[data-caught=true] #reel,#fishShare{min-height:44px;padding:6px 12px}
+        #angling[data-caught=true] #fishPlace{font-size:14px}
+      }
       #fishQuit {
         position: absolute;
         right: max(12px, env(safe-area-inset-right));
@@ -3443,8 +3451,14 @@
         </div>
       </section>
       <button class="paper" id="fishJerk" hidden aria-keyshortcuts="R">Rykk i snøret</button>
-      <button class="green paper" id="reel">Dra inn</button
-      ><button id="fishQuit" class="paper">Avslutt fiske</button>
+      <button class="green paper" id="reel">Dra inn</button>
+      <button class="line paper" id="fishShare" hidden>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M4 13v6q0 2 2 2h12q2 0 2-2v-6"/><path d="M12 15V2m-5 5 5-5 5 5"/>
+        </svg>
+        <span id="shareText">Del fangst</span>
+      </button>
+      <button id="fishQuit" class="paper">Avslutt fiske</button>
     </section>
     <dialog id="tutorial" aria-labelledby="tutorialTitle" aria-describedby="tutorialText tutorialTip">
       <div class="tutorialArt" aria-hidden="true">

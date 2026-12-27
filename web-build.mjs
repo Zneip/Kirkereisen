@@ -119,6 +119,8 @@ export async function buildWeb(template, license) {
   }
   parts.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
   const page = template
+    .replace('<body>', () => '<body>\n' + panel)
+    .replace(/<svg\b[\s\S]*?<\/svg>/g, svg => svg.replace(/>\s+</g, '><'))
     .replace(/<style>([\s\S]*?)<\/style>/g, (_, css) =>
       '<style>' + transformSync(css, { loader: 'css', minifyWhitespace: true }).code + '</style>')
     .replace(/^[ \t]+(?=<|[\w:-]+=")/gm, '')
@@ -130,7 +132,6 @@ export async function buildWeb(template, license) {
     <link rel="apple-touch-icon" sizes="180x180" href="${apple}" />`,
     )
     .replace('<main id="hud">', '<main id="hud" inert>')
-    .replace('<body>', () => '<body>\n' + panel)
     .replace(
       '<!--BUNDLE-->',
       () => '<script>' + loader.outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>',
