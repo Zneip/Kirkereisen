@@ -1,4 +1,4 @@
-import { runDrive, gearAt, detach, hasBelt, mountError, solutions } from './drivetrain.js'
+import { beltReach, runDrive, gearAt, detach, hasBelt, mountError, solutions } from './drivetrain.js'
 import { openDrive } from './drive-state.js'
 import { boardArt, partIcon, dials } from './workshop-art.js'
 import { workshopStyle } from './workshop-style.js'
@@ -42,13 +42,14 @@ export function workshop({ $, cue }) {
     if (m.paper) return 'Driv begge valsene i pilenes retning. Få nåla på grønt.'
     if (m.governor) return 'Følg pila på svinghjulet. Nåla skal stå på grønt.'
     if (state.layout.length) return 'Få svinghjulet til å følge pila. Det er deler til overs.'
-    return 'Dra hjul til akslingene. Velg reima og trykk på to hjul.'
+    return 'Dra hjul til akslingene. Hold reima over ett hjul og dra videre.'
   }
   function clearChoice() {
     chosen=from=null
     hint=null
   }
   function draw(message) {
+    if (drag) cancelDrag()
     result=runDrive(m,state.layout)
     jam=running && ['jam','lock','cross'].includes(result.status) && result.pins.some(i=>result.speed[i])
     const won=running && result.status==='ok'
@@ -71,7 +72,6 @@ export function workshop({ $, cue }) {
     save()
   }
   function commit(layout, message, undo=false) {
-    cancelDrag()
     if (!undo) {
       history.push(state.layout)
       if(history.length>60) history.shift()
@@ -148,40 +148,116 @@ export function workshop({ $, cue }) {
     if (!node) return null
     for (const key of ['part','pin','belt']) if (node.dataset[key]!=null) return {[key]:Number(node.dataset[key])}
   }
-  function nearest(x,y) {
+  function pointer(x,y) {
     const box=board.getBoundingClientRect(), scale=Math.min(box.width/800,box.height/300)
-    let best, d=Math.max(34*scale,23)
+    const px=400+(x-box.left-box.width/2)/scale, py=150+(y-box.top-box.height/2)/scale
+    let pin, d=Math.max(34,23/scale)
     for (const [i,[cx,cy]] of m.points.entries()) {
-      const gap=Math.hypot(x-box.left-box.width/2-(cx-400)*scale,y-box.top-box.height/2-(cy-150)*scale)
-      if (gap<d) {best=i;d=gap}
+      const gap=Math.hypot(px-cx,py-cy)
+      if (gap<d) {pin=i;d=gap}
     }
-    return best
+    return {pin,px,py}
+  }
+  function stopWaiting(d) {
+    if (!d.wait) return
+    clearTimeout(d.wait.timer)
+    d.wait.node?.removeAttribute('data-wait')
+    d.wait=null
   }
   function cancelDrag() {
+    if (!drag) return
+    stopWaiting(drag)
+    drag.hiddenBelt?.removeAttribute('visibility')
+    if (drag.anchor!=null) $('beltGuide').setAttribute('visibility','hidden')
+    if (drag.message!=null) $('mechanicHint').textContent=drag.message
     board.querySelector?.('[data-hover]')?.removeAttribute('data-hover')
     drag=null
     ghost.hidden=true
+  }
+  function tell(text) {
+    const node=$('mechanicHint')
+    if (node.textContent!==text) node.textContent=text
+  }
+  function freePulley(d,a) {
+    return a!=null && gearAt(m,state.layout,a) &&
+      (!hasBelt(state.layout,a) || d.original?.slice(1).includes(a))
+  }
+  function stretch(d,{pin:a,px,py}) {
+    const [x,y]=m.points[d.anchor]
+    const snap=freePulley(d,a) && a!==d.anchor
+    const [u,v]=snap ? m.points[a] : [px,py]
+    const distance=Math.hypot(u-x,v-y), max=beltReach(m,d.part)
+    const length=Math.min(distance,max), short=distance>max
+    const guide=$('beltGuide')
+    guide.setAttribute('transform',`translate(${x} ${y}) rotate(${Math.atan2(v-y,u-x)*180/Math.PI})`)
+    guide.setAttribute('data-state',short?'short':snap?'ready':'pull')
+    $('beltLoop').setAttribute('width',length+28)
+    $('beltTip').setAttribute('cx',length)
+    guide.setAttribute('visibility','visible')
+    ghost.hidden=true
+    tell(short ? messages.short : snap ? 'Slipp for å feste reima.' :
+      a!=null && a!==d.anchor ? gearAt(m,state.layout,a) ? messages.pulley : 'Her mangler det et hjul.' :
+      'Reima er festet. Dra videre til det andre hjulet.')
+  }
+  function pullBelt(d,point,x,y) {
+    const a=point.pin
+    if (d.anchor!=null) return stretch(d,point)
+    // Allow small finger movements, but don't latch while passing a wheel.
+    if (d.wait && d.wait.pin===a && Math.hypot(x-d.wait.x,y-d.wait.y)<8) return
+    stopWaiting(d)
+    if (!freePulley(d,a)) {
+      tell(a==null ? 'Hold reima kort over første hjul, og dra videre.' :
+        gearAt(m,state.layout,a) ? messages.pulley : 'Her mangler det et hjul.')
+      return
+    }
+    const node=board.querySelector?.('[data-pin="'+a+'"]')
+    node?.setAttribute('data-wait','')
+    tell('Hold litt i ro for å feste reima.')
+    const timer=setTimeout(()=>{
+      if (drag!==d || !panel.open || d.wait?.timer!==timer) return
+      stopWaiting(d)
+      d.anchor=a
+      cue('gearFit')
+      stretch(d,point)
+    },180)
+    d.wait={timer,node,pin:a,x,y}
   }
   panel.onpointerdown=e=>{
     const t=target(e.target)
     if (!t || drag || e.button!==0 || !panel.open || (t.part!=null && mounted(t.part))) return
     e.preventDefault()
     panel.setPointerCapture(e.pointerId)
-    const belt=m.parts[chosen]<0 && !mounted(chosen) && t.pin!=null && gearAt(m,state.layout,t.pin)
-    const part=belt ? chosen : t.part ?? t.belt ?? wheel(t.pin)
-    drag={t,part,belt,id:e.pointerId,x:e.clientX,y:e.clientY}
+    const onWheel=m.parts[chosen]<0 && !mounted(chosen) && t.pin!=null && gearAt(m,state.layout,t.pin)
+    const part=onWheel ? chosen : t.part ?? t.belt ?? wheel(t.pin)
+    drag={t,part,id:e.pointerId,x:e.clientX,y:e.clientY}
+    if (onWheel && freePulley(drag,t.pin)) drag.anchor=t.pin
+    if (t.belt!=null) {
+      // Move the nearer end, retaining the old installation until a valid drop.
+      drag.original=mounted(part)
+      const [,a,b]=drag.original, {px,py}=pointer(drag.x,drag.y)
+      const gap=([x,y])=>Math.hypot(px-x,py-y)
+      drag.anchor=gap(m.points[a])>gap(m.points[b]) ? a : b
+    }
   }
   panel.onpointermove=e=>{
     if (!drag || e.pointerId!==drag.id || drag.part==null) return
     if (!drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return
     if (!drag.moved) {
       drag.moved=true
+      if (m.parts[drag.part]<0) {
+        drag.message=$('mechanicHint').textContent
+        if (drag.original) {
+          drag.hiddenBelt=board.querySelector?.('[data-belt="'+drag.part+'"]')
+          drag.hiddenBelt?.setAttribute('visibility','hidden')
+        }
+      }
       ghost.hidden=false
       ghost.innerHTML=partIcon(m.parts[drag.part],rank(m.parts[drag.part]))
     }
     ghost.style.left=e.clientX+'px'
     ghost.style.top=e.clientY+'px'
-    const a=nearest(e.clientX,e.clientY)
+    const point=pointer(e.clientX,e.clientY), a=point.pin
+    if (m.parts[drag.part]<0) pullBelt(drag,point,e.clientX,e.clientY)
     board.querySelector?.('[data-hover]')?.removeAttribute('data-hover')
     board.querySelector?.('[data-pin="'+a+'"]')?.setAttribute('data-hover','')
   }
@@ -190,23 +266,24 @@ export function workshop({ $, cue }) {
     const d=drag
     cancelDrag()
     if (!d.moved) return tap(d.t)
-    const a=nearest(e.clientX,e.clientY)
+    const {pin:a,px,py}=pointer(e.clientX,e.clientY)
+    if (d.anchor!=null && !d.original) {
+      running=false
+      clearChoice()
+      chosen=d.part
+      from=d.anchor
+      if (a!=null && a!==from) return pin(a)
+      const [x,y]=m.points[from]
+      return draw(Math.hypot(px-x,py-y)>beltReach(m,chosen) ? messages.short : 'Velg det andre hjulet for reima.')
+    }
+
     if (a==null) {
       const box=tray.getBoundingClientRect()
       if (mounted(d.part) && e.clientY>=box.top && e.clientY<=box.bottom) return takeOff(d.part)
       return draw('Slipp delen på en aksling eller trykk for å plassere den.')
     }
     running=false
-    if (d.belt) {
-      from=d.t.pin
-      return pin(a)
-    }
-    if (d.t.belt!=null && mounted(d.part)) {
-      const [,u,v]=mounted(d.part)
-      const [x,y]=m.points[a], [x1,y1]=m.points[u], [x2,y2]=m.points[v]
-      const other=Math.hypot(x-x1,y-y1)<Math.hypot(x-x2,y-y2)?v:u
-      return fit([d.part,other,a])
-    }
+    if (d.original) return a===d.anchor ? draw() : fit([d.part,d.anchor,a])
     if (m.parts[d.part]>0) return fit([d.part,a])
     select(d.part)
     pin(a)

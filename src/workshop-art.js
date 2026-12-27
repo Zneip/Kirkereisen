@@ -1,4 +1,4 @@
-import { span } from './drivetrain.js'
+import { span, beltTolerance } from './drivetrain.js'
 
 const tau = Math.PI*2
 const teeth = r => r/3
@@ -111,6 +111,14 @@ function plates(m) {
     (m.paper ? plate(657,21,85,'VALSER') : plate(705,m.points[1][1]<150?273:27,116,'SVINGHJUL'))+'</g>'
 }
 
+// The drag preview shares the board's coordinate system, including letterboxing.
+const beltGuide = `<g id="beltGuide" pointer-events="none" aria-hidden="true" visibility="hidden">
+  <circle r="25" fill="#0d2c2b55" stroke="#ffdf83" stroke-width="3"/>
+  <rect id="beltLoop" x="-14" y="-14" width="28" height="28" rx="14" fill="none"/>
+  <use href="#beltLoop" stroke="currentColor" stroke-width="7" stroke-dasharray="8 5"/>
+  <circle id="beltTip" r="7" fill="currentColor" stroke="#10272c" stroke-width="2"/>
+</g>`
+
 export function boardArt(m, layout, drive, running, selected, from, hint, jam) {
   const phase=phases(m,drive), speed=running && !jam ? drive.speed : []
   const faults=running ? drive.pins : []
@@ -134,7 +142,7 @@ export function boardArt(m, layout, drive, running, selected, from, hint, jam) {
   }
   for (const [i,a,b] of layout) if (b!=null) {
     const d=span(m,a,b), [x,y]=m.points[a], [u,v]=m.points[b]
-    const slack=Math.max(0,-m.parts[i]-d-9), dip=slack?Math.min(52,slack+15):0
+    const slack=Math.max(0,-m.parts[i]-d-beltTolerance), dip=slack?Math.min(52,slack+15):0
     const path=`M0 -14Q${d/2} ${-14+dip/2} ${d} -14a14 14 0 0 1 0 28Q${d/2} ${14+dip} 0 14a14 14 0 0 1 0 -28Z`
     const color=selected===i ? gold : slack && running ? '#fc7645':'#c18145'
     belts+=`<g transform="translate(${x} ${y}) rotate(${Math.atan2(v-y,u-x)*360/tau})" fill="none" data-belt="${i}" tabindex="0" role="button" aria-label="Montert reim">
@@ -143,7 +151,7 @@ export function boardArt(m, layout, drive, running, selected, from, hint, jam) {
       ${speed[a]||speed[b] ? `<animate attributeName="stroke-dashoffset" to="${Math.sign(speed[a]||speed[b])*-52}" dur="${(slack?.32:1.77)/Math.abs(speed[a]||speed[b])}s" repeatCount="indefinite"/>`:''}</path>
       <path d="${path}" stroke="transparent" stroke-width="32" cursor="pointer"/></g>`
   }
-  return `<svg viewBox="0 0 800 300" aria-label="Drivverk"><g class="${jam?'jolt':''}">${base}${wheels}${belts}${fx}${plates(m)}${handles}</g></svg>`
+  return `<svg viewBox="0 0 800 300" aria-label="Drivverk"><g class="${jam?'jolt':''}">${base}${wheels}${belts}${fx}${plates(m)}${handles}</g>${beltGuide}</svg>`
 }
 
 export function dials(m, drive, running, jam) {

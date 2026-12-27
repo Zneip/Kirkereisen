@@ -16,7 +16,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.57.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.57.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -419,9 +419,9 @@ Står du ved et tre på elvebredden, kan øks, bru og fiskestang dukke opp på �
 Hjelp **Selmar ved Frosta kirke** med svinghjulet eller **Kåre på Norske Skog** med valsene i Papirmaskin 1.
 
 1. Dra et hjul til en ledig aksling, eller trykk på delen og så på akslingen. Noen deler og akslinger blir til overs.
-2. Velg ei reim. Trykk på to hjul eller dra fra hjul til hjul. Tannhjul som griper inn i hverandre snur retningen. Ei reim beholder den.
+2. Dra ei reim fra skuffen. Hold den et kort øyeblikk over det første hjulet, og dra videre uten å slippe. Reima blir grønn når du kan slippe den på det andre hjulet. Blir den rød, er den for kort. Dra tilbake mot et nærmere hjul. Du kan også trykke på reima og deretter på de to hjulene. Tannhjul i inngrep snur retningen. Ei reim beholder den.
 3. Trykk **Start motoren**. Følg bevegelsen fra motoren til den stopper. Gule piler viser ønsket retning. Følg også med på farten når maskinen har en regulator.
-4. Flytt en del, dra den tilbake i skuffen, eller velg **Ta av**. Du kan angre, nullstille og teste så mange ganger du vil. Etter tre mislykkede starter kan du be om **Hint**.
+4. Les hintene under delene. Flytt en del, dra den tilbake i skuffen eller velg **Ta av** øverst. Du kan angre, nullstille og teste så mange ganger du vil. Etter tre mislykkede starter kan du be om **Hint**.
 5. Når maskinen går som den skal, trykker du **Fullfør** for å få 20 mynter. Lukk med krysset for å fortsette senere.
 
 Se [oppdragsoversikten](OPPDRAG.md#verkstedet) for nivåer og dagsoppdrag.

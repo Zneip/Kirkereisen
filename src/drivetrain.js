@@ -4,6 +4,7 @@
 export const span = (m, a, b) => Math.hypot(m.points[a][0] - m.points[b][0], m.points[a][1] - m.points[b][1])
 export const meshTolerance = 2.5
 export const beltTolerance = 9
+export const beltReach = (m, i) => -m.parts[i] + beltTolerance
 export const gearAt = (m, layout, a) => m.fixed[a] || m.parts[layout.find(p => p.length === 2 && p[1] === a)?.[0]]
 export const hasBelt = (layout, a) => layout.some(([, b, c]) => c != null && (a === b || a === c))
 
@@ -15,7 +16,7 @@ export function mountError(m, layout, [part, a, b]) {
   if (m.parts[part] > 0) return gearAt(m, layout, a) || b != null ? 'occupied' : null
   if (a === b || !m.points[b] || !gearAt(m, layout, a) || !gearAt(m, layout, b)) return 'ends'
   if (hasBelt(layout, a) || hasBelt(layout, b)) return 'pulley'
-  return span(m, a, b) > -m.parts[part] + beltTolerance ? 'short' : null
+  return span(m, a, b) > beltReach(m, part) ? 'short' : null
 }
 
 export function detach(layout, part) {
