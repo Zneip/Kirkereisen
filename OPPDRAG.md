@@ -32,7 +32,7 @@ Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til pe
 | 5 | 11 | 10 |
 | 6 | 12 | 11 |
 
-Selmar får fartskrav fra nivå 4. Kåre har fartskrav fra starten og separate valser fra nivå 3. På nivå 6 får hver maskin 18 brett og deretter de samme brettene speilvendt før serien begynner på nytt. **Admin → Maskiner** åpner alle direkte.
+Selmar får fartskrav fra nivå 4. Kåre har fartskrav fra starten og separate valser fra nivå 3. På nivå 6 får hver maskin 18 brett og deretter de samme brettene speilvendt før serien begynner på nytt. I **Admin → Maskiner** har begge maskinene egne knapper fra 1 til 41. Brett 1–5 er de fem første nivåene. Brett 6–23 er de 18 vanlige brettene på nivå 6, og brett 24–41 er de speilvendte utgavene.
 
 Antallet i tabellen gjelder originalbrettene. I [Admin → Maskiner](README.md#redigere-et-maskinbrett) kan du forenkle enkeltbrett. Nye oppsett gjelder fra neste åpning av brettet. Når et oppsett er endret, beholder spillet monteringer som fortsatt passer på de samme akslingene. Spilleren beholder opptjent lønn og nivå.
 

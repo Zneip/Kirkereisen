@@ -16,7 +16,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.58.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.58.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -289,11 +289,11 @@ I skogen kan du skimte en gammel gruvegang. Følg skinnene og se etter gullglimt
 
 Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 56 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Under **Lokale** kan du starte ved Sabine og Gudlaug eller en av de andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler** og **Plukk bringebær**. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
 
-Under **Maskiner** kan du prøve nivå 1–6 direkte hos både Selmar og Kåre. For nivå 6 velger du først brett i listen, deretter **Selmar · 6** eller **Kåre · 6**. Hver maskin har 18 slike brett og 18 speilvendte varianter. Krysset og **Fullfør** tar deg tilbake til nivåvelgeren. Selve prøven påvirker ikke reisen. Endringer du lagrer i redigeringen, blir en del av spillet.
+Under **Maskiner** har Selmar og Kåre hver sine knapper fra 1 til 41. Trykk på nummeret for å prøve brettet. Når du går tilbake med krysset eller **Fullfør**, er det siste brettet markert i gull. Selve prøven påvirker ikke reisen. Endringer du lagrer i redigeringen, blir en del av spillet.
 
 ### Redigere et maskinbrett
 
-1. Velg **Admin → Maskiner**, person og nivå. **Vis løsning** monterer delene i prøven. Velg **Rediger** for å endre brettet.
+1. Åpne **Admin → Maskiner** og trykk på brettnummeret under Selmar eller Kåre. **Vis løsning** monterer delene i prøven. Velg **Rediger** for å endre brettet.
 2. Dra en ledig aksling dit du vil ha den. For å ta bort en aksling, et tannhjul eller ei reim, trykk på den og så **Fjern**. Motor, svinghjul og valser er faste.
 3. **Vis løsning** i redigeringen viser maskinen i drift. **Fjern ekstra** tar bort alle akslinger og deler som løsningen ikke bruker. Du kan angre med pilen, eller hente tilbake hele utgangspunktet med **Original**.
 4. Trykk **Lagre for alle** når brettet har nøyaktig én løsning. Det endrer bare valgt brett. Spillere får endringen neste gang de åpner maskinen. En speilvendt variant har sin egen lagring. I den lokale spillfilen gjelder **Lagre lokalt** bare den nettleseren.

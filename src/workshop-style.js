@@ -78,6 +78,6 @@ export const workshopStyle = `<style>
   #repair #driveTest,#repair #mechanicFinish{min-height:37px;font-size:13px}
   #repair #mechanicHint{font-size:12px}
 }
-@media(max-width:550px){#repairLevel{visibility:hidden;width:0;padding:0}#repair h2{font-size:15px}}
+@media(max-width:550px){#repair[data-trial=false] #repairLevel{visibility:hidden;width:0;padding:0}#repair h2{font-size:15px}}
 @media(prefers-reduced-motion:reduce){#workbench .jolt{animation:none}}
 </style>`

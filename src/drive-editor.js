@@ -1,4 +1,4 @@
-import { boardIndex, mechanism, inspectPlan, originalPlan, validPlan } from './drive-plans.js'
+import { mechanism, inspectPlan, originalPlan, validPlan } from './drive-plans.js'
 import { runDrive } from './drivetrain.js'
 import { boardArt, partIcon } from './workshop-art.js'
 
@@ -123,10 +123,6 @@ export function driveEditor({$, id, round, record, store, token, leave}) {
   }
   panel.setAttribute('data-editor','true')
   $('repairTitle').textContent = id==='kaare'?'Rediger PM1':'Rediger Selmar'
-  if (round>=5) {
-    const i=boardIndex(id,round)-5
-    $('repairLevel').textContent='Nivå 6 · '+(1+i%18)+(i>=18?' speilvendt':'')
-  }
   for (const key of ['driveTrim','driveSave','driveSolution']) $(key).hidden = false
   for (const key of ['driveEdit','driveDials','driveTest','mechanicFinish','driveHint']) $(key).hidden = true
   change(plan,true)

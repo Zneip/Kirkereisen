@@ -416,7 +416,7 @@ export function workshop({ $, cue }) {
     panel.setAttribute('data-paper',String(m.paper))
     panel.setAttribute('data-trial',String(!!s.admin))
     $('repairTitle').textContent=m.paper?'Papirmaskin 1':'Selmars drivverk'
-    $('repairLevel').textContent='Nivå '+m.level
+    $('repairLevel').textContent = s.admin ? 'Brett ' + (m.round + 1) : 'Nivå ' + m.level
     draw(msg)
   }
   function open(job, row, onSave, onDone, run, admin) {

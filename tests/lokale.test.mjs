@@ -302,7 +302,7 @@ for (const id of ['kaare', 'selmar']) {
     const original = JSON.stringify(s)
     for (let round=0; round<41; round++) {
       local.testDrive(id, round)
-      assert.equal($('repairLevel').textContent, 'Nivå ' + Math.min(round+1,6))
+      assert.equal($('repairLevel').textContent, 'Brett ' + (round + 1))
       const m = mechanism(id, round)
       for (const p of solutions(m)[0].sort((a,b) => a.length-b.length)) mount($, p)
       $('driveTest').onclick()

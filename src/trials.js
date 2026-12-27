@@ -12,7 +12,7 @@ import { rankAdmin } from './rank-admin.js'
 import { activityReport } from './activity-report.js'
 import { boardOwner } from './score-store.js'
 import { isGameOrigin } from './game-origins.js'
-import { boards } from './drive-boards.js'
+import { validBoard } from './drive-plans.js'
 const categories = ['Oppdrag', 'På tur', 'Funn', 'Butikker', 'Lokale', 'Maskiner']
 const trialLogs = [
   '-79705,46261', '-79449,45601', '-79311,44529', '-79182,41823', '-79393,44265',
@@ -259,6 +259,48 @@ function picture(name, $) {
   )
 }
 
+const machineStyle = `<style>
+#trialMachines{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+#trialMachines section{
+  --ink:#174e41;--tint:#e4eee0;--edge:#c8dccd;
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;color:var(--ink)
+}
+#trialMachines section+section{--ink:#204b62;--tint:#e2edf1;--edge:#c6dbe3}
+#trialMachines h3{
+  grid-column:1/-1;display:flex;align-items:center;gap:9px;margin:0 0 2px;
+  border-radius:14px;background:var(--ink);color:#fff9eb;padding:4px 12px 4px 5px;
+  font:700 19px Georgia,serif
+}
+#trialMachines .trialArt{width:34px}
+#trialMachines small{margin-left:auto;color:inherit;font:600 13px system-ui}
+#trials #trialMachines button{
+  border-radius:10px;min-height:44px;padding:0;background:var(--tint);
+  border:1px solid var(--edge);text-align:center;font-size:16px;font-weight:750;font-variant-numeric:tabular-nums
+}
+#trials #trialMachines button[aria-current=true],#trials #trialMachines button:active{
+  background:#ffe49a;color:#49320b;border-color:#d39929;box-shadow:inset 0 0 0 1px #edb13d
+}
+@media(hover:hover){#trials #trialMachines button:hover{background:var(--ink);color:white}}
+@media(max-height:460px){
+  #trials:has(#trialMachines:not([hidden])) header{padding-block:3px 2px}
+  #trials:has(#trialMachines:not([hidden])) #trialClose{height:38px;min-height:38px}
+  #trials:has(#trialMachines:not([hidden])) #trialTabs{margin-bottom:5px}
+  #trials:has(#trialMachines:not([hidden])) #trialTabs button{min-height:38px}
+  #trialMachines:not([hidden])~#trialFooter:has(#trialBack[hidden]){display:none}
+  #trialMachines{gap:12px}
+  #trialMachines section{gap:4px}
+  #trialMachines h3{margin:0;padding-block:2px;font-size:17px}
+  #trialMachines .trialArt{width:30px}
+  #trials #trialMachines button{min-height:clamp(33px,calc((95dvh - 160px)/6),44px)}
+}
+@media(max-width:660px){
+  #trialMachines{grid-template-columns:1fr}
+  #trialMachines section{grid-template-columns:repeat(auto-fit,minmax(40px,1fr))}
+  #trialMachines h3{position:sticky;top:0;z-index:1}
+  #trials #trialMachines button{min-height:41px}
+}
+</style>`
+
 // Local previews can run trials without the network, but never get admin access.
 export function trialMenu($, open, select, testDrive) {
   const admin = rankAdmin($)
@@ -334,27 +376,41 @@ export function trialMenu($, open, select, testDrive) {
     }
     return b
   }
-  const variant = $('driveVariant')
-  const expert = boards.selmar.length - 5
-  variant.innerHTML = Array.from({length: expert * 2}, (_, i) =>
-    '<option value="' + i + '">' + (1 + i % expert) + (i >= expert ? ' · speilvendt' : '') + '</option>').join('')
-  function machines() {
-    return ['selmar','kaare'].flatMap(id => Array.from({length:6}, (_,level) => {
-      const j = jobById[id]
-      const button = makeButton({ title:j.name + ' · ' + (level+1), detail:level===5?'Valgt brett':id==='kaare'?'Papirmaskin 1':'Svinghjul',
-        icon:'local'+residents.indexOf(j) })
+  const machines = $('trialMachines')
+  let lastBoard
+  function machineGroup(id) {
+    const job = jobById[id]
+    const group = document.createElement('section')
+    const title = document.createElement('h3')
+    const portrait = picture('local' + residents.indexOf(job), $)
+    const machine = id === 'kaare' ? 'Papirmaskin 1' : 'Svinghjul'
+    title.innerHTML = '<span class="trialArt">' + portrait + '</span>' + job.name + '<small>' + machine + '</small>'
+    group.append(title)
+    // One button per save slot, including reflected boards.
+    for (let i = 0; validBoard(id, i); i++) {
+      const button = document.createElement('button')
+      button.textContent = String(i + 1)
+      button.setAttribute('aria-label', job.name + ' · Brett ' + (i + 1))
       button.onclick = () => {
-        if (unlocked && panel.open && category===5)
-          testDrive(id,level + (level===5 ? Number(variant.value || 0) : 0),token)
+        if (!unlocked || !panel.open || category !== 5) return
+        lastBoard?.setAttribute('aria-current', 'false')
+        lastBoard = button
+        button.setAttribute('aria-current', 'true')
+        testDrive(id, i, token)
       }
-      return button
-    }))
+      group.append(button)
+    }
+    return group
   }
   const options = []
   function display() {
     const managing = !!token && unlocked && category === ranksTab
     const stats = !!token && unlocked && category === statsTab
-    $('trialMachines').hidden = !unlocked || category !== 5
+    machines.hidden = !unlocked || category !== 5
+    if (!machines.hidden && !machines.childElementCount) {
+      panel.insertAdjacentHTML?.('afterbegin', machineStyle)
+      machines.replaceChildren(machineGroup('selmar'), machineGroup('kaare'))
+    }
     $('trialInfo').textContent = category === 5
       ? 'Velg et brett. Trykk «Rediger» for å endre det eller «Vis løsning» for å se fasiten.'
       : 'Prøvene lagres ikke. Trykk på kirken igjen for å bytte prøve.'
@@ -363,17 +419,18 @@ export function trialMenu($, open, select, testDrive) {
     if (stats) report.start(token)
     else report.reset()
     $('trialAdmin').hidden = !managing
-    $('trialCards').hidden = $('trialFooter').hidden = managing || stats
+    $('trialFooter').hidden = managing || stats
+    $('trialCards').hidden = managing || stats || category === 5
     $('trialRanks').setAttribute('aria-pressed', String(managing))
     if (managing) admin.start(token)
     else admin.reset()
     $('trialPin').hidden = unlocked
     $('trialSelect').hidden = !unlocked
-    $('trialsTitle').textContent = stats ? 'Spillstatistikk' : managing ? 'Administrer topplister' : unlocked ? 'Velg prøve' : 'Admin'
+    $('trialsTitle').textContent = stats ? 'Spillstatistikk' : managing ? 'Administrer topplister' : !unlocked ? 'Admin' : category === 5 ? 'Velg brett' : 'Velg prøve'
     $('trialBack').hidden = !running
     if (unlocked) {
-      if (!managing && !stats) {
-        options[category] ??= category===5 ? machines() : trials[category].map(makeButton)
+      if (!$('trialCards').hidden) {
+        options[category] ??= trials[category].map(makeButton)
         $('trialCards').replaceChildren(...options[category])
       }
       categories.forEach((_, i) =>

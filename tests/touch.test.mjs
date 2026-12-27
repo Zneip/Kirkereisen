@@ -1740,7 +1740,7 @@ test('Pers plen klippes med vanlig gange. Funnet og klippingen gir 20 mynter hve
 })
 
 test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reisen', async () => {
-  const attempts = []
+  const attempts = [], opened = []
   const { get, tick, rotate, pose, deck, walk, bag, visits, camera } = await startGame(
     ['levanger'],
     { coins: [1, 8, 18], sheep: [2], per: 'search' },
@@ -1749,7 +1749,11 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
       location: { origin: 'https://reise.kirkepass.no' }, AbortController,
       fetch: async (url, opts) => {
         if (url.startsWith('./.herenow/data/')) return Response.json({ records: [] })
-        if (url.endsWith('/drives')) return Response.json({rev:null,plan:null})
+        if (url.endsWith('/drives')) {
+          const { id, index } = JSON.parse(opts.body)
+          opened.push([id, index])
+          return Response.json({rev:null,plan:null})
+        }
         assert.ok(url.endsWith('/admin'))
         const { pin, op, token } = JSON.parse(opts.body)
         if (op === 'statistics') {
@@ -1794,27 +1798,49 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
   assert.deepEqual(bag(), original)
   click('trialTab5')
   assert.equal(get('trialMachines').hidden, false)
-  assert.equal(get('trialCards').children.length, 12)
-  get('driveVariant').value = '35'
-  for (const [i, card] of [...get('trialCards').children].entries()) {
-    card.onclick()
-    assert.ok(get('repair').open && get('trials').open)
-    await new Promise(r=>setImmediate(r))
-    assert.equal(get('driveEdit').hidden, false)
-    assert.equal(get('repairTitle').textContent, i < 6 ? 'Selmars drivverk' : 'Papirmaskin 1')
-    assert.equal(get('repairLevel').textContent, 'Nivå ' + (i % 6 + 1))
-    click('driveSolution')
-    click('driveTest')
-    assert.equal(get('mechanicFinish').hidden,false)
-    tick(1)
-    click('repairClose')
-    assert.ok(get('trials').open)
+  assert.equal(get('trialCards').hidden, true)
+  assert.equal(get('trialMachines').children.length, 2)
+  let previous
+  for (const [group, id] of ['selmar', 'kaare'].entries()) {
+    const [title, ...buttons] = get('trialMachines').children[group].children
+    const name = group ? 'Kåre' : 'Selmar'
+    assert.ok(title.innerHTML.includes(name))
+    assert.equal(buttons.length, 41)
+    for (const [i, button] of buttons.entries()) {
+      const label = 'Brett ' + (i + 1)
+      assert.equal(button.textContent, String(i + 1))
+      assert.equal(button['aria-label'], name + ' · ' + label)
+      button.onclick()
+      assert.equal(button['aria-current'], 'true')
+      if (previous) assert.equal(previous['aria-current'], 'false')
+      previous = button
+      assert.ok(get('repair').open && get('trials').open)
+      await new Promise(r => setImmediate(r))
+      assert.deepEqual(opened.shift(), [id, i])
+      assert.equal(get('driveEdit').hidden, false)
+      assert.equal(get('repairTitle').textContent, group ? 'Papirmaskin 1' : 'Selmars drivverk')
+      assert.equal(get('repairLevel').textContent, label)
+      click('driveEdit')
+      assert.equal(get('repair')['data-editor'], 'true')
+      assert.equal(get('repairLevel').textContent, label)
+      click('repairClose')
+      assert.equal(get('repairLevel').textContent, label)
+      click('driveSolution')
+      click('driveTest')
+      assert.equal(get('mechanicFinish').hidden, false)
+      tick(1)
+      click('repairClose')
+      assert.ok(get('trials').open)
+    }
   }
+  assert.equal(opened.length, 0)
   assert.deepEqual(bag(), original)
   function choose(i, j) {
     if (!get('trials').open) click('trialOpen')
     assert.ok(get('trials').open)
     click('trialTab' + i)
+    assert.equal(get('trialMachines').hidden, true)
+    assert.equal(get('trialCards').hidden, false)
     assert.equal(get('trialCards').children.length, trials[i].length)
     get('trialCards').children[j].onclick()
     tick(30)
