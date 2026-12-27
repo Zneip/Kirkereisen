@@ -21,6 +21,12 @@ function combinedJobs(left, right) {
     const row = result[id] = { stage }
     if (id === 'dagpetter' && stage === 'active')
       row.emptied = Math.max(a.emptied, b.emptied)
+    // Wheels can be moved or removed. Keep one whole assembly, never
+    // combine two arrangements into a third that neither player made.
+    if (stage === 'active' && (a.drive || b.drive)) {
+      row.drive = (a.drive?.stamp ?? -1) >= (b.drive?.stamp ?? -1) ? a.drive : b.drive
+      continue
+    }
     // readJobs discards intermediate progress for paid tasks.
     for (const key of ['found', 'fixed', 'cleaned', 'lawn'])
       if (a[key] || b[key]) row[key] = union(a[key], b[key])

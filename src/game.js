@@ -940,6 +940,7 @@ async function play() {
       return true
     },
     swapTrial,
+    tasks.local.testDrive,
   )
 
   function swapTrial(trial) {
@@ -1202,7 +1203,8 @@ async function play() {
     }
     if (paused() || document.hidden) {
       if (!document.hidden) pack.checkDay()
-      sound.update(pos, rig.heading, pack.s, travel, fish.active, true)
+      sound.update(pos, rig.heading, pack.s, travel, fish.active, true, null, null, false,
+        !document.hidden && !rotate.open ? tasks.local.driveSpeed : 0)
       quality.restart()
       frameTimes.length = 0
       sample = 0

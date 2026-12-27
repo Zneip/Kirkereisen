@@ -1791,6 +1791,21 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
   assert.equal(get('trialAdmin').hidden, false)
   assert.ok(get('trialCards').hidden)
   assert.deepEqual(bag(), original)
+  click('trialTab5')
+  assert.equal(get('trialMachines').hidden, false)
+  assert.equal(get('trialCards').children.length, 12)
+  get('driveVariant').value = '35'
+  for (const [i, card] of [...get('trialCards').children].entries()) {
+    card.onclick()
+    assert.ok(get('repair').open && get('trials').open)
+    assert.equal(get('repairTitle').textContent, i < 6 ? 'Selmars drivverk' : 'Papirmaskin 1')
+    assert.equal(get('repairLevel').textContent, 'Nivå ' + (i % 6 + 1))
+    click('driveTest')
+    tick(1)
+    click('repairClose')
+    assert.ok(get('trials').open)
+  }
+  assert.deepEqual(bag(), original)
   function choose(i, j) {
     if (!get('trials').open) click('trialOpen')
     assert.ok(get('trials').open)

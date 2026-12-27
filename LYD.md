@@ -6,6 +6,10 @@ Nøklene i Vuku har en kort, retningsbestemt klirring. Fire toner i Web Audio gi
 
 [Lytt til 32 sekunder fra spillets lydmotor](dist/Lydproeve.mp3). Prøven setter sammen noen korte situasjoner. Først går du på grus, finner en mynt og hører klokkene. Etter seks sekunder nærmer du deg en sau ute i gresset. Fra tolv sekunder hører du elva og en fisk som hopper. Til slutt går du ut på kaia og tar ferja. Tiden mellom hendelsene er forkortet i prøven.
 
+## Maskinverksted
+
+Tannhjul får et kort metallklikk og reimer en mykere lyd. Et låst drivverk gir fire raske slag. [Lydmotoren](src/sound.js) bruker eksisterende lydklipp og korte pulser fra Web Audio. Motorlyden følger hastigheten under prøvekjøring og fader ut når motoren stopper eller verkstedet lukkes.
+
 ## Fiskesnelle
 
 I [lydmiksen](src/sound.js) lager korte pulser klikkene fra snella. Klikkene blir tettere under belastning. Når fisken tar snøre, høres også en kort høyere lyd. Hopp og landing bruker spillets eksisterende vannlyder. Spillet viser også belastningen på stanga og måleren når lyden er av.

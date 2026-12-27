@@ -248,6 +248,22 @@ export function createMix(ctx, clips, random = Math.random) {
         sample('wood', 0.6, 0.74, 0.16)
         tune(phrases.reward, 0.38, 0.073)
         break
+      case 'gearFit':
+        sample('wood', 0.22, 1.84)
+        partial(1380, 0.071, 0.087, 0)
+        partial(2690, 0.045, 0.095, 0.035)
+        break
+      case 'beltFit':
+        sample('grass1', 0.16, 1.8)
+        partial(148, 0.068, 0.14, 0)
+        partial(239, 0.04, 0.13, 0.035)
+        break
+      case 'driveJam':
+        for (let i=0; i<4; i++) {
+          sample('gravel' + i, 0.29, 1.85 - 0.35*i, i*0.085)
+          partial(1572 - 269*i, 0.042, 0.092, i*0.085)
+        }
+        break
       case 'pick': {
         // Inharmonic steel ring and a short, gritty contact sound.
         const pitch = 1 + 0.018 * Math.sin(n * 2.3)
@@ -344,7 +360,7 @@ export function createMix(ctx, clips, random = Math.random) {
       0.035,
     )
   }
-  function update(pos, heading, bag, travel, fishing, paused, mowerPosition, local, spraying = false) {
+  function update(pos, heading, bag, travel, fishing, paused, mowerPosition, local, spraying = false, driveSpeed = 0) {
     const mode = paused ? 'pause' : travel ? 'ferry' : fishing ? 'fishing' : 'walk'
     if (mode === previousMode && now() < nextCheck) return
     nextCheck = now() + 0.1
@@ -359,8 +375,8 @@ export function createMix(ctx, clips, random = Math.random) {
     for (const key of ['grove', 'waves', 'brook', 'engine'])
       layer(
         key,
-        spraying && key === 'brook' ? 0.82 : mix[key] || 0,
-        key === 'engine' ? mix.rpm : spraying ? 1.85 : 1,
+        driveSpeed && key === 'engine' ? 0.31 : spraying && key === 'brook' ? 0.82 : mix[key] || 0,
+        key === 'engine' ? driveSpeed || mix.rpm : spraying ? 1.85 : 1,
       )
     let motor = mode === 'walk' ? motorSignal(pos, heading, bag, mowerPosition) : null
     if (mode === 'walk' && local) {

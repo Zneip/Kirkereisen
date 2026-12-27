@@ -12,7 +12,8 @@ import { rankAdmin } from './rank-admin.js'
 import { activityReport } from './activity-report.js'
 import { boardOwner } from './score-store.js'
 import { isGameOrigin } from './game-origins.js'
-const categories = ['Oppdrag', 'På tur', 'Funn', 'Butikker', 'Lokale']
+import { boards } from './drive-boards.js'
+const categories = ['Oppdrag', 'På tur', 'Funn', 'Butikker', 'Lokale', 'Maskiner']
 const trialLogs = [
   '-79705,46261', '-79449,45601', '-79311,44529', '-79182,41823', '-79393,44265',
   '-75549,38277', '-77663,41730', '-74432,38518', '-76079,38664', '-77530,40713',
@@ -259,7 +260,7 @@ function picture(name, $) {
 }
 
 // Local previews can run trials without the network, but never get admin access.
-export function trialMenu($, open, select) {
+export function trialMenu($, open, select, testDrive) {
   const admin = rankAdmin($)
   const report = activityReport($)
   const ranksTab = categories.length, statsTab = ranksTab + 1
@@ -333,10 +334,30 @@ export function trialMenu($, open, select) {
     }
     return b
   }
+  const variant = $('driveVariant')
+  const expert = boards.selmar.length - 5
+  variant.innerHTML = Array.from({length: expert * 2}, (_, i) =>
+    '<option value="' + i + '">' + (1 + i % expert) + (i >= expert ? ' · speilvendt' : '') + '</option>').join('')
+  function machines() {
+    return ['selmar','kaare'].flatMap(id => Array.from({length:6}, (_,level) => {
+      const j = jobById[id]
+      const button = makeButton({ title:j.name + ' · ' + (level+1), detail:level===5?'Valgt brett':id==='kaare'?'Papirmaskin 1':'Svinghjul',
+        icon:'local'+residents.indexOf(j) })
+      button.onclick = () => {
+        if (unlocked && panel.open && category===5)
+          testDrive(id,level + (level===5 ? Number(variant.value || 0) : 0))
+      }
+      return button
+    }))
+  }
   const options = []
   function display() {
     const managing = !!token && unlocked && category === ranksTab
     const stats = !!token && unlocked && category === statsTab
+    $('trialMachines').hidden = !unlocked || category !== 5
+    $('trialInfo').textContent = category === 5
+      ? 'Velg navn og nivå. Du kan prøve fritt uten å lagre eller få lønn.'
+      : 'Prøvene lagres ikke. Trykk på kirken igjen for å bytte prøve.'
     $('trialReport').hidden = !stats
     $('trialStats').setAttribute('aria-pressed', String(stats))
     if (stats) report.start(token)
@@ -352,7 +373,7 @@ export function trialMenu($, open, select) {
     $('trialBack').hidden = !running
     if (unlocked) {
       if (!managing && !stats) {
-        options[category] ??= trials[category].map(makeButton)
+        options[category] ??= category===5 ? machines() : trials[category].map(makeButton)
         $('trialCards').replaceChildren(...options[category])
       }
       categories.forEach((_, i) =>

@@ -12,7 +12,8 @@ import { surface } from '../src/world.js'
 import { grown, sellTimber, harvest, seeds, sow, wood } from '../src/timber.js'
 import { buyer, jobById, secondMower, readJobs } from '../src/jobs.js'
 import { mowerAt, motorSignal } from '../src/errand-sites.js'
-import { mechanism, fitPart } from '../src/workshop.js'
+import { mechanism } from '../src/drive-state.js'
+import { solutions } from '../src/drivetrain.js'
 import { carDirt, stonePath } from '../src/wash.js'
 
 const model = async (file) =>
@@ -207,19 +208,112 @@ test('Bjørn betaler for funnet med én gang. Kjør rett på plenen og klipp fer
   assert.equal(s.lawn.length, 0)
 })
 
-for (const id of ['kaare', 'selmar'])
-  test(id + ' krever riktig størrelse på hvert tannhjul og hver reim', () => {
-    const m = mechanism(id)
-    let state = { stage: 'active', fixed: [] }
-    assert.equal(new Set(m.slots.map((p) => p.teeth ?? p.length)).size, m.slots.length)
-    for (let i = 0; i < m.slots.length; i++) {
-      assert.ok(!fitPart(m, state, (i + 1) % m.slots.length, i))
-      assert.ok(fitPart(m, state, i, i))
-      state = readJobs({ [id]: state })[id]
-      assert.ok(!fitPart(m, state, i, i))
+test('Dra deler med én finger, avbryt trygt og legg tilbake i skuffen', () => {
+  const { s, talk, $ } = game()
+  talk(jobById.selmar)
+  const panel = $('repair'), m = mechanism('selmar')
+  const layout = () => s.jobs.selmar.drive.layout
+  $('workbench').getBoundingClientRect = () => ({ left: 0, top: 0, width: 800, height: 300 })
+  $('parts').getBoundingClientRect = () => ({ top: 325, bottom: 380 })
+  const event = ([clientX, clientY], dataset) => ({ clientX, clientY, button: 0, pointerId: 2,
+    preventDefault() {}, target: { closest: () => ({ dataset }) } })
+  const tray = [250,350]
+  const [gear,belt] = solutions(m)[0]
+  const a = m.points[gear[1]], start = event(tray,{ part: gear[0] })
+  panel.onpointerdown(start)
+  panel.onpointermove(event(a))
+  panel.onpointerup({ ...event(a), pointerId: 3 })
+  assert.equal($('driveGhost').hidden, false)
+  panel.onlostpointercapture(event(a))
+  assert.equal($('driveGhost').hidden, true)
+  assert.deepEqual(layout(), [])
+  panel.onpointerdown(start)
+  panel.onpointermove(event(a))
+  panel.onpointerup(event(a))
+  assert.deepEqual(layout(), [gear])
+  panel.onpointerdown(event(tray,{ part: belt[0] }))
+  panel.onpointerup(event(tray))
+  panel.onpointerdown(event(m.points[0],{ pin: 0 }))
+  panel.onpointermove(event(a))
+  panel.onpointerup(event(a))
+  assert.deepEqual(layout(), [gear,belt])
+  for (const end of [[a[0]+12,a[1]], tray]) {
+    panel.onpointerdown(event(a,{ pin: gear[1] }))
+    panel.onpointermove(event(end))
+    panel.onpointerup(event(end))
+    assert.deepEqual(layout(), end === tray ? [] : [gear,belt])
+  }
+  $('driveUndo').onclick()
+  assert.deepEqual(layout(), [gear,belt])
+})
+
+function mount($, [part, ...pins]) {
+  const tap = dataset => $('repair').onclick({ detail: 0, target: { closest: () => ({ dataset }) } })
+  tap({ part: String(part) })
+  for (const pin of pins) tap({ pin: String(pin) })
+}
+for (const id of ['kaare', 'selmar']) {
+  test(id + ' husker monteringen, tilbyr hint og betaler én gang etter motortest', () => {
+    const { talk, s, $, reload, local } = game()
+    const j = jobById[id]
+    const answer = solutions(mechanism(id))[0].sort((a,b) => a.length - b.length)
+    talk(j)
+    assert.ok($('repair').open)
+    assert.ok($('driveHint').hidden)
+    for (let i = 0; i < 3; i++) {
+      $('driveTest').onclick()
+      assert.ok(local.driveSpeed > 0)
+      $('mechanicFinish').onclick()
+      assert.equal(totalCoins(s), 0)
+      assert.equal($('driveHint').hidden, i < 2)
+      $('driveTest').onclick()
     }
-    assert.equal(state.fixed.length, id === 'kaare' ? 7 : 5)
+    $('driveHint').onclick()
+    assert.match($('mechanicHint').textContent, /lysende/)
+    $('repairClose').onclick()
+    reload()
+    talk(j)
+    assert.ok(!$('driveHint').hidden)
+    mount($, answer[0])
+    $('driveClear').onclick()
+    assert.deepEqual(s.jobs[id].drive.layout, [])
+    $('driveUndo').onclick()
+    $('repairClose').onclick()
+    reload()
+    talk(j)
+    assert.deepEqual(s.jobs[id].drive.layout, [answer[0]])
+    for (const p of answer.slice(1)) mount($, p)
+    assert.ok($('mechanicFinish').hidden)
+    $('driveTest').onclick()
+    assert.ok(!$('mechanicFinish').hidden)
+    $('mechanicFinish').onclick()
+    $('mechanicFinish').onclick()
+    assert.equal(local.driveSpeed, 0)
+    reload()
+    assert.equal(s.jobs[id].stage, 'paid')
+    assert.equal(totalCoins(s), 20)
   })
+
+  test(id + ' kan prøves og fullføres i Admin på alle brett uten spor i reisen', () => {
+    const { s, $, local, talk } = game()
+    talk(jobById[id])
+    mount($, solutions(mechanism(id))[0][0])
+    $('repairClose').onclick()
+    const original = JSON.stringify(s)
+    for (let round=0; round<41; round++) {
+      local.testDrive(id, round)
+      assert.equal($('repairLevel').textContent, 'Nivå ' + Math.min(round+1,6))
+      const m = mechanism(id, round)
+      for (const p of solutions(m)[0].sort((a,b) => a.length-b.length)) mount($, p)
+      $('driveTest').onclick()
+      assert.equal($('mechanicFinish').hidden, false, 'Brett ' + round)
+      assert.match($('workbench').innerHTML, /animateTransform/)
+      $('mechanicFinish').onclick()
+      assert.ok(!$('repair').open)
+      assert.equal(JSON.stringify(s), original)
+    }
+  })
+}
 
 for (const id of ['henning', 'anne'])
   test(id + ' kan spyles fra start til slutt i mobilformat med pause', () => {

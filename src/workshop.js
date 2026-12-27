@@ -1,251 +1,298 @@
-import { partCount } from './jobs.js'
+import { runDrive, gearAt, detach, hasBelt, mountError, solutions } from './drivetrain.js'
+import { openDrive } from './drive-state.js'
+import { boardArt, partIcon, dials } from './workshop-art.js'
+import { workshopStyle } from './workshop-style.js'
 
-// Centre distances of meshing wheels are the sum of their pitch radii.
-// The belt wheels on top are all radius 15, so a belt fits exactly one run.
-export function mechanism(id) {
-  const paper = id === 'kaare'
-  const nodes = paper
-    ? [
-        [46, 80, 32],
-        [192, 123, 40],
-        [296, 123, 64],
-        [412, 90, 32],
-        [492, 90, 48],
-        [633, 155, 32],
-      ]
-    : [
-        [48, 137, 32],
-        [136, 137, 56],
-        [259, 90, 32],
-        [339, 90, 48],
-        [606, 139, 40],
-      ]
-  const runs = paper ? [0, 2, 4] : [1, 3]
-  const wheels = nodes.map(([x, y, r], i) => ({
-    x,
-    y,
-    r,
-    i,
-    key: 'g' + i,
-    teeth: r / 2,
-    kind: 'gear',
-    fixed: i === 0 || i === nodes.length - 1,
-  }))
-  const belts = runs.map((i) => {
-    const a = wheels[i],
-      b = wheels[i + 1],
-      d = Math.hypot(a.x - b.x, a.y - b.y)
-    return {
-      a,
-      b,
-      kind: 'belt',
-      key: 'b' + i,
-      i,
-      x: (a.x + b.x) / 2,
-      y: (a.y + b.y) / 2,
-      labelY: i === 3 || i === 4 ? 191 : 33,
-      length: Math.round((2 * d + 30 * Math.PI) / 4),
-    }
-  })
-  let ratio = 1
-  for (const w of wheels) {
-    const prev = wheels[w.i - 1]
-    if (prev && !runs.includes(prev.i)) ratio *= -prev.r / w.r
-    w.ratio = ratio
-  }
-  const slots = [...wheels.filter((w) => !w.fixed), ...belts]
-  if (slots.length !== partCount(id)) throw Error('Ugyldig drivverk')
-  return { wheels, belts, slots }
+const messages = {
+  gap: 'Kraften stopper underveis. Se etter det siste hjulet som går rundt.',
+  jam: 'Hjulene kiler seg fast. Prøv et mindre hjul eller en annen aksling.',
+  cross: 'Reimene krysser hverandre og låser seg. Flytt en av dem.',
+  lock: 'To drivveier trekker mot hverandre. Bryt sløyfen.',
+  reverse: 'Feil vei! Tannhjul snur retningen. Reimer beholder den.',
+  fast: 'For fort! La et mindre hjul drive et større.',
+  slow: 'For sakte! La et større hjul drive et mindre.',
+  slip: 'Reima slurer. Bruk en kortere reim eller øk avstanden.',
+  spare: 'Ta av hjul som ikke trengs for å drive maskinen.',
+  loop: 'Du har en ekstra sløyfe. Fjern en forbindelse.',
+  occupied: 'Akslingen er opptatt. Ta av hjulet eller velg en annen.',
+  ends: 'Reima må ligge rundt to forskjellige hjul.',
+  pulley: 'Det er bare plass til én reim på hvert hjul.',
+  short: 'Reima er for kort til å nå frem.',
+  unavailable: 'Velg en del fra skuffen.',
 }
-export function fitPart(machine, state, selected, target) {
-  const slot = machine.slots[target]
-  if (!slot || !machine.slots[selected] || selected !== target || state.fixed.includes(target))
-    return false
-  state.fixed.push(target)
-  return true
+function partName(r,rank) {
+  if (r>0) return ({30:'Lite',42:'Mellomstort',54:'Stort'})[r]+' tannhjul'
+  return (rank===1?'Lang':rank===0?'Kort':rank<0.5?'Mellomkort':'Mellomlang')+' reim'
 }
-function gear({ r, teeth }, color) {
-  const pts = []
-  for (let i = 0; i < teeth; i++)
-    for (const [da, dr] of [
-      [0, -4],
-      [0.2, -4],
-      [0.3, 4],
-      [0.65, 4],
-      [0.77, -4],
-    ]) {
-      const a = ((i + da) * Math.PI * 2) / teeth
-      pts.push([(r + dr) * Math.cos(a), (r + dr) * Math.sin(a)].map((n) => n.toFixed(1)).join(','))
-    }
-  return (
-    '<polygon fill="' +
-    color +
-    '" points="' +
-    pts.join(' ') +
-    '" stroke="#13353a" stroke-width="1.5"/>' +
-    '<circle r="' +
-    (r - 9) +
-    '" stroke="#fff" stroke-opacity=".5" fill="#102e3540" stroke-width="2"/>' +
-    [0, 60, 120, 180, 240, 300]
-      .map(
-        (a) =>
-          '<circle transform="rotate(' +
-          a +
-          ')" cx="' +
-          r * 0.63 +
-          '" r="' +
-          r * 0.11 +
-          '" fill="#173c40"/>',
-      )
-      .join('')
-  )
+function same(m, p, q) {
+  return m.parts[p[0]] === m.parts[q[0]] && p.length===q.length &&
+    (p[1]===q[1] && p[2]===q[2] || p[1]===q[2] && p[2]===q[1])
 }
-function belt(part, color) {
-  const { a, b } = part,
-    angle = (Math.atan2(b.y - a.y, b.x - a.x) * 180) / Math.PI
-  return (
-    '<rect transform="translate(' +
-    a.x +
-    ' ' +
-    a.y +
-    ') rotate(' +
-    angle +
-    ')" x="-15" y="-15" width="' +
-    (Math.hypot(b.x - a.x, b.y - a.y) + 30) +
-    '" height="30" rx="15" stroke="' +
-    color +
-    '" stroke-width="7" fill="none"/>'
-  )
-}
-const label = (p) => (p.kind === 'gear' ? p.teeth + ' tenner' : p.length + ' cm')
-const fullName = (p) => (p.kind === 'gear' ? 'Tannhjul, ' : 'Reim, ') + label(p)
-const colors = ['#f8bd42', '#66d0b5', '#ec8455', '#94bde9']
+
 export function workshop({ $, cue }) {
-  const panel = $('repair'),
-    board = $('workbench'),
-    tray = $('parts')
-  let machine,
-    state,
-    chosen = -1,
-    save,
-    done
-  function select(i) {
-    chosen = i
-    for (const b of tray.children) b.setAttribute('aria-pressed', String(Number(b.value) === i))
-    $('mechanicHint').textContent = fullName(machine.slots[i]) + ' · Trykk på riktig plass'
+  const panel=$('repair'), board=$('workbench'), tray=$('parts'), ghost=$('driveGhost')
+  let m, state, save, done, history, chosen, from, hint, answer, drag, running, result, jam
+  const mounted = i => state.layout.find(p=>p[0]===i)
+  const wheel = a => state.layout.find(p=>p.length===2 && p[1]===a)?.[0]
+  let belts
+  const rank = r => belts.length < 2 ? 1 : belts.indexOf(r)/(belts.length-1)
+  const name = i => partName(m.parts[i],rank(m.parts[i]))
+  function instructions() {
+    if (m.paper && m.level===1 && !state.layout.length) return 'Dra et hjul til en aksling. Velg ei reim og trykk på to hjul.'
+    if (m.paper) return 'Driv begge valsene i pilenes retning. Få nåla på grønt.'
+    if (m.governor) return 'Følg pila på svinghjulet. Nåla skal stå på grønt.'
+    if (state.layout.length) return 'Få svinghjulet til å følge pila. Det er deler til overs.'
+    return 'Dra hjul til akslingene. Velg reima og trykk på to hjul.'
   }
-  function place(i) {
-    if (chosen < 0) {
-      $('mechanicHint').textContent = 'Finn delen med ' + label(machine.slots[i]) + ' i skuffen.'
-      return
-    }
-    if (!fitPart(machine, state, chosen, i)) {
-      $('mechanicHint').textContent = 'Den passer ikke her. Prøv en annen størrelse.'
-      cue('wood')
-      return
-    }
-    chosen = -1
-    cue('bridge')
+  function clearChoice() {
+    chosen=from=null
+    hint=null
+  }
+  function draw(message) {
+    result=runDrive(m,state.layout)
+    jam=running && ['jam','lock','cross'].includes(result.status) && result.pins.some(i=>result.speed[i])
+    const won=running && result.status==='ok'
+    board.innerHTML=boardArt(m,state.layout,result,running,chosen,from,hint,jam)
+    $('driveDials').innerHTML=dials(m,result,running,jam)
+    tray.innerHTML=m.parts.map((r,i) =>
+      `<button data-part="${i}" aria-label="${name(i)}" aria-pressed="${chosen===i}" class="${hint?.part===i?'tip':''}" ${mounted(i)?'disabled':''}>${partIcon(r,rank(r))}</button>`).join('')
+    $('driveUndo').disabled=!history.length
+    $('driveClear').disabled=!state.layout.length
+    $('driveRemove').hidden=!mounted(chosen)
+    $('driveHint').hidden=state.misses<3 || won
+    $('driveTest').hidden=won
+    $('driveTest').textContent=running?'Stopp motoren':'Start motoren'
+    $('mechanicFinish').hidden=!won
+    $('mechanicHint').textContent=message ?? (won ? m.paper ? 'Papiret går jevnt gjennom begge valsene!' : 'Svinghjulet går som det skal!' :
+      running ? messages[result.status] : instructions())
+  }
+  function persist() {
+    state.stamp=Math.max(state.stamp+1,Date.now())
     save()
-    draw()
   }
-  function draw() {
-    const { wheels, belts, slots } = machine
-    const fitted = (o) => o.fixed || state.fixed.includes(slots.indexOf(o))
-    const ready = state.fixed.length === slots.length
-    let lines = ''
-    for (const w of wheels) {
-      lines += '<g transform="translate(' + w.x + ' ' + w.y + ')">'
-      if (fitted(w)) {
-        lines += '<g>' + gear(w, w.fixed ? '#9daeb0' : colors[(w.i - 1) % 4])
-        if (ready)
-          lines +=
-            '<animateTransform attributeName="transform" type="rotate" from="0" to="' +
-            360 * Math.sign(w.ratio) +
-            '" dur="' +
-            3 / Math.abs(w.ratio) +
-            's" repeatCount="indefinite"/>'
-        lines += '</g>'
-      } else
-        lines +=
-          '<circle r="' +
-          w.r +
-          '" stroke="#88b0a3" stroke-dasharray="6 4" stroke-width="2" fill="#0a282b"/>'
-      lines +=
-        '<circle r="15" stroke="#b4cebf" stroke-width="3" fill="#204549"/><circle r="6" fill="#dfe7dd"/></g>'
+  function commit(layout, message, undo=false) {
+    cancelDrag()
+    if (!undo) {
+      history.push(state.layout)
+      if(history.length>60) history.shift()
     }
-    for (const b of belts) {
-      lines += belt(b, fitted(b) ? '#ffb85b' : '#678e8a')
-      if (!fitted(b))
-        lines += `<path d="M${b.x} ${b.labelY} V${b.y}" stroke="#efb95f" stroke-width="2" stroke-dasharray="4 3"/><circle cx="${b.x}" cy="${b.y}" r="4" fill="#efb95f"/>`
+    state.layout=layout
+    running=false
+    clearChoice()
+    persist()
+    draw(message)
+  }
+  function takeOff(i) {
+    if (!mounted(i)) return
+    const next=detach(state.layout,i)
+    cue('gearFit')
+    commit(next, next.length<state.layout.length-1?'Hjul og reim lagt tilbake i skuffen.':'Delen ligger i skuffen igjen.')
+  }
+  function fit(p) {
+    if (mounted(p[0]) && same(m,mounted(p[0]),p)) return draw()
+    const layout=detach(state.layout,p[0])
+    const error=mountError(m,layout,p)
+    if (error) {
+      cue('wood')
+      return draw(messages[error])
     }
-    board.innerHTML =
-      '<svg viewBox="0 0 680 226" preserveAspectRatio="none" aria-hidden="true">' +
-      lines +
-      '<g font-size="17" font-weight="800" text-anchor="middle" fill="#d9ebd9"><text x="48" y="210">Motor</text><text x="620" y="36">' +
-      (machine.wheels.length === 6 ? 'Papirvalse' : 'Drivaksel') +
-      '</text></g></svg>'
-    for (let i = 0; i < slots.length; i++) {
-      if (state.fixed.includes(i)) continue
-      const p = slots[i],
-        b = document.createElement('button')
-      b.className = p.kind
-      b.setAttribute('aria-label', 'Plass for ' + fullName(p))
-      b.style.left = p.x / 6.8 + '%'
-      b.style.top = (p.labelY ?? p.y) / 2.26 + '%'
-      b.textContent = label(p)
-      b.onclick = () => place(i)
-      b.ondragover = (e) => e.preventDefault()
-      b.ondrop = (e) => {
-        e.preventDefault()
-        place(i)
+    cue(p.length===3?'beltFit':'gearFit')
+    const loose=layout.length<state.layout.length-1
+    commit([...layout,p],loose?'Reima er lagt tilbake i skuffen.':
+      p.length===3?'Reima er på. Trykk på den for å ta den av.':'Trykk på et montert hjul for å flytte eller ta det av.')
+  }
+  function select(i) {
+    running=false
+    clearChoice()
+    chosen=i
+    draw(mounted(i) ? 'Velg en annen aksling eller trykk «Ta av».' :
+      m.parts[i]>0 ? name(i)+' · Velg en ledig aksling.' : name(i)+' · Trykk på to hjul eller dra fra hjul til hjul.')
+  }
+  function pin(a) {
+    running=false
+    if (chosen!=null && m.parts[chosen]<0 && !mounted(chosen)) {
+      if (!gearAt(m,state.layout,a)) return draw('Sett et tannhjul på akslingen først.')
+      if (hasBelt(state.layout,a)) return draw(messages.pulley)
+      if (from===a) {
+        from=null
+        return draw('Velg det første hjulet for reima.')
       }
-      board.append(b)
+      if (from==null) {
+        from=a
+        return draw('Velg det andre hjulet for reima.')
+      }
+      return fit([chosen,from,a])
     }
-    const order = slots.map((_, i) => i).sort((a, b) => ((a * 5 + 3) % 11) - ((b * 5 + 3) % 11))
-    tray.replaceChildren(
-      ...order.map((i) => {
-        const p = slots[i],
-          b = document.createElement('button')
-        b.disabled = fitted(p)
-        b.setAttribute('aria-label', fullName(p))
-        b.value = i
-        b.draggable = !b.disabled
-        b.ondragstart = (e) => {
-          select(i)
-          e.dataTransfer.setData('text/plain', String(i))
-        }
-        b.onclick = () => select(i)
-        b.innerHTML =
-          '<svg viewBox="-70 -70 140 140" aria-hidden="true">' +
-          (p.kind === 'gear'
-            ? gear(p, colors[i % 4])
-            : '<rect x="-57" y="-28" width="114" height="56" rx="28" fill="none" stroke="#ad522a" stroke-width="12"/>') +
-          '</svg><span>' +
-          label(p) +
-          '</span>'
-        return b
-      }),
-    )
-    $('mechanicHint').textContent = ready ? 'Alt går rundt!' : 'Velg en del, så en plass med riktig mål.'
-    $('partCount').textContent = state.fixed.length + ' / ' + slots.length
-    $('mechanicFinish').hidden = !ready
-    tray.hidden = ready
+    const part=wheel(a)
+    if (chosen!=null && m.parts[chosen]>0 && !gearAt(m,state.layout,a)) return fit([chosen,a])
+    if (part!=null) {
+      if (part===chosen) return takeOff(part)
+      return select(part)
+    }
+    if (a<m.fixed.length) return draw(a===0?'Motoren driver hjulene. Reimer går samme vei.':
+      'Pila viser hvilken vei hjulet skal gå. Hjul i inngrep snur retningen.')
+    draw('Velg et tannhjul i skuffen først.')
   }
-  $('repairClose').onclick = () => panel.close()
-  $('mechanicFinish').onclick = () => {
-    if (!panel.open || state.fixed.length !== machine.slots.length) return
-    panel.close()
+  function tap(t) {
+    if (t.part!=null) {
+      if (chosen!==t.part) return select(t.part)
+      clearChoice()
+      draw()
+    } else if (t.belt!=null) {
+      if (chosen===t.belt) return takeOff(t.belt)
+      select(t.belt)
+    } else if (t.pin!=null) pin(t.pin)
+  }
+  function target(el) {
+    const node=el?.closest?.('[data-part],[data-belt],[data-pin]')
+    if (!node) return null
+    for (const key of ['part','pin','belt']) if (node.dataset[key]!=null) return {[key]:Number(node.dataset[key])}
+  }
+  function nearest(x,y) {
+    const box=board.getBoundingClientRect(), scale=Math.min(box.width/800,box.height/300)
+    let best, d=Math.max(34*scale,23)
+    for (const [i,[cx,cy]] of m.points.entries()) {
+      const gap=Math.hypot(x-box.left-box.width/2-(cx-400)*scale,y-box.top-box.height/2-(cy-150)*scale)
+      if (gap<d) {best=i;d=gap}
+    }
+    return best
+  }
+  function cancelDrag() {
+    board.querySelector?.('[data-hover]')?.removeAttribute('data-hover')
+    drag=null
+    ghost.hidden=true
+  }
+  panel.onpointerdown=e=>{
+    const t=target(e.target)
+    if (!t || drag || e.button!==0 || !panel.open || (t.part!=null && mounted(t.part))) return
+    e.preventDefault()
+    panel.setPointerCapture(e.pointerId)
+    const belt=m.parts[chosen]<0 && !mounted(chosen) && t.pin!=null && gearAt(m,state.layout,t.pin)
+    const part=belt ? chosen : t.part ?? t.belt ?? wheel(t.pin)
+    drag={t,part,belt,id:e.pointerId,x:e.clientX,y:e.clientY}
+  }
+  panel.onpointermove=e=>{
+    if (!drag || e.pointerId!==drag.id || drag.part==null) return
+    if (!drag.moved && Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<6) return
+    if (!drag.moved) {
+      drag.moved=true
+      ghost.hidden=false
+      ghost.innerHTML=partIcon(m.parts[drag.part],rank(m.parts[drag.part]))
+    }
+    ghost.style.left=e.clientX+'px'
+    ghost.style.top=e.clientY+'px'
+    const a=nearest(e.clientX,e.clientY)
+    board.querySelector?.('[data-hover]')?.removeAttribute('data-hover')
+    board.querySelector?.('[data-pin="'+a+'"]')?.setAttribute('data-hover','')
+  }
+  panel.onpointerup=e=>{
+    if (!drag || e.pointerId!==drag.id) return
+    const d=drag
+    cancelDrag()
+    if (!d.moved) return tap(d.t)
+    const a=nearest(e.clientX,e.clientY)
+    if (a==null) {
+      const box=tray.getBoundingClientRect()
+      if (mounted(d.part) && e.clientY>=box.top && e.clientY<=box.bottom) return takeOff(d.part)
+      return draw('Slipp delen på en aksling eller trykk for å plassere den.')
+    }
+    running=false
+    if (d.belt) {
+      from=d.t.pin
+      return pin(a)
+    }
+    if (d.t.belt!=null && mounted(d.part)) {
+      const [,u,v]=mounted(d.part)
+      const [x,y]=m.points[a], [x1,y1]=m.points[u], [x2,y2]=m.points[v]
+      const other=Math.hypot(x-x1,y-y1)<Math.hypot(x-x2,y-y2)?v:u
+      return fit([d.part,other,a])
+    }
+    if (m.parts[d.part]>0) return fit([d.part,a])
+    select(d.part)
+    pin(a)
+  }
+  panel.onpointercancel=panel.onlostpointercapture=e=>{
+    if (e.pointerId===drag?.id) cancelDrag()
+  }
+  panel.onclick=e=>{
+    const t=target(e.target)
+    if (t && e.detail===0 && panel.open) tap(t)
+  }
+  panel.onkeydown=e=>{
+    const t=target(e.target)
+    if (t && (e.key==='Enter' || e.key===' ')) {
+      e.preventDefault()
+      if(!e.repeat) tap(t)
+    }
+  }
+  panel.oncontextmenu=e=>e.preventDefault()
+  $('driveTest').onclick=()=>{
+    if (!panel.open) return
+    clearChoice()
+    running=!running
+    draw()
+    if (!running) return
+    if (result.status==='ok') cue('milestone')
+    else {
+      cue(jam?'driveJam':'gearFit')
+      state.misses=Math.min(3,state.misses+1)
+      $('driveHint').hidden=state.misses<3
+      persist()
+    }
+  }
+  $('driveRemove').onclick=()=>takeOff(chosen)
+  $('driveClear').onclick=()=>commit([], 'Alle deler er i skuffen. Du kan angre.')
+  $('driveUndo').onclick=()=>{if (history.length) commit(history.pop(), 'Siste trekk angret.',true)}
+  $('driveHint').onclick=()=>{
+    if (!panel.open || state.misses<3) return
+    running=false
+    clearChoice()
+    answer??=solutions(m,1)[0]
+    const extra=state.layout.find(p=>!answer.some(q=>same(m,p,q)))
+    if (extra) {
+      chosen=extra[0]
+      return draw('Ta av den markerte delen og prøv en annen plassering.')
+    }
+    const next=answer.find(p=>p.length===2 && !state.layout.some(q=>same(m,p,q))) ??
+      answer.find(p=>!state.layout.some(q=>same(m,p,q)))
+    if (!next) return draw('Prøv å starte motoren nå.')
+    const part=m.parts.findIndex((v,i)=>v===m.parts[next[0]] && !mounted(i))
+    hint={part,pins:next.slice(1)}
+    chosen=part
+    draw(next.length===2 ? 'Sett det markerte hjulet på den lysende akslingen.' : 'Legg den markerte reima rundt de to lysende hjulene.')
+  }
+  function close() {
+    cancelDrag()
+    running=false
+    if (panel.open) panel.close()
+  }
+  $('repairClose').onclick=close
+  panel.addEventListener('close',()=>{ if (!panel.open) {running=false;cancelDrag()} })
+  $('mechanicFinish').onclick=()=>{
+    if (!panel.open || !running || runDrive(m,state.layout).status!=='ok') return
+    close()
     done()
   }
-  return (job, row, onSave, onDone) => {
-    machine = mechanism(job.id)
-    state = row
-    chosen = -1
-    done = onDone
-    save = onSave
-    $('repairTitle').textContent = job.id === 'kaare' ? 'Papirmaskinen' : 'Selmars drivverk'
+  function open(job, row, onSave, onDone, run) {
+    if (panel.open) return
+    if (!panel.querySelector?.('style')) panel.insertAdjacentHTML?.('afterbegin',workshopStyle)
+    m=openDrive(job.id,row,run)
+    belts=[...new Set(m.parts.filter(r=>r<0))].sort((a,b)=>b-a)
+    state=row.drive
+    history=[]
+    answer=null
+    running=false
+    clearChoice()
+    cancelDrag()
+    done=onDone
+    save=onSave
+    panel.setAttribute('data-paper',String(m.paper))
+    $('repairTitle').textContent=m.paper?'Papirmaskin 1':'Selmars drivverk'
+    $('repairLevel').textContent='Nivå '+m.level
     draw()
     panel.showModal()
   }
+  open.close=close
+  open.speed=()=>panel.open && running && !jam ? 0.63 + Math.min(1, Math.abs(result.speed[1])*0.43) : 0
+  return open
 }

@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.56.4" />
+    <meta name="application-name" content="Kirkereisen 0.57.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -2626,25 +2626,10 @@
         box-shadow:inset 0 0 28px #c4803566;
       }
       .localFace{background-color:#7bb5a0;border-radius:50%}
-      #repair{width:min(850px,96vw,158dvh);padding:clamp(9px,2.2vh,22px);overflow:auto;background:#fff6df}
-      #repair header,#wash header{display:flex;gap:12px;align-items:center}
-      #repair h2,#wash h2{font-size:clamp(17px,3.7vh,27px);margin:0;flex:1}
-      #repairClose,#washClose{min-height:44px;padding:6px 14px;background:#194b44;color:#fff8e5;border-radius:14px}
-      #partCount,#washPct{font-weight:850;font-variant-numeric:tabular-nums}
-      #workbench{position:relative;aspect-ratio:680/226;background:radial-gradient(#aac79340 1px,transparent 1.5px) 0 0 / 18px 18px,#133e40;
-        box-shadow:inset 0 4px 10px #0a232999;border-radius:16px;overflow:hidden;border:3px solid #42736a;margin-top:8px}
-      #workbench svg{position:absolute;inset:0;width:100%;height:100%}
-      #workbench button{position:absolute;transform:translate(-50%,-50%);padding:0;font-weight:800;font-size:clamp(10px,2.2vh,14px);
-        display:grid;place-items:center;width:11.5%;min-height:43px;background:transparent;color:#fff4ca;text-shadow:0 1px 3px #000;white-space:nowrap}
-      #workbench .belt{color:#ffdd98;background:#143335;border:1px dashed #efb95f;min-height:clamp(34px,10vh,46px);width:14%;border-radius:10px}
-      #mechanicHint{font-size:clamp(12px,2.4vh,16px);margin:8px 0;text-align:center}
-      #parts{display:flex;gap:6px;justify-content:center}
-      #parts button{display:grid;justify-items:center;align-content:center;flex:1;max-width:125px;
-        border:2px solid #e8dab6;padding:4px 1px;background:#fbebc8;font-size:clamp(10px,2vh,14px);font-weight:800;border-radius:12px;gap:2px}
-      #parts svg{height:clamp(31px,8vh,64px);width:100%}
-      #parts button[aria-pressed=true]{border-color:#1c6451;background:#afdfbd}
-      #parts button:disabled{opacity:.24;cursor:default}
-      #mechanicFinish{display:block;margin:0 auto}
+      #wash header{display:flex;gap:12px;align-items:center}
+      #wash h2{font-size:clamp(17px,3.7vh,27px);margin:0;flex:1}
+      #washClose{min-height:44px;padding:6px 14px;background:#194b44;color:#fff8e5;border-radius:14px}
+      #washPct{font-weight:850;font-variant-numeric:tabular-nums}
       #wash{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;background:transparent;
         overflow:hidden;padding:0;touch-action:none;box-shadow:none}
       #wash::backdrop{background:transparent}
@@ -2664,9 +2649,6 @@
       #spray{animation:spray .15s linear infinite alternate;transform-origin:46px 46px}
       @keyframes spray{to{transform:rotate(34deg) scale(.72);opacity:.77}}
       @media(max-height:430px),(max-width:705px){
-        #repair{width:min(96vw,148dvh);padding:7px 10px}
-        #mechanicHint{margin:4px auto}
-        #workbench{margin-top:3px}
         #washHint{max-width:190px}
         #wash footer button{font-size:13px;padding:6px 10px}
         #wash footer{gap:4px;padding:3px 6px}
@@ -3743,13 +3725,26 @@
     </dialog>
     <dialog id="repair" aria-labelledby="repairTitle">
       <header>
-        <h2 id="repairTitle"></h2><strong id="partCount"></strong>
-        <button id="repairClose">Ta pause</button>
+        <h2 id="repairTitle"></h2><strong id="repairLevel"></strong>
+        <button id="driveUndo" aria-label="Angre" title="Angre">↶</button>
+        <button id="driveClear">Nullstill</button>
+        <button id="driveHint" aria-label="Få et hint" hidden>Hint</button>
+        <button id="repairClose" aria-label="Ta pause" title="Ta pause">×</button>
       </header>
-      <div id="workbench"></div>
-      <p id="mechanicHint" role="status"></p>
-      <div id="parts" role="group" aria-label="Deler"></div>
-      <button class="green" id="mechanicFinish" hidden>Fullfør reparasjonen</button>
+      <div class="driveMain">
+        <div id="workbench"></div>
+        <div class="drivePanel">
+          <div id="driveDials"></div>
+          <button id="driveTest">Start motoren</button>
+          <button id="mechanicFinish" hidden>Fullfør</button>
+        </div>
+      </div>
+      <div class="driveStatus">
+        <p id="mechanicHint" role="status"></p>
+        <button id="driveRemove" hidden>Ta av</button>
+      </div>
+      <div id="parts" role="group" aria-label="Verktøykasse"></div>
+      <div id="driveGhost" hidden></div>
     </dialog>
     <dialog id="wash" aria-labelledby="washTitle">
       <header><h2 id="washTitle"></h2>
@@ -3826,6 +3821,7 @@
           <button id="trialTab2">Funn</button>
           <button id="trialTab3">Butikker</button>
           <button id="trialTab4">Lokale</button>
+          <button id="trialTab5">Maskiner</button>
           <button id="trialRanks">Topplister</button>
           <button id="trialStats">Statistikk</button>
         </nav>
@@ -3855,9 +3851,10 @@
             <button id="adminApply">Ja, fjern</button>
           </div>
         </section>
+        <label id="trialMachines" hidden>Brett på nivå 6 <select id="driveVariant" style="font:inherit;padding:6px;margin-bottom:8px"></select></label>
         <div id="trialCards"></div>
         <footer id="trialFooter">
-          <small>Prøvene lagres ikke. Trykk på kirken igjen for å bytte prøve.</small>
+          <small id="trialInfo">Prøvene lagres ikke. Trykk på kirken igjen for å bytte prøve.</small>
           <button id="trialBack" hidden>Tilbake til reisen</button>
         </footer>
       </div>

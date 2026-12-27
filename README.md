@@ -16,7 +16,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.56.4 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.57.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -289,7 +289,9 @@ I skogen kan du skimte en gammel gruvegang. Følg skinnene og se etter gullglimt
 
 Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 56 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Under **Lokale** kan du starte ved Sabine og Gudlaug eller en av de andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler** og **Plukk bringebær**. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
 
-Mens du prøver, har kirken gul bakgrunn. Trykk på den igjen for å bytte prøve eller velge **Tilbake til reisen**. Da kommer du tilbake til samme sted med samlingen, besøkene og oppdragene du hadde. Prøvefunn forsvinner når du bytter prøve eller går tilbake. Lyd og innstillinger er felles. Koden sjekkes i nettleseren og er bare en snarvei til prøvefunksjonene.
+Under **Maskiner** kan du prøve nivå 1–6 direkte hos både Selmar og Kåre. For nivå 6 velger du først brett i listen, deretter **Selmar · 6** eller **Kåre · 6**. Hver maskin har 18 slike brett og 18 speilvendte varianter. Krysset og **Fullfør** tar deg tilbake til nivåvelgeren. Maskinprøvene endrer verken saldoen eller pågående reparasjoner.
+
+Når du tester en oppgave ute i landskapet, har kirken gul bakgrunn. Trykk på den igjen for å bytte prøve eller velge **Tilbake til reisen**. Da kommer du tilbake til samme sted med samlingen, besøkene og oppdragene du hadde. Prøvefunn forsvinner når du bytter prøve eller går tilbake. Lyd og innstillinger er felles. I nettutgaven sjekker serveren adminkoden.
 
 ## Lokale oppdrag
 
@@ -411,6 +413,18 @@ Stopp et øyeblikk ved et tre eller i vannkanten. Etter omtrent et tredels sekun
 Står du ved et tre på elvebredden, kan øks, bru og fiskestang dukke opp på én rad. Trykk rett på det du vil gjøre. Når treet er hogd, forsvinner øksa og du ser hvor mange trestokker du har til brua.
 
 [Spillfiguren](dist/Vandrer.png) har ledd i armer og bein, turstøvler, skjerf og en sekk med liggeunderlag og drikkeflaske.
+
+## Maskinverksted
+
+Hjelp **Selmar ved Frosta kirke** med svinghjulet eller **Kåre på Norske Skog** med valsene i Papirmaskin 1.
+
+1. Dra et hjul til en ledig aksling, eller trykk på delen og så på akslingen. Noen deler og akslinger blir til overs.
+2. Velg ei reim. Trykk på to hjul eller dra fra hjul til hjul. Tannhjul som griper inn i hverandre snur retningen. Ei reim beholder den.
+3. Trykk **Start motoren**. Følg bevegelsen fra motoren til den stopper. Gule piler viser ønsket retning. Følg også med på farten når maskinen har en regulator.
+4. Flytt en del, dra den tilbake i skuffen, eller velg **Ta av**. Du kan angre, nullstille og teste så mange ganger du vil. Etter tre mislykkede starter kan du be om **Hint**.
+5. Når maskinen går som den skal, trykker du **Fullfør** for å få 20 mynter. Lukk med krysset for å fortsette senere.
+
+Se [oppdragsoversikten](OPPDRAG.md#verkstedet) for nivåer og dagsoppdrag.
 
 ## Fiske fra bredden
 

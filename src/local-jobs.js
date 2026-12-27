@@ -147,7 +147,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
   function begin(j) {
     const t = (s.jobs[j.id] ??= readJobs({ [j.id]: { stage: 'active' } })[j.id])
     save()
-    if (j.kind === 'repair') repair(j, t, save, () => finish(j))
+    if (j.kind === 'repair') repair(j, t, save, () => finish(j), s.daily?.[j.id]?.run)
     else if (j.kind === 'wash') wash.start(j, t, save, () => finish(j))
     else {
       cue('site')
@@ -561,6 +561,11 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
   }
   return {
     wash,
+    testDrive(id, round) {
+      if (jobById[id]?.kind !== 'repair') return
+      repair(jobById[id], { stage: 'active' }, () => {}, () => {}, round ? {level:round-1} : null)
+    },
+    get driveSpeed() { return repair.speed() },
     skiff,
     update,
     guide,
@@ -597,6 +602,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       if (!id || id === 'dagpetter') skiff.reset()
       if (!id || id === 'bjorn') grass.reset()
       if (!id || jobById[id]?.kind === 'wash') wash.reset()
+      if (!id || jobById[id]?.kind === 'repair') repair.close()
     },
   }
 }

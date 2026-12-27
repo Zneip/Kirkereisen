@@ -317,7 +317,7 @@ test('Hakka har metallklang og steinsprut, mens julegaven har ett eget lydklipp'
         },
       }),
     },
-    { gravel0: 0, gravel1: 1, gravel2: 2, gravel3: 3, split: 'brudd', parcel: 'papir og klirr' },
+    { gravel0: 0, gravel1: 1, gravel2: 2, gravel3: 3, split: 'brudd', parcel: 'papir og klirr', wood: 'klakk', grass1: 'reim' },
   )
   for (let i = 1; i <= 5; i++) {
     mix.cue('pick', i)
@@ -337,6 +337,10 @@ test('Hakka har metallklang og steinsprut, mens julegaven har ett eget lydklipp'
   assert.equal(tones.length, before + 6)
   mix.cue('reel', 0.9)
   assert.equal(tones.length, before + 13)
+  samples.length = 0
+  for (const effect of ['gearFit','beltFit','driveJam']) mix.cue(effect)
+  assert.deepEqual(samples, ['klakk','reim',0,1,2,3])
+  assert.equal(tones.length, before + 21)
 })
 
 test('Nøkler klirrer i riktig retning, sterkere på nært hold, og blir stille ved funn', () => {

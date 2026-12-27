@@ -2,6 +2,7 @@ import localJobs from './oppdrag.json' with { type: 'json' }
 import { cells, mownPercent } from './lawn.js'
 import { pilgrim } from './sul.js'
 import { wood } from './timber.js'
+import { readDrive } from './drive-state.js'
 import { quote } from './market.js'
 
 // Leave the church approach clear and keep each conversation outside the visit radius.
@@ -50,7 +51,6 @@ export const jobCoins = (s) =>
   jobs.reduce((n, j) => n + (s.daily?.[j.id] || s.jobs?.[j.id]?.stage === 'paid' ? jobPay : 0), 0)
 export const uniqueIds = (v, max) =>
   [...new Set(Array.isArray(v) ? v : [])].filter((i) => Number.isInteger(i) && i >= 0 && i < max)
-export const partCount = (id) => (id === 'kaare' ? 7 : 5)
 export function readJobs(input) {
   const result = {}
   for (const j of jobs) {
@@ -76,7 +76,11 @@ export function readJobs(input) {
     const state = (result[j.id] = { stage })
     if (j.kind === 'mow') state.lawn = stage === 'mowing' ? uniqueIds(row.lawn, cells) : []
     if (j.kind === 'find') state.found = uniqueIds(row.found, j.items.length)
-    if (j.kind === 'repair') state.fixed = uniqueIds(row.fixed, partCount(j.id))
+    if (j.kind === 'repair') {
+      const drive = readDrive(j.id, row.drive)
+      if (drive) state.drive = drive
+      else state.fixed = uniqueIds(row.fixed, j.id === 'kaare' ? 7 : 5)
+    }
     if (j.kind === 'wash') state.cleaned = uniqueIds(row.cleaned, 4096)
   }
   return result
@@ -127,6 +131,6 @@ export function jobStatus(s, j) {
   if (t.stage === 'found') return 'Kjør rett til plenen øst for kirka'
   if (t.stage === 'mowing') return mownPercent(t.lawn.length) + ' % klippet øst for kirka'
   if (t.stage === 'finished') return 'Hent lønn hos Bjørn'
-  if (j.kind === 'repair') return j.hint + ' · ' + t.fixed.length + ' / ' + partCount(j.id)
+  if (j.kind === 'repair' && t.drive) return j.hint + ' · Nivå ' + Math.min(6, t.drive.round + 1)
   return j.hint
 }

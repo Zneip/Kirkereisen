@@ -105,6 +105,12 @@ Logtun kirke er lagt i den separate samlingen med sju interessepunkter. Merkene 
 
 Den nye [vandreren](dist/Vandrer.png) går med gul caps, rødt skjerf og tursekk. Ved vann og trær dukker aktuelle valg opp over hodet etter en kort stopp. Hver knapp samler et roterende verktøy og handlingen i ett trykkmål. Fiskeknappen viser vannnavnet i stor skrift. Når flere valg er tilgjengelige, står de på én rad med skillelinjer. Ved hogst snur figuren seg mot stammen, går i posisjon og hugger tre ganger etter ett trykk. Fliser løsner ved hvert treff, og spilleren får trevirke ved det tredje.
 
+## Maskinverksted
+
+Selmar og Kåre har hvert sitt [verksted](OPPDRAG.md#verkstedet). Spilleren ser hvor kraften stopper ved å prøvekjøre. [Drivverket](src/drivetrain.js) beregner inngrep, retning, utveksling og sluring fra geometrien. Reimene går på like store trinser foran hjulene. Alle monterte deler må bidra til driften.
+
+Kjør `node kart/drivverk.mjs` for å gjenskape [brettene](src/drive-boards.js). Generatoren søker etter én fungerende montering per brett og behandler like deler som utskiftbare. Bevar rekkefølgen på eksisterende brett og deler av hensyn til lagrede reparasjoner. [Testene](tests/drivetrain.test.mjs) sjekker også speilvendte varianter.
+
 ## Fiske fra bredden
 
 Spilleren kan kaste ved åpent vann. Hoppende fisk viser gode steder å kaste. De samme [åtte modellene](blender/fisk.py) brukes både til hopp og fangst. I elver finnes laks og sjøørret. I fjorden finnes torsk, sei, sjøørret og hyse. Innsjøer har ørret, røye og abbor. [Størrelsene](src/species.js) er valgt for spillet. Små vann setter en lavere grense for hvor stor fisken kan bli.

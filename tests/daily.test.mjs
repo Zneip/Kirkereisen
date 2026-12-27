@@ -8,6 +8,8 @@ import { jobs } from '../src/jobs.js'
 import { mergeJourneys } from '../src/merge-journey.js'
 import { waypoint } from '../src/checkpoint.js'
 import { start } from '../src/world.js'
+import { openDrive } from '../src/drive-state.js'
+import { solutions } from '../src/drivetrain.js'
 
 const t = Date.parse('2026-01-01T12:00Z'), day = 86400000
 const reload = s => inventory(JSON.parse(JSON.stringify(s)))
@@ -30,6 +32,31 @@ test('Pilegrimer følger reisekoden én gang, også når begge enheter har møtt
   assert.deepEqual(joined.daily, {})
   assert.deepEqual(joined.jobs, {})
   assert.equal(totalCoins(merge(joined, inventory())), 55)
+})
+
+test('Maskinbrett følger fullførte runder, pause, reisekode og døgnskifte', () => {
+  let s = legacy()
+  for (let i=1; i<=7; i++) {
+    const when = t + i*day
+    assert.ok(changeRound(s, 'selmar', 'start', when))
+    const m = openDrive('selmar', s.jobs.selmar, s.daily.selmar.run)
+    assert.equal(m.level, Math.min(i+1, 6))
+    assert.equal(m.round, i)
+    const p = solutions(m)[0].find(p => p.length === 2)
+    const other = reload(s)
+    Object.assign(s.jobs.selmar.drive, { layout: [p], stamp: when+2 })
+    other.jobs.selmar.drive.stamp = when+1
+    assert.deepEqual(merge(s,other).jobs.selmar.drive.layout, [p])
+    assert.deepEqual(merge(other,s).jobs.selmar.drive.layout, [p])
+    assert.ok(changeRound(s, 'selmar', 'pause', when+3))
+    s = reload(s)
+    assert.ok(changeRound(s, 'selmar', 'resume', when+4))
+    assert.deepEqual(s.jobs.selmar.drive.layout, [p])
+    assert.ok(complete(s,'selmar',when+5))
+    assert.equal(totalCoins(s), 300 + 20*i)
+    assert.equal(totalCoins(merge(s,other)), 300 + 20*i)
+    s = reload(s)
+  }
 })
 
 test('Døgnet følger norsk midnatt gjennom sommertid og vintertid', () => {

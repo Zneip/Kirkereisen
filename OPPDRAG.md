@@ -6,10 +6,10 @@ Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til pe
 | --- | --- | --- |
 | Alstadhaug kirke | Ole | Finn tre robotklippere. Lytt etter doble pip, plukk opp klipperne og gå tilbake til Ole. |
 | Åsen kirke | Henning | Hold og dra for å spyle den hvite varebilen. Trykk på sidene for å snu den. En hake markerer hver ferdig side. |
-| Frosta kirke | Selmar | Velg et tannhjul eller ei reim og trykk på riktig mål i drivverket. Sett inn fem deler og fullfør reparasjonen. |
+| Frosta kirke | Selmar | Koble motoren til svinghjulet med tannhjul og reimer. Sjekk dreieretningen og etter hvert også farten. |
 | Levanger kirke | Gudrun | Finn ti salmebøker ved kirka og mellom trehusene i sentrum. Lever samlingen til Gudrun. |
 | Aker Solutions Verdal | Bob | Finn hammer, fastnøkkel, tang, skrutrekker og drill ved verftet. Snakk med Bob for å høre hva som mangler. |
-| Norske Skog Skogn | Kåre | Papirmaskinen trenger fire tannhjul og tre reimer. Sammenlign antall tenner og lengdene i centimeter. |
+| Norske Skog Skogn | Kåre | Få begge valsene i Papirmaskin 1 til å gå i riktig retning og fart. Se etter at papiret går jevnt. |
 | Okkenhaug kirke | Bjørn | Hent gressklipperen og følg pila rett til plenen øst for kirka. Hent lønna hos Bjørn når du er ferdig. |
 | Ytterøy kirke | Stian | Ta med minst fem usolgte fisk. Ved bekreftelse leverer du fem. Fiskerekordene og resten av fangsten blir igjen. |
 | Vinne kirke | Anne | Spyl mose av hellene på nord- og vestsiden av kirka. Framdriftsmåleren gjelder begge stiene til sammen. |
@@ -18,6 +18,21 @@ Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til pe
 | Hovatnet | Dag Petter | Finn robåten, øs ut fem bøtter vann og ta årene. Ro tilbake, legg til ved hytta og snakk med Dag Petter. |
 | Olskjelda i Sul | Einar | Tenn bålet med tre stokker. Bruk én fisk fra kurven. Trykk på grønt for å snu fisken og deretter for å ta den av grillen. Server den til Einar. Første gang får du også pilegrimsmerket. |
 | Nesvatnet | Sabine og Gudlaug | Finn ti bursdagsgaver langs veien ved vannet. Lever alle ti til presten og organisten sammen. |
+
+## Verkstedet
+
+[Spillveiledningen](README.md#maskinverksted) forklarer montering, testing og hint. Begge maskinene gir 20 mynter hver gang jobben fullføres. Hver maskin har sin egen progresjon. Første reparasjon er nivå 1. Neste dagsoppdrag er nivå 2, og hver fullført reparasjon låser opp et vanskeligere brett fram til nivå 6. Å stå over en dag, utsette eller gi opp øker ikke nivået.
+
+| Nivå | Akslinger medregnet motor og utgang | Deler i skuffen |
+|---|---:|---:|
+| 1 | 5 | 4 |
+| 2 | 7 | 6 |
+| 3 | 8 | 7 |
+| 4 | 10 | 9 |
+| 5 | 11 | 10 |
+| 6 | 12 | 11 |
+
+Selmar får fartskrav fra nivå 4. Kåre har fartskrav fra starten og separate valser fra nivå 3. På nivå 6 får hver maskin 18 brett og deretter de samme brettene speilvendt før serien begynner på nytt. **Admin → Maskiner** åpner alle direkte.
 
 ## Ni savnede pilegrimer
 
