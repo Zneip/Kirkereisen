@@ -333,6 +333,10 @@ test('Hakka har metallklang og steinsprut, mens julegaven har ett eget lydklipp'
   mix.cue('parcel')
   assert.deepEqual(samples, ['papir og klirr'])
   assert.equal(tones.length, before)
+  mix.cue('reel', 0.2)
+  assert.equal(tones.length, before + 6)
+  mix.cue('reel', 0.9)
+  assert.equal(tones.length, before + 13)
 })
 
 test('Nøkler klirrer i riktig retning, sterkere på nært hold, og blir stille ved funn', () => {

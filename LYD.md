@@ -6,6 +6,10 @@ Nøklene i Vuku har en kort, retningsbestemt klirring. Fire toner i Web Audio gi
 
 [Lytt til 32 sekunder fra spillets lydmotor](dist/Lydproeve.mp3). Prøven setter sammen noen korte situasjoner. Først går du på grus, finner en mynt og hører klokkene. Etter seks sekunder nærmer du deg en sau ute i gresset. Fra tolv sekunder hører du elva og en fisk som hopper. Til slutt går du ut på kaia og tar ferja. Tiden mellom hendelsene er forkortet i prøven.
 
+## Fiskesnelle
+
+I [lydmiksen](src/sound.js) lager korte pulser klikkene fra snella. Klikkene blir tettere under belastning. Når fisken tar snøre, høres også en kort høyere lyd. Hopp og landing bruker spillets eksisterende vannlyder. Spillet viser også belastningen på stanga og måleren når lyden er av.
+
 ## Oppdrag
 
 Ricky bjeffer én gang når han er med på turen og spilleren kommer nærmere enn 12 spillenheter fra en kjeks som ennå ikke er funnet. Spilleren må mer enn 14 enheter unna før den samme kjeksen kan utløse et nytt bjeff. Litt variasjon i tonehøyden skiller bjeffene.

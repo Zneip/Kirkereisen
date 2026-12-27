@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.55.4" />
+    <meta name="application-name" content="Kirkereisen 0.56.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -162,8 +162,9 @@
         --duration: 1.18s;
       }
       #pickups:has([href="#found-fish"]) {
-        left: 19%;
-        top: 52%;
+        left: 20%;
+        top: 14%;
+        font-size:clamp(14px,3.4vh,26px);
       }
       /* Place rewards above the dialog, or over its illustration on short screens. */
       dialog .pickups {
@@ -1239,6 +1240,11 @@
         display: block;
         max-width: 31em;
       }
+      #fishJerk{position:absolute;left:max(12px,env(safe-area-inset-left));bottom:max(12px,env(safe-area-inset-bottom))}
+      #angling[data-caught=true]{align-items:flex-start;justify-content:center;gap:14px;padding-left:max(4vw,env(safe-area-inset-left))}
+      #angling[data-caught=true] section{max-width:34vw;text-align:left}
+      #angling[data-caught=true] #fishMessage{white-space:pre-line;font-size:clamp(16px,4.6vh,26px);margin:4px 0}
+      #angling[data-caught=true] #fishDetail{color:#955b08;font-weight:800}
       #fishQuit {
         position: absolute;
         right: max(12px, env(safe-area-inset-right));
@@ -3436,6 +3442,7 @@
           <span id="lineLeft"></span>
         </div>
       </section>
+      <button class="paper" id="fishJerk" hidden aria-keyshortcuts="R">Rykk i snøret</button>
       <button class="green paper" id="reel">Dra inn</button
       ><button id="fishQuit" class="paper">Avslutt fiske</button>
     </section>

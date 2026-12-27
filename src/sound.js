@@ -295,6 +295,15 @@ export function createMix(ctx, clips, random = Math.random) {
       case 'float':
         sample('cast', 0.48, 1.24)
         break
+      case 'reel':
+        // Ratchet teeth click faster under load. Short envelopes die with the reel.
+        for (let i = 0; i < 3; i++) {
+          const at = i * (0.036 - 0.015 * n)
+          partial(1040 + n * 550 + random() * 140, 0.022, 0.028, at)
+          partial(2860 + random() * 290, 0.009, 0.017, at + 0.004)
+        }
+        if (n > 0.5) partial(540 + n * 390, 0.025, 0.145, 0)
+        break
       case 'tug':
         sample('cast', 0.16, 1.46)
         break

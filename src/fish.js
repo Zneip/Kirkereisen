@@ -143,8 +143,9 @@ export function swimmer(model) {
 export function fishShadow(water, index, x, z, angle, length, opacity) {
   const depth = shoreDistance(x, z)
   water.uniforms.shoal.value[index].set(x, z, Math.cos(angle) / length, Math.sin(angle) / length)
-  water.uniforms.fishOpacity.value.setComponent(
-    index,
+  const opacityVector = index < 3 ? water.uniforms.fishOpacity : water.uniforms.extraFish
+  opacityVector.value.setComponent(
+    index % 3,
     opacity * T.MathUtils.smoothstep(depth, 0, length * 0.48),
   )
 }
@@ -211,6 +212,7 @@ export function wildlife(scene, library, water, rng = Math.random, cue = () => {
   const jumps = []
   function update(time, pos, camera) {
     water.uniforms.fishOpacity.value.setScalar(0)
+    water.uniforms.extraFish.value.setScalar(0)
     if (!pos) {
       if (active) fish[active.species].fish.visible = false
       spray.visible = false

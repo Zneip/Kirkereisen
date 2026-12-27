@@ -1167,6 +1167,14 @@ test('Mynt 50, utsatt gave, fiskelykke ved kaia og full nullstilling på mobil',
   tick(40)
   get('reel').onclick()
   tick(90)
+  assert.equal(get('fishJerk').hidden, false)
+  get('fishJerk').onclick()
+  tick(2)
+  assert.equal(get('fishMessage').textContent, 'Du lokker med agnet')
+  key('r', true)
+  key('r', false)
+  tick(2)
+  assert.equal(get('fishMessage').textContent, 'Fisken skvatt!')
   rotate()
   tick(800)
   rotate()
@@ -1211,7 +1219,7 @@ test('Mynt 50, utsatt gave, fiskelykke ved kaia og full nullstilling på mobil',
   tick(10)
   assert.ok(tension() < paused)
   key(' ', false)
-  for (let i = 0; i < 10 && !get('lineMeter').hidden; i++) {
+  for (let i = 0; i < 25 && !get('lineMeter').hidden; i++) {
     const k = i % 3 === 1 ? 'e' : ' '
     if (i % 3 === 0) press()
     else key(k, true)
@@ -1224,8 +1232,9 @@ test('Mynt 50, utsatt gave, fiskelykke ved kaia og full nullstilling på mobil',
   assert.equal(total(), 1)
   const { length, weight } = Object.values(bag().fish).find((fish) => fish.count)
   const label = weight < 1000 ? weight + ' g' : (weight / 1000).toFixed(2).replace('.', ',') + ' kg'
-  assert.match(get('fishMessage').textContent, /^(Torsk|Sei|Hyse|Sjøørret) · /)
-  assert.ok(get('fishMessage').textContent.endsWith(` · ${length} cm · ${label}`))
+  const [name, size] = get('fishMessage').textContent.split('\n')
+  assert.match(name, /^(Torsk|Sei|Hyse|Sjøørret)$/)
+  assert.equal(size.replaceAll('\u00a0', ' '), `${length} cm · ${label}`)
   assert.ok(get('fishList').children.some((row) => row.innerHTML.includes(`<td>${label}</td>`)))
   assert.ok(get('pickups').children.some((b) => b.innerHTML.includes('#found-fish')))
   assert.equal(get('caughtTypes').textContent, '1 / 8')

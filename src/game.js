@@ -291,9 +291,9 @@ async function play() {
     rig.face(yaw, 0.15)
     hero.root.rotation.y = Math.PI - yaw
   }
-  const fish = angling(scene, fishLibrary, waterMat, pack, ui, forest.deck, (where) =>
-    updateFish.hasRise(now, where),
-  )
+  const fish = angling(scene, fishLibrary, waterMat, pack, ui, forest.deck,
+    where => updateFish.hasRise(now, where), explorerLibrary, clock)
+
   ui.deck = forest.deck
   ui.dogStep = (x, z) => free(x, z) && !tasks.blocks(x, z)
   const onLand = () => !travel && !skiff.aboard && !skiff.bailing && !tasks.driving && !hero.busy && !fish.active && !tasks.eating
@@ -751,6 +751,7 @@ async function play() {
     }
     if (fish.active) {
       if (k === 'escape') fish.stop()
+      if (k === 'r') fish.jerk()
       if (k === 'e' || k === ' ') {
         e.preventDefault()
         fish.reel(k)
@@ -1245,6 +1246,7 @@ async function play() {
       terrain.prepareView(camera)
       scheduleShadow(elapsed, pos, pack.s, clock.time)
       renderer.render(scene, camera)
+      fish.drawCatch(renderer)
       hero.root.visible = true
       return
     }

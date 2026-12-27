@@ -25,6 +25,7 @@ async function pack() {
   await mkdir('dist', { recursive: true })
   await writeFile('dist/Spill.html', page)
   await mkdir('dist/kontroll', { recursive: true })
+  await writeFile('dist/kontroll/Fiske-56.html', page.replace('<body>', '<body data-preview="Skjækerfossen">'))
   await writeFile('dist/kontroll/Nesvatnet-51.html', page.replace('<body>', '<body data-preview="Sabine og Gudlaug">'))
   await writeFile('dist/kontroll/Pilegrimer-52.html', page.replace('<body>', '<body data-preview="Savnet pilegrim">'))
   await writeFile('dist/kontroll/Plen-51.html', page.replace('<body>', '<body data-preview="Klipp plenen">'))

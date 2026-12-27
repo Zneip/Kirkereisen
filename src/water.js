@@ -106,8 +106,9 @@ export function waterMaterial() {
       grain: { value: noiseTile() },
       takeoff: { value: new T.Vector4(0, 0, 4, 0) },
       landing: { value: new T.Vector4(0, 0, 4, 0) },
-      shoal: { value: Array.from({ length: 3 }, () => new T.Vector4()) },
+      shoal: { value: Array.from({ length: 5 }, () => new T.Vector4()) },
       fishOpacity: { value: new T.Vector3() },
+      extraFish: { value: new T.Vector2() },
       ferryPose: { value: new T.Vector4(0, 0, 0, 1) },
       hullScale: { value: 1 },
       wake: { value: 0 },
@@ -138,7 +139,8 @@ export function waterMaterial() {
         return band*(1.-smoothstep(.02,1.77,age))*smoothstep(.0,.215,r);
       }
       uniform float time;
-      uniform vec4 shoal[3];
+      uniform vec4 shoal[5];
+      uniform vec2 extraFish;
       uniform vec3 fishOpacity;
       uniform vec4 ferryPose;
       uniform float hullScale;
@@ -193,6 +195,8 @@ export function waterMaterial() {
             shadow=max(shadow,mask*fishOpacity[i]);
           }
         }
+        if(extraFish.x>0.) shadow=max(shadow,silhouette(p,shoal[3],wave,time*9.7)*extraFish.x);
+        if(extraFish.y>0.) shadow=max(shadow,silhouette(p,shoal[4],wave,time*11.4)*extraFish.y);
         water=mix(water,vec3(.003,.035,.049),shadow*smoothstep(.0,.12,reach.z));
         float glint=smoothstep(.698,.796,wave)*(.35+.65*slow);
         float foam=rim*smoothstep(.29,.7,slow+.4*(wave-.5));

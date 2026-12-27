@@ -16,7 +16,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.55.4 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.56.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -416,9 +416,15 @@ Står du ved et tre på elvebredden, kan øks, bru og fiskestang dukke opp på �
 
 Gå bort til en elv, innsjø eller fjorden. Ved åpent vann vises **Kast ut snøret** med vannets navn der det er kjent. Du kan blant annet prøve fiskelykken i Levangerelva, Forra, Asklundvatnet og Hibergtjønna. Se etter hoppende fisk for å finne gode kastesteder.
 
-Se etter fiskeskygger under vannet. Det tar **4–12 sekunder** fra duppen lander til første napp. Et lite rykk kan være et blindnapp. Vent til hele duppen forsvinner. Da har du omtrent ett sekund på å trykke **Dra inn**, **E** eller **mellomrom**.
+Følg fiskeskyggene. Fiskene kan sirkle rundt agnet, konkurrere om det eller skremme hverandre. Prøv **Rykk i snøret** eller **R** for å lokke en fisk nærmere. To raske rykk kan skremme den vekk.
+
+Vanligvis tar det **4–12 sekunder** fra duppen lander til første napp. Et lite rykk kan være et blindnapp. Vent til hele duppen forsvinner. Da har du omtrent ett sekund på å trykke **Dra inn**, **E** eller **mellomrom**.
 
 Hold inne for å sveive. Når måleren går i rødt og du ser **Slipp nå!**, slipper du knappen eller tasten. La snøret slakke litt før du sveiver videre. Avstanden viser hvor langt du har igjen. Stor fisk krever flere pauser. Ryker snøret, kan du velge **Kast igjen**.
+
+Se etter laks og ørret som bryter vannflaten under kampen. Et utras kan gi fisken mer snøre selv om du sveiver. Fisken blir gradvis sliten. Etterpå holder figuren opp fangsten i riktig målestokk. Ny rekord markeres med gullglimt.
+
+Du får ofte raskere napp om morgenen og ved solnedgang. Prøv også fra båt for bedre sjanse til stor fisk. I elva følger duppen strømmen. Ved [Skjækerfossen](dist/kontroll/Fiske-56.html) kan du få både laks og ørret.
 
 Se etter fisk som hopper. Når ringen rundt fiskestanga blir grønn, får du raskere napp og større fisk. Fordelen varer i 30 sekunder i nærheten av hoppet. Små vann gir mindre fisk selv om du ser vak.
 
@@ -461,7 +467,7 @@ Se etter fisk som hopper. Når ringen rundt fiskestanga blir grønn, får du ras
 | Flytt eller zoom på kartet | Dra eller bruk piltastene. Knip eller bruk + og −. Trykk 0 for å vise hele kartet |
 | Samling | C eller mynt- og saueknappen. Herfra kan du også åpne Besøk |
 | Hogge og bygge | Trykk på handlingsknappen eller bruk E |
-| Fiske | Kast med F eller knappen ved vannet. Hold inne mellomrom, E eller sveiveknappen. Slipp på rødt. Avslutt med Esc |
+| Fiske | Kast med F eller knappen ved vannet. Lokk med R eller «Rykk i snøret». Hold inne mellomrom, E eller sveiveknappen. Slipp på rødt. Avslutt med Esc |
 | Ferje | E eller knappen ved kaia. Overfarten tar 14 sekunder |
 | Vis bilder/s, bildetid og omtrentlig terrenghøyde | F3 |
 | Lyd | Trykk på høyttaleren nederst til høyre. Lydbølger betyr på, kryss betyr av |

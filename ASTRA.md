@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.55.4
+## Start her · Kirkereisen 0.56.0
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.55.4](#kortere-startvindu-i-0554), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.56.0](#fiske-i-0560), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,7 +14,14 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.55.4 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.56.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Fiske i 0.56.0
+
+- Start ved [Skjækerfossen](dist/kontroll/Fiske-56.html) etter `npm.cmd run build`, eller bruk «Fisk i fjorden» i prøvemenyen. Se [kontrollene i README](README.md#fiske-fra-bredden), [spillplanen](SPILLPLAN.md#fiske-fra-bredden) og [lyd](LYD.md).
+- [Fiskene](src/shoal.js) får art, størrelse og bevegelsesmønster før de nærmer seg agnet. [Fisket](src/angling.js) knytter duppen og [snøret](src/reeling.js) til den enkelte fisken. [Vann](src/water.js) og [skygger](src/fish.js) støtter opptil fem fisker. [Effekter](src/fishing-effects.js) og [snellelyd](src/sound.js) følger kampen.
+- [Fangstvisningen](src/landing-fish.js) bruker vandrerens ledd og de eksisterende Blender-modellene med samme centimeterskala for alle arter. [Spillet](src/game.js) og [fiskevinduet](src/index.html) støtter lokking med knapp eller R. Ingen endring av lagring, arts-ID-er, fiskesalg eller topplister. Kun landet fangst registreres.
+- 246 automatiske tester utenom berøringspakken, fem relevante [berøringstester](tests/touch.test.mjs) og seks nettkontroller besto. [Fisketestene](tests/shoal.test.mjs) dekker blant annet 560 kast, strøm, artsvalg, hopp og modellmål. Testet i nettleser ved Skjækerfossen fra kast til fangst, nytt kast og avslutning. Visuelle prøver i liggende mobilformat fra 568 × 280 til 844 × 390. Ingen kjente feil fra testene. Ingen fysisk mobiltest. Startfilen er 399 782 byte.
 
 ### Kortere startvindu i 0.55.4
 

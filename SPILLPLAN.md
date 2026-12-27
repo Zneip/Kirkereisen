@@ -109,9 +109,11 @@ Den nye [vandreren](dist/Vandrer.png) går med gul caps, rødt skjerf og tursekk
 
 Spilleren kan kaste ved åpent vann. Hoppende fisk viser gode steder å kaste. De samme [åtte modellene](blender/fisk.py) brukes både til hopp og fangst. I elver finnes laks og sjøørret. I fjorden finnes torsk, sei, sjøørret og hyse. Innsjøer har ørret, røye og abbor. [Størrelsene](src/species.js) er valgt for spillet. Små vann setter en lavere grense for hvor stor fisken kan bli.
 
-Etter hvert kast venter spilleren 4–12 sekunder fra duppen lander. Et blindnapp gir et kort rykk og starter neste venteperiode. Høyst to blindnapp kan komme på rad. Fiskeskygger svømmer under overflaten. Én av dem nærmer seg duppen før bittet. Når duppen forsvinner, har spilleren 0,81–1,03 sekunder på å få fisken på kroken.
+[Stimen](src/shoal.js) består av én til fem fisker som har art, lengde og vekt fra start. Små fisk kan vike for store, og to fisk kan konkurrere om agnet. Duppen følger munnen på fisken som napper. Ett rykk kan lokke en fisk nærmere. To rykk innen 2,25 sekunder skremmer fiskene.
 
-Spilleren [sveiver inn](src/reeling.js) ved å holde inne samme knapp eller tast. Fisken drar i rykk, og tunge fisk krever flere pauser. Måleren og teksten viser når spilleren bør slippe. Fortsetter spilleren til måleren er full, ryker snøret. Bare fisk som er sveivet helt inn, teller i samlingen. Antall, lengderekord og vektrekord lagres hver for seg.
+Vanlig ventetid er 4–12 sekunder fra duppen lander. Et blindnapp gir et kort rykk og starter neste venteperiode. Høyst to blindnapp kan komme på rad. Vak gir raskere napp og større fisk. Tid på døgnet og båt påvirker fisket. Strømmen flytter duppen i elver, mens små tjern har insekter og svakere bølger. Når duppen forsvinner, har spilleren 0,81–1,03 sekunder på å få fisken på kroken.
+
+Spilleren [sveiver inn](src/reeling.js) ved å holde inne samme knapp eller tast. Fisken kan ta snøre og blir sliten. Tunge fisk krever flere pauser. Laks, ørret og sjøørret kan hoppe. [Vandreren holder fangsten](src/landing-fish.js) på én hånd under 36 cm og på to hender fra 36 cm. Lengden måles fra halespiss til snute. Måleren og teksten viser når spilleren bør slippe. Fortsetter spilleren til måleren er full, ryker snøret. Bare fisk som er sveivet helt inn, teller i samlingen. Antall, lengderekord og vektrekord lagres hver for seg.
 
 Et synlig hopp gir bedre fiske nær vaket de neste 30 sekundene. Ved kast mens ringen rundt fiskestanga er grønn, går det 4–7 sekunder før et rykk. Risikoen for blindnapp synker fra 30 til 10 prosent. Sjansen for stor fisk øker, og de aller største kan bare tas ved vak.
 
