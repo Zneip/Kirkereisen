@@ -54,8 +54,7 @@ test('Én PNG per fangst med ferdig figur, fangstmål, sted og eventuell rekord'
   assert.equal(shared.length, 0)
   const action = button.onclick()
   assert.equal(shared.length, 1)
-  assert.equal(shared[0].url, 'https://reise.kirkepass.no/')
-  assert.equal(shared[0].title, 'Sjøørret fra Trondheimsfjorden')
+  assert.equal(shared[0].files.length, 1)
   const file = shared[0].files[0]
   assert.deepEqual([file.name, file.type, file.size], ['Kirkereisen-Sjøørret-44cm.png', 'image/png', png.size])
   await button.onclick()
@@ -81,24 +80,19 @@ test('Et nytt kast forkaster en forsinket PNG, også etter avsluttet fiske', asy
   assert.equal(shared.length, 1)
 })
 
-test('Deling kan sende spilladressen som tekst eller bare bildet når lenker avvises', async t => {
-  const { api, photos, button, sharing, frame, shared } = setup(t)
-  api.canShare = data => !data.url
-  photos[0].complete(png)
-  await button.onclick()
-  assert.equal(shared[0].text, 'https://reise.kirkepass.no/')
-  assert.equal(shared[0].url, undefined)
-  assert.equal(shared[0].files[0].name, 'Kirkereisen-Sjøørret-44cm.png')
-  api.canShare = data => {
-    if (data.url || data.text) throw new TypeError()
-    return true
-  }
-  sharing.show(cod)
+test('Del fangst sender PNG og tittel som i 0.56.2, uten separat lenke eller melding', async t => {
+  const { photos, button, sharing, frame, shared } = setup(t)
+  sharing.show({ name: 'Torsk', length: 53, weight: '1,64 kg', place: 'Trondheimsfjorden' })
   sharing.capture(frame)
   photos[1].complete(png)
   await button.onclick()
-  assert.deepEqual(Object.keys(shared[1]), ['files'])
-  assert.equal(shared[1].files[0].name, 'Kirkereisen-Torsk-131cm.png')
+  assert.equal(shared.length, 1)
+  assert.deepEqual(Object.keys(shared[0]).sort(), ['files', 'title'])
+  assert.equal(shared[0].title, 'Torsk fra Trondheimsfjorden')
+  assert.equal(shared[0].files.length, 1)
+  assert.equal(shared[0].files[0].name, 'Kirkereisen-Torsk-53cm.png')
+  assert.equal(shared[0].files[0].type, 'image/png')
+  assert.equal(photos[1].texts.at(-1), 'reise.kirkepass.no')
 })
 
 test('Avbryt beholder deling. En blokkert deling gir manuelt lagringsvalg', async t => {

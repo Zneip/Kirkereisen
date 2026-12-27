@@ -16,7 +16,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.56.3 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.56.4 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -424,7 +424,7 @@ Hold inne for å sveive. Når måleren går i rødt og du ser **Slipp nå!**, sl
 
 Se etter laks og ørret som bryter vannflaten under kampen. Et utras kan gi fisken mer snøre selv om du sveiver. Fisken blir gradvis sliten. Etterpå holder figuren opp fangsten. I hendene vises fisk opptil 50 cm i dobbel størrelse. Lengre fisk får samme tillegg som en på 50 cm, så du fortsatt ser forskjell på store fangster. Lengde og vekt på fangstkortet er uendret. Ny rekord markeres med gullglimt.
 
-Trykk **Del fangst** under **Kast igjen** for å sende et bilde av figuren med fisken. Bildet viser art, lengde, vekt, fangststed og eventuell ny personlig rekord. Nederst på bildet står **reise.kirkepass.no**. Apper som støtter det, får også med en [lenke til spillet](https://reise.kirkepass.no/). Hvis nettleseren mangler bildedeling, kan du bruke **Lagre bilde** og dele PNG-filen selv. Velg før du kaster igjen eller avslutter fisket.
+Trykk **Del fangst** under **Kast igjen** for å sende et bilde av figuren med fisken. Bildet viser art, lengde, vekt, fangststed og eventuell ny personlig rekord. Nederst på bildet står **reise.kirkepass.no**. Bildet deles med en tittel som «Torsk fra Trondheimsfjorden». Hvis nettleseren mangler bildedeling, kan du bruke **Lagre bilde** og dele PNG-filen selv. Velg før du kaster igjen eller avslutter fisket.
 
 Du får ofte raskere napp om morgenen og ved solnedgang. Prøv også fra båt for bedre sjanse til stor fisk. I elva følger duppen strømmen. Ved [Skjækerfossen](dist/kontroll/Fiske-56.html) kan du få både laks og ørret.
 

@@ -68,22 +68,6 @@ function download(file) {
   }
 }
 
-// Never share the current page URL. It may contain a private travel code.
-function shareData(file, { name, place }) {
-  const files = [file]
-  if (!navigator.share || !navigator.canShare?.({ files })) return
-  const title = name + ' fra ' + place
-  for (const extra of [{ url: gameUrl }, { text: gameUrl }]) {
-    const data = { files, title, ...extra }
-    try {
-      if (navigator.canShare(data)) return data
-    } catch {
-      // Some share sheets only accept a file on its own.
-    }
-  }
-  return { files }
-}
-
 // Prepare the file once the arms are raised. On mobile the share sheet must
 // open in the original tap, without waiting for PNG encoding.
 export function catchSharing(button, label) {
@@ -118,7 +102,7 @@ export function catchSharing(button, label) {
         if (blob) {
           try {
             shot.file = new File([blob], 'Kirkereisen-' + name + '-' + length + 'cm.png', { type: 'image/png' })
-            shot.share = shareData(shot.file, shot.data)
+            shot.share = navigator.share && navigator.canShare?.({ files: [shot.file] })
           } catch {
             shot.share = false
           }
@@ -136,7 +120,8 @@ export function catchSharing(button, label) {
     if (!shot.share) return download(shot.file)
     button.disabled = true
     try {
-      await navigator.share(shot.share)
+      // Keep the image and its title together. Messenger may show only the link if we send a URL.
+      await navigator.share({ files: [shot.file], title: shot.data.name + ' fra ' + shot.data.place })
     } catch (error) {
       // Cancellation leaves the picture available. On permission failures,
       // offer a download on the next tap instead of starting one silently.
