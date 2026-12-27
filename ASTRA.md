@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.58.1
+## Start her · Kirkereisen 0.58.2
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.58.1](#brettvelger-i-0581), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.58.2](#dagsoppdrag-i-0582), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,7 +14,13 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.58.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.58.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Dagsoppdrag i 0.58.2
+
+- Alle 16 [dagsoppdrag](OPPDRAG.md#dagsoppdrag) fornyes ved ny morgen på [spillklokka](src/daylight.js), også etter [søvn i hytta](src/home.js). [Spillet](src/game.js) lagrer dagen gjennom [samlingen](src/collection.js). Se [spillerveiledningen](README.md#dagsoppdrag).
+- `bag.gameDay` starter på 1. [Utbetalingene](src/daily.js) bruker 100 000 pluss spilldagen som nøkkel for å holde dem atskilt fra eldre datokvitteringer. Fullførte eldre jobber kan gjentas med én gang. Pågående og utsatte runder beholdes. [Sammenslåing](src/merge-journey.js) tar med klokkeslettet fra den høyeste spilldagen og beholder lokal posisjon. Ingen endring på serveren.
+- [Døgntester](tests/home.test.mjs), [oppdragstester](tests/daily.test.mjs) og [mobiltester](tests/touch.test.mjs) dekker morgenskiftet, søvn, pause, eldre kvitteringer og synkronisering. 280 tester besto, inkludert fem utvalgte berøringstester og seks nettkontroller. Fysisk mobil er ikke testet.
 
 ### Brettvelger i 0.58.1
 

@@ -56,12 +56,12 @@ Fortsett med samme styring som på turen dit. Klippingen starter automatisk ved 
 
 ## Dagsoppdrag
 
-Når du har fullført et oppdrag, åpner neste runde ved midnatt norsk tid. I eldre lagringer uten dato kan du gjøre en ny runde med en gang. De 14 oppdragene i tabellen, Per ved Verdalsøra kapell og bjørnen på veien til Vera gir til sammen **16 dagsoppdrag**. Med 20 mynter per jobb og 20 ekstra for hver av de to gressklipperne kan du få **360 mynter** på én dag. Veien forblir åpen når du har gitt bjørnen blåbær første gang.
+Når du har fullført et oppdrag, åpner neste runde neste morgen i spillet. Spilldøgnet varer i 20 minutter. Du kan også sove til neste morgen i hytta. Spillklokka står stille når spillet er lukket eller satt på pause. Når du åpner en eldre reise første gang, er fullførte jobber klare igjen. Påbegynte og utsatte jobber fortsetter der du slapp. De 14 oppdragene i tabellen, Per ved Verdalsøra kapell og bjørnen på veien til Vera gir til sammen **16 dagsoppdrag**. Med 20 mynter per jobb og 20 ekstra for hver av de to gressklipperne kan du få **360 mynter** på én dag. Veien forblir åpen når du har gitt bjørnen blåbær første gang.
 
 - **Start** i **Samling → Oppdrag** eller ta en ny runde hos oppdragsgiveren. **Sett kurs** viser veien dit.
 - **Utsett** tar vare på plasseringene, funnene og arbeidet du allerede har gjort. Velg **Fortsett** når du vil ta opp tråden, også en annen dag.
 - **Gi opp** ber om bekreftelse og nullstiller den pågående runden. Du beholder tidligere belønninger og kan prøve igjen samme dag. Har du fått lønn for å finne en klipper, får du bare lønn for klippingen hvis du starter på nytt samme dag.
-- Det er dagen du får lønn som teller. Fullfører du gårsdagens oppdrag i dag, åpner neste runde ved neste midnatt. Reisekoden tar vare på dagsoppdragene. Ved sammenslåing telles hver dagslønn bare én gang per oppdrag.
+- Det er spilldagen du får lønn som teller. Leverer du en utsatt jobb i dag, kan du ta den på nytt neste morgen. Reisekoden tar med spilldagen og oppdragene. Ved sammenslåing beholdes den høyeste spilldagen, og hver dagslønn telles bare én gang per oppdrag.
 
 De ti leteoppdragene har tolv sett med plasseringer hver. Etter noen fullførte runder roterer spillet mellom de vanskeligste variantene. Ricky, lydene og hintene følger dagens plasseringer. Hos Dag Petter kan du fortsatt velge **Lån båten**. Legg til ved hytta før du starter et nytt leteoppdrag mens du er på lånetur.
 
@@ -87,7 +87,7 @@ Begge vaskejobbene krever omtrent 46 sekunder med strålen rettet mot skitt. Med
 
 Vanlige reiser lagrer oppdragene i samlingen. Feltet `jobs` inneholder oppdrags-ID og stadium. Funn, monterte deler, klippestriper og flekker identifiseres med indeks. Etter utbetaling blir bare statusen `paid` stående. Fiskekurven inneholder antall og samlet vekt per art. Stian tar først av artene med lavest gjennomsnittsvekt. Ved dellevering beregnes vekten forholdsmessig.
 
-Sabine og Gudlaug deler én liste med gaveindekser i `jobs.birthday.found`. For Per og Bjørn viser oppdragsstadiet om du har funnet klipperen første gang. Når du får lønn for plenen, beholder `daily.per` og `daily.bjorn` denne opplysningen i `firstFind`. Feltet `finds` inneholder datoene for betalte klipperfunn i dagsoppdrag. Ferdige oppdrag fra eldre spill beholder beløpene sine.
+Sabine og Gudlaug deler én liste med gaveindekser i `jobs.birthday.found`. For Per og Bjørn viser oppdragsstadiet om du har funnet klipperen første gang. Når du får lønn for plenen, beholder `daily.per` og `daily.bjorn` denne opplysningen i `firstFind`. Feltet `finds` har én kvittering per spilldag med betalt klipperfunn. Ferdige oppdrag fra eldre spill beholder beløpene sine.
 
 Plantene lagres i `grove.plots` med koordinater, tidspunkt og treslag. Manglende treslag betyr gran. Reisekoden tar med disse opplysningene. `grove.sold` og `grove.harvested` teller solgte stokker og hogde, egenplantede trær.
 

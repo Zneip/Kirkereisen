@@ -139,7 +139,6 @@ async function play() {
   const galleryModels = (await new GLTFLoader().parseAsync(galleryBytes.buffer, '')).scene
   const samples = new T.Group()
   const drawWorld = gallery(scene, galleryModels, hero.root, samples)
-  const clock = daylight(scene, sun, ambient, waterMat)
   const cascade = waterfall(scene, samples)
   const fishLibrary = (await new GLTFLoader().parseAsync(fishBytes.buffer, '')).scene
   const sound = gameSound($, note)
@@ -235,6 +234,7 @@ async function play() {
     note('Mål valgt · ' + target.name)
   }
   const pack = collection(scene, items, ui, samples)
+  const clock = daylight(scene, sun, ambient, waterMat, pack.advanceDays)
   const fruit = orchard(scene, terrain, ui)
   const mine = goldHunt(scene, terrain, pack, ui)
   const taskModels = (await new GLTFLoader().parseAsync(taskBytes.buffer, '')).scene
@@ -1202,7 +1202,6 @@ async function play() {
       return
     }
     if (paused() || document.hidden) {
-      if (!document.hidden) pack.checkDay()
       sound.update(pos, rig.heading, pack.s, travel, fish.active, true, null, null, false,
         !document.hidden && !rotate.open ? tasks.local.driveSpeed : 0)
       quality.restart()

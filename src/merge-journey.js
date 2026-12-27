@@ -128,6 +128,7 @@ export function mergeJourneys(local, cloud) {
     borge: a.borge || b.borge,
     goldIntro: a.goldIntro || b.goldIntro,
     ...mergeDaily(a, b, {
+      gameDay: Math.max(a.gameDay, b.gameDay),
       bear: furthest(['waiting', 'search', 'carrying', 'fed'], a.bear, b.bear),
       per: furthest(['idle', 'later', 'search', 'found', 'done', 'mowing', 'finished', 'paid'], a.per, b.per),
       lawn: union(a.lawn, b.lawn),
@@ -141,5 +142,8 @@ export function mergeJourneys(local, cloud) {
   const profile = here.profile ?? there.profile
   if (profile && there.profile?.player === profile.player) profile.paused ||= there.profile.paused
   const activityId = there.activityId ?? here.activityId
-  return unbox({ ...here, visits: union(here.visits, there.visits), bag, profile, activityId })
+  // Keep the sky with its day counter. An older local night must not
+  // trigger a second morning just after merging a newer day from the cloud.
+  const point = b.gameDay > a.gameDay ? { ...here.point, daytime: there.point.daytime } : here.point
+  return unbox({ ...here, point, visits: union(here.visits, there.visits), bag, profile, activityId })
 }

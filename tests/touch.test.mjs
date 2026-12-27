@@ -4,6 +4,8 @@ import { rotateInput } from '../src/camera.js'
 import { courses } from '../src/runs.js'
 import { mowerSpeed } from '../src/lawn.js'
 import { jobById } from '../src/jobs.js'
+import { inventory } from '../src/collection.js'
+import { complete, available } from '../src/daily.js'
 import { launchCourse, stranded, mooring } from '../src/rowboat.js'
 import { trials } from '../src/trials.js'
 import { wood } from '../src/timber.js'
@@ -2099,7 +2101,9 @@ test('Fra Peter over brua til den store nøkkelen og tilbake med alle tre', asyn
 test('Hytte på Hovatnet, fra tomt til natt, benk, hurtigreise og flytting', async () => {
   const { bag: logs, pos, yaw } = trials.flat().find(t => t.title === 'Bygg hytte')
   const point = { pos, view:{yaw,tilt:.21,distance:5.05},rotation: Math.PI-yaw,daytime:899 }
-  const { get, rotate, tick, key, bag, walk, pose, leave, pointSaved } = await startGame([], logs, {}, null, point)
+  const initial = inventory(logs)
+  complete(initial, 'gudrun')
+  const { get, rotate, tick, key, bag, walk, pose, leave, pointSaved } = await startGame([], initial, {}, null, point)
   const click = id => get(id).onclick()
   rotate()
   tick(5)
@@ -2126,11 +2130,15 @@ test('Hytte på Hovatnet, fra tomt til natt, benk, hurtigreise og flytting', asy
   click('cabinRest')
   tick(125)
   assert.equal(get('boostName').textContent,'Uthvilt')
+  assert.equal(bag().gameDay, 1)
+  assert.ok(!available(bag(), 'gudrun'))
   click('cabinToggle')
   click('cabinSleep')
   tick(6)
   leave()
   assert.ok(pointSaved().daytime < 1)
+  assert.equal(bag().gameDay, 2)
+  assert.ok(available(bag(), 'gudrun'))
   walk(0,-1,65)
   assert.ok(pose()[0] > -156.4,'Kan ikke gå gjennom hytta')
   walk(0,1,50)
@@ -2161,6 +2169,8 @@ test('Hytte på Hovatnet, fra tomt til natt, benk, hurtigreise og flytting', asy
   resumed.tick(3)
   resumed.get('cabinToggle').onclick()
   assert.equal(resumed.get('cabinTitle').textContent,'Hovbu')
+  assert.equal(resumed.bag().gameDay, 2)
+  assert.ok(available(resumed.bag(), 'gudrun'))
   assert.match(resumed.get('cabinInfo').textContent,/Morgen/)
   assert.ok(resumed.get('cabinPlace').disabled)
 })
@@ -2698,6 +2708,29 @@ test('Nesvatnet på mobil viser begge navnene, lar deg velge oppdraget og teller
   tick(3)
   assert.deepEqual(bag().jobs.birthday.found, [3])
   assert.match(get('direction').textContent, /1 \/ 10/)
+})
+
+test('Dagsoppdrag på mobil fornyes når natta går over i morgen, men ikke i menyen', async () => {
+  const { pos, yaw } = trials.flat().find(t => t.title === 'Bygg hytte')
+  const point = { pos, view: { yaw, tilt: .21, distance: 5.05 }, rotation: Math.PI - yaw, daytime: 1199 }
+  const initial = inventory({ gameDay: 7 })
+  complete(initial, 'gudrun')
+  const { get, tick, rotate, bag, pointSaved } = await startGame([], initial, {}, null, point)
+  rotate(844,390)
+  tick(5)
+  const actions = () => get('dailyJobs').children[2].children[1].children
+  get('pack').onclick()
+  tick(90)
+  assert.equal(bag().gameDay, 7)
+  assert.match(actions()[0].textContent, /Ferdig i dag/)
+  get('packClose').onclick()
+  tick(64)
+  assert.equal(bag().gameDay, 8)
+  assert.equal(pointSaved().daytime, 0)
+  get('pack').onclick()
+  actions().find(b => b.textContent === 'Start').onclick()
+  assert.equal(bag().jobs.gudrun.stage, 'active')
+  assert.match(get('purse').textContent, /^20 /)
 })
 
 test('Dagsoppdrag på mobil kan startes, utsettes, gjenopptas og avbrytes uten mynttap', async () => {

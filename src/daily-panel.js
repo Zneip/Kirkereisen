@@ -1,4 +1,4 @@
-import { available, gameDay } from './daily.js'
+import { available } from './daily.js'
 import { currentJob, bearing, spots } from './daily-places.js'
 import { per, bear } from './errand-sites.js'
 import { mownPercent } from './lawn.js'
@@ -29,8 +29,7 @@ function node(tag, text, style) {
 
 export function dailyPanel(ui, s, round, visible) {
   const root = ui.$('dailyJobs')
-  const today = gameDay()
-  const order = id => s.daily[id].run ? s.daily[id].run.held ? 1 : 0 : available(s, id, today) ? 2 : 3
+  const order = id => s.daily[id].run ? s.daily[id].run.held ? 1 : 0 : available(s, id) ? 2 : 3
   const ids = Object.keys(s.daily).sort((a, b) => order(a) - order(b))
   root.hidden = !ids.length
   const active = ids.filter(id => order(id) === 0).length

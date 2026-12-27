@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { inventory, totalCoins } from '../src/collection.js'
-import { available, changeRound, complete, dailyIds, gameDay, putTask, repeatCoins, takeMower } from '../src/daily.js'
+import { available, changeRound, complete, dailyIds, dayKey, putTask, repeatCoins, takeMower } from '../src/daily.js'
 import { spots } from '../src/daily-places.js'
 import { veraLocked } from '../src/errand-sites.js'
 import { jobs } from '../src/jobs.js'
@@ -37,7 +37,8 @@ test('Pilegrimer følger reisekoden én gang, også når begge enheter har møtt
 test('Maskinbrett følger fullførte runder, pause, reisekode og døgnskifte', () => {
   let s = legacy()
   for (let i=1; i<=7; i++) {
-    const when = t + i*day
+    s.gameDay = i
+    const when = t + i*100
     assert.ok(changeRound(s, 'selmar', 'start', when))
     const m = openDrive('selmar', s.jobs.selmar, s.daily.selmar.run)
     assert.equal(m.level, Math.min(i+1, 6))
@@ -59,11 +60,56 @@ test('Maskinbrett følger fullførte runder, pause, reisekode og døgnskifte', (
   }
 })
 
-test('Døgnet følger norsk midnatt gjennom sommertid og vintertid', () => {
-  for (const date of ['2026-01-01T23:00Z', '2026-06-01T22:00Z', '2026-10-25T23:00Z']) {
-    const now = Date.parse(date)
-    assert.equal(gameDay(now), gameDay(now - 1) + 1)
-    assert.equal(gameDay(now), gameDay(now + 3600000))
+test('Bare en ny spilldag åpner oppdraget igjen, uansett dato eller ny innlasting', () => {
+  for (const rollover of ['2026-01-01T23:00Z', '2026-06-01T22:00Z', '2026-10-25T23:00Z']) {
+    const now = Date.parse(rollover)
+    const s = inventory()
+    assert.equal(s.gameDay, 1)
+    assert.ok(complete(s, 'gudrun', now - 1))
+    assert.ok(!changeRound(reload(s), 'gudrun', 'start', now + 7 * day))
+    s.gameDay++
+    assert.ok(changeRound(s, 'gudrun', 'start', now))
+    assert.ok(complete(s, 'gudrun', now + 1))
+    assert.ok(!available(reload(s), 'gudrun'))
+    assert.equal(totalCoins(s), 40)
+  }
+})
+
+test('Gamle datokvitteringer og utsatt arbeid beholdes når første spilldag begynner', () => {
+  const raw = { per: 'paid', jobs: { ole: { stage: 'paid' } }, daily: {
+    per: { first: 20300, firstFind: true, days: [20301], finds: [20301,20302],
+      run: { day: 20302, level: 1, layout: 3, held: { stage: 'mowing', lawn: [7,12] } } },
+    ole: { first: 20301, days: [20302] },
+  } }
+  const s = inventory(raw)
+  assert.equal(totalCoins(s), 140)
+  assert.ok(available(s, 'ole'))
+  assert.ok(changeRound(s, 'per', 'resume'))
+  assert.deepEqual(s.lawn, [7,12])
+  assert.equal(s.daily.per.run.layout, 3)
+  assert.ok(complete(s, 'per'))
+  const joined = merge(reload(s), inventory(raw))
+  assert.equal(totalCoins(joined), 160)
+  assert.deepEqual(joined.daily.per.days, [20301, dayKey(s)])
+  assert.ok(!available(joined, 'per'))
+  assert.equal(joined.daily.per.run, undefined)
+})
+
+test('Sammenslåing beholder tiden fra nyeste spilldag og én betaling per oppdrag', () => {
+  const night = trip(legacy())
+  const dawn = trip(legacy())
+  night.point.daytime = 1199
+  dawn.point.daytime = 17
+  dawn.bag.gameDay = 3
+  assert.ok(changeRound(dawn.bag, 'ole', 'start'))
+  assert.ok(complete(dawn.bag, 'ole'))
+  for (const pair of [[night, dawn], [dawn, night]]) {
+    const merged = mergeJourneys(...pair)
+    assert.equal(merged.point.daytime, 17)
+    assert.equal(merged.bag.gameDay, 3)
+    assert.equal(totalCoins(merged.bag), 320)
+    assert.ok(!available(merged.bag, 'ole'))
+    assert.equal(totalCoins(mergeJourneys(merged, dawn).bag), 320)
   }
 })
 
@@ -72,7 +118,8 @@ test('16 dagsoppdrag gir 360 mynter med begge klipperne og bevarer førsterunden
   assert.equal(dailyIds.length, 16)
   assert.equal(totalCoins(s), 300)
   for (let i = 0; i < 9; i++) {
-    const time = t + i * day
+    s.gameDay = i + 1
+    const time = t + i * 100
     for (const id of dailyIds) {
       const n = totalCoins(s)
       assert.ok(changeRound(s, id, 'start', time))
@@ -111,8 +158,9 @@ for (const id of ['per', 'bjorn']) {
     assert.ok(complete(s, id, t))
     s = reload(s)
     assert.equal(totalCoins(s), 40)
-    assert.ok(!available(s, id, gameDay(t)))
-    const next = t + day
+    assert.ok(!available(s, id))
+    s.gameDay++
+    const next = t + 100
     assert.ok(changeRound(s, id, 'start', next))
     const other = reload(s)
     assert.ok(takeMower(s, id, next))
@@ -128,34 +176,38 @@ for (const id of ['per', 'bjorn']) {
     assert.equal(id === 'per' ? s.per : s.jobs.bjorn.stage, 'found')
     assert.ok(changeRound(s, id, 'pause', next + 5))
     s = reload(s)
+    s.gameDay++
     assert.ok(changeRound(s, id, 'resume', next + day))
     assert.equal(totalCoins(s), 60)
     putTask(s, id, { stage: 'finished' })
     assert.ok(complete(s, id, next + day))
     assert.equal(totalCoins(merge(s, other)), 80)
     assert.equal(repeatCoins(s), 40)
-    assert.ok(!available(s, id, gameDay(next + day)))
+    assert.ok(!available(s, id))
   })
 }
 
-test('Første dag, utsettelse over midnatt, avbrudd, ny start og utbetaling på leveringsdagen', () => {
+test('Første dag, utsettelse til ny spilldag, avbrudd, ny start og utbetaling på leveringsdagen', () => {
   let s = inventory({ jobs: { gudrun: { stage: 'active' } } })
   assert.equal(changeRound(s, 'gudrun', 'abandon', t), false)
   assert.equal(changeRound(s, 'gudrun', 'start', t), false)
   assert.ok(complete(s, 'gudrun', t))
-  assert.equal(available(s, 'gudrun', gameDay(t)), false)
+  assert.equal(available(s, 'gudrun'), false)
+  s.gameDay++
   assert.ok(changeRound(s, 'gudrun', 'start', t + day))
   const first = spots(s, 'gudrun')
   s.jobs.gudrun.found.push(2, 4)
   assert.ok(changeRound(s, 'gudrun', 'pause', t + day + 10))
   s = reload(s)
   assert.equal(spots(s, 'gudrun'), undefined)
+  s.gameDay++
   assert.ok(changeRound(s, 'gudrun', 'resume', t + day * 2))
   assert.deepEqual(s.jobs.gudrun.found, [2, 4])
   assert.deepEqual(spots(s, 'gudrun'), first)
   assert.ok(complete(s, 'gudrun', t + day * 2 + 1))
   assert.equal(totalCoins(s), 40)
-  assert.equal(available(s, 'gudrun', gameDay(t + day * 2)), false)
+  assert.equal(available(s, 'gudrun'), false)
+  s.gameDay++
   assert.ok(changeRound(s, 'gudrun', 'start', t + day * 3))
   assert.notDeepEqual(spots(s, 'gudrun'), first)
   s.jobs.gudrun.found.push(8)
@@ -170,6 +222,7 @@ test('Samme oppdrag på to enheter gir bare én lønn og gamle lagringer gjenåp
   for (const bag of [a,b]) {
     changeRound(bag, 'ole', 'start', t)
     complete(bag, 'ole', t+10)
+    bag.gameDay++
     changeRound(bag, 'ole', 'start', t+day)
   }
   a.jobs.ole.found = [1]
@@ -204,6 +257,7 @@ test('Utsatte deloppgaver bevarer klipping, vask, øsing, reparasjon og blåbær
   assert.equal(repeatCoins(before), 40, 'Pågående klippere fra gamle lagringer')
   for (const id of dailyIds) if (s.daily[id].run) changeRound(s,id,'pause',t+1)
   s = reload(s)
+  s.gameDay++
   for (const id of dailyIds) if (s.daily[id].run) changeRound(s,id,'resume',t+day)
   assert.deepEqual(s.jobs, before.jobs)
   assert.equal(s.per, 'mowing')

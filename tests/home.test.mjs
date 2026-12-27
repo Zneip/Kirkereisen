@@ -213,7 +213,8 @@ test('15 minutter dag og 5 minutter lys natt med automatisk morgengry og valgfri
   scene.fog = new T.Fog(0, 30, 130)
   scene.background = new T.Color()
   const water = { uniforms: { dayTint: { value: new T.Color() } } }
-  const clock = daylight(scene, sun, ambient, water)
+  let mornings = 0
+  const clock = daylight(scene, sun, ambient, water, count => { mornings += count })
   const tick = (seconds) => clock.update(seconds, [0, 0], 0, new T.PerspectiveCamera())
   assert.equal(daylightSeconds, 900)
   assert.equal(cycleSeconds, 1200)
@@ -223,6 +224,7 @@ test('15 minutter dag og 5 minutter lys natt med automatisk morgengry og valgfri
   assert.equal(phase(clock.time), 'Solnedgang')
   assert.ok(scene.fog.color.r > scene.fog.color.b)
   tick(72)
+  assert.equal(mornings, 0)
   assert.equal(phase(clock.time), 'Natt')
   assert.ok(scene.fog.color.b > scene.fog.color.r)
   for (let i = 0; i < 300; i++) {
@@ -233,14 +235,21 @@ test('15 minutter dag og 5 minutter lys natt med automatisk morgengry og valgfri
   }
   assert.equal(clock.time, 0)
   assert.ok(scene.fog.color.equals(morning))
+  assert.equal(mornings, 1)
   clock.restore(941)
+  assert.equal(mornings, 1)
   assert.equal(phase(clock.time), 'Natt')
   clock.morning()
   tick(0)
+  assert.equal(mornings, 2)
   assert.equal(phase(clock.time), 'Morgen')
   assert.ok(scene.fog.color.equals(morning))
   for (const invalid of [undefined, -1, null, NaN, Infinity, 1200]) {
     clock.restore(invalid)
     assert.equal(clock.time, 0)
   }
+  assert.equal(mornings, 2)
+  tick(2 * cycleSeconds + 7)
+  assert.equal(mornings, 4)
+  assert.equal(clock.time, 7)
 })

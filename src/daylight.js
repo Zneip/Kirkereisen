@@ -75,13 +75,15 @@ function skyDome(horizon, light) {
   return mesh
 }
 
-export function daylight(scene, sun, ambient, water) {
+export function daylight(scene, sun, ambient, water, onMorning) {
   const direction = new T.Vector3()
   const sky = skyDome(scene.fog.color, direction)
   scene.add(sky)
   let time = 0
   function update(dt, [x, z], floor, camera) {
-    time = (time + dt) % cycleSeconds
+    const elapsed = time + dt
+    time = elapsed % cycleSeconds
+    if (elapsed >= cycleSeconds) onMorning?.(Math.floor(elapsed / cycleSeconds))
     const i = keys.findIndex((row) => row[0] > time)
     const a = keys[i - 1],
       b = keys[i]
@@ -121,6 +123,7 @@ export function daylight(scene, sun, ambient, water) {
     },
     morning() {
       time = 0
+      onMorning?.(1)
     },
   }
 }

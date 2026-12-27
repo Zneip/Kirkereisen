@@ -218,7 +218,6 @@ export function playerHome({
     if (!panel.open || !canAct() || !near()) return
     panel.close()
     clock.morning()
-    ui.changed?.()
     ui.cue('morning')
     $('dawn').animate?.([{ opacity: 0.98 }, { opacity: 0 }], { duration: 1150, easing: 'ease-out' })
     note('God morgen på ' + s.cabin.name + '!')

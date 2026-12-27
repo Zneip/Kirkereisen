@@ -8,7 +8,7 @@ export { wood } from './timber.js'
 import { market, loadBasket, soldCoins, shops, oreTotal, coinText } from './market.js'
 import { rankings } from './rankings.js'
 import { bestRuns } from './runs.js'
-import { gameDay, changeRound, complete, readDaily, repeatCoins, firstFindCoins, takeMower } from './daily.js'
+import { readGameDay, changeRound, complete, readDaily, repeatCoins, firstFindCoins, takeMower } from './daily.js'
 import { dailyPanel } from './daily-panel.js'
 import { jobs, jobCoins, jobPay, jobStatus, readJobs, jobById } from './jobs.js'
 import { cells, mownPercent } from './lawn.js'
@@ -102,6 +102,7 @@ export function inventory(raw = {}) {
     : 'idle'
   const jobs = readJobs(raw?.jobs)
   const tasks = {
+    gameDay: readGameDay(raw?.gameDay),
     bear: ['search', 'carrying', 'fed'].includes(raw?.bear) ? raw.bear : 'waiting',
     per, jobs, lawn: per === 'mowing' ? ids(raw?.lawn, cells) : [],
   }
@@ -428,7 +429,6 @@ export function collection(scene, assets, ui, samples) {
     if (bounds.bottom > frame.bottom || bounds.top < frame.top)
       panel.scrollIntoView({ block: 'start', inline: 'nearest' })
   }, true)
-  let panelDay
   function refresh(opening = false) {
     store.refresh()
     const nuggets = oreTotal(s)
@@ -470,10 +470,7 @@ export function collection(scene, assets, ui, samples) {
     if (!s.daily.per && s.per === 'finished') tasks.push('Plenen er klippet. Hent 20 mynter hos Per.')
     if (!s.daily.bear && s.bear === 'search') tasks.push('Finn en neve blåbær i skogen mellom vannene før Vera.')
     if (!s.daily.bear && s.bear === 'carrying') tasks.push('Gi blåbærene til bjørnen på veien til Vera.')
-    if (opening || book.open) {
-      panelDay = gameDay()
-      partyPanel(ui, s.pilgrims)
-    }
+    if (opening || book.open) partyPanel(ui, s.pilgrims)
     const { active, ready: dailyReady, held } = dailyPanel(ui, s, round, opening || book.open)
     $('firstJobHint').hidden = Object.keys(s.daily).length === jobs.length + 2
     $('routesunniva').hidden = !!s.daily.sunniva
@@ -683,8 +680,9 @@ export function collection(scene, assets, ui, samples) {
     payPer,
     payBear,
     round,
-    checkDay() {
-      if (book.open && gameDay() !== panelDay) refresh()
+    advanceDays(count) {
+      s.gameDay += count
+      save()
     },
     tradeWood,
     payJob,

@@ -3,21 +3,13 @@ import { chooseLayout } from './daily-places.js'
 import { cells } from './lawn.js'
 import messages from './oppdrag-tekst.json' with { type: 'json' }
 
-const calendar = new Intl.DateTimeFormat('sv-SE', {
-  timeZone: 'Europe/Oslo', year: 'numeric', month: '2-digit', day: '2-digit',
-})
-let minute, day
-export function gameDay(time = Date.now()) {
-  const m = Math.floor(time / 60000)
-  if (m !== minute) {
-    day = Date.parse(calendar.format(time) + 'T00:00:00Z') / 86400000
-    minute = m
-  }
-  return day
-}
+// Old receipts use calendar days since 1970. Keep those IDs intact when
+// two saves are merged, and put game mornings in their own range above them.
+const dayOffset = 100_000
+export const readGameDay = n => Number.isSafeInteger(n) && n > 0 && n < Number.MAX_SAFE_INTEGER - dayOffset ? n : 1
+export const dayKey = s => dayOffset + s.gameDay
 
 export const dailyIds = ['per', 'bear', ...Object.keys(jobById)]
-const validDay = (n) => Number.isInteger(n) && n > 0 && n <= gameDay() + 1
 const live = (s, id) => id === 'per' ? { stage: s.per, lawn: s.lawn }
   : id === 'bear' ? { stage: s.bear } : s.jobs[id]
 const completed = (id) => ({ stage: id === 'bear' ? 'fed' : 'paid' })
@@ -28,7 +20,7 @@ export function offerPay(s, id) {
   if (!lawnJob(id)) return ' Du får ' + jobPay + ' mynter for jobben.'
   const r = s.daily[id]
   const held = r?.run?.held
-  const paid = r?.finds?.includes(gameDay()) || hasMower(held?.stage)
+  const paid = r?.finds?.includes(dayKey(s)) || hasMower(held?.stage)
   return ' ' + (paid ? messages.lawnDone : messages.lawnOffer)
 }
 
@@ -45,14 +37,14 @@ export function canTakeMower(s, id) {
   return id === 'per' ? ['idle', 'later', 'search'].includes(s.per)
     : id === 'bjorn' && (!s.jobs.bjorn || s.jobs.bjorn.stage === 'active')
 }
-export function takeMower(s, id, now = Date.now()) {
+export function takeMower(s, id) {
   if (!canTakeMower(s, id)) return false
   const record = s.daily[id]
   if (record && (!record.run || record.run.held)) return false
   putTask(s, id, { stage: 'found', lawn: [] })
   if (!record) return true
   // A restart may need another pickup, but keeps the original payment.
-  const today = gameDay(now)
+  const today = dayKey(s)
   const finds = record.finds ??= []
   if (finds.includes(today)) return false
   finds.push(today)
@@ -80,6 +72,8 @@ function progress(id, row) {
 // Old journeys have no completion date. Zero lets them replay immediately.
 export function readDaily(input, s) {
   const daily = {}
+  const today = dayKey(s)
+  const validDay = n => Number.isInteger(n) && n > 0 && n <= today && n !== dayOffset
   for (const id of dailyIds) {
     const raw = input?.[id], row = live(s, id)
     const first = validDay(raw?.first) ? raw.first : 0
@@ -116,16 +110,17 @@ export function readDaily(input, s) {
 const validLevel = n => Number.isSafeInteger(n) && n >= 0 ? n : 0
 export const repeatCoins = s => Object.values(s.daily ?? {}).reduce((sum, r) =>
   sum + jobPay * (r.days.length + (r.finds?.length ?? 0)), 0)
-export function available(s, id, today = gameDay()) {
+export function available(s, id) {
   const r = s.daily?.[id]
-  return !!r && (!!r.run?.held || (!r.run && (r.days.at(-1) ?? r.first) < today))
+  return !!r && (!!r.run?.held || (!r.run && (r.days.at(-1) ?? r.first) < dayKey(s)))
 }
 
 export function changeRound(s, id, action, now = Date.now()) {
-  const r = s.daily?.[id], today = gameDay(now)
+  // Wall time orders edits from different devices, never rewards.
+  const r = s.daily?.[id]
   if (!r || !dailyIds.includes(id)) return false
-  if (action === 'start' && !r.run && available(s, id, today)) {
-    r.run = { day: today, level: r.days.length }
+  if (action === 'start' && !r.run && available(s, id)) {
+    r.run = { day: dayKey(s), level: r.days.length }
     const layout = chooseLayout(s, id, r.run)
     if (layout !== undefined) r.run.layout = layout
     putTask(s, id, progress(id, { stage: id === 'per' || id === 'bear' ? 'search' : 'active' }))
@@ -144,7 +139,7 @@ export function changeRound(s, id, action, now = Date.now()) {
 }
 
 export function complete(s, id, now = Date.now()) {
-  const r = s.daily[id], today = gameDay(now)
+  const r = s.daily[id], today = dayKey(s)
   if (r) {
     if (!r.run || r.run.held || (r.days.at(-1) ?? r.first) >= today) return false
     r.days.push(today)
@@ -159,7 +154,7 @@ export function complete(s, id, now = Date.now()) {
   return true
 }
 
-// A receipt is identified by errand and Oslo calendar day, never by device.
+// A receipt is identified by errand and game day, never by device.
 // Keep ordinary progress unions only when both saves play the same round.
 export function mergeDaily(a, b, tasks) {
   const daily = {}

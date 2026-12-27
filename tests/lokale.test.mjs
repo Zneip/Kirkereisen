@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { Scene, PerspectiveCamera } from 'three'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { changeRound, complete, gameDay, takeMower } from '../src/daily.js'
+import { changeRound, complete, dayKey, takeMower } from '../src/daily.js'
 import { spots } from '../src/daily-places.js'
 import { inventory, totalCoins } from '../src/collection.js'
 import { localJobs } from '../src/local-jobs.js'
@@ -647,7 +647,7 @@ test('Fra oppdragsgiver til nye funn i terrenget, med ny lønn bare én gang', (
     assert.match(visit(j.at).text, /Dagsoppdrag/)
     talk(j)
     const items = spots(s, id)
-    assert.equal(s.daily[id].run.day, gameDay())
+    assert.equal(s.daily[id].run.day, dayKey(s))
     assert.notDeepEqual(items, j.items)
     for (const [n,p] of items.entries()) {
       const action = visit(p)
@@ -724,8 +724,8 @@ test('Sul lagrer bålet og grillingen, krever tre vedkubber og én fisk, og gir 
   reload()
   assert.equal(visit(j.at),null)
   assert.equal(totalCoins(s),20)
-  assert.equal(s.daily.pilgrim.first,gameDay())
-  s.daily.pilgrim.first--
+  assert.equal(s.daily.pilgrim.first,dayKey(s))
+  s.gameDay++
   talk(j)
   assert.equal(s.jobs.pilgrim.stage,'active')
   assert.ok(changeRound(s,'pilgrim','pause'))
