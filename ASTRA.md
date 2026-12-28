@@ -2,7 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.59.0
+## Start her · Kirkereisen 0.59.0 og flyprøve 0.60.0-fly.1
+
+[Prøv hangglideren på mobil](https://supple-cipher-24yp.here.now/) · [Styring og løypetider](README.md#på-vingene--egen-flyprøve) · [Overlevering for flyprøven](#flyprøve-0600-fly1). Flyprøven har egen nettadresse. Behold hovedspillet på 0.59.0 til flygingen er prøvd og avklart.
 
 Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.59.0](#mynter-og-kollekt-i-0590), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
@@ -15,6 +17,13 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
 I 0.59.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Flyprøve 0.60.0-fly.1
+
+- [Løypene](src/flight/courses.js) fra Hårskallen, Hærvola, Storhavren og Hermannssnasa følger høydene i [spillkartet](KART.md). [Flymodellen](src/flight/glide.js) beregner løft, motstand, krenging, fart og steiling i stille luft med 120 fysikksteg i sekundet. Forenklet spillfysikk uten termikk eller vær. Se også NASAs beskrivelser av [løft](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/lift-equation/) og [indusert motstand](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/induced-drag-coefficient/).
+- [Løpsreglene](src/flight/event.js) registrerer hver ring én gang. Piloten må gjennom målporten før tiden går ut. [Meny og lagring](src/flight/preview.js) bruker bare `kirkereisen.flyproeve.v1` lokalt for sølv, egne innstillinger og rekorder med standardverdier. Ingen endring av reiser eller topplister. [Modell](src/flight/wing.js), [kamera og ringer](src/flight/sky.js), [stikke](src/flight/controls.js), [lydeffekter](src/flight/effects.js) og [skjermbilder](src/flight/preview.html) ligger samlet.
+- [Bygg prøven](fly-build.mjs) med `npm run fly`. [Nettbygget](web-build.mjs) skriver et separat manifest `dist/fly-filer.json` med 48 filer. Bruk kun `supple-cipher-24yp` til flyprøven. `cosmic-pillar-k3dq` og reise.kirkepass.no peker på samme ordinære spill. Alle 61 produksjonsfiler er kontrollert uendret.
+- 284 tester uten `touch.test.mjs` og 7 nettbyggkontroller besto. [Flytestene](tests/flight.test.mjs) inkluderer 72 styrte gjennomflyginger med 0–2 bom ved 15–120 bilder/s, kontroll av tretopper, tidsavbrudd og belønning. Testet i nettleser med mobilstørrelser og på publisert adresse. Følsomhet og vanskelighetsgrad må vurderes på fysisk mobil før integrering i [hovedspillet](SPILLPLAN.md).
 
 ### Mynter og kollekt i 0.59.0
 

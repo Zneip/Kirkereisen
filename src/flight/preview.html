@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="nb">
+<head>
+<meta charset="utf-8">
+<meta name="application-name" content="Kirkereisen FLY_VERSION">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<title>Kirkereisen · På vingene</title>
+<link rel="icon" href="data:," />
+<style>
+*{box-sizing:border-box;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+:root{--ink:#133d39;--pine:#0e4c43;--paper:#fff9e9;--sun:#ffcd57;--pad:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));font:600 16px/1.24 system-ui,sans-serif;color:var(--ink)}
+body{margin:0;background:#8fd4ee;overflow:hidden;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+canvas,#hud,#controls{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+[hidden]{display:none!important}
+#hud{pointer-events:none;padding:12px var(--pad);font-variant-numeric:tabular-nums}
+button,input,.panel,#controls{pointer-events:auto}
+button{border:0;border-radius:14px;min-height:46px;padding:10px 16px;background:#e5ebdc;color:inherit;font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid #ec692a;outline-offset:2px}
+button:active{transform:translateY(2px)}
+button:hover{filter:brightness(1.05)}
+h1,h2,p{margin:0}
+h1,h2{font:700 clamp(32px,5vw,54px)/1 Georgia,serif;letter-spacing:-.045em}
+h2{font-size:32px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+.panel{position:absolute;top:50%;left:max(var(--pad),4vw);transform:translateY(-50%);width:min(440px,47vw);padding:clamp(18px,3.8vh,32px);border:1px solid #fffce0;border-radius:26px;background:var(--paper);box-shadow:0 5px #14393842,0 16px 55px #12333d38;max-height:calc(100dvh - 28px - env(safe-area-inset-bottom));overflow-y:auto;touch-action:pan-y}
+.panel>div{display:grid;gap:clamp(12px,2.4vh,22px)}
+.row, .actions, .statrow, .brand{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.brand svg{width:40px;height:30px}
+small a{color:inherit}
+.small,small{font-size:13px;color:#45645c}
+#routes{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#routes button{background:#f2eddc;border:2px solid transparent;padding:12px 10px;text-align:left}
+#routes button[aria-pressed=true]{background:var(--pine);color:white;box-shadow:0 2px 0 #063830}
+#routes b{display:block;white-space:nowrap}
+#routes small{display:block;margin-top:4px;color:inherit;font-size:.79em;opacity:.88}
+.primary{background:var(--sun);color:#153d35;font-weight:850;box-shadow:0 3px #d48c25}
+.actions button:first-child{flex:1}
+.actions{padding-bottom:3px}
+#explain{font-size:15px;line-height:1.45}
+#skyInfo{position:absolute;left:52%;top:max(22px,6vh);color:#fff;text-shadow:0 2px 4px #06292c,0 0 14px #082f32aa}
+#skyInfo b{font:700 clamp(21px,3vw,35px)/1.2 Georgia,serif;display:block}
+#skyInfo span{font-size:14px}
+#courseStats{display:flex;align-items:center;gap:8px;font-weight:760}
+#settings label{display:grid;grid-template-columns:1fr auto;gap:2px}
+input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c;touch-action:none;margin:0;height:33px}
+#settings output{font-weight:850}
+#settings .actions button:first-child{flex:0}
+#settings .actions button:last-child{flex:1}
+#result h2{line-height:1.08}
+#result .statrow{background:#f0ecd9;border-radius:15px;padding:13px}
+.statrow b{display:block;font-size:25px;font-weight:850}
+.statrow small{font-size:12px}
+#tools, #flightBar, #info, #pad, #feedback, #help, #aim, #edge, #count, #warning, #record, #hint{position:absolute}
+#tools{display:flex;gap:8px;top:14px;right:var(--pad);z-index:2}
+.icon,.chip,#help,#feedback,#hint{color:#fff8e5;background:#0d3739ef;box-shadow:0 3px 1px #062d30a3,0 6px 19px #16404526;border:1px solid #ffffff55}
+.icon{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;padding:0}
+.icon svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .audible{display:none}
+#flightBar{top:14px;left:var(--pad);display:flex;align-items:center;gap:8px}
+.chip{height:46px;display:flex;align-items:center;gap:6px;padding:0 14px;border-radius:24px;font-weight:780}
+.chip svg{width:23px;height:23px}
+#timer{color:#ffda76;min-width:108px;justify-content:center}
+#timer.low,#warning{background:#992f1a;color:#fff2d5}
+#target{position:absolute;left:50%;transform:translateX(-50%);top:19px;height:36px;padding:0 13px;background:#102f36ae;color:white;font-size:14px;white-space:nowrap}
+#info{bottom:max(18px,env(safe-area-inset-bottom));right:var(--pad);text-align:right;color:white;display:flex;align-items:center;gap:15px;background:#12393ee3;box-shadow:0 3px 0 #13383766;border-radius:18px;padding:11px 17px}
+#info>div+div{border-left:1px solid #ffffff55;padding-left:15px}
+#info b{font-size:22px}
+#info small{font-size:12px;display:block;color:#c4e4df}
+#info span{font-size:12px}
+#pad{display:grid;place-items:center;bottom:max(20px,env(safe-area-inset-bottom));left:calc(14px + var(--pad));width:clamp(100px,25vh,144px);aspect-ratio:1;border-radius:50%;background:#0c343d55;border:2px solid #fff9ecad;box-shadow:inset 0 0 14px #123e5377}
+#pad:before,#pad:after{content:"";position:absolute;border-radius:3px;background:#fff9e77a;width:96%;height:1px}
+#pad:after{transform:rotate(90deg)}
+#stick{width:39%;aspect-ratio:1;background:#fff7dd;border:3px solid white;box-shadow:0 2px 6px #1c2f35a8;border-radius:50%;position:relative;z-index:1}
+#pad small{position:absolute;color:white;font-size:10px;letter-spacing:.1em;text-shadow:0 1px 4px #234}
+#pad small:first-child{top:6%}
+#pad small:last-child{bottom:6%}
+#aim,#edge{filter:drop-shadow(0 1px 2px #18333e);width:34px;height:22px;transform:translate(-50%,-50%)}
+#edge{width:32px;height:32px}
+#count,#feedback,#warning,#hint,#help{left:50%;transform:translateX(-50%);white-space:nowrap;text-align:center}
+#count{top:35%;font:850 72px/1 system-ui;color:#fff9db;text-shadow:0 4px #0936356b,0 0 24px #183d45b3}
+#feedback,#hint,#warning{padding:8px 16px;border-radius:19px;font-size:15px}
+#feedback{top:20%;color:#ffdc71}
+#warning{bottom:22%}
+#hint{bottom:max(20px,env(safe-area-inset-bottom));font-size:13px}
+#help{bottom:max(16px,env(safe-area-inset-bottom));left:73%;padding:11px 18px;border-radius:18px;font-size:14px}
+#help b{color:var(--sun)}
+#performance{position:absolute;top:65px;left:var(--pad);background:#153d38;color:white;padding:3px 7px;border-radius:7px}
+#rotate{display:none;position:fixed;inset:0;background:#113f3b;color:#fff6dc;place-content:center;text-align:center;z-index:20000}
+@media(orientation:portrait){#rotate{display:grid}}
+@media(max-height:545px),(max-width:860px){
+  :root{font-size:14px}
+  .panel{padding:14px 18px;width:min(400px,49vw);left:max(var(--pad),2.5vw);border-radius:20px}
+  .panel>div{gap:9px}
+  .eyebrow{font-size:10px}
+  .brand svg{width:30px;height:22px}
+  h1{font-size:34px}
+  h2{font-size:26px}
+  #routes button{padding:7px 8px}
+  #routes{gap:6px}
+  #routes small{margin-top:2px}
+  #explain{font-size:13px;line-height:1.32}
+  #skyInfo{left:55%;top:21%}
+  #help{left:74%;font-size:12px}
+  #info{padding:8px 12px;gap:10px}
+  #info b{font-size:17px}
+  #info>div+div{padding-left:10px}
+  #feedback{top:23%}
+  #flightBar{gap:5px}
+  .chip{padding:0 10px;height:42px}
+  #target{left:auto;right:calc(var(--pad) + 162px);transform:none;top:16px;font-size:12px}
+  #timer{min-width:83px}
+  #hint{font-size:11px;padding:7px}
+}
+@media(max-height:355px),(max-width:720px){
+  .panel{padding:10px 13px}
+  .panel>div{gap:6px}
+  #routes button{padding:6px;font-size:13px}
+  #explain,.small{font-size:12px}
+  #courseStats{font-size:12px}
+  .brand{display:none}
+  .chip{font-size:13px;padding:0 8px}
+  #help{padding:9px;font-size:11px}
+  #hint{max-width:40vw;white-space:normal}
+  #target{right:calc(var(--pad) + 158px);padding:0 8px;font-size:11px}
+  #settings input{height:26px}
+}
+@media(max-width:585px){#target{top:63px;right:var(--pad)}#routes{grid-template-columns:1fr}.panel{width:54vw}#help{white-space:normal;width:35%;left:77%}}
+</style>
+</head>
+<body>
+<main id="hud">
+<div id="controls" hidden></div>
+<div id="readings" hidden>
+ <div id="flightBar">
+  <div id="timer" class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8.5"/><path d="M9 1h6m-3 0v4m0 3v5l4 2"/></svg><span id="time"></span></div>
+  <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb22e" stroke-width="4"><circle cx="12" cy="12" r="9"/></svg><span id="score"></span></div>
+  <div class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#c3dfec"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="#6492ac"/><path d="M9 6v12m7-12-7 6 7 6" stroke="#234756" stroke-width="2.4" fill="none"/></svg><span id="coins"></span></div>
+ </div>
+ <div class="chip" id="target"></div>
+ <div id="info"><div><small>Fart</small><b id="speed"></b> <span>km/t</span></div><div><small>Over bakken</small><b id="alt"></b> <span>m</span></div></div>
+ <div id="pad"><small>NED</small><div id="stick"></div><small>OPP</small></div>
+ <svg id="aim" viewBox="0 0 36 22" stroke="white" stroke-width="2.1" fill="none"><circle cx="18" cy="12" r="5"/><path d="M1 12h12m10 0h12M18 7V1"/></svg>
+ <svg id="edge" viewBox="0 0 32 32" hidden><path d="m3 4 26 12L3 28l6-12Z" fill="#ffc644" stroke="#fff9df" stroke-width="2"/></svg>
+ <div id="hint" hidden>Styr det hvite siktet gjennom den oransje ringen</div>
+ <div id="feedback" role="status" hidden></div><div id="warning" hidden></div><div id="count"></div>
+</div>
+<div id="skyInfo"><b id="summit"></b><span id="stats"></span></div>
+<div id="help">Skyv <b>for å dykke</b> · Trekk <b>for å stige</b></div>
+<div id="tools">
+ <button id="camera" class="icon" aria-label="Bytt kamera" hidden><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
+ <button id="sound" class="icon" aria-label="Lyd" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="audible" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
+ <button id="pause" class="icon" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>
+</div>
+<section class="panel" id="panel">
+ <div id="lobby">
+  <div class="brand"><div class="eyebrow"><svg viewBox="0 0 48 32"><path fill="#e4611b" d="M1 29 24 2 47 29 24 20Z"/><path fill="#135049" d="m1 29 23-16 23 16-23-7Z"/><path fill="#f6b929" d="m24 2 5 14-5-3-5 3Z"/></svg>Kirkereisen · Flyprøve</div></div>
+  <h1>På vingene</h1>
+  <div id="routes" aria-label="Velg startsted"></div>
+  <div id="courseStats"></div>
+  <p id="explain">Fly gjennom de oransje ringene og nå den rutete målporten før tiden går ut. Du kan bomme underveis.</p>
+  <div class="actions"><button id="launch" class="primary">Ta av →</button><button id="tune">Juster løypa</button></div>
+ </div>
+ <div id="settings" hidden>
+  <h2>Prøv andre verdier</h2>
+  <label>Starttid på denne løypa<output id="seconds"></output><input aria-label="Starttid i sekunder" id="timeAdjust" type="range" step="1"></label>
+  <label>Ekstra tid per ring<output id="extra"></output><input aria-label="Ekstra sekunder per ring" id="bonus" type="range" min="0" max="10" step="1"></label>
+  <label>Mynter per ring<output id="price"></output><input aria-label="Mynter per ring" id="pay" type="range" min="0" max="25" step="1"></label>
+  <div class="actions"><button id="standard">Standard</button><button class="primary" id="accept">Ferdig</button></div>
+ </div>
+ <div id="break" hidden>
+  <div class="eyebrow">Flypause</div><h2 id="pauseTitle"></h2>
+  <p>Skyv fram for å senke nesen og øke farten. Trekk bakover for å løfte nesen. Styr mot venstre eller høyre for å svinge.</p>
+  <p class="small">Bruk stikka, dra på skjermen eller bruk piltastene eller WASD. Slipp for å fly rett fram.</p>
+  <button class="primary" id="resume">Fly videre</button>
+  <div class="actions"><button id="restart">Start på nytt</button><button id="leave">Velg løype</button></div>
+  <small>Forenklet terreng · © <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">Kartverket · CC BY 4.0</a> · N50, DTM1, SSR · <a href="https://kart.nve.no/enterprise/rest/services/Elvenett1/MapServer" target="_blank" rel="noopener">NVE · ELVIS</a> · SSB · <a href="https://nvdb-docs.atlas.vegvesen.no/nvdbapil/Vegnett/" target="_blank" rel="noopener">Statens vegvesen · NVDB</a> · <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">© OpenStreetMap-bidragsytere</a></small>
+ </div>
+ <div id="result" hidden>
+  <div class="eyebrow" id="resultCourse"></div>
+  <h2 id="headline"></h2>
+  <div class="statrow"><div><small>Ringer</small><b id="hit"></b></div><div><small>Flytid</small><b id="elapsed"></b></div><div><small>Sølv</small><b id="earned"></b></div></div>
+  <p id="advice"></p><small id="balance"></small>
+  <div class="actions"><button class="primary" id="retry">Fly igjen</button><button id="choose">Velg løype</button></div>
+ </div>
+</section>
+<small id="performance" hidden></small>
+</main>
+<div id="rotate">Snu skjermen for å fly i liggende format</div>
+<!--BUNDLE-->
+</body></html>

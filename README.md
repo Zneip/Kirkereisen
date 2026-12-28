@@ -2,6 +2,24 @@
 
 En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
+## På vingene · egen flyprøve
+
+[Start hangglideren](https://supple-cipher-24yp.here.now/) i liggende format. Begynn på Hårskallen og trykk **Ta av**. Styr det hvite siktet gjennom den oransje ringen. De blå ringene viser hvor du skal videre. Fly gjennom den rutete målporten før tiden går ut.
+
+| Topp | Ringer | Starttid | Vanskelighetsgrad |
+| --- | ---: | ---: | --- |
+| Hårskallen | 8 | 22 s | Lett |
+| Hærvola | 8 | 18 s | Middels |
+| Storhavren | 9 | 23 s | Middels |
+| Hermannssnasa | 12 | 27 s | Krevende |
+
+- Bruk stikka eller dra på skjermen. På PC kan du også bruke piltastene eller WASD. Skyv fram for å senke nesen og få fart. Trekk bakover for å løfte nesen. Hold til siden for å svinge. Slipp stikka ved steiling.
+- Kameraknappen eller **V** veksler mellom følgekamera og pilotens utsikt. Trykk pause eller **Esc** for å ta en pause, bytte løype eller prøve på nytt.
+- Hver ring gir 5 sølvmynter og 3 ekstra sekunder. En god flytur tåler et par bom. **Juster løypa** lar deg endre starttiden og begge bonusene separat for hver topp. Velg **Standard** og **Ferdig** for å gå tilbake.
+- Testmynter, innstillinger og bestetider ligger bare i denne nettleseren. Bare standardinnstillingene gir bestetid. Flyprøven bruker ingen reisekode og sender ingen poeng til topplistene.
+
+Kjør `npm run fly` for å bygge prøven. Server `dist/fly` over HTTP. Publiser bare filene i `dist/fly-filer.json` til testadressen. Det vanlige nettspillet bygges fortsatt med `npm run build`.
+
 ## Spill først
 
 Velg et oppdiktet kallenavn på 3–16 tegn. Start med en bokstav. Mellomrom teller ikke mot minstekravet. Har du en reisekode, velg **Hent reise** før du skriver inn navn. En reise som allerede har et gyldig navn starter direkte. Eldre reiser uten navn eller med for kort navn får spørsmålet én gang.

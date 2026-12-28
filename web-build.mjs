@@ -17,9 +17,9 @@ export async function gameTemplate() {
   return html
 }
 
-export async function buildWeb(template, license) {
-  const dir = 'dist/nett'
-  const { version } = JSON.parse(await readFile('package.json', 'utf8'))
+export async function buildWeb(template, license, flightVersion) {
+  const dir = flightVersion ? 'dist/fly' : 'dist/nett'
+  const version = flightVersion || JSON.parse(await readFile('package.json', 'utf8')).version
   if (!template.includes('content="Kirkereisen ' + version + '"')) throw Error('Ulik spillversjon i HTML og package.json')
   await mkdir(dir, { recursive: true })
   const parts = new Map()
@@ -68,17 +68,17 @@ export async function buildWeb(template, license) {
     write: false,
     legalComments: 'inline',
   }
-  const qr = await build({
+  const qr = !flightVersion && await build({
     ...options,
     stdin: { contents: "import qr from 'qrcode-generator'; window.kirkereisenQR = qr", resolveDir: process.cwd() },
   })
-  const qrCode = file('reisekode', 'js', Buffer.from('/*\n' + license + '*/\n' + qr.outputFiles[0].text))
+  const qrCode = qr && file('reisekode', 'js', Buffer.from('/*\n' + license + '*/\n' + qr.outputFiles[0].text))
   const three = await build({ ...options, entryPoints: ['three'], globalName: 'window.kirkereisenThree' })
   const engine = file('three', 'js', Buffer.from('/* Three.js\n' + license + '*/\n' + three.outputFiles[0].text))
   const game = await build({
     ...options,
     define: { WEB_VERSION: JSON.stringify(version) },
-    entryPoints: ['src/game.js'],
+    entryPoints: [flightVersion ? 'src/flight/preview.js' : 'src/game.js'],
     plugins: [assets],
     globalName: 'gameEntry',
   })
@@ -89,7 +89,7 @@ export async function buildWeb(template, license) {
       game.outputFiles[0].text +
       '\nreturn gameEntry.startup\n}',
   )
-  const code = { launchKirkereisen: file('spill', 'js', bytes), kirkereisenQR: qrCode, kirkereisenThree: engine }
+  const code = { launchKirkereisen: file('spill', 'js', bytes), ...(qrCode && { kirkereisenQR: qrCode }), kirkereisenThree: engine }
   const files = [...data.values()].sort((a, b) => a.name.localeCompare(b.name, 'nb'))
   const loader = await build({
     ...options,
@@ -106,7 +106,7 @@ export async function buildWeb(template, license) {
   const apple = file('kirke', 'png', await readFile('src/kirke-180.png'))
   const maskable = file('kirke', 'png', await readFile('src/kirke-maskable-512.png'))
   const manifest = {
-    name: 'Kirkereisen',
+    name: flightVersion ? 'Kirkereisen · På vingene' : 'Kirkereisen',
     version,
     short_name: 'Kirkereisen',
     lang: 'nb',
@@ -121,7 +121,7 @@ export async function buildWeb(template, license) {
   // Keep the largest portrait sheet cacheable across releases. The offline
   // file still embeds all its portraits so it can be opened without a server.
   const portraits = await readFile('blender/lokale.webp')
-  const faces = file('portretter', 'webp', portraits)
+  const faces = !flightVersion && file('portretter', 'webp', portraits)
   const page = template
     .replace('data:image/webp;base64,' + portraits.toString('base64'), faces)
     .replace('<body>', () => '<body>\n' + panel)
@@ -132,7 +132,7 @@ export async function buildWeb(template, license) {
     .replace(
       '<link rel="icon" href="data:," />',
       `<link rel="manifest" href="manifest.json" />
-    <link rel="preload" href="${faces}" as="image" type="image/webp" />
+    ${faces ? `<link rel="preload" href="${faces}" as="image" type="image/webp" />` : ''}
     <meta name="theme-color" content="${manifest.theme_color}" />
     <link rel="icon" href="${icons[0].src}" type="image/png" />
     <link rel="apple-touch-icon" sizes="180x180" href="${apple}" />`,
@@ -143,11 +143,13 @@ export async function buildWeb(template, license) {
       () => '<script>' + loader.outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>',
     )
   parts.set('index.html', Buffer.from(page))
-  await mkdir(dir + '/.herenow', { recursive: true })
-  parts.set('.herenow/data.json', await readFile('src/site-data.json'))
+  if (!flightVersion) {
+    await mkdir(dir + '/.herenow', { recursive: true })
+    parts.set('.herenow/data.json', await readFile('src/site-data.json'))
+  }
   await Promise.all([...parts].map(([name, contents]) => writeFile(dir + '/' + name, contents)))
   // Previous hashed builds may exist locally. Only the current manifest is published.
-  await writeFile('dist/nett-filer.json', JSON.stringify([...parts.keys()].sort(), null, 2) + '\n')
+  await writeFile(dir + '-filer.json', JSON.stringify([...parts.keys()].sort(), null, 2) + '\n')
   console.log(
     parts.size + ' nettfiler, ' + [...parts.values()].reduce((n, x) => n + x.length, 0) + ' byte',
   )
