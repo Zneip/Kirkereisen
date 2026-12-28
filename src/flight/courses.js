@@ -90,13 +90,19 @@ export const courses = plans.map(({ id, level, bearing, radius, line, seconds, r
   const summit = { x, y: surface(x, z), z, yaw }
   const dx = Math.sin(yaw),
     dz = -Math.cos(yaw)
-  // Keep ring centres relative to the survey point. Offset each ramp
-  // slightly to clear the cairn, then launch at the lip of the deck.
-  const side = { haar: -0.55, hermann: 0.6 }[id] ?? 0
+  // Distances along the bearing, measured from the surveyed summit. Keep
+  // the first plank on the ridge and extend the lip out over the drop.
+  const [foot, length, side, sockSide] = {
+    haar: [0.3, 10.8, -1.25, -1],
+    haervola: [1.2, 12.3, 0, 1],
+    havren: [0.65, 10.2, 0.2, 1],
+    hermann: [2.05, 9.6, 0, -1],
+  }[id]
+  const ramp = { length, sockSide, entrance: summit.y + 0.09, slope: 0.035 }
   const start = {
-    x: x + dx * 4.8 - dz * side,
-    z: z + dz * 4.8 + dx * side,
-    y: summit.y + 1.05,
+    x: x + dx * (foot + length) - dz * side,
+    z: z + dz * (foot + length) + dx * side,
+    y: ramp.entrance - length * ramp.slope + 0.83,
     yaw,
     speed: 14.2,
   }
@@ -135,5 +141,5 @@ export const courses = plans.map(({ id, level, bearing, radius, line, seconds, r
   }
   // Keep the old scores on disk. Only compare times for the same geometry.
   const recordKey = revision === 1 ? id : id + '-v' + revision
-  return { peak, level, summit, start, gates, rings: gates.length - 1, seconds, dist, recordKey }
+  return { peak, level, summit, ramp, start, gates, rings: gates.length - 1, seconds, dist, recordKey }
 })

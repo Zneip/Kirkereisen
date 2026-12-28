@@ -123,6 +123,7 @@ async function play() {
   const muleHouse = (await new GLTFLoader().parseAsync(muleBytes.buffer, '')).scene
   const localModels = (await new GLTFLoader().parseAsync(localBytes.buffer, '')).scene
   localModels.add((await new GLTFLoader().parseAsync(hikerBytes.buffer, '')).scene)
+  const flight = typeof WALK_TRIAL !== 'undefined' && WALK_TRIAL ? await import('./flight/summits.js') : null
   const terrain = landscape(
     scene,
     tower,
@@ -133,6 +134,7 @@ async function play() {
     landmarks,
     muleHouse,
     localModels,
+    flight?.clearRamp,
   )
   const { blocked, updateScenery, waterMat } = terrain,
     hero = explorer(scene, explorerLibrary),
@@ -834,7 +836,7 @@ async function play() {
     if (Number.isFinite(house.deck(x,z)) || Number.isFinite(airfields?.deck(x,z))) return true
     return Number.isFinite(forest.deck(x, z)) || (!grove.blocks(x, z) && navigable(blocked, x, z))
   }
-  const clearForMower = (x, z) => !tasks.blocks(x, z) && free(x, z)
+  const clearForMower = (x, z) => !tasks.blocks(x, z) && free(x, z) && (!airfields || airfields.allows(pos,x,z))
   let mowerHeading = null
   function move(dt, boost) {
     const side = key('arrowright', 'd') - key('arrowleft', 'a') + (stick?.dx || 0)
@@ -1383,9 +1385,8 @@ async function play() {
     if (help.pending && lastCamera && !paused() && !journey) help.offer()
     lastCamera = camera
   }
-  if (typeof WALK_TRIAL !== 'undefined' && WALK_TRIAL) {
-    const { summitFlights } = await import('./flight/summits.js')
-    airfields = summitFlights({
+  if (flight) {
+    airfields = flight.summitFlights({
       scene, world: terrain, renderer, avatar: explorerLibrary, hero, clock, $, release, restore: updateGraphics,
     })
   }

@@ -3,7 +3,8 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { daylight } from '../daylight.js'
 import { surface } from '../world.js'
 import { wing } from './wing.js'
-import { clamp, turn } from './glide.js'
+import { launchRamp, fromRamp, deckLevel } from './ramp.js'
+import { scale, clamp, turn } from './glide.js'
 
 const pi = Math.PI
 function mesh(g, c) {
@@ -109,7 +110,21 @@ export function flightScene(scene, terrain, pilot, sharedClock) {
     // The pilot can be stationary in the course picker.
     lastX = Infinity
   }
-  function select(c) {
+  // The walking trial already owns these meshes. The quick-start menu
+  // lazily creates only the ramps that the player actually visits.
+  const platforms = new Map()
+  let platform
+  function select(c, existing) {
+    if (!existing) {
+      if (platform) platform.group.visible = false
+      if (!platforms.has(c)) {
+        const preview = launchRamp(c)
+        platforms.set(c, preview)
+        scene.add(preview.group)
+      }
+      platform = platforms.get(c)
+    } else platform = existing
+    platform.group.visible = true
     if (route) {
       scene.remove(route)
       route.traverse((m) => {
@@ -136,8 +151,21 @@ export function flightScene(scene, terrain, pilot, sharedClock) {
   const v = new T.Vector3(),
     u = new T.Vector3(),
     point = new T.Vector3()
-  function draw(renderer, race, dt, menu, pov, w, h) {
-    const { s, stats } = race
+  function draw(renderer, race, dt, menu, pov, w, h, roll = 0) {
+    const { stats } = race
+    let s = race.s
+    // Run the last part of the deck during the countdown. Match the
+    // airborne speed at the lip without spending any of the race clock.
+    if (menu || roll > 0) {
+      const travel = course.ramp.length - 3
+      const duration = (2 * travel) / (course.start.speed * scale)
+      const t = Math.max(0, 1 - roll / duration)
+      const b = menu ? 1.45 : travel * (1 - t * t)
+      const [x, z] = fromRamp(course, 0, b)
+      s = { ...s, x, z, y: deckLevel(course, b) + 0.83, speed: t * course.start.speed }
+    }
+    platform.wind(time)
+    platform.group.visible = (s.x - course.start.x) ** 2 + (s.z - course.start.z) ** 2 < 110 ** 2
     time += dt
     const dx = Math.sin(s.yaw),
       dz = -Math.cos(s.yaw)
@@ -151,16 +179,15 @@ export function flightScene(scene, terrain, pilot, sharedClock) {
     camera.fov = menu ? 49 : (pov ? 74 : 54) + clamp((s.speed - 12) * 0.76, 0, 9)
     camera.updateProjectionMatrix()
     if (menu) {
-      const fromRight = sharedClock ? course.peak.id === 'haar' : course.peak.id === 'haervola'
-      const a = s.yaw + (fromRight ? -0.82 : 0.79) + 0.13 * Math.sin(time * 0.22)
-      const d = w / h < 1.72 ? 14.8 : 11.8
+      const a = s.yaw + 1.18 + 0.095 * Math.sin(time * 0.22)
+      const d = w / h < 1.72 ? 17.5 : 14.3
       camera.position.set(
         s.x - Math.sin(a) * d,
-        s.y + 4.45 + 0.25 * Math.sin(time * 0.54),
+        s.y + 4.24 + 0.15 * Math.sin(time * 0.54),
         s.z + Math.cos(a) * d,
       )
-      camera.rotation.set(-0.31, -a, 0, 'YXZ')
-      camera.setViewOffset(w, h, w * (w / h < 1.72 ? -0.215 : -0.185), 0, w, h)
+      camera.rotation.set(-0.258, -a, 0, 'YXZ')
+      camera.setViewOffset(w, h, w * (w / h < 1.72 ? -0.178 : -0.14), 0, w, h)
       previous = null
     } else {
       if (camera.view?.enabled) camera.clearViewOffset()
@@ -233,7 +260,14 @@ export function flightScene(scene, terrain, pilot, sharedClock) {
     v.set(s.x + dx * d, s.y + Math.tan(s.gamma) * d, s.z + dz * d).project(camera)
     point.set(target.x, target.y, target.z)
     u.copy(point).project(camera)
-    return { v, u, dist, behind: u.z > 1 }
+    return {
+      v,
+      u,
+      dist,
+      behind: u.z > 1,
+      speed: s.speed,
+      clearance: roll > 0 ? s.y - surface(s.x, s.z) : stats.clearance,
+    }
   }
   function hide() {
     rig.root.visible = clouds.visible = dust.visible = route.visible = false

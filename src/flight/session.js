@@ -70,7 +70,7 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
   }
   function choose(c) {
     course = c
-    view.select(c)
+    view.select(c, walk?.ramp())
     flight = race(course, values(), report, world.blocked)
     for (const [i, b] of buttons.entries()) b.setAttribute('aria-pressed', String(c === courses[i]))
     const { coins, bonus, timeAdjust } = flight.config
@@ -171,7 +171,7 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
   }
   function resume() {
     sound.start()
-    remaining = 1.45
+    if (remaining <= 0) remaining = 1.45
     screen('race')
   }
   function camera() {
@@ -252,15 +252,15 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     if (document.hidden) pause()
     prev = 0
   })
-  function show({ v, u, dist, behind }) {
+  function show({ v, u, dist, behind, speed, clearance }) {
     const { s, stats } = flight
     const gate = course.gates[stats.next]
     text('time', sec(stats.left))
     $('timer').classList.toggle('low', stats.left <= 6)
     text('score', stats.hits + ' / ' + course.rings)
     text('coins', stats.coins)
-    text('speed', Math.round(s.speed * 3.6))
-    text('alt', Math.max(0, Math.round(stats.clearance / scale)))
+    text('speed', Math.round(speed * 3.6))
+    text('alt', Math.max(0, Math.round(clearance / scale)))
     text('target', (gate.end ? 'Mål' : 'Ring ' + (stats.next + 1)) + ' · ' + Math.round(dist / scale) + ' m')
     text('count', remaining > 0 ? Math.ceil(remaining) : '')
     $('feedback').hidden = feedback <= 0
@@ -321,7 +321,8 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
       }
     }
     const menu = mode === 'lobby' || mode === 'settings'
-    const result = view.draw(renderer, flight, Math.min(dt, 0.12), menu, cockpit && !menu, w, h)
+    const roll = flight.stats.elapsed === 0 && !menu ? Math.max(remaining, 0) : 0
+    const result = view.draw(renderer, flight, Math.min(dt, 0.12), menu, cockpit && !menu, w, h, roll)
     if (mode === 'race') show(result)
     frames++
     if (!$('performance').hidden && now - mark > 1000) {

@@ -11,6 +11,7 @@ import locals from '../../blender/lokale.glb'
 import hikers from '../../blender/folge.glb'
 import explorer from '../../blender/vandrer.glb'
 import { landscape } from '../art.js'
+import { clearRamp } from './ramp.js'
 import { flightSession } from './session.js'
 
 async function fly() {
@@ -28,7 +29,7 @@ async function fly() {
   const avatar = models.pop(),
     party = models.pop()
   models.at(-1).add(party)
-  const world = landscape(scene, ...models)
+  const world = landscape(scene, ...models, clearRamp)
   flightSession({ renderer, scene, world, avatar, root: document })
 }
 export const startup = fly()

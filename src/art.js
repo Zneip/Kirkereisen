@@ -498,6 +498,7 @@ export function landscape(
   landmarks,
   muleHome,
   localModels,
+  clearRamp,
 ) {
   const { rails, water: waterMat, prepareView } = relief(scene)
   const blocked = spatial(),
@@ -972,6 +973,7 @@ export function landscape(
         Math.abs((x-a)*u + (z-b)*v) < 1.85 + canopy && Math.abs((z-b)*u - (x-a)*v) < 7) ||
       distance([x, z], stranded) < 4.8 ||
       (verge < canopy + 1.6 && (zone(x, z) === 5 || roadDistance(x, z, true) > verge)) ||
+      (rock && clearRamp?.(x,z,canopy)) ||
       (!rock && (onSet(x, z) || atMemorial(item) || inSummitClearing(x, z, canopy))) ||
       clearGallery(x, z) ||
       cliff(x, z) ||

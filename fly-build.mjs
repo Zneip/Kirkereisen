@@ -2,7 +2,7 @@ import { buildWeb } from './web-build.mjs'
 import { readFile } from 'node:fs/promises'
 
 // Independent mobile playtest. No production scores, accounts or travel codes.
-const version = '0.60.0-fly.3'
+const version = '0.60.0-fly.4'
 const html = await readFile('src/flight/preview.html', 'utf8')
 const license = (await readFile('node_modules/three/LICENSE', 'utf8')).replace(
   'three.js authors',

@@ -8,7 +8,17 @@ import { launch, glideStep, scale, trimSpeed, trimSlope, turn, clamp } from '../
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Scene, Vector3 } from 'three'
 import { gates } from '../src/flight/sky.js'
-import { fromRamp, onRamp, rampHeight, trailStart } from '../src/flight/summits.js'
+import { trailStart } from '../src/flight/summits.js'
+import {
+  fromRamp,
+  onRamp,
+  rampHeight,
+  deckLevel,
+  canStep,
+  supports,
+  launchRamp,
+  clearRamp,
+} from '../src/flight/ramp.js'
 import { readFileSync } from 'node:fs'
 import { landscape } from '../src/art.js'
 const names = ['klokketarn', 'levanger', 'verdalsora', 'kirker', 'kirkegard', 'landemerker', 'mule', 'lokale']
@@ -26,6 +36,7 @@ const world = landscape(
         ).scene,
     ),
   )),
+  clearRamp,
 )
 
 test('Fjernere skog tegnes og fjernes igjen uten å flytte spilleren', () => {
@@ -101,15 +112,42 @@ test('Hårskallen beholder de samme ringplasseringene. De tre andre krever slal�
 for (const c of courses) {
   test(c.peak.name + ' · fra stien til rampa og første ring', () => {
     const [offset, start] = onRamp(c, ...trailStart(c))
+    const { length } = c.ramp
+    assert.ok(start > length && length >= 9)
+    assert.ok(new Vector3(...fromRamp(c, 0, length), 0).distanceTo(new Vector3(...c.peak.cairn, 0)) > 3.9)
+    for (const {
+      item: [x, z, r],
+    } of world.rocks) {
+      const [right, b] = onRamp(c, x, z)
+      if (b >= 0 && b <= length) assert.ok(Math.abs(right) > 1.6 + r, 'stein i rampen')
+    }
+    const model = launchRamp(c)
+    assert.ok(model.group.children[0].geometry.attributes.position.array.every(Number.isFinite))
+    for (const row of supports(c))
+      for (const { r, ground } of row.feet) {
+        assert.equal(ground, surface(...fromRamp(c, r, row.b)))
+        if (row.b < 1) assert.ok(row.level - ground > 1.6)
+      }
     for (let i = 0; i <= 100; i++) {
       const b = (start * i) / 100
       const pos = fromRamp(c, offset, b)
       const [r, back] = onRamp(c, ...pos)
       assert.ok(Math.abs(r - offset) < 1e-8 && Math.abs(b - back) < 1e-8)
-      if (b > 3.4) assert.ok(navigable(world.blocked, ...pos), 'gangsti ' + b)
-      if (b < 3.3) assert.ok(rampHeight(c, ...pos) >= surface(...pos), 'rampe ' + b)
+      if (b > length) assert.ok(navigable(world.blocked, ...pos), 'gangsti ' + b)
+      if (b <= length) {
+        for (const j of [-1.45, 0, 1.45]) {
+          const p = fromRamp(c, j, b)
+          assert.ok(rampHeight(c, ...p) >= surface(...p), 'rampe ' + b)
+        }
+      }
+      if (b >= 2.9) assert.ok(canStep(c, fromRamp(c, 0, b + 0.13), ...pos), 'tilgang ' + b)
     }
     assert.equal(rampHeight(c, ...fromRamp(c, 2, 1)), -Infinity)
+    assert.ok(!canStep(c, fromRamp(c, 1.24, 5), ...fromRamp(c, 1.4, 5)))
+    assert.ok(!canStep(c, fromRamp(c, 1.65, 5), ...fromRamp(c, 1.4, 5)))
+    assert.ok(!canStep(c, fromRamp(c, 0, 3), ...fromRamp(c, 0, 2.87)))
+    assert.ok(canStep(c, fromRamp(c, 0, length - 0.06), ...fromRamp(c, 0, length + 0.06)))
+    assert.ok(c.start.y > deckLevel(c, 0) && c.start.y < deckLevel(c, 0) + 1)
   })
   test(c.peak.name + ' · portene står vinkelrett på innflygingen og treffplanet følger modellen', () => {
     const models = gates(c).children

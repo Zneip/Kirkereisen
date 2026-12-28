@@ -6,7 +6,7 @@ En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og 
 
 [Start hangglideren](https://supple-cipher-24yp.here.now/) i liggende format. Begynn på Hårskallen og trykk **Ta av**. Styr det hvite siktet gjennom den oransje ringen. De blå ringene viser hvor du skal videre. Fly gjennom den rutete målporten før tiden går ut.
 
-**Til fots** kan du velge en topp og trykke **Gå til rampen**. Følg pila noen skritt fra varden mot hangglideren og vindpølsa. Stopp, trykk på den roterende hangglideren over hodet eller **E**, og velg **Ta av**. Fra startmenyen, pausen og resultatet kan du velge **Tilbake til toppen**. Bytt topp med kirkeknappen → **På tur**.
+**Til fots** kan du velge en topp og trykke **Gå til rampen**. Følg pila til vindpølsa og gå ut på trerampen mellom rekkverkene. Stopp ved hangglideren, trykk på det roterende symbolet over hodet eller **E**, og velg **Ta av**. Hangglideren får fart langs rampen under nedtellingen. Klokka starter ved avspranget. Fra startmenyen, pausen og resultatet kan du velge **Tilbake til toppen**. Bytt topp med kirkeknappen → **På tur**.
 
 Hver ring vender mot midten av den forrige. Første ring vender mot rampen. Den rutete målporten følger samme prinsipp. Flyr du fra midten av én ring mot midten av den neste, ser du åpningen rett forfra, også i stup og opptrekk.
 

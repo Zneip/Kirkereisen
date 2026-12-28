@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.59.0 på nett og testversjon 0.60.0-fly.3
+## Start her · Kirkereisen 0.59.0 på nett og testversjon 0.60.0-fly.4
 
-[Fly fra fjelltoppene](https://supple-cipher-24yp.here.now/) · [Gå til rampen på Hårskallen](https://supple-cipher-24yp.here.now/tur.html?topp=haar) · [Styring og løypetider](README.md#på-vingene--egen-flyprøve) · [Overlevering for testversjonen](#startplasser-og-ringer-i-0600-fly3). Kildekoden til vanlig spill er 0.59.1 med siktvalg, kun lagt ut som gåprøve på testadressen. Behold 0.59.0 på hovedadressen til videre avklaring.
+[Fly fra fjelltoppene](https://supple-cipher-24yp.here.now/) · [Gå til rampen på Hårskallen](https://supple-cipher-24yp.here.now/tur.html?topp=haar) · [Styring og løypetider](README.md#på-vingene--egen-flyprøve) · [Overlevering for testversjonen](#ramper-på-stolper-i-0600-fly4). Kildekoden til vanlig spill er 0.59.1 med siktvalg, kun lagt ut som gåprøve på testadressen. Behold 0.59.0 på hovedadressen til videre avklaring.
 
 Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.59.0](#mynter-og-kollekt-i-0590), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
@@ -17,6 +17,13 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
 I 0.59.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Ramper på stolper i 0.60.0-fly.4
+
+- Fire [varder](src/landmarks.js) står lenger fra adkomsten. Selve toppunktene og ID-ene for toppminner er beholdt. [Rampene](src/flight/ramp.js) har tredekke, rekkverk, stolper og kryssavstiving. [Lengde og plassering](src/flight/courses.js) følger terrenget på hver topp. [Landskapet](src/art.js) rydder stein i rampenes fotavtrykk etter at plasseringene er beregnet.
+- [Gåprøven](src/flight/summits.js) og [direktestart](src/flight/preview.js) deler modellen. [Spillet](src/game.js) holder spilleren innenfor rekkverket. [Kamera og tilløp](src/flight/sky.js) følger rampen under [nedtellingen](src/flight/session.js). Flytiden begynner ved kanten. Samme ringer, bonuser og lokale rekordnøkler. Tidene er ikke helt sammenlignbare siden starten er flyttet. Ingen endringer i reisekoder eller topplister.
+- [Flytestene](tests/flight.test.mjs) måler terreng, stolpeføtter, steiner, gangvei, rekkverk, fri sikt og målgang i 72 flygninger. 296 tester, 51 berøringstester og 7 byggkontroller besto. Alle fire topper prøvd i nettleser ved 844 × 390. Fysisk mobil gjenstår. Se [prøvelenker og styring](README.md#på-vingene--egen-flyprøve) og [sikt](YTELSE.md).
+- `npm run fly` lager 62 filer i `dist/fly-filer.json` for testadressen `supple-cipher-24yp`. Hovedspillet på reise.kirkepass.no står fortsatt på 0.59.0.
 
 ### Startplasser og ringer i 0.60.0-fly.3
 

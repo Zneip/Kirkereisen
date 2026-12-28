@@ -59,7 +59,7 @@ export const peaks = [
     moh: 1035,
     model: 'Hermannssnasa',
     point: [622.42, 346.12],
-    cairn: [620.54, 345.48],
+    cairn: [625.58, 345.85],
     sheep: [624, 336],
     angle: Math.PI,
     story:
@@ -71,7 +71,7 @@ export const peaks = [
     moh: 735,
     model: 'Haarskallen',
     point: [253.66, 275.63],
-    cairn: [255.52, 275.08],
+    cairn: [256.94, 275.65],
     sheep: [245, 281],
     angle: Math.PI,
     story:
@@ -110,12 +110,12 @@ export const peaks = [
   },
   {
     id: 'haervola', name: 'Hærvola', moh: 753, model: 'Haervola',
-    point: [863.64, -369.4], cairn: [865.54, -370.22], angle: -1.16,
+    point: [863.64, -369.4], cairn: [866.67, -371.04], angle: -1.16,
     story: 'Du har funnet varden helt nord i spillet. Fra Holmlitjønna går turen opp gjennom skogen og ut på snaufjellet. Her venter trimboka ved den store steinvarden.',
   },
   {
     id: 'havren', name: 'Storhavren', moh: 763, model: 'Storhavren',
-    point: [668.12, 209.55], cairn: [666.98, 211.23], angle: 2.54,
+    point: [668.12, 209.55], cairn: [665.95, 212.28], angle: 2.54,
     story: 'Antennemasta gjør det lett å kjenne igjen varden på Storhavren. Lenger nede deler stien seg. Den andre veien fører til Hermannssnasa.',
   },
 ]
