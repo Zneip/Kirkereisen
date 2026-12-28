@@ -112,6 +112,7 @@ function combinedForest(a, b) {
 export function mergeJourneys(local, cloud) {
   const here = unbox(local), there = unbox(cloud)
   const a = here.bag, b = there.bag
+  const gameDay = Math.max(a.gameDay, b.gameDay)
   const bag = inventory({
     coins: union(a.coins, b.coins),
     masterSeen: a.masterSeen || b.masterSeen,
@@ -120,7 +121,7 @@ export function mergeJourneys(local, cloud) {
     diamond: a.diamond || b.diamond,
     summits: union(a.summits, b.summits),
     runs: bestRuns(a.runs, b.runs),
-    flight: flightLog(a.flight, b.flight),
+    flight: flightLog(gameDay, a.flight, b.flight),
     pilgrims: {
       safe: union(a.pilgrims.safe, b.pilgrims.safe),
       following: union(a.pilgrims.following, b.pilgrims.following),
@@ -131,7 +132,7 @@ export function mergeJourneys(local, cloud) {
     borge: a.borge || b.borge,
     goldIntro: a.goldIntro || b.goldIntro,
     ...mergeDaily(a, b, {
-      gameDay: Math.max(a.gameDay, b.gameDay),
+      gameDay,
       bear: furthest(['waiting', 'search', 'carrying', 'fed'], a.bear, b.bear),
       per: furthest(['idle', 'later', 'search', 'found', 'done', 'mowing', 'finished', 'paid'], a.per, b.per),
       lawn: union(a.lawn, b.lawn),

@@ -2,6 +2,7 @@ import { courses, defaults } from './courses.js'
 import { race, tuning, limits } from './event.js'
 import { scale, clamp, turn } from './glide.js'
 import { flightScene } from './sky.js'
+import { alreadyPaid } from './log.js'
 import { landingTrack } from './landing.js'
 import { controls } from './controls.js'
 import { effects } from './effects.js'
@@ -48,8 +49,8 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
   const input = controls($, { escape, camera, active: () => !!mode })
   const id = () => course.peak.id
   const values = () => (walk ? defaults : tuning(saved.routes[id()]))
+  const practice = () => !!walk && alreadyPaid(walk.pack.s, course)
   function save() {
-    if (walk) return walk.pack.save()
     try {
       localStorage.setItem(key, JSON.stringify(saved))
       return true
@@ -82,16 +83,28 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     if (walk) text('routeTitle', 'Fly fra ' + c.peak.name)
     const record = records()[course.recordKey]
     text('stats', c.peak.moh + ' moh. · ' + c.rings + ' ringer' + (record ? ' · Beste ' + sec(record) : ''))
-    text(
-      'courseStats',
-      c.seconds +
-        timeAdjust +
-        ' s fra start · +' +
-        bonus +
-        ' s og ' +
-        (walk ? coins + ' sølvmynter' : price(coins)) +
-        ' per ring',
-    )
+    text('courseStats', c.seconds + timeAdjust + ' s fra start · +' + bonus + ' s per ring')
+    if (walk) {
+      const done = practice()
+      $('claimed').hidden = !done
+      text('launch', done ? 'Treningsløp' : 'Ringløp')
+      text(
+        'explain',
+        done
+          ? 'Prøv å slå bestetiden din. Du kan tjene sølv her igjen ved neste soloppgang.'
+          : 'Dagens første målgang gir 1 sølvmynt per treff og ' +
+              c.finishBonus +
+              ' i målbonus. Du kan også fly fritt uten tidspress.',
+      )
+    } else
+      text(
+        'explain',
+        'Fly gjennom ringene og nå målporten før tiden går ut. Du får ' +
+          price(coins) +
+          ' per treff og ' +
+          c.finishBonus +
+          ' i målbonus.',
+      )
     screen('lobby')
   }
   const buttons = courses.map((c) => {
@@ -107,19 +120,9 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
       if (type === 'ring') {
         sound.cue('ring')
         view.spark(flight.s)
-        if (walk) {
-          const donate = walk.pack.ringReward(coins)
-          if (donate) afterLanding = donate
-        } else {
-          saved.total += coins
-          save()
-        }
       }
       feedback = 1.18
-      text(
-        'feedback',
-        type === 'ring' ? '+' + price(coins) + '   ·   +' + bonus + ' s' : 'Bom · videre til neste',
-      )
+      text('feedback', type === 'ring' ? 'Treff · +' + bonus + ' s' : 'Bom · videre til neste')
       return
     }
     const landed = ['ground', 'tree', 'outside'].includes(type)
@@ -129,17 +132,44 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     $('retry').classList.toggle('primary', !walk || !success)
     if (walk) text('choose', landed ? 'Gå videre' : 'Tilbake til toppen')
     const standard = !timeAdjust && bonus === defaults.bonus && coins === defaults.coins
-    const best =
-      success && standard && (!records()[course.recordKey] || stats.elapsed < records()[course.recordKey])
-    if (best) {
-      records()[course.recordKey] = stats.elapsed
-      if (walk) save()
+    let best = false,
+      earned = 0
+    if (success && walk) {
+      const result = walk.pack.finishFlight(course, stats)
+      best = result.best
+      earned = result.coins
+      if (result.donate) afterLanding = result.donate
+    } else if (success) {
+      best = standard && (!records()[course.recordKey] || stats.elapsed < records()[course.recordKey])
+      if (best) records()[course.recordKey] = stats.elapsed
+      earned = stats.coins
+      saved.total += earned
+    }
+    if (walk) {
+      const done = practice()
+      text('retry', done ? 'Treningsløp' : 'Prøv igjen')
+      $('resultClaimed').hidden = !done
+      $('balance').hidden = done && !earned
+      text(
+        'balance',
+        earned
+          ? stats.hits + ' for ringene + ' + course.finishBonus + ' i målbonus'
+          : 'Du kan fortsatt hente dagens belønning.',
+      )
     }
     screen('result')
     sound.cue(success ? 'finish' : 'warn')
     text(
       'resultCourse',
-      course.peak.name + ' · ' + (walk ? 'Ringløp' : standard ? 'Standardløype' : 'Egne innstillinger'),
+      course.peak.name +
+        ' · ' +
+        (walk
+          ? stats.practice
+            ? 'Treningsløp'
+            : 'Ringløp'
+          : standard
+            ? 'Standardløype'
+            : 'Egne innstillinger'),
     )
     text(
       'headline',
@@ -154,7 +184,7 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     )
     text('hit', stats.hits + ' / ' + course.rings)
     text('elapsed', sec(stats.elapsed))
-    text('earned', '+' + stats.coins)
+    text('earned', earned ? '+' + earned : '0')
     text(
       'advice',
       success
@@ -172,7 +202,6 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
               ? 'Fly gjennom den rutete porten på slutten.'
               : 'Slipp stikka for å gli rolig. Et kort dykk gir fart som du kan veksle inn i høyde.',
     )
-    $('balance').hidden = !!walk
     if (!walk)
       text(
         'balance',
@@ -183,7 +212,8 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
   }
   function launch(free = false) {
     sound.start()
-    flight = race(course, values(), report, world.blocked)
+    flight = race(course, values(), report, world.blocked, !free && practice())
+    $('practice').hidden = !flight.stats.practice
     if (walk) track = landingTrack(walk.canLand)
     if (free) flight.flyFree()
     view.reset()
@@ -200,7 +230,7 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
   }
   function pause() {
     if (mode !== 'race') return
-    text('pauseTitle', course.peak.name)
+    text('pauseTitle', flight.stats.practice ? 'Treningsløp' : course.peak.name)
     screen('break')
   }
   function resume() {
@@ -258,12 +288,7 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     $('free').hidden = false
     $('free').onclick = () => launch(true)
     $('continue').onclick = continueFlight
-    text('launch', 'Ringløp')
     text('flightTitle', 'Kirkereisen · Hangglider')
-    text(
-      'explain',
-      'Treff ringene og nå målporten før tiden går ut. Eller fly fritt uten tidspress og fortsett til fots der du lander.',
-    )
     for (const id of ['onFoot', 'leave', 'choose']) text(id, 'Tilbake til toppen')
   }
   const start = $('timeAdjust'),
@@ -343,7 +368,6 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     text('time', sec(stats.left))
     $('timer').classList.toggle('low', stats.left <= 6)
     text('score', stats.hits + ' / ' + course.rings)
-    text('coins', stats.coins)
     text('target', (gate.end ? 'Mål' : 'Ring ' + (stats.next + 1)) + ' · ' + Math.round(dist / scale) + ' m')
     const aim = $('aim'),
       edge = $('edge')

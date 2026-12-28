@@ -8,6 +8,7 @@ import { trimSlope } from './glide.js'
 const plans = [
   {
     id: 'haar',
+    finishBonus: 2,
     level: 'Lett',
     bearing: -12,
     radius: 6.3,
@@ -21,6 +22,7 @@ const plans = [
   },
   {
     id: 'haervola',
+    finishBonus: 4,
     level: 'Middels',
     bearing: -148,
     radius: 5.6,
@@ -40,6 +42,7 @@ const plans = [
   },
   {
     id: 'havren',
+    finishBonus: 4,
     level: 'Middels',
     bearing: -26,
     radius: 5.3,
@@ -60,6 +63,7 @@ const plans = [
   },
   {
     id: 'hermann',
+    finishBonus: 8,
     level: 'Krevende',
     bearing: -13,
     radius: 4.9,
@@ -82,8 +86,9 @@ const plans = [
     ],
   },
 ]
-export const defaults = { coins: 5, bonus: 3, timeAdjust: 0 }
-export const courses = plans.map(({ id, level, bearing, radius, line, seconds, revision }) => {
+export const defaults = { coins: 1, bonus: 3, timeAdjust: 0 }
+export const payout = (course, hits, coins = defaults.coins) => hits * coins + course.finishBonus
+export const courses = plans.map(({ id, finishBonus, level, bearing, radius, line, seconds, revision }) => {
   const peak = peaks.find((p) => p.id === id)
   const [x, z] = peak.point,
     yaw = (bearing * Math.PI) / 180
@@ -141,5 +146,17 @@ export const courses = plans.map(({ id, level, bearing, radius, line, seconds, r
   }
   // Keep the old scores on disk. Only compare times for the same geometry.
   const recordKey = revision === 1 ? id : id + '-v' + revision
-  return { peak, level, summit, ramp, start, gates, rings: gates.length - 1, seconds, dist, recordKey }
+  return {
+    peak,
+    level,
+    finishBonus,
+    summit,
+    ramp,
+    start,
+    gates,
+    rings: gates.length - 1,
+    seconds,
+    dist,
+    recordKey,
+  }
 })

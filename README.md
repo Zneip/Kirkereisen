@@ -2,23 +2,26 @@
 
 En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
-## Hangglider i 0.60.0
+## Hangglider i 0.60.1
 
 I [Kirkereisen](https://reise.kirkepass.no/) kan du fly fra Hårskallen, Hærvola, Storhavren og Hermannssnasa. Følg vindpølsa og gå ut på trerampen mellom rekkverkene. Stopp ved hangglideren og trykk på symbolet over hodet eller **E**.
 
-- **Ringløp** gir 5 sølvmynter og 3 ekstra sekunder for hver oransje ring du treffer. De blå ringene viser veien videre. Fly gjennom den rutete målporten før tiden går ut. I mål kan du velge **Fly videre** og beholde høyde, fart og retning.
+- **Ringløp** gir tre ekstra sekunder per treff. Fly gjennom de oransje ringene og nå den rutete målporten før tiden går ut. De blå ringene viser veien videre. Ved dagens første målgang på hver topp får du én sølvmynt per treff og en målbonus. Hvis du avbryter eller bommer på mål, kan du prøve igjen.
+- **Treningsløp** vises når du har hentet dagens belønning på toppen. Du kan fortsatt sette ny personlig rekord. Ved neste soloppgang i spillet kan du tjene sølv der igjen.
+- **Fly videre** lar deg beholde høyde, fart og retning når du går fra målgang til fri flyging.
 - **Fly fritt** lar deg velge kurs fra første stund. Du har ingen tidsfrist. Ved landing forsvinner hangglideren, og du fortsetter til fots. Over vann eller sperret terreng settes du på trygg grunn.
 - **Innstillinger → Sikt** gir valgene Vanlig, Lang og Ekstra lang. Valget gjelder både til fots og i lufta og huskes på enheten. Velg en annen grafikkprofil hvis «Prioriter flyt» har låst feltet. [Se avstandene](YTELSE.md).
 - Under **Admin → På tur** kan du prøve alle fire rampene uten å endre din egen reise. Den lokale [gåprøven](dist/kontroll/Fly-60.html) starter ved Hårskallen.
 
 Hver ring vender mot midten av den forrige. Første ring vender mot rampen. Den rutete målporten følger samme prinsipp. Flyr du fra midten av én ring mot midten av den neste, ser du åpningen rett forfra, også i stup og opptrekk.
 
-| Startsted | Ringer | Starttid | Vanskelighetsgrad |
-| --- | ---: | ---: | --- |
-| Hårskallen | 8 | 22 s | Lett |
-| Hærvola | 8 | 18 s | Middels |
-| Storhavren | 9 | 23 s | Middels |
-| Hermannssnasa | 12 | 27 s | Krevende |
+| Startsted | Ringer | Starttid | Vanskelighetsgrad | Målbonus | Maks sølv per spilldag |
+| --- | ---: | ---: | --- | ---: | ---: |
+| Hårskallen | 8 | 22 s | Lett | 2 | 10 |
+| Hærvola | 8 | 18 s | Middels | 4 | 12 |
+| Storhavren | 9 | 23 s | Middels | 4 | 13 |
+| Hermannssnasa | 12 | 27 s | Krevende | 8 | 20 |
+| **Totalt** | **37** | | | **18** | **55** |
 
 - Bruk stikka eller dra på skjermen. På PC kan du også bruke piltastene eller WASD. Skyv fram for å senke nesen og få fart. Trekk bakover for å løfte nesen. Hold til siden for å svinge. Slipp stikka ved steiling.
 - Kameraknappen eller **V** veksler mellom følgekamera og pilotens utsikt. Trykk pause eller **Esc** for å ta en pause, gå tilbake til toppen eller prøve på nytt.
@@ -46,7 +49,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.60.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.60.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 

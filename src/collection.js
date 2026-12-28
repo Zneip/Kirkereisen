@@ -7,7 +7,7 @@ import { wood, seeds, sellTimber, loadGrove } from './timber.js'
 export { wood } from './timber.js'
 import { market, loadBasket, soldCoins, shops, oreTotal, coinText } from './market.js'
 import { rankings } from './rankings.js'
-import { creditRing, flightCoins, flightLog } from './flight/log.js'
+import { flightCoins, flightLog, recordFlight } from './flight/log.js'
 import { bestRuns } from './runs.js'
 import { readGameDay, changeRound, complete, readDaily, repeatCoins, firstFindCoins, takeMower } from './daily.js'
 import { dailyPanel } from './daily-panel.js'
@@ -142,7 +142,7 @@ export function inventory(raw = {}) {
         .slice(0, Math.floor(cut.length / 3))
     : []
   const grove = loadGrove(raw?.grove, cut.length - 3 * bridges.length)
-  const flight = flightLog(raw?.flight)
+  const flight = flightLog(tasks.gameDay, raw?.flight)
   const pilgrims = readPilgrims(raw?.pilgrims)
   const presents = readPresents(raw?.presents)
   const cabin = readCabin(raw?.cabin, wood({ cut, bridges, grove }))
@@ -740,11 +740,11 @@ export function collection(scene, assets, ui, samples) {
     payJob,
     rewardAtDialog,
     rewardPresent,
-    ringReward(coins) {
-      creditRing(s.flight, coins)
-      save()
-      // Never interrupt the pilot mid-flight with a donation dialog.
-      return giftDue(s, coins) ? showGift : null
+    finishFlight(course, stats) {
+      const { best, coins } = recordFlight(s, course, stats)
+      if (best || coins) save()
+      // Keep the result and free flight clear until the pilot returns to walking.
+      return { best, coins, donate: coins && giftDue(s, coins) ? showGift : null }
     },
     mineGold,
     atScope: register.atScope,

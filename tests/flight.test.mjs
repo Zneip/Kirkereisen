@@ -4,6 +4,7 @@ import { visibility } from '../src/visibility.js'
 import { surface, navigable } from '../src/world.js'
 import { courses, defaults } from '../src/flight/courses.js'
 import { landingTrack } from '../src/flight/landing.js'
+import { alreadyPaid, flightLog, flightCoins, recordFlight } from '../src/flight/log.js'
 import { race, tuning } from '../src/flight/event.js'
 import { launch, glideStep, scale, trimSpeed, trimSlope, turn, clamp } from '../src/flight/glide.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
@@ -61,7 +62,7 @@ test('Fjernere skog tegnes og fjernes igjen uten å flytte spilleren', () => {
 })
 
 // Test pilot uses stick inputs only, aiming off-centre on selected rings.
-function run(c, skip = [], hz = 60, steer = true) {
+function run(c, skip = [], hz = 60, steer = true, practice = false) {
   const hits = []
   const f = race(
     c,
@@ -70,6 +71,7 @@ function run(c, skip = [], hz = 60, steer = true) {
       if (type === 'ring') hits.push(n.next - 1)
     },
     world.blocked,
+    practice,
   )
   while (f.stats.status === 'flying') {
     const { s, stats } = f
@@ -209,7 +211,7 @@ for (const c of courses) {
           Array.from({ length: c.rings }, (_, i) => i).filter((i) => !skip.includes(i)),
         )
         assert.equal(stats.hits, hits.length)
-        assert.equal(stats.coins, 5 * hits.length)
+        assert.equal(stats.coins, c.finishBonus + hits.length)
         assert.ok(stats.left > 0 && Math.abs(stats.left + stats.elapsed - c.seconds - hits.length * 3) < 1e-6)
         const before = { ...stats }
         f.advance(1, 0, 0)
@@ -264,6 +266,34 @@ test('Land ved nærmeste strand eller siste trygge grunn, aldri på et sperret f
   assert.equal(missed.flyFree(), false)
 })
 
+test('Alle perfekte løp gir 55 sølv per spilldag. Trening gir bare bestetider.', () => {
+  const s = { gameDay: 1, flight: flightLog(1) }
+  for (const day of [1, 2]) {
+    s.gameDay = day
+    for (const [i, c] of courses.entries()) {
+      const failed = run(c, [], 60, false).f
+      assert.equal(failed.stats.status, 'timeout')
+      assert.equal(recordFlight(s, c, failed.stats).coins, 0)
+      assert.ok(!alreadyPaid(s, c))
+      const { f } = run(c)
+      const first = recordFlight(s, c, f.stats)
+      assert.equal(first.coins, [10, 12, 13, 20][i])
+      assert.ok(alreadyPaid(s, c))
+      assert.equal(recordFlight(s, c, f.stats).coins, 0)
+      assert.ok(f.flyFree())
+      assert.equal(recordFlight(s, c, f.stats).coins, 0)
+      const practice = run(c, [], 60, true, true).f
+      assert.equal(practice.stats.status, 'finish')
+      assert.equal(practice.stats.coins, 0)
+      const faster = { ...practice.stats, elapsed: practice.stats.elapsed - day }
+      assert.deepEqual(recordFlight(s, c, faster), { best: true, coins: 0 })
+      assert.equal(s.flight.records[c.recordKey], faster.elapsed)
+    }
+    s.flight = flightLog(day, JSON.parse(JSON.stringify(s.flight)))
+    assert.equal(flightCoins(s.flight), day * 55)
+  }
+})
+
 test('Stikka styrer nese og krenging, stup gir fart, opptrekk bruker fart', () => {
   const c = { start: courses[0].summit },
     dive = launch(c),
@@ -293,18 +323,21 @@ test('Ingen gratis energi ved veksling mellom stup og opptrekk i stille luft', (
     assert.ok(energy() < before)
   }
 })
-test('Egne belønninger, engangsutbetaling og tidsavbrudd', () => {
+test('Treff gir tid, og kun en vellykket målgang gir sølv', () => {
   assert.deepEqual(tuning({ bonus: 90, coins: -1, timeAdjust: null }), { bonus: 10, coins: 0, timeAdjust: 0 })
   const c = courses[0],
     f = race(c, { coins: 7, bonus: 4, timeAdjust: 1 })
   f.advance(5, 0, 0)
-  assert.equal(f.stats.coins, 7)
+  assert.equal(f.stats.hits, 1)
+  assert.equal(f.stats.coins, 0)
   assert.ok(Math.abs(f.stats.left - c.seconds) < 1e-6)
   Object.assign(f.s, launch(c))
   f.advance(5, 0, 0)
-  assert.equal(f.stats.coins, 7)
+  assert.equal(f.stats.hits, 1)
+  assert.equal(f.stats.coins, 0)
   const short = race(c, { timeAdjust: -15, bonus: 0 })
   short.advance(30, 0, 0)
   assert.equal(short.stats.status, 'timeout')
-  assert.equal(short.stats.coins, 10)
+  assert.equal(short.stats.hits, 2)
+  assert.equal(short.stats.coins, 0)
 })

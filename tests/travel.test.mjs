@@ -16,7 +16,8 @@ import {
 import { read, keys, waypoint, resume, unbox, summary, install, traveler } from '../src/checkpoint.js'
 import { travelStore } from '../src/travel-store.js'
 import { inventory, totalCoins } from '../src/collection.js'
-import { creditRing } from '../src/flight/log.js'
+import { alreadyPaid, recordFlight } from '../src/flight/log.js'
+import { courses } from '../src/flight/courses.js'
 import { mergeJourneys } from '../src/merge-journey.js'
 import { newPlayer } from '../src/rankings.js'
 import { shops } from '../src/market.js'
@@ -37,16 +38,16 @@ function trip() {
     profile: null,
   }
 }
-test('Flymynter og rekorder følger reisen én gang på tvers av enheter', () => {
+test('Eldre flymynter og rekorder fra 0.60.0 følger reisen én gang på tvers av enheter', () => {
   const a = trip()
   const base = totalCoins(a.bag)
-  for (let i = 0; i < 10; i++) creditRing(a.bag.flight, 5)
+  a.bag.flight = { silver: { ['b'.repeat(24)]: 50 }, records: {} }
   a.bag.flight.records.haar = 31.2
   a.bag.gifts = [{recipient: 1, amount: 50}]
   const b = unbox(JSON.parse(JSON.stringify(a)))
   assert.equal(totalCoins(b.bag), base + 50)
   assert.deepEqual(b.bag.gifts, a.bag.gifts)
-  creditRing(a.bag.flight, 5)
+  a.bag.flight.silver['b'.repeat(24)] += 5
   b.bag.flight.silver['a'.repeat(24)] = 15
   b.bag.flight.records = { haar: 29, 'havren-v2': 32.1 }
   const result = mergeJourneys(a,b)
@@ -54,6 +55,31 @@ test('Flymynter og rekorder følger reisen én gang på tvers av enheter', () =>
     assert.equal(totalCoins(copy.bag), base + 70)
     assert.deepEqual(copy.bag.flight.records, b.bag.flight.records)
     assert.deepEqual(copy.bag.coins, a.bag.coins)
+  }
+})
+
+test('Én utbetaling per topp og spilldag, også ved to frakoblede målganger og gjentatt synk', () => {
+  const [haar, haervola, havren] = courses
+  const a = trip(), b = trip()
+  const finish = (s, course, hits, elapsed) => recordFlight(s, course, { status: 'finish', hits, elapsed })
+  const base = totalCoins(a.bag)
+  assert.deepEqual(finish(a.bag, haar, 6, 31), { best: true, coins: 8 })
+  assert.deepEqual(finish(a.bag, haar, 8, 30), { best: true, coins: 0 })
+  assert.equal(totalCoins(a.bag), base + 8)
+  finish(b.bag, haar, 7, 34)
+  finish(b.bag, haervola, 8, 33)
+  a.bag.gameDay++
+  assert.ok(!alreadyPaid(a.bag, haar))
+  finish(a.bag, haar, 8, 31)
+  const merged = mergeJourneys(a, b)
+  for (const copy of [merged, mergeJourneys(b, a), mergeJourneys(merged, b), unbox(JSON.parse(JSON.stringify(merged)))]) {
+    const s = copy.bag
+    assert.equal(s.gameDay, 2)
+    assert.equal(s.flight.records.haar, 30)
+    assert.equal(totalCoins(s), base + 9 + 12 + 10)
+    assert.ok(alreadyPaid(s, haar))
+    assert.ok(!alreadyPaid(s, haervola))
+    assert.ok(!alreadyPaid(s, havren))
   }
 })
 

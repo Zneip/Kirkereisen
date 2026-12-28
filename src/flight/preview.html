@@ -47,6 +47,11 @@ small a{color:inherit}
 #skyInfo b{font:700 clamp(21px,3vw,35px)/1.2 Georgia,serif;display:block}
 #skyInfo span{font-size:14px}
 #courseStats{display:flex;align-items:center;gap:8px;font-weight:760}
+.claimed{display:flex;align-items:center;gap:7px;font-weight:750;color:#126044;font-size:.94em}
+.claimed::before{content:'✓';display:grid;place-items:center;flex:none;width:19px;height:19px;border-radius:50%;color:white;background:#178257;font:800 14px/1 system-ui}
+#retry,#launch{padding-inline:10px}
+#practice{font-size:.87em;color:#ddfce5}
+#balance{line-height:1.3}
 #settings label{display:grid;grid-template-columns:1fr auto;gap:2px}
 input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c;touch-action:none;margin:0;height:33px}
 #settings output{font-weight:850}
@@ -104,6 +109,9 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
   :root{font-size:14px}
   .panel{padding:14px 18px;width:min(400px,49vw);left:max(var(--pad),2.5vw);border-radius:20px}
   .panel>div{gap:9px}
+  #result{gap:6px}
+  #result .statrow{padding:7px 12px}
+  #result .statrow b{font-size:22px}
   .eyebrow{font-size:10px}
   .brand svg{width:30px;height:22px}
   h1{font-size:34px}
@@ -128,6 +136,11 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
 @media(max-height:355px),(max-width:720px){
   .panel{padding:10px 13px}
   .panel>div{gap:6px}
+  #result{gap:5px}
+  #result .statrow{padding:5px 10px}
+  #result #advice{font-size:12px}
+  #result .actions button{font-size:13px;padding-inline:6px}
+  #result:has(#resultClaimed:not([hidden])) #balance{display:none}
   #routes button{padding:6px;font-size:13px}
   #explain,.small{font-size:12px}
   #courseStats{font-size:12px}
@@ -148,7 +161,7 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
  <div id="flightBar">
   <div id="timer" class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8.5"/><path d="M9 1h6m-3 0v4m0 3v5l4 2"/></svg><span id="time"></span></div>
   <div class="chip"><svg viewBox="0 0 24 24" fill="none" stroke="#ffb22e" stroke-width="4"><circle cx="12" cy="12" r="9"/></svg><span id="score"></span></div>
-  <div class="chip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#c3dfec"/><circle cx="12" cy="12" r="8.5" fill="none" stroke="#6492ac"/><path d="M9 6v12m7-12-7 6 7 6" stroke="#234756" stroke-width="2.4" fill="none"/></svg><span id="coins"></span></div>
+  <div class="chip" id="practice" hidden>Trening</div>
  </div>
  <div class="chip" id="target"></div>
  <div id="info"><div><small>Fart</small><b id="speed"></b> <span>km/t</span></div><div><small>Over bakken</small><b id="alt"></b> <span>m</span></div></div>
@@ -175,6 +188,7 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
   <h1 id="routeTitle">På vingene</h1>
   <div id="routes" aria-label="Velg startsted"></div>
   <div id="courseStats"></div>
+  <div class="claimed" id="claimed" hidden>Dagens belønning er hentet</div>
   <p id="explain">Fly gjennom de oransje ringene og nå den rutete målporten før tiden går ut. Du kan bomme underveis.</p>
   <div class="actions"><button id="launch" class="primary">Ta av →</button><button id="free" hidden>Fly fritt</button><button id="tune">Juster løypa</button></div>
  </div>
@@ -198,6 +212,7 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
   <h2 id="headline"></h2>
   <div class="statrow"><div><small>Ringer</small><b id="hit"></b></div><div><small>Flytid</small><b id="elapsed"></b></div><div><small>Sølv</small><b id="earned"></b></div></div>
   <p id="advice"></p><small id="balance"></small>
+  <div class="claimed" id="resultClaimed" hidden>Dagens belønning er hentet</div>
   <button id="continue" class="primary" hidden>Fly videre</button>
   <div class="actions"><button class="primary" id="retry">Fly igjen</button><button id="choose">Velg løype</button></div>
  </div>

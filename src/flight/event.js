@@ -1,6 +1,6 @@
 import { surface, zone } from '../world.js'
 import { clamp, glideStep, launch } from './glide.js'
-import { defaults } from './courses.js'
+import { defaults, payout } from './courses.js'
 
 export const limits = { coins: [0, 25], bonus: [0, 10], timeAdjust: [-15, 45] }
 export function tuning(raw) {
@@ -23,12 +23,13 @@ export function inTree(blocked, s) {
   }
   return false
 }
-export function race(course, settings, report = () => {}, blocked) {
+export function race(course, settings, report = () => {}, blocked, practice = false) {
   const config = tuning(settings)
   const { gates } = course
   const s = launch(course)
   const stats = {
     free: false,
+    practice,
     next: 0,
     hits: 0,
     coins: 0,
@@ -41,6 +42,7 @@ export function race(course, settings, report = () => {}, blocked) {
   const end = (status) => {
     if (stats.status !== 'flying') return
     stats.status = status
+    if (status === 'finish' && !practice) stats.coins = payout(course, stats.hits, config.coins)
     report(status, stats)
   }
   function tick(dt, side, pull) {
@@ -94,7 +96,6 @@ export function race(course, settings, report = () => {}, blocked) {
       stats.next++
       if (Math.hypot(horizontal, vertical) <= g.radius) {
         stats.hits++
-        stats.coins += config.coins
         stats.left += config.bonus
         report('ring', stats)
       } else report('miss', stats)
