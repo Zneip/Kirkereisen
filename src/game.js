@@ -260,8 +260,10 @@ async function play() {
     free,
     localModels,
   )
+  let airfields
   function paused() {
     return (
+      airfields?.active ||
       $('welcome').open ||
       $('cabinDesign').open ||
       $('trials').open ||
@@ -321,7 +323,7 @@ async function play() {
       ui.changed?.()
     },
   })
-  ui.walkFloor = (x,z) => Math.max(surface(x,z), forest.deck(x,z), house.deck(x,z), house.steps(x,z))
+  ui.walkFloor = (x,z) => Math.max(surface(x,z), forest.deck(x,z), house.deck(x,z), house.steps(x,z), airfields?.deck(x,z) ?? -Infinity)
   const race = races(scene, ui, pack, pos, () => onLand() && !paused() && !house.active && !house.building && !house.furnishing)
   ui.racing = () => race.active
   ui.onFerry = () => !!travel
@@ -438,6 +440,11 @@ async function play() {
     if (race.prompt) {
       // A tree planted beside a start gate must remain harvestable.
       actions = { local: race.prompt, work: grove.nearbyTree() }
+      return
+    }
+    const takeoff = !race.active && airfields?.prompt(pos)
+    if (takeoff) {
+      actions = { local: takeoff }
       return
     }
     if (atMemorial(pos)) {
@@ -739,6 +746,7 @@ async function play() {
     { passive: false },
   )
   addEventListener('keydown', (e) => {
+    if (airfields?.active) return
     const k = e.key.toLowerCase()
     if (
       $('welcome').open ||
@@ -823,7 +831,7 @@ async function play() {
   const key = (...a) => Number(a.some((k) => keys.has(k)))
   function free(x, z) {
     if (inside(pack.s.cabin, x, z, .18) || house.blocks(x,z)) return false
-    if (Number.isFinite(house.deck(x,z))) return true
+    if (Number.isFinite(house.deck(x,z)) || Number.isFinite(airfields?.deck(x,z))) return true
     return Number.isFinite(forest.deck(x, z)) || (!grove.blocks(x, z) && navigable(blocked, x, z))
   }
   const clearForMower = (x, z) => !tasks.blocks(x, z) && free(x, z)
@@ -1015,7 +1023,7 @@ async function play() {
     if (trial) {
       rig.restore({
         yaw: trial.yaw,
-        tilt: trial.bag.per === 'mowing' ? 0.018 : trial.bag.cabin ? 0.075 : 0.21,
+        tilt: trial.tilt ?? (trial.bag.per === 'mowing' ? 0.018 : trial.bag.cabin ? 0.075 : 0.21),
         distance: 5.05,
         overhead: false,
       })
@@ -1081,7 +1089,7 @@ async function play() {
         target = destination(pos, found)
       }
     } else if (focus) target = targetFor(focus, pos)
-    const task = race.guide ?? (underground(...pos)
+    const task = race.guide ?? (!focus && !trailGuide ? airfields?.guide : null) ?? (underground(...pos)
       ? {
           title:
             'Gullsteiner · ' +
@@ -1098,7 +1106,7 @@ async function play() {
     if (task?.progress !== undefined) $('lawnMeter').value = task.progress
     const hideArrow = !target?.point || !!travel
     $('arrow').toggleAttribute('hidden', hideArrow)
-    display($('distance'), hideArrow ? '' : distanceText(target.point, pos))
+    display($('distance'), hideArrow || target.hideDistance ? '' : distanceText(target.point, pos))
     display(
       $('direction'),
       travel
@@ -1316,6 +1324,7 @@ async function play() {
       }
     }
     const [x, z] = pos
+    airfields?.update(pos, now)
     const bob = Math.sin(now * 2) * 0.045
     const floor = travel ? bob + carDeck : rowing ? waterHeight(x, z) : ui.walkFloor(x, z)
     hero.root.position.set(x, floor + 0.025, z)
@@ -1374,7 +1383,13 @@ async function play() {
     if (help.pending && lastCamera && !paused() && !journey) help.offer()
     lastCamera = camera
   }
-  if (document.body.dataset?.preview) preview(document.body.dataset.preview)
+  if (typeof WALK_TRIAL !== 'undefined' && WALK_TRIAL) {
+    const { summitFlights } = await import('./flight/summits.js')
+    airfields = summitFlights({
+      scene, world: terrain, renderer, avatar: explorerLibrary, hero, clock, $, release, restore: updateGraphics,
+    })
+  }
+  if (document.body.dataset?.preview) preview(airfields?.initial ?? document.body.dataset.preview)
   await warmShaders(renderer, scene, sun, icons, samples)
   requestAnimationFrame(frame)
 }

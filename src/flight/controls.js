@@ -55,7 +55,7 @@ export function controls($, actions) {
   )
   const arrows = ['w', 's', 'd', 'a', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright']
   addEventListener('keydown', (e) => {
-    if (e.altKey || e.ctrlKey || e.metaKey) return
+    if (!actions.active() || e.altKey || e.ctrlKey || e.metaKey) return
     const k = e.key.toLowerCase()
     if (k === 'escape' && !e.repeat) return actions.escape()
     if (pane.hidden) return

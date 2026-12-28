@@ -86,6 +86,10 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
 #hint{bottom:max(20px,env(safe-area-inset-bottom));font-size:13px}
 #help{bottom:max(16px,env(safe-area-inset-bottom));left:73%;padding:11px 18px;border-radius:18px;font-size:14px}
 #help b{color:var(--sun)}
+#onFoot{position:absolute;left:73%;transform:translateX(-50%);bottom:calc(max(16px,env(safe-area-inset-bottom)) + 49px);white-space:nowrap;color:#fff8e5;background:#103d3aeb;border:2px solid #ffde83;box-shadow:0 3px #0a2629aa;border-radius:26px;padding:0 22px}
+#onFoot:active{transform:translate(-50%,2px)}
+@media(max-height:420px){#onFoot{bottom:calc(max(10px,env(safe-area-inset-bottom)) + 46px);min-height:42px}}
+@media(max-width:585px){#onFoot{left:77%;font-size:12px;padding:0 9px;bottom:calc(max(16px,env(safe-area-inset-bottom)) + 60px)}}
 #performance{position:absolute;top:65px;left:var(--pad);background:#153d38;color:white;padding:3px 7px;border-radius:7px}
 #rotate{display:none;position:fixed;inset:0;background:#113f3b;color:#fff6dc;place-content:center;text-align:center;z-index:20000}
 @media(max-width:1100px) and (min-height:546px){#skyInfo{top:86px}}
@@ -149,6 +153,7 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
  <div id="feedback" role="status" hidden></div><div id="warning" hidden></div><div id="count"></div>
 </div>
 <div id="skyInfo"><b id="summit"></b><span id="stats"></span></div>
+<button id="onFoot">Gå til rampen</button>
 <div id="help">Skyv <b>for å dykke</b> · Trekk <b>for å stige</b></div>
 <div id="tools">
  <label id="rangeBox">Sikt<select id="viewDistance"><option value="normal">Vanlig</option>
@@ -161,7 +166,7 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
 <section class="panel" id="panel">
  <div id="lobby">
   <div class="brand"><div class="eyebrow"><svg viewBox="0 0 48 32"><path fill="#e4611b" d="M1 29 24 2 47 29 24 20Z"/><path fill="#135049" d="m1 29 23-16 23 16-23-7Z"/><path fill="#f6b929" d="m24 2 5 14-5-3-5 3Z"/></svg>Kirkereisen · Flyprøve</div></div>
-  <h1>På vingene</h1>
+  <h1 id="routeTitle">På vingene</h1>
   <div id="routes" aria-label="Velg startsted"></div>
   <div id="courseStats"></div>
   <p id="explain">Fly gjennom de oransje ringene og nå den rutete målporten før tiden går ut. Du kan bomme underveis.</p>

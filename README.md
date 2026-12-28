@@ -6,12 +6,16 @@ En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og 
 
 [Start hangglideren](https://supple-cipher-24yp.here.now/) i liggende format. Begynn på Hårskallen og trykk **Ta av**. Styr det hvite siktet gjennom den oransje ringen. De blå ringene viser hvor du skal videre. Fly gjennom den rutete målporten før tiden går ut.
 
-| Topp | Ringer | Starttid | Vanskelighetsgrad |
+**Til fots** kan du velge en topp og trykke **Gå til rampen**. Følg pila noen skritt fra varden mot hangglideren og vindpølsa. Stopp, trykk på den roterende hangglideren over hodet eller **E**, og velg **Ta av**. Fra startmenyen, pausen og resultatet kan du velge **Tilbake til toppen**. Bytt topp med kirkeknappen → **På tur**.
+
+Hver ring vender mot midten av den forrige. Første ring vender mot rampen. Den rutete målporten følger samme prinsipp. Flyr du fra midten av én ring mot midten av den neste, ser du åpningen rett forfra, også i stup og opptrekk.
+
+| Start til fots | Ringer | Starttid | Vanskelighetsgrad |
 | --- | ---: | ---: | --- |
-| Hårskallen | 8 | 22 s | Lett |
-| Hærvola | 8 | 18 s | Middels |
-| Storhavren | 9 | 23 s | Middels |
-| Hermannssnasa | 12 | 27 s | Krevende |
+| [Hårskallen](https://supple-cipher-24yp.here.now/tur.html?topp=haar) | 8 | 22 s | Lett |
+| [Hærvola](https://supple-cipher-24yp.here.now/tur.html?topp=haervola) | 8 | 18 s | Middels |
+| [Storhavren](https://supple-cipher-24yp.here.now/tur.html?topp=havren) | 9 | 23 s | Middels |
+| [Hermannssnasa](https://supple-cipher-24yp.here.now/tur.html?topp=hermann) | 12 | 27 s | Krevende |
 
 - Bruk stikka eller dra på skjermen. På PC kan du også bruke piltastene eller WASD. Skyv fram for å senke nesen og få fart. Trekk bakover for å løfte nesen. Hold til siden for å svinge. Slipp stikka ved steiling.
 - Kameraknappen eller **V** veksler mellom følgekamera og pilotens utsikt. Trykk pause eller **Esc** for å ta en pause, bytte løype eller prøve på nytt.

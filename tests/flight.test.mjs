@@ -1,12 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { visibility } from '../src/visibility.js'
-import { surface } from '../src/world.js'
+import { surface, navigable } from '../src/world.js'
 import { courses, defaults } from '../src/flight/courses.js'
 import { race, tuning } from '../src/flight/event.js'
 import { launch, glideStep, scale, trimSpeed, trimSlope, turn, clamp } from '../src/flight/glide.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
-import { Scene } from 'three'
+import { Scene, Vector3 } from 'three'
+import { gates } from '../src/flight/sky.js'
+import { fromRamp, onRamp, rampHeight, trailStart } from '../src/flight/summits.js'
 import { readFileSync } from 'node:fs'
 import { landscape } from '../src/art.js'
 const names = ['klokketarn', 'levanger', 'verdalsora', 'kirker', 'kirkegard', 'landemerker', 'mule', 'lokale']
@@ -62,7 +64,7 @@ function run(c, skip = [], hz = 60, steer = true) {
       x = g.x - s.x,
       z = g.z - s.z
     const shift = skip.includes(stats.next) ? g.radius + 1.9 : 0
-    const error = turn(Math.atan2(x + shift * Math.cos(g.yaw), -z - shift * Math.sin(g.yaw)) - s.yaw)
+    const error = turn(Math.atan2(x + shift * g.right.x, -z - shift * g.right.z) - s.yaw)
     const side = clamp(error * 2.5 - s.bank * 0.4, -1, 1)
     const pull = clamp((g.y - s.y - trimSlope * Math.hypot(x, z)) * 0.18, -0.8, 0.75)
 
@@ -71,7 +73,7 @@ function run(c, skip = [], hz = 60, steer = true) {
   return { hits, f }
 }
 
-test('Hårskallen er uendret. De tre andre krever slalåm og gjentatte opptrekk', () => {
+test('Hårskallen beholder de samme ringplasseringene. De tre andre krever slalåm og gjentatte opptrekk', () => {
   const [easy, ...challengers] = courses
   assert.equal(easy.recordKey, 'haar')
   assert.equal(easy.seconds, 22)
@@ -81,7 +83,9 @@ test('Hårskallen er uendret. De tre andre krever slalåm og gjentatte opptrekk'
   )
   const lateral = (c) =>
     c.gates.map(
-      (g) => Math.round((g.x - c.start.x) * Math.cos(g.yaw) + (g.z - c.start.z) * Math.sin(g.yaw)) || 0,
+      (g) =>
+        Math.round((g.x - c.summit.x) * Math.cos(c.start.yaw) + (g.z - c.summit.z) * Math.sin(c.start.yaw)) ||
+        0,
     )
   assert.deepEqual(lateral(easy), [0, 2, 9, 11, 5, -8, -10, -2, 3])
   for (const c of challengers) {
@@ -95,17 +99,55 @@ test('Hårskallen er uendret. De tre andre krever slalåm og gjentatte opptrekk'
 })
 
 for (const c of courses) {
+  test(c.peak.name + ' · fra stien til rampa og første ring', () => {
+    const [offset, start] = onRamp(c, ...trailStart(c))
+    for (let i = 0; i <= 100; i++) {
+      const b = (start * i) / 100
+      const pos = fromRamp(c, offset, b)
+      const [r, back] = onRamp(c, ...pos)
+      assert.ok(Math.abs(r - offset) < 1e-8 && Math.abs(b - back) < 1e-8)
+      if (b > 3.4) assert.ok(navigable(world.blocked, ...pos), 'gangsti ' + b)
+      if (b < 3.3) assert.ok(rampHeight(c, ...pos) >= surface(...pos), 'rampe ' + b)
+    }
+    assert.equal(rampHeight(c, ...fromRamp(c, 2, 1)), -Infinity)
+  })
+  test(c.peak.name + ' · portene står vinkelrett på innflygingen og treffplanet følger modellen', () => {
+    const models = gates(c).children
+    let last = c.start
+    for (const [i, g] of c.gates.entries()) {
+      const q = models[i].quaternion
+      const dir = new Vector3().subVectors(g, last).normalize()
+      assert.ok(dir.distanceTo(g.normal) < 1e-9)
+      assert.ok(new Vector3(0, 0, -1).applyQuaternion(q).distanceTo(dir) < 1e-9)
+      assert.ok(new Vector3(1, 0, 0).applyQuaternion(q).distanceTo(g.right) < 1e-9)
+      assert.ok(new Vector3(0, 1, 0).applyQuaternion(q).distanceTo(g.up) < 1e-9)
+      for (const fraction of [0.98, 1.02]) {
+        const f = race(c)
+        f.stats.next = i
+        const entry = new Vector3(g.radius * fraction, 0, 0.004).applyQuaternion(q).add(g)
+        Object.assign(f.s, entry, { yaw: g.yaw, gamma: g.pitch })
+        f.advance(1 / 120, 0, 0)
+        if (g.end) assert.equal(f.stats.status, fraction < 1 ? 'finish' : 'wide')
+        else {
+          assert.equal(f.stats.next, i + 1)
+          assert.equal(f.stats.hits, Number(fraction < 1))
+        }
+      }
+      last = g
+    }
+  })
   test(c.peak.name + ' · ringene og målporten har klaring over terreng og trær', () => {
     for (const g of c.gates) {
-      for (let i = -20; i <= 20; i++) {
-        const k = i / 20,
+      for (let i = -100; i <= 100; i++) {
+        const k = i / 100,
           r = g.radius * k,
-          x = g.x + Math.cos(g.yaw) * r,
-          z = g.z + Math.sin(g.yaw) * r
-        const y = g.y - g.radius * (g.end ? 0.84 : Math.sqrt(1 - k * k))
+          bottom = g.radius * (g.end ? 0.84 : Math.sqrt(1 - k * k))
+        const x = g.x + g.right.x * r - g.up.x * bottom
+        const z = g.z + g.right.z * r - g.up.z * bottom
+        const y = g.y - g.up.y * bottom
         assert.ok(y > surface(x, z) + 2)
         for (const tree of world.blocked.at(x, z)) {
-          if (tree.tree && !tree.retired && Math.hypot(tree[0] - x, tree[1] - z) < tree[4])
+          if (tree.tree && !tree.retired && Math.hypot(tree[0] - x, tree[1] - z) < tree[4] + 0.35)
             assert.ok(y > surface(tree[0], tree[1]) + tree[3])
         }
       }
@@ -133,7 +175,7 @@ for (const c of courses) {
   })
 }
 test('Stikka styrer nese og krenging, stup gir fart, opptrekk bruker fart', () => {
-  const c = courses[0],
+  const c = { start: courses[0].summit },
     dive = launch(c),
     pull = launch(c),
     left = launch(c),
@@ -174,5 +216,5 @@ test('Egne belønninger, engangsutbetaling og tidsavbrudd', () => {
   const short = race(c, { timeAdjust: -15, bonus: 0 })
   short.advance(30, 0, 0)
   assert.equal(short.stats.status, 'timeout')
-  assert.equal(short.stats.coins, 5)
+  assert.equal(short.stats.coins, 10)
 })

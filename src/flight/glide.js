@@ -20,7 +20,7 @@ export const turn = (a) => Math.atan2(Math.sin(a), Math.cos(a))
 export function launch(route) {
   return {
     ...route.start,
-    speed: trimSpeed,
+    speed: route.start.speed ?? trimSpeed,
     pitch: neutral,
     gamma: glide,
     bank: 0,

@@ -63,15 +63,25 @@ export function race(course, settings, report = () => {}, blocked) {
     }
     // Intersect the swept pilot path with the gate plane. The heading of the
     // plane is fixed by the course. A reverse crossing never pays twice.
-    const ax = Math.sin(g.yaw),
-      az = -Math.cos(g.yaw)
-    const before = (x - g.x) * ax + (z - g.z) * az
-    const after = (s.x - g.x) * ax + (s.z - g.z) * az
-    if (before < 0 && after >= 0) {
+    const n = g.normal
+    const before = (x - g.x) * n.x + (y - g.y) * n.y + (z - g.z) * n.z
+    const after = (s.x - g.x) * n.x + (s.y - g.y) * n.y + (s.z - g.z) * n.z
+    // A very wide miss can put the pilot beyond the following tilted plane.
+    if (before >= 0) {
+      if (stats.left <= 0) return end('timeout')
+      if (g.end) return end('wide')
+      stats.next++
+      report('miss', stats)
+      return
+    }
+    if (after >= 0) {
       const t = -before / (after - before)
       if (stats.left + (1 - t) * dt < 0) return end('timeout')
-      const horizontal = (x + (s.x - x) * t - g.x) * -az + (z + (s.z - z) * t - g.z) * ax
-      const vertical = y + (s.y - y) * t - g.y
+      const rx = x + (s.x - x) * t - g.x,
+        ry = y + (s.y - y) * t - g.y,
+        rz = z + (s.z - z) * t - g.z
+      const horizontal = rx * g.right.x + rz * g.right.z
+      const vertical = rx * g.up.x + ry * g.up.y + rz * g.up.z
       if (g.end) {
         stats.elapsed -= (1 - t) * dt
         stats.left += (1 - t) * dt

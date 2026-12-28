@@ -9,13 +9,13 @@ const pi = Math.PI
 function mesh(g, c) {
   return new T.Mesh(g, new T.MeshBasicMaterial({ color: c }))
 }
-function gates(course) {
+export function gates(course) {
   const root = new T.Group()
   for (const g of course.gates) {
     const m = new T.Group(),
       r = g.radius
     m.position.set(g.x, g.y, g.z)
-    m.rotation.y = -g.yaw
+    m.rotation.set(g.pitch, -g.yaw, 0, 'YXZ')
     if (g.end) {
       // A chequered rectangle identifies the finish even without colour.
       const bars = [[], []]
@@ -71,14 +71,18 @@ function skyBanks() {
   return mesh(mergeGeometries(pieces), 0xfffbef)
 }
 
-export function flightScene(scene, terrain, pilot) {
+export function flightScene(scene, terrain, pilot, sharedClock) {
   const camera = new T.PerspectiveCamera(54, 2, 0.08, 292)
   const rig = wing(pilot)
-  const sun = new T.DirectionalLight(),
-    light = new T.HemisphereLight()
-  const clock = daylight(scene, sun, light, terrain.waterMat)
+  let clock = sharedClock
+  if (!clock) {
+    const sun = new T.DirectionalLight(),
+      light = new T.HemisphereLight()
+    clock = daylight(scene, sun, light, terrain.waterMat)
+    scene.add(sun, sun.target, light)
+  }
   const clouds = skyBanks()
-  scene.add(sun, sun.target, light, rig.root, clouds)
+  scene.add(rig.root, clouds)
   let route,
     course,
     previous,
@@ -116,7 +120,9 @@ export function flightScene(scene, terrain, pilot) {
     course = c
     route = gates(c)
     scene.add(route)
-    clock.restore([76, 737, 130, 40][['haar', 'haervola', 'havren', 'hermann'].indexOf(c.peak.id)])
+    clouds.visible = rig.root.visible = true
+    if (!sharedClock)
+      clock.restore([76, 737, 130, 40][['haar', 'haervola', 'havren', 'hermann'].indexOf(c.peak.id)])
     reset()
   }
   function reset() {
@@ -145,7 +151,8 @@ export function flightScene(scene, terrain, pilot) {
     camera.fov = menu ? 49 : (pov ? 74 : 54) + clamp((s.speed - 12) * 0.76, 0, 9)
     camera.updateProjectionMatrix()
     if (menu) {
-      const a = s.yaw + (course.peak.id === 'haervola' ? -0.82 : 0.79) + 0.13 * Math.sin(time * 0.22)
+      const fromRight = sharedClock ? course.peak.id === 'haar' : course.peak.id === 'haervola'
+      const a = s.yaw + (fromRight ? -0.82 : 0.79) + 0.13 * Math.sin(time * 0.22)
       const d = w / h < 1.72 ? 14.8 : 11.8
       camera.position.set(
         s.x - Math.sin(a) * d,
@@ -220,12 +227,16 @@ export function flightScene(scene, terrain, pilot) {
     // Project the velocity vector, not the glider's nose. The pilot can see
     // the difference between where the wing points and where it will travel.
     const dist = Math.hypot(target.x - s.x, target.z - s.z)
-    const along = (target.x - s.x) * Math.sin(target.yaw) - (target.z - s.z) * Math.cos(target.yaw)
-    const d = clamp(along / Math.max(0.1, Math.cos(s.yaw - target.yaw)), 2.4, 95)
+    const n = target.normal
+    const along = (target.x - s.x) * n.x + (target.y - s.y) * n.y + (target.z - s.z) * n.z
+    const d = clamp(along / Math.max(0.1, dx * n.x + dz * n.z + Math.tan(s.gamma) * n.y), 2.4, 95)
     v.set(s.x + dx * d, s.y + Math.tan(s.gamma) * d, s.z + dz * d).project(camera)
     point.set(target.x, target.y, target.z)
     u.copy(point).project(camera)
     return { v, u, dist, behind: u.z > 1 }
   }
-  return { select, draw, spark, reset, setRange }
+  function hide() {
+    rig.root.visible = clouds.visible = dust.visible = route.visible = false
+  }
+  return { select, draw, spark, reset, setRange, hide }
 }

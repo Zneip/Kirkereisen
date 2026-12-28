@@ -27,9 +27,13 @@ export async function buildWeb(template, license, flightVersion) {
   if (flightVersion) {
     // The walking trial uses the same content-addressed assets as the flight
     // preview. No production collections, remote saves or scores on this origin.
+    // Scope the flying controls to their own shadow root inside the walking trial.
+    const styles = template.match(/<style>[\s\S]*?<\/style>/)[0].replaceAll(':root', ':host')
+    const controls = template.slice(template.indexOf('<main id="hud">'), template.indexOf('<!--BUNDLE-->'))
     const walk = (await gameTemplate())
       .replace(/content="Kirkereisen [\d.]+"/, 'content="Kirkereisen ' + version + '"')
       .replace('<body>', '<body data-preview="Hårskallen">')
+      .replace('</body>', () => '<template id="summitUI">' + styles + controls + '</template></body>')
     await pageParts(parts, version, walk, license, 'walk')
   } else {
     await mkdir(dir + '/.herenow', { recursive: true })
@@ -100,7 +104,7 @@ async function pageParts(parts, version, template, license, pageType) {
   const engine = file('three', 'js', Buffer.from('/* Three.js\n' + license + '*/\n' + three.outputFiles[0].text))
   const game = await build({
     ...options,
-    define: { WEB_VERSION: walk ? 'undefined' : JSON.stringify(version) },
+    define: { WEB_VERSION: walk ? 'undefined' : JSON.stringify(version), WALK_TRIAL: JSON.stringify(walk) },
     entryPoints: [flight ? 'src/flight/preview.js' : 'src/game.js'],
     plugins: [assets],
     globalName: 'gameEntry',

@@ -111,6 +111,7 @@ export function wing(assets) {
     new T.MeshStandardMaterial({ vertexColors: true, side: T.DoubleSide, roughness: 0.74 }),
   )
   root.add(sail)
+  if (!assets) return { root }
   const rider = new T.Group()
   rider.rotation.set(1.32, Math.PI, 0, 'YXZ')
   rider.position.set(0, -0.25, 1.04)

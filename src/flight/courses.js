@@ -28,14 +28,14 @@ const plans = [
     revision: 2,
     line: [
       [27, -2, 0],
-      [26, -17, 0],
-      [28, -21, -7],
+      [25, -17, 0],
+      [29, -21, -7],
       [27, -5, -1],
       [27, 13, -3],
       [24, 14, -7],
       [26, -2, -1],
       [33, -15, -7],
-      [25, -3, -3],
+      [25, -4, -3],
     ],
   },
   {
@@ -50,12 +50,12 @@ const plans = [
       [24, 19, -7],
       [32, 30, -1],
       [33, 11, -3],
-      [31, -10, -9],
-      [28, -16, -1],
-      [37, 14, -2],
-      [26, 27, -9],
-      [31, 14, -3],
-      [24, -11, -3],
+      [33, -10, -9],
+      [26, -16, -1],
+      [36, 13, -2],
+      [28, 27, -9],
+      [30, 14, -3],
+      [24, -11, -2],
     ],
   },
   {
@@ -75,10 +75,10 @@ const plans = [
       [34, -7, -6],
       [32, -22, -10],
       [33, -2, -5],
-      [35, 26, -7],
-      [26, 25, -11],
-      [39, -7, -6],
-      [30, -25, -7],
+      [37, 27, -7],
+      [24, 25, -11],
+      [39, -7, -5],
+      [30, -26, -7],
     ],
   },
 ]
@@ -87,9 +87,19 @@ export const courses = plans.map(({ id, level, bearing, radius, line, seconds, r
   const peak = peaks.find((p) => p.id === id)
   const [x, z] = peak.point,
     yaw = (bearing * Math.PI) / 180
-  const start = { x, y: surface(x, z) + 3.6, z, yaw }
+  const summit = { x, y: surface(x, z), z, yaw }
   const dx = Math.sin(yaw),
     dz = -Math.cos(yaw)
+  // Keep ring centres relative to the survey point. Offset each ramp
+  // slightly to clear the cairn, then launch at the lip of the deck.
+  const side = { haar: -0.55, hermann: 0.6 }[id] ?? 0
+  const start = {
+    x: x + dx * 4.8 - dz * side,
+    z: z + dz * 4.8 + dx * side,
+    y: summit.y + 1.05,
+    yaw,
+    speed: 14.2,
+  }
   let dist = 0,
     along = 0
   const gates = line.map(([step, across, height], i) => {
@@ -99,13 +109,31 @@ export const courses = plans.map(({ id, level, bearing, radius, line, seconds, r
     return {
       x: x + along * dx - across * dz,
       z: z + along * dz + across * dx,
-      y: start.y + trimSlope * dist + height,
+      y: summit.y + 3.6 + trimSlope * dist + height,
       radius: end ? 9 : radius,
       yaw,
       end,
     }
   })
+  // A gate is fixed perpendicular to the incoming 3D segment. Its local
+  // axes are shared by the rendered mesh, sight and swept collision test.
+  let last = start
+  for (const g of gates) {
+    const dx = g.x - last.x,
+      dy = g.y - last.y,
+      dz = g.z - last.z
+    g.yaw = Math.atan2(dx, -dz)
+    g.pitch = Math.atan2(dy, Math.hypot(dx, dz))
+    const sin = Math.sin(g.yaw),
+      cos = Math.cos(g.yaw)
+    const rise = Math.sin(g.pitch),
+      run = Math.cos(g.pitch)
+    g.normal = { x: sin * run, y: rise, z: -cos * run }
+    g.right = { x: cos, y: 0, z: sin }
+    g.up = { x: -sin * rise, y: run, z: cos * rise }
+    last = g
+  }
   // Keep the old scores on disk. Only compare times for the same geometry.
   const recordKey = revision === 1 ? id : id + '-v' + revision
-  return { peak, level, start, gates, rings: gates.length - 1, seconds, dist, recordKey }
+  return { peak, level, summit, start, gates, rings: gates.length - 1, seconds, dist, recordKey }
 })
