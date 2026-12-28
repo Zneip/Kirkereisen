@@ -4,11 +4,7 @@ import { courses } from './courses.js'
 import { wing } from './wing.js'
 import { gates } from './sky.js'
 import { flightSession } from './session.js'
-import { trials } from '../trials.js'
 
-export function trailStart(c) {
-  return fromRamp(c, 0, c.ramp.length + (c.peak.id === 'hermann' ? 2.55 : 3))
-}
 function platform(c, sail) {
   const { group, wind } = launchRamp(c)
   const parked = sail.clone()
@@ -20,7 +16,19 @@ function platform(c, sail) {
   return { group, ring, parked, wind, c }
 }
 
-export function summitFlights({ scene, world, renderer, avatar, hero, clock, $, release, restore }) {
+export function summitFlights({
+  scene,
+  world,
+  renderer,
+  avatar,
+  hero,
+  clock,
+  $,
+  release,
+  restore,
+  pack,
+  canLand,
+}) {
   const sail = wing().root
   const icon = sail.clone()
   icon.rotation.x = 0.86
@@ -28,18 +36,6 @@ export function summitFlights({ scene, world, renderer, avatar, hero, clock, $, 
     const site = platform(c, sail)
     site.group.visible = site.ring.visible = false
     scene.add(site.group, site.ring)
-    const trial = {
-      title: 'Fly fra ' + c.peak.name,
-      detail: c.level + ' · ' + c.rings + ' ringer',
-      icon: 'peak',
-      pos: trailStart(c),
-      yaw: c.start.yaw,
-      tilt: 0.22,
-      bag: { coins: [0], summits: [c.peak.id] },
-      visited: [],
-      daytime: { haar: 76, haervola: 737, havren: 130, hermann: 40 }[c.peak.id],
-    }
-    site.trial = trial
     site.guide = {
       title: 'Gå til rampen',
       label: c.peak.name,
@@ -57,8 +53,8 @@ export function summitFlights({ scene, world, renderer, avatar, hero, clock, $, 
     }
     return site
   })
-  trials[1].unshift(...sites.map((s) => s.trial))
-  const requested = new URLSearchParams(location.search).get('topp')
+  const requested =
+    typeof WALK_TRIAL !== 'undefined' && WALK_TRIAL ? new URLSearchParams(location.search).get('topp') : null
   let current,
     session,
     host,
@@ -80,14 +76,17 @@ export function summitFlights({ scene, world, renderer, avatar, hero, clock, $, 
         walk: {
           clock,
           ramp: () => current,
+          sound: $('sound'),
+          pack,
+          canLand,
           visibility: () => $('viewDistance').value,
-          returnToTrail() {
+          returnToTrail(landing) {
             active = false
             host.hidden = true
             $('hud').hidden = false
             hero.root.visible = true
             release()
-            restore()
+            restore(landing)
           },
         },
       })
@@ -103,7 +102,7 @@ export function summitFlights({ scene, world, renderer, avatar, hero, clock, $, 
     session.open(site.c)
   }
   return {
-    initial: (sites.find((s) => s.c.peak.id === requested) ?? sites[0]).trial.title,
+    initial: 'Fly fra ' + (sites.find((s) => s.c.peak.id === requested) ?? sites[0]).c.peak.name,
     get active() {
       return active
     },

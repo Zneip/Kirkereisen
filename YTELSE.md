@@ -1,6 +1,6 @@
 # Bildeflyt i Kirkereisen
 
-## Sikt i testversjon 0.60.0-fly.2 og lokal 0.59.1
+## Sikt i 0.60.0
 
 [Avstander](src/visibility.js) i spillverdenens enheter. Første tall gjelder til fots, andre i lufta. Tallene for trær og bygninger brukes i tillegg til radiusen på objektet eller gruppen.
 
@@ -10,7 +10,7 @@
 | Lang | 48 / 70 | 210 / 360 | 155 / 170 | 238 / 260 |
 | Ekstra lang | 64 / 94 | 280 / 440 | 206 / 230 | 308 / 330 |
 
-Vanlig er standard. Blomster, skilt og skygger har samme rekkevidde som før. I hovedspillet går automatisk grafikk tilbake til den opprinnelige sikten på reduserte nivåer (104 eller 83), og gjenoppretter valget når grafikkvaliteten går opp. Flyprøven bruker det valgte nivået direkte. «Ekstra lang» kan gi betydelig høyere belastning. Sammenlign [tur med FPS](https://supple-cipher-24yp.here.now/tur.html?fps=1) eller [flyging med FPS](https://supple-cipher-24yp.here.now/?fps=1) med samme kamera før og etter bytte.
+Vanlig er standard. Blomster, skilt og skygger har samme rekkevidde som før. Til fots går automatisk grafikk tilbake til den opprinnelige sikten på reduserte nivåer (104 eller 83), og gjenoppretter valget når grafikkvaliteten går opp. I lufta brukes det valgte nivået direkte. «Ekstra lang» kan gi betydelig høyere belastning. Sammenlign [tur med FPS](https://reise.kirkepass.no/?fps=1) eller [flyging med FPS](https://supple-cipher-24yp.here.now/?fps=1) med samme kamera før og etter bytte.
 
 ## Mobil og skygger i 0.53.0
 

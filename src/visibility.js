@@ -17,7 +17,7 @@ export function visibility(mode, profile, flying = false) {
   return mode === 'wide' || mode === 'long' ? options[mode] : options.normal
 }
 
-// This device preference is shared by the two previews on the same origin.
+// This device preference is shared by walking and flying.
 // Never put a GPU setting in a player save or a course record.
 export function bindVisibility(control, update) {
   const key = 'kirkereisen.sikt.v1'

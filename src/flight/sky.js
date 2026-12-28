@@ -210,8 +210,8 @@ export function flightScene(scene, terrain, pilot, sharedClock) {
         camera.rotation.set(pitch * 0.83 - 0.11, -dir, -s.bank * 0.15, 'YXZ')
       }
     }
-    route.visible = !menu
-    for (let i = 0; i < route.children.length; i++) {
+    route.visible = !menu && !stats.free
+    for (let i = 0; route.visible && i < route.children.length; i++) {
       const m = route.children[i],
         k = i - stats.next
       m.visible = k >= 0 && k <= 3
@@ -250,6 +250,8 @@ export function flightScene(scene, terrain, pilot, sharedClock) {
     clock.update(0, pos, s.y, camera)
     terrain.prepareView(camera)
     renderer.render(scene, camera)
+    const clearance = roll > 0 ? s.y - surface(s.x, s.z) : stats.clearance
+    if (stats.free) return { speed: s.speed, clearance }
     const target = course.gates[stats.next]
     // Project the velocity vector, not the glider's nose. The pilot can see
     // the difference between where the wing points and where it will travel.
@@ -266,7 +268,7 @@ export function flightScene(scene, terrain, pilot, sharedClock) {
       dist,
       behind: u.z > 1,
       speed: s.speed,
-      clearance: roll > 0 ? s.y - surface(s.x, s.z) : stats.clearance,
+      clearance,
     }
   }
   function hide() {

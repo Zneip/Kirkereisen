@@ -7,6 +7,7 @@ import { wood, seeds, sellTimber, loadGrove } from './timber.js'
 export { wood } from './timber.js'
 import { market, loadBasket, soldCoins, shops, oreTotal, coinText } from './market.js'
 import { rankings } from './rankings.js'
+import { creditRing, flightCoins, flightLog } from './flight/log.js'
 import { bestRuns } from './runs.js'
 import { readGameDay, changeRound, complete, readDaily, repeatCoins, firstFindCoins, takeMower } from './daily.js'
 import { dailyPanel } from './daily-panel.js'
@@ -51,6 +52,7 @@ function income(s) {
     ['Dagsoppdrag', repeatCoins(s)],
     ['Pilegrimer', pilgrimCoins(s)],
     ['Ti på topp', summitCoins(s)],
+    ['Ringløp', flightCoins(s.flight)],
     ['Julegaver', (s.presents?.length ?? 0) * presentCoins],
     ['Gullsalg', goldCoins(s)],
     ['Tømmersalg', s.grove?.sold ?? 0],
@@ -140,6 +142,7 @@ export function inventory(raw = {}) {
         .slice(0, Math.floor(cut.length / 3))
     : []
   const grove = loadGrove(raw?.grove, cut.length - 3 * bridges.length)
+  const flight = flightLog(raw?.flight)
   const pilgrims = readPilgrims(raw?.pilgrims)
   const presents = readPresents(raw?.presents)
   const cabin = readCabin(raw?.cabin, wood({ cut, bridges, grove }))
@@ -162,7 +165,8 @@ export function inventory(raw = {}) {
     summits,
     summitDates,
     runs: bestRuns(raw?.runs),
-    gifts: savedGifts(raw?.gifts, totalCoins({ coins, borge, ...tasks, daily, gold, ore, soldGrams, grove, summits, pilgrims, presents })),
+    flight,
+    gifts: savedGifts(raw?.gifts, totalCoins({ coins, borge, ...tasks, daily, gold, ore, soldGrams, grove, summits, pilgrims, presents, flight })),
     fish,
     cut,
     campLogs,
@@ -736,6 +740,12 @@ export function collection(scene, assets, ui, samples) {
     payJob,
     rewardAtDialog,
     rewardPresent,
+    ringReward(coins) {
+      creditRing(s.flight, coins)
+      save()
+      // Never interrupt the pilot mid-flight with a donation dialog.
+      return giftDue(s, coins) ? showGift : null
+    },
     mineGold,
     atScope: register.atScope,
     market: store,

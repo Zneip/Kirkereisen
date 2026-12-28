@@ -1,4 +1,4 @@
-import { surface } from '../world.js'
+import { surface, zone } from '../world.js'
 import { clamp, glideStep, launch } from './glide.js'
 import { defaults } from './courses.js'
 
@@ -28,6 +28,7 @@ export function race(course, settings, report = () => {}, blocked) {
   const { gates } = course
   const s = launch(course)
   const stats = {
+    free: false,
     next: 0,
     hits: 0,
     coins: 0,
@@ -49,9 +50,9 @@ export function race(course, settings, report = () => {}, blocked) {
       y = s.y
     glideStep(s, side, pull, dt)
     stats.elapsed += dt
-    stats.left -= dt
+    if (!stats.free) stats.left -= dt
     stats.clearance = s.y - surface(s.x, s.z)
-    if (!Number.isFinite(stats.clearance)) return end('outside')
+    if (!Number.isFinite(stats.clearance) || zone(s.x, s.z) === 4) return end('outside')
     if (stats.clearance <= 0.72) return end('ground')
     if (stats.clearance < 10) {
       if (blocked && inTree(blocked, s)) return end('tree')
@@ -61,6 +62,7 @@ export function race(course, settings, report = () => {}, blocked) {
         if (s.y + 1 - side * 4 * Math.sin(s.bank) < surface(x, z)) return end('ground')
       }
     }
+    if (stats.free) return
     // Intersect the swept pilot path with the gate plane. The heading of the
     // plane is fixed by the course. A reverse crossing never pays twice.
     const n = g.normal
@@ -106,5 +108,15 @@ export function race(course, settings, report = () => {}, blocked) {
       remainder -= step
     }
   }
-  return { stats, s, advance, config }
+  // Continue with exactly the velocity, pitch, bank and height at the gate.
+  // Leave the course clock and rewards untouched from here on.
+  function flyFree() {
+    if (stats.free || (stats.status !== 'finish' && !(stats.status === 'flying' && stats.elapsed === 0)))
+      return false
+    remainder = 0
+    stats.free = true
+    stats.status = 'flying'
+    return true
+  }
+  return { stats, s, advance, config, flyFree }
 }

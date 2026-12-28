@@ -2,6 +2,7 @@ import { inside, spent, readCabin, packed } from './home-data.js'
 import { unbox } from './checkpoint.js'
 import { mergeDaily } from './daily.js'
 import { inventory } from './collection.js'
+import { flightLog } from './flight/log.js'
 import { bestRuns } from './runs.js'
 import { quote } from './market.js'
 
@@ -119,6 +120,7 @@ export function mergeJourneys(local, cloud) {
     diamond: a.diamond || b.diamond,
     summits: union(a.summits, b.summits),
     runs: bestRuns(a.runs, b.runs),
+    flight: flightLog(a.flight, b.flight),
     pilgrims: {
       safe: union(a.pilgrims.safe, b.pilgrims.safe),
       following: union(a.pilgrims.following, b.pilgrims.following),

@@ -2,11 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.59.0 på nett og testversjon 0.60.0-fly.4
+## Start her · Kirkereisen 0.60.0 på nett
 
-[Fly fra fjelltoppene](https://supple-cipher-24yp.here.now/) · [Gå til rampen på Hårskallen](https://supple-cipher-24yp.here.now/tur.html?topp=haar) · [Styring og løypetider](README.md#på-vingene--egen-flyprøve) · [Overlevering for testversjonen](#ramper-på-stolper-i-0600-fly4). Kildekoden til vanlig spill er 0.59.1 med siktvalg, kun lagt ut som gåprøve på testadressen. Behold 0.59.0 på hovedadressen til videre avklaring.
-
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [overleveringen for 0.59.0](#mynter-og-kollekt-i-0590), [målerapporten](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [hangglider og styring](README.md#hangglider-i-0600), [overleveringen](#ringløp-og-fri-flyging-i-0600), [sikt og ytelse](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -16,7 +14,14 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.59.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.60.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Ringløp og fri flyging i 0.60.0
+
+- [Hovedspillet](src/game.js) har de fire [rampene](src/flight/summits.js) fra flyprøven. [Admin → På tur](src/trials.js) har fire egne prøver sist i listen. [Bygget](web-build.mjs) inkluderer flymenyen lokalt og på nett. Bruk `npm run build` og kun `dist/nett-filer.json` til `cosmic-pillar-k3dq`. Den separate testadressen beholder fly.4.
+- [Flymenyen](src/flight/session.js) tilbyr Ringløp og Fly fritt. [Fly videre](src/flight/event.js) fortsetter fra mål med samme flytilstand. Ringer og tidtaking slås av. Ved [landing](src/flight/landing.js) brukes vanlig kollisjon, også sperren ved Vera. Nærmeste gyldige punkt eller siste trygge grunn brukes ved behov. [Sikt](src/visibility.js) huskes lokalt under `kirkereisen.sikt.v1`.
+- [Samlingen](src/collection.js) får 5 sølvmynter per ring. Gavespørsmål venter til spilleren er tilbake til fots. [Flyloggen](src/flight/log.js) i `bag.flight` har sølv per enhet og beste tid per løypeversjon. [Sammenslåing](src/merge-journey.js) beholder høyeste sum for hver lokal teller og raskeste tid. Eldre lagringer starter med tom logg. Ingen serverendring. Pågående flyging lagres ikke i lufta.
+- [Flytester](tests/flight.test.mjs) og [reisetester](tests/travel.test.mjs) dekker alle fire starter, fortsettelse, landing og gjentatt sammenslåing. 306 spilltester, 51 berøringstester og 7 byggkontroller besto. Simulert styrespak gjennom meny, løp, Fly videre og landing fra alle fire topper. I nettleser ved 844 × 390 er begge starter, pause, sølv, ekstra lang sikt og gange etter landing prøvd. Fysisk telefon er ikke testet.
 
 ### Ramper på stolper i 0.60.0-fly.4
 

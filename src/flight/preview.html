@@ -36,6 +36,12 @@ small a{color:inherit}
 .primary{background:var(--sun);color:#153d35;font-weight:850;box-shadow:0 3px #d48c25}
 .actions button:first-child{flex:1}
 .actions{padding-bottom:3px}
+#free{flex:1;background:var(--pine);color:#fff9e9;font-weight:800;box-shadow:0 3px #062f2a}
+#continue{width:100%}
+#result .actions button{padding-inline:10px;flex:1}
+#result .actions button:not(.primary){font-size:.94em}
+#readings.free #flightBar,#readings.free #aim,#readings.free #edge{display:none}
+#readings.free #target{left:var(--pad);right:auto;top:17px;transform:none;background:#0d3739ef}
 #explain{font-size:15px;line-height:1.45}
 #skyInfo{position:absolute;left:52%;top:max(22px,6vh);color:#fff;text-shadow:0 2px 4px #06292c,0 0 14px #082f32aa}
 #skyInfo b{font:700 clamp(21px,3vw,35px)/1.2 Georgia,serif;display:block}
@@ -165,12 +171,12 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
 </div>
 <section class="panel" id="panel">
  <div id="lobby">
-  <div class="brand"><div class="eyebrow"><svg viewBox="0 0 48 32"><path fill="#e4611b" d="M1 29 24 2 47 29 24 20Z"/><path fill="#135049" d="m1 29 23-16 23 16-23-7Z"/><path fill="#f6b929" d="m24 2 5 14-5-3-5 3Z"/></svg>Kirkereisen · Flyprøve</div></div>
+  <div class="brand"><div class="eyebrow"><svg viewBox="0 0 48 32"><path fill="#e4611b" d="M1 29 24 2 47 29 24 20Z"/><path fill="#135049" d="m1 29 23-16 23 16-23-7Z"/><path fill="#f6b929" d="m24 2 5 14-5-3-5 3Z"/></svg><span id="flightTitle">Kirkereisen · Flyprøve</span></div></div>
   <h1 id="routeTitle">På vingene</h1>
   <div id="routes" aria-label="Velg startsted"></div>
   <div id="courseStats"></div>
   <p id="explain">Fly gjennom de oransje ringene og nå den rutete målporten før tiden går ut. Du kan bomme underveis.</p>
-  <div class="actions"><button id="launch" class="primary">Ta av →</button><button id="tune">Juster løypa</button></div>
+  <div class="actions"><button id="launch" class="primary">Ta av →</button><button id="free" hidden>Fly fritt</button><button id="tune">Juster løypa</button></div>
  </div>
  <div id="settings" hidden>
   <h2>Prøv andre verdier</h2>
@@ -192,6 +198,7 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
   <h2 id="headline"></h2>
   <div class="statrow"><div><small>Ringer</small><b id="hit"></b></div><div><small>Flytid</small><b id="elapsed"></b></div><div><small>Sølv</small><b id="earned"></b></div></div>
   <p id="advice"></p><small id="balance"></small>
+  <button id="continue" class="primary" hidden>Fly videre</button>
   <div class="actions"><button class="primary" id="retry">Fly igjen</button><button id="choose">Velg løype</button></div>
  </div>
 </section>

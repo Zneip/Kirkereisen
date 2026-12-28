@@ -54,8 +54,8 @@ export function effects() {
     start,
     wind,
     cue,
-    toggle() {
-      enabled = !enabled
+    toggle(next = !enabled) {
+      enabled = next
       if (enabled) start()
       else wind(0)
       return enabled

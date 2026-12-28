@@ -1,4 +1,6 @@
 import { landing, destinations } from './world.js'
+import { courses } from './flight/courses.js'
+import { trailStart } from './flight/ramp.js'
 import { memorial } from './stiklestad.js'
 import { doorstep } from './mule.js'
 import { peaks } from './landmarks.js'
@@ -52,6 +54,11 @@ export const trials = [
     ['Gruvegangen', 'Finn gull', 'gold', [gate[0], gate[1] - 6], Math.PI, {}],
     ['Svenskegrensa', 'Jämtlandsvegen', 'tree', [1232, 228], 1.08, {}],
     ['Stiklestad 2030', 'Les om jubileet', 'memorial', [memorial[0] - 1.9, memorial[1] + 2.7], -0.44, {}],
+    ...courses.map(c => [
+      'Fly fra ' + c.peak.name, c.level + ' · ' + c.rings + ' ringer', 'peak',
+      trailStart(c), c.start.yaw, { summits: [c.peak.id] }, false,
+      { haar: 76, haervola: 737, havren: 130, hermann: 40 }[c.peak.id],
+    ]),
   ],
   [
     ['Første mynt', 'Møt Solgunn', 'coin', beforeCoin, 0, { coins: [] }],

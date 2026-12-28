@@ -2,29 +2,33 @@
 
 En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
-## På vingene · egen flyprøve
+## Hangglider i 0.60.0
 
-[Start hangglideren](https://supple-cipher-24yp.here.now/) i liggende format. Begynn på Hårskallen og trykk **Ta av**. Styr det hvite siktet gjennom den oransje ringen. De blå ringene viser hvor du skal videre. Fly gjennom den rutete målporten før tiden går ut.
+I [Kirkereisen](https://reise.kirkepass.no/) kan du fly fra Hårskallen, Hærvola, Storhavren og Hermannssnasa. Følg vindpølsa og gå ut på trerampen mellom rekkverkene. Stopp ved hangglideren og trykk på symbolet over hodet eller **E**.
 
-**Til fots** kan du velge en topp og trykke **Gå til rampen**. Følg pila til vindpølsa og gå ut på trerampen mellom rekkverkene. Stopp ved hangglideren, trykk på det roterende symbolet over hodet eller **E**, og velg **Ta av**. Hangglideren får fart langs rampen under nedtellingen. Klokka starter ved avspranget. Fra startmenyen, pausen og resultatet kan du velge **Tilbake til toppen**. Bytt topp med kirkeknappen → **På tur**.
+- **Ringløp** gir 5 sølvmynter og 3 ekstra sekunder for hver oransje ring du treffer. De blå ringene viser veien videre. Fly gjennom den rutete målporten før tiden går ut. I mål kan du velge **Fly videre** og beholde høyde, fart og retning.
+- **Fly fritt** lar deg velge kurs fra første stund. Du har ingen tidsfrist. Ved landing forsvinner hangglideren, og du fortsetter til fots. Over vann eller sperret terreng settes du på trygg grunn.
+- **Innstillinger → Sikt** gir valgene Vanlig, Lang og Ekstra lang. Valget gjelder både til fots og i lufta og huskes på enheten. Velg en annen grafikkprofil hvis «Prioriter flyt» har låst feltet. [Se avstandene](YTELSE.md).
+- Under **Admin → På tur** kan du prøve alle fire rampene uten å endre din egen reise. Den lokale [gåprøven](dist/kontroll/Fly-60.html) starter ved Hårskallen.
 
 Hver ring vender mot midten av den forrige. Første ring vender mot rampen. Den rutete målporten følger samme prinsipp. Flyr du fra midten av én ring mot midten av den neste, ser du åpningen rett forfra, også i stup og opptrekk.
 
-| Start til fots | Ringer | Starttid | Vanskelighetsgrad |
+| Startsted | Ringer | Starttid | Vanskelighetsgrad |
 | --- | ---: | ---: | --- |
-| [Hårskallen](https://supple-cipher-24yp.here.now/tur.html?topp=haar) | 8 | 22 s | Lett |
-| [Hærvola](https://supple-cipher-24yp.here.now/tur.html?topp=haervola) | 8 | 18 s | Middels |
-| [Storhavren](https://supple-cipher-24yp.here.now/tur.html?topp=havren) | 9 | 23 s | Middels |
-| [Hermannssnasa](https://supple-cipher-24yp.here.now/tur.html?topp=hermann) | 12 | 27 s | Krevende |
+| Hårskallen | 8 | 22 s | Lett |
+| Hærvola | 8 | 18 s | Middels |
+| Storhavren | 9 | 23 s | Middels |
+| Hermannssnasa | 12 | 27 s | Krevende |
 
 - Bruk stikka eller dra på skjermen. På PC kan du også bruke piltastene eller WASD. Skyv fram for å senke nesen og få fart. Trekk bakover for å løfte nesen. Hold til siden for å svinge. Slipp stikka ved steiling.
-- Kameraknappen eller **V** veksler mellom følgekamera og pilotens utsikt. Trykk pause eller **Esc** for å ta en pause, bytte løype eller prøve på nytt.
-- Hver ring gir 5 sølvmynter og 3 ekstra sekunder. En god flytur tåler et par bom. **Juster løypa** lar deg endre starttiden og begge bonusene separat for hver topp. Velg **Standard** og **Ferdig** for å gå tilbake.
-- Testmynter, innstillinger og bestetider ligger bare i denne nettleseren. Bare standardinnstillingene gir bestetid. Flyprøven bruker ingen reisekode og sender ingen poeng til topplistene.
+- Kameraknappen eller **V** veksler mellom følgekamera og pilotens utsikt. Trykk pause eller **Esc** for å ta en pause, gå tilbake til toppen eller prøve på nytt.
+- Ringmyntene teller som inntekt i samlingen og på topplisten. Reisekoden tar med sølvet og din raskeste tid per løype. En tur som avbrytes ved å lukke spillet, gjenopptas på bakken.
 
 Hårskallen er fortsatt innføringsløypa. På de tre andre må du svinge lenger ut til sidene og bygge fart ned mot lave ringer for å nå de høyere ringene etterpå. Disse løypene har fått egne bestetider.
 
-**Prøv sikten** i [flymenyen](https://supple-cipher-24yp.here.now/) øverst til høyre eller [til fots på Hårskallen](https://supple-cipher-24yp.here.now/tur.html) via tannhjulet → **Sikt**. Velg Vanlig, Lang eller Ekstra lang. Begge prøvene husker samme valg i nettleseren. Til fots kan automatisk grafikk korte ned sikten ved lav bildeflyt. «Prioriter flyt» låser kort sikt. «Høy kvalitet» beholder siktvalget.
+### På vingene · egen flyprøve
+
+Den separate [testadressen](https://supple-cipher-24yp.here.now/) har fremdeles den tidligere flyprøven med justerbare løypetider og belønninger. Testmynter og tider derfra overføres ikke til hovedspillet.
 
 Kjør `npm run fly` for å bygge prøven. Server `dist/fly` over HTTP. Publiser bare filene i `dist/fly-filer.json` til testadressen. Det vanlige nettspillet bygges fortsatt med `npm run build`.
 
@@ -42,7 +46,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.59.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.60.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 

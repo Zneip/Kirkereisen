@@ -22,6 +22,7 @@ import fishBytes from '../blender/fisk.glb'
 import itemsBytes from '../blender/funn.glb'
 import { orchard } from './fruit.js'
 import { collection } from './collection.js'
+import { summitFlights, clearRamp } from './flight/summits.js'
 import { gameSound } from './sound.js'
 import { churchSite, pickupPop } from './pop.js'
 import { planting } from './planting.js'
@@ -123,7 +124,6 @@ async function play() {
   const muleHouse = (await new GLTFLoader().parseAsync(muleBytes.buffer, '')).scene
   const localModels = (await new GLTFLoader().parseAsync(localBytes.buffer, '')).scene
   localModels.add((await new GLTFLoader().parseAsync(hikerBytes.buffer, '')).scene)
-  const flight = typeof WALK_TRIAL !== 'undefined' && WALK_TRIAL ? await import('./flight/summits.js') : null
   const terrain = landscape(
     scene,
     tower,
@@ -134,7 +134,7 @@ async function play() {
     landmarks,
     muleHouse,
     localModels,
-    flight?.clearRamp,
+    clearRamp,
   )
   const { blocked, updateScenery, waterMat } = terrain,
     hero = explorer(scene, explorerLibrary),
@@ -444,7 +444,7 @@ async function play() {
       actions = { local: race.prompt, work: grove.nearbyTree() }
       return
     }
-    const takeoff = !race.active && airfields?.prompt(pos)
+    const takeoff = onLand() && !race.active && airfields?.prompt(pos)
     if (takeoff) {
       actions = { local: takeoff }
       return
@@ -1385,12 +1385,26 @@ async function play() {
     if (help.pending && lastCamera && !paused() && !journey) help.offer()
     lastCamera = camera
   }
-  if (flight) {
-    airfields = flight.summitFlights({
-      scene, world: terrain, renderer, avatar: explorerLibrary, hero, clock, $, release, restore: updateGraphics,
-    })
-  }
-  if (document.body.dataset?.preview) preview(airfields?.initial ?? document.body.dataset.preview)
+  airfields = summitFlights({
+    scene, world: terrain, renderer, avatar: explorerLibrary, hero, clock, $, release, pack,
+    canLand: (x, z) => !clearRamp(x, z, 0.3) && !tasks.blocks(x, z) && free(x, z) && navigable(blocked, x, z),
+    restore(landing) {
+      updateGraphics()
+      if (!landing) return
+      const { point, yaw, message } = landing
+      if (point) {
+        pos.splice(0, 2, ...point)
+        rig.face(yaw, 0.18)
+        hero.root.rotation.y = Math.PI - yaw
+        arrival = null
+        airfields.update(pos, now)
+        saves.changed()
+      }
+      note(message, 3200)
+    },
+  })
+  if (document.body.dataset?.preview)
+    preview(typeof WALK_TRIAL !== 'undefined' && WALK_TRIAL ? airfields.initial : document.body.dataset.preview)
   await warmShaders(renderer, scene, sun, icons, samples)
   requestAnimationFrame(frame)
 }

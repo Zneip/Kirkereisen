@@ -8,6 +8,9 @@ export function fromRamp(c, right, back) {
   const { x, z, yaw } = c.start
   return [x + right * Math.cos(yaw) - back * Math.sin(yaw), z + right * Math.sin(yaw) + back * Math.cos(yaw)]
 }
+export function trailStart(c) {
+  return fromRamp(c, 0, c.ramp.length + (c.peak.id === 'hermann' ? 2.55 : 3))
+}
 export function onRamp(c, x, z) {
   const a = x - c.start.x,
     b = z - c.start.z

@@ -3,13 +3,15 @@ import assert from 'node:assert/strict'
 import { visibility } from '../src/visibility.js'
 import { surface, navigable } from '../src/world.js'
 import { courses, defaults } from '../src/flight/courses.js'
+import { landingTrack } from '../src/flight/landing.js'
 import { race, tuning } from '../src/flight/event.js'
 import { launch, glideStep, scale, trimSpeed, trimSlope, turn, clamp } from '../src/flight/glide.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import { Scene, Vector3 } from 'three'
 import { gates } from '../src/flight/sky.js'
-import { trailStart } from '../src/flight/summits.js'
+import { trials } from '../src/trials.js'
 import {
+  trailStart,
   fromRamp,
   onRamp,
   rampHeight,
@@ -111,6 +113,9 @@ test('Hårskallen beholder de samme ringplasseringene. De tre andre krever slal�
 
 for (const c of courses) {
   test(c.peak.name + ' · fra stien til rampa og første ring', () => {
+    const trial = trials[1].find((t) => t.title === 'Fly fra ' + c.peak.name)
+    assert.deepEqual(trial.pos, trailStart(c))
+    assert.equal(trial.yaw, c.start.yaw)
     const [offset, start] = onRamp(c, ...trailStart(c))
     const { length } = c.ramp
     assert.ok(start > length && length >= 9)
@@ -212,6 +217,53 @@ for (const c of courses) {
       }
   })
 }
+for (const c of courses) {
+  for (const fromFinish of [false, true]) {
+    test(c.peak.name + (fromFinish ? ' · fly videre gjennom mål' : ' · fly fritt fra rampa'), () => {
+      const f = fromFinish ? run(c).f : race(c, defaults, undefined, world.blocked)
+      const { s, stats } = f
+      const pilot = { ...s }
+      const score = () => [stats.hits, stats.next, stats.coins, stats.left]
+      const before = score()
+      assert.equal(stats.status, fromFinish ? 'finish' : 'flying')
+      assert.equal(f.flyFree(), true)
+      assert.deepEqual(s, pilot)
+      assert.equal(f.flyFree(), false)
+      assert.equal(stats.status, 'flying')
+      const valid = (x, z) => navigable(world.blocked, x, z) && !clearRamp(x, z, 0.3)
+      const track = landingTrack(valid)
+      let frames = 0
+      while (stats.status === 'flying' && frames++ < 9000) {
+        track.follow(s)
+        f.advance(1 / 60, 0, 0)
+      }
+      assert.ok(['ground', 'tree', 'outside'].includes(stats.status))
+      assert.ok(frames > 60)
+      if (!fromFinish) assert.ok(frames / 60 > c.seconds)
+      assert.deepEqual(score(), before)
+      const landing = track.land(s, stats.status)
+      assert.equal(landing.yaw, s.yaw)
+      assert.ok(valid(...landing.point))
+      if (valid(s.x, s.z)) assert.deepEqual(landing.point, [s.x, s.z])
+      assert.equal(f.flyFree(), false)
+    })
+  }
+}
+
+test('Land ved nærmeste strand eller siste trygge grunn, aldri på et sperret felt', () => {
+  const track = landingTrack((x, z) => x < 0 && z === 0)
+  const p = { x: 1, z: 0, yaw: Math.PI / 2 }
+  assert.equal(track.land({ ...p, x: 100 }, 'outside').point, null)
+  track.follow({ x: -8, z: 0 })
+  track.follow(p)
+  assert.deepEqual(track.land({ ...p, x: 100 }, 'ground').point, [-8, 0])
+  const shore = landingTrack((x) => x < 0).land(p, 'ground').point
+  assert.ok(shore[0] < 0 && shore[0] > -0.5)
+  const missed = run(courses[0], [], 60, false).f
+  assert.notEqual(missed.stats.status, 'finish')
+  assert.equal(missed.flyFree(), false)
+})
+
 test('Stikka styrer nese og krenging, stup gir fart, opptrekk bruker fart', () => {
   const c = { start: courses[0].summit },
     dive = launch(c),

@@ -16,6 +16,7 @@ import {
 import { read, keys, waypoint, resume, unbox, summary, install, traveler } from '../src/checkpoint.js'
 import { travelStore } from '../src/travel-store.js'
 import { inventory, totalCoins } from '../src/collection.js'
+import { creditRing } from '../src/flight/log.js'
 import { mergeJourneys } from '../src/merge-journey.js'
 import { newPlayer } from '../src/rankings.js'
 import { shops } from '../src/market.js'
@@ -36,6 +37,26 @@ function trip() {
     profile: null,
   }
 }
+test('Flymynter og rekorder følger reisen én gang på tvers av enheter', () => {
+  const a = trip()
+  const base = totalCoins(a.bag)
+  for (let i = 0; i < 10; i++) creditRing(a.bag.flight, 5)
+  a.bag.flight.records.haar = 31.2
+  a.bag.gifts = [{recipient: 1, amount: 50}]
+  const b = unbox(JSON.parse(JSON.stringify(a)))
+  assert.equal(totalCoins(b.bag), base + 50)
+  assert.deepEqual(b.bag.gifts, a.bag.gifts)
+  creditRing(a.bag.flight, 5)
+  b.bag.flight.silver['a'.repeat(24)] = 15
+  b.bag.flight.records = { haar: 29, 'havren-v2': 32.1 }
+  const result = mergeJourneys(a,b)
+  for (const copy of [result, mergeJourneys(b,a), mergeJourneys(a,result), mergeJourneys(result,result)]) {
+    assert.equal(totalCoins(copy.bag), base + 70)
+    assert.deepEqual(copy.bag.flight.records, b.bag.flight.records)
+    assert.deepEqual(copy.bag.coins, a.bag.coins)
+  }
+})
+
 test('To halve samlinger gir én medalje og bevarer en stor gave uten dobbelttelling', () => {
   const a = trip(), b = trip()
   a.bag = inventory({ coins: Array.from({ length: 250 }, (_, i) => i), gifts: [{recipient: 1, amount: 200}] })

@@ -14,7 +14,12 @@ export async function gameTemplate() {
     const portrait = await readFile('blender/' + name + '.webp')
     html = html.replace(name.toUpperCase() + '_PORTRAIT', 'data:image/webp;base64,' + portrait.toString('base64'))
   }
-  return html
+  // Keep the flight HUD inert until a ramp is used. A shadow root isolates
+  // controls with the same IDs as the normal walking HUD.
+  const flight = await readFile('src/flight/preview.html', 'utf8')
+  const styles = flight.match(/<style>[\s\S]*?<\/style>/)[0].replaceAll(':root', ':host')
+  const controls = flight.slice(flight.indexOf('<main id="hud">'), flight.indexOf('<!--BUNDLE-->'))
+  return html.replace('</body>', () => '<template id="summitUI">' + styles + controls + '</template></body>')
 }
 
 export async function buildWeb(template, license, flightVersion) {
@@ -27,13 +32,9 @@ export async function buildWeb(template, license, flightVersion) {
   if (flightVersion) {
     // The walking trial uses the same content-addressed assets as the flight
     // preview. No production collections, remote saves or scores on this origin.
-    // Scope the flying controls to their own shadow root inside the walking trial.
-    const styles = template.match(/<style>[\s\S]*?<\/style>/)[0].replaceAll(':root', ':host')
-    const controls = template.slice(template.indexOf('<main id="hud">'), template.indexOf('<!--BUNDLE-->'))
     const walk = (await gameTemplate())
       .replace(/content="Kirkereisen [\d.]+"/, 'content="Kirkereisen ' + version + '"')
       .replace('<body>', '<body data-preview="Hårskallen">')
-      .replace('</body>', () => '<template id="summitUI">' + styles + controls + '</template></body>')
     await pageParts(parts, version, walk, license, 'walk')
   } else {
     await mkdir(dir + '/.herenow', { recursive: true })
