@@ -2,11 +2,57 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import * as T from 'three'
 import { graphics, resolution, shadowSchedule } from '../src/graphics.js'
+import { visibility, bindVisibility } from '../src/visibility.js'
 import { sightTest } from '../src/occlusion.js'
 import { relief, terrainView } from '../src/terrain.js'
 import { lawn, cells, lawnCenter, bjornCenter } from '../src/lawn.js'
 import { warmShaders } from '../src/shaders.js'
 import { displaySync } from '../src/settings.js'
+
+test('Sikt utvider horisont, trær og hus. Lavere grafikk trumfer lange avstander', () => {
+  const quality = graphics()
+  for (const flying of [true, false]) {
+    const [normal, long, wide] = ['normal', 'long', 'wide'].map(mode => visibility(mode, quality.current, flying))
+    for (const key of ['near', 'far', 'solid', 'fixed']) {
+      assert.ok(normal[key] < long[key] && long[key] < wide[key])
+    }
+    assert.equal(normal.far, flying ? 284 : 137)
+    assert.deepEqual(visibility('ukjent', quality.current, flying), normal)
+  }
+  quality.select('speed')
+  assert.deepEqual(visibility('wide', quality.current), { near:32, far:83, solid:55, fixed:165 })
+  quality.select('auto')
+  assert.equal(visibility('wide', quality.current).far, 280)
+  quality.sample(19)
+  quality.sample(19)
+  assert.equal(visibility('wide', quality.current).far, 83)
+})
+
+test('Sikt huskes i nettleseren og virker også med sperret lagring', t => {
+  const saved = Object.getOwnPropertyDescriptor(globalThis, 'localStorage')
+  t.after(() => {
+    if (saved) Object.defineProperty(globalThis, 'localStorage', saved)
+    else delete globalThis.localStorage
+  })
+  const storage = new Map()
+  Object.defineProperty(globalThis, 'localStorage', {configurable: true, value: {
+    setItem: (k,v) => storage.set(k,v), getItem: k => storage.get(k),
+  }})
+  const first = {}, second = {}
+  let refresh = 0
+  bindVisibility(first, () => refresh++)
+  assert.equal(first.value, 'normal')
+  first.value = 'wide'
+  first.onchange()
+  bindVisibility(second, () => {})
+  assert.equal(second.value, 'wide')
+  Object.defineProperty(globalThis, 'localStorage', {configurable: true, get() { throw Error('Sperret') }})
+  bindVisibility(first, () => refresh++)
+  assert.equal(first.value, 'normal')
+  first.value = 'long'
+  first.onchange()
+  assert.equal(refresh, 2)
+})
 
 test('Bildevisningen følger nettleserens lagrede valg uten å gjette på telefonmodell', () => {
   for (const graphics of ['auto', 'quality', 'speed']) {

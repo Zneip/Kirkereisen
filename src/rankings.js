@@ -123,7 +123,8 @@ const titles = [
 export function rankings(ui, getScore, testing) {
   const { $, release, note } = ui
   const panel = $('ranks')
-  const online = globalThis.location?.protocol === 'https:' && !!globalThis.crypto?.subtle
+  const online = !globalThis.document?.body?.dataset?.preview &&
+    globalThis.location?.protocol === 'https:' && !!globalThis.crypto?.subtle
   const required = ['file:', 'http:', 'https:'].includes(globalThis.location?.protocol)
   const gate = $('welcome')
   let profile = null,

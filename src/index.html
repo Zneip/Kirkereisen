@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.59.0" />
+    <meta name="application-name" content="Kirkereisen 0.59.1" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -1754,7 +1754,17 @@
         padding: 6px 14px;
         font-size: 15px;
       }
-      #graphics {
+      .graphicsRow > label[for="graphics"], .graphicsRow > label[for="viewDistance"] {
+        min-width: 55px;
+      }
+      #rangeHint {
+        margin-left: auto;
+        font-size: 13px;
+        max-width: 240px;
+        font-weight: 500;
+      }
+      #graphics, #viewDistance {
+        width: 155px;
         border: 1px solid #a6bdb3;
         border-radius: 11px;
         font:
@@ -1766,7 +1776,7 @@
         padding: 6px 10px;
         max-width: 66%;
       }
-      #graphics:focus-visible {
+      #graphics:focus-visible, #viewDistance:focus-visible {
         outline: 3px solid #ebae40;
       }
       #fullscreen {
@@ -3624,6 +3634,15 @@
         <button id="fullscreen" hidden>Fullskjerm</button>
       </div>
       <p id="antialiasNote" hidden>Kantutjevningen endres neste gang du starter spillet. «Prioriter flyt» slår den av.</p>
+      <div class="graphicsRow">
+        <label for="viewDistance">Sikt</label>
+        <select id="viewDistance" aria-describedby="rangeHint">
+          <option value="normal">Vanlig</option>
+          <option value="long">Lang</option>
+          <option value="wide">Ekstra lang</option>
+        </select>
+        <small id="rangeHint"></small>
+      </div>
       <div class="graphicsRow" id="syncRow" hidden>
         <label>
           <input id="syncDisplay" type="checkbox" aria-labelledby="syncLabel" aria-describedby="syncHint" />

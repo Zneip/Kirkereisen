@@ -51,6 +51,8 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
 .statrow b{display:block;font-size:25px;font-weight:850}
 .statrow small{font-size:12px}
 #tools, #flightBar, #info, #pad, #feedback, #help, #aim, #edge, #count, #warning, #record, #hint{position:absolute}
+#rangeBox{display:flex;align-items:center;gap:6px;background:#0d3739ef;color:#fff8e5;border-radius:23px;padding:0 10px 0 14px;font-size:14px;pointer-events:auto}
+#viewDistance{font:inherit;background:#174642;color:#ffda71;border:0;cursor:pointer;min-height:44px;border-radius:16px}
 #tools{display:flex;gap:8px;top:14px;right:var(--pad);z-index:2}
 .icon,.chip,#help,#feedback,#hint{color:#fff8e5;background:#0d3739ef;box-shadow:0 3px 1px #062d30a3,0 6px 19px #16404526;border:1px solid #ffffff55}
 .icon{width:46px;height:46px;display:grid;place-items:center;border-radius:50%;padding:0}
@@ -86,6 +88,7 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
 #help b{color:var(--sun)}
 #performance{position:absolute;top:65px;left:var(--pad);background:#153d38;color:white;padding:3px 7px;border-radius:7px}
 #rotate{display:none;position:fixed;inset:0;background:#113f3b;color:#fff6dc;place-content:center;text-align:center;z-index:20000}
+@media(max-width:1100px) and (min-height:546px){#skyInfo{top:86px}}
 @media(orientation:portrait){#rotate{display:grid}}
 @media(max-height:545px),(max-width:860px){
   :root{font-size:14px}
@@ -99,7 +102,8 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
   #routes{gap:6px}
   #routes small{margin-top:2px}
   #explain{font-size:13px;line-height:1.32}
-  #skyInfo{left:55%;top:21%}
+  #skyInfo{left:55%;top:max(66px,21%)}
+  #rangeBox{font-size:13px;padding:0 7px 0 12px}
   #help{left:74%;font-size:12px}
   #info{padding:8px 12px;gap:10px}
   #info b{font-size:17px}
@@ -147,6 +151,9 @@ input[type=range]{width:100%;min-width:0;grid-column:span 2;accent-color:#14604c
 <div id="skyInfo"><b id="summit"></b><span id="stats"></span></div>
 <div id="help">Skyv <b>for å dykke</b> · Trekk <b>for å stige</b></div>
 <div id="tools">
+ <label id="rangeBox">Sikt<select id="viewDistance"><option value="normal">Vanlig</option>
+          <option value="long">Lang</option>
+          <option value="wide">Ekstra lang</option></select></label>
  <button id="camera" class="icon" aria-label="Bytt kamera" hidden><svg viewBox="0 0 24 24"><path d="M2 7h5l2-3h6l2 3h5v13H2Z"/><circle cx="12" cy="13" r="4"/></svg></button>
  <button id="sound" class="icon" aria-label="Lyd" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3Z"/><path class="audible" d="M16 8q4 4 0 8m3-11q6 7 0 14"/><path class="muted" d="m16 9 6 6m0-6-6 6"/></svg></button>
  <button id="pause" class="icon" aria-label="Pause" hidden><svg viewBox="0 0 24 24"><path stroke-width="4" d="M8 5v14m8-14v14"/></svg></button>

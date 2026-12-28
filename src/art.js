@@ -1358,7 +1358,7 @@ export function landscape(
     freeze(root)
     const bounds = new T.Box3().setFromObject(root).getBoundingSphere(new T.Sphere())
     const district = districtFor(bounds, reach)
-    district.fixed.push({ root, center: bounds.center, limit: (bounds.radius + reach) ** 2 })
+    district.fixed.push({ root, center: bounds.center, radius: bounds.radius })
     district.active = true
   }
   businesses.forEach(freeze)
@@ -1399,23 +1399,28 @@ export function landscape(
     const district = districtFor(mesh.boundingSphere, detail ? 45 : 104)
     district.chunks.push({ mesh, detail })
   }
-  function updateScenery(x, z, limited) {
+  function updateScenery(x, z, limited, view) {
+    const solid = view?.solid ?? (limited ? 55 : 104)
+    const fixed = view?.fixed ?? reach
+    // District bounds include the original draw distance. Only pad the
+    // broad phase by the extra reach, then check the actual object radius.
+    const extra = Math.max(0, solid - 104, fixed - reach)
     updateSigns(x, z, limited)
     for (const b of businesses) b.visible = (x - b.position.x) ** 2 + (z - b.position.z) ** 2 < 43 ** 2
     place.set(x, 0, z)
     for (const district of districts.values()) {
-      const near = district.bounds.containsPoint(place)
+      const near = extra ? district.bounds.distanceToPoint(place) <= extra : district.bounds.containsPoint(place)
       if (!near && !district.active) continue
       district.active = near
-      for (const { root, center, limit } of district.fixed) {
-        const visible = near && (x - center.x) ** 2 + (z - center.z) ** 2 < limit
+      for (const { root, center, radius } of district.fixed) {
+        const visible = near && (x - center.x) ** 2 + (z - center.z) ** 2 < (radius + fixed) ** 2
         if (visible && !root.parent) scene.add(root)
         else if (!visible && root.parent) root.removeFromParent()
       }
       for (const { mesh, detail } of district.chunks) {
         const { center, radius } = mesh.boundingSphere
         const d = (x - center.x) ** 2 + (z - center.z) ** 2
-        const nearby = d < (radius + (detail ? (limited ? 25 : 45) : limited ? 55 : 104)) ** 2
+        const nearby = d < (radius + (detail ? (limited ? 25 : 45) : solid)) ** 2
         if (nearby && !mesh.parent) localScenery.add(mesh)
         else if (!nearby && mesh.parent) mesh.removeFromParent()
         mesh.castShadow = !detail && d < (radius + 23) ** 2

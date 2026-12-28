@@ -96,6 +96,15 @@ export function flightScene(scene, terrain, pilot) {
   scene.add(dust)
   const dummy = new T.Object3D(),
     origin = new T.Vector3()
+  let viewRange
+  function setRange(range) {
+    viewRange = range
+    scene.fog.near = range.near
+    scene.fog.far = range.far
+    camera.far = range.far + 8
+    // The pilot can be stationary in the course picker.
+    lastX = Infinity
+  }
   function select(c) {
     if (route) {
       scene.remove(route)
@@ -199,7 +208,7 @@ export function flightScene(scene, terrain, pilot) {
     clouds.position.set(s.x, s.y, s.z)
     const pos = [s.x, s.z]
     if ((lastX - s.x) ** 2 + (lastZ - s.z) ** 2 > 16) {
-      terrain.updateScenery(s.x, s.z, false)
+      terrain.updateScenery(s.x, s.z, false, viewRange)
       lastX = s.x
       lastZ = s.z
     }
@@ -218,5 +227,5 @@ export function flightScene(scene, terrain, pilot) {
     u.copy(point).project(camera)
     return { v, u, dist, behind: u.z > 1 }
   }
-  return { select, draw, spark, reset }
+  return { select, draw, spark, reset, setRange }
 }

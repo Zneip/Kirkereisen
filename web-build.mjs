@@ -23,6 +23,29 @@ export async function buildWeb(template, license, flightVersion) {
   if (!template.includes('content="Kirkereisen ' + version + '"')) throw Error('Ulik spillversjon i HTML og package.json')
   await mkdir(dir, { recursive: true })
   const parts = new Map()
+  await pageParts(parts, version, template, license, flightVersion ? 'flight' : 'game')
+  if (flightVersion) {
+    // The walking trial uses the same content-addressed assets as the flight
+    // preview. No production collections, remote saves or scores on this origin.
+    const walk = (await gameTemplate())
+      .replace(/content="Kirkereisen [\d.]+"/, 'content="Kirkereisen ' + version + '"')
+      .replace('<body>', '<body data-preview="Hårskallen">')
+    await pageParts(parts, version, walk, license, 'walk')
+  } else {
+    await mkdir(dir + '/.herenow', { recursive: true })
+    parts.set('.herenow/data.json', await readFile('src/site-data.json'))
+  }
+  await Promise.all([...parts].map(([name, contents]) => writeFile(dir + '/' + name, contents)))
+  // Previous hashed builds may exist locally. Only the current manifest is published.
+  await writeFile(dir + '-filer.json', JSON.stringify([...parts.keys()].sort(), null, 2) + '\n')
+  console.log(
+    parts.size + ' nettfiler, ' + [...parts.values()].reduce((n, x) => n + x.length, 0) + ' byte',
+  )
+}
+
+async function pageParts(parts, version, template, license, pageType) {
+  const flight = pageType === 'flight'
+  const walk = pageType === 'walk'
   const data = new Map()
   function file(stem, ext, bytes) {
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16)
@@ -68,7 +91,7 @@ export async function buildWeb(template, license, flightVersion) {
     write: false,
     legalComments: 'inline',
   }
-  const qr = !flightVersion && await build({
+  const qr = !flight && await build({
     ...options,
     stdin: { contents: "import qr from 'qrcode-generator'; window.kirkereisenQR = qr", resolveDir: process.cwd() },
   })
@@ -77,8 +100,8 @@ export async function buildWeb(template, license, flightVersion) {
   const engine = file('three', 'js', Buffer.from('/* Three.js\n' + license + '*/\n' + three.outputFiles[0].text))
   const game = await build({
     ...options,
-    define: { WEB_VERSION: JSON.stringify(version) },
-    entryPoints: [flightVersion ? 'src/flight/preview.js' : 'src/game.js'],
+    define: { WEB_VERSION: walk ? 'undefined' : JSON.stringify(version) },
+    entryPoints: [flight ? 'src/flight/preview.js' : 'src/game.js'],
     plugins: [assets],
     globalName: 'gameEntry',
   })
@@ -106,7 +129,7 @@ export async function buildWeb(template, license, flightVersion) {
   const apple = file('kirke', 'png', await readFile('src/kirke-180.png'))
   const maskable = file('kirke', 'png', await readFile('src/kirke-maskable-512.png'))
   const manifest = {
-    name: flightVersion ? 'Kirkereisen · På vingene' : 'Kirkereisen',
+    name: flight ? 'Kirkereisen · På vingene' : 'Kirkereisen',
     version,
     short_name: 'Kirkereisen',
     lang: 'nb',
@@ -117,21 +140,21 @@ export async function buildWeb(template, license, flightVersion) {
     theme_color: '#143d36',
     icons: [...icons, { ...icons[1], src: maskable, purpose: 'maskable' }],
   }
-  parts.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
+  if (!walk) parts.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
   // Keep the largest portrait sheet cacheable across releases. The offline
   // file still embeds all its portraits so it can be opened without a server.
   const portraits = await readFile('blender/lokale.webp')
-  const faces = !flightVersion && file('portretter', 'webp', portraits)
+  const faces = !flight && file('portretter', 'webp', portraits)
   const page = template
     .replace('data:image/webp;base64,' + portraits.toString('base64'), faces)
-    .replace('<body>', () => '<body>\n' + panel)
+    .replace(/<body(?: data-preview="[^"]+")?>/, tag => tag + '\n' + panel)
     .replace(/<svg\b[\s\S]*?<\/svg>/g, svg => svg.replace(/>\s+</g, '><'))
     .replace(/<style>([\s\S]*?)<\/style>/g, (_, css) =>
       '<style>' + transformSync(css, { loader: 'css', minifyWhitespace: true }).code + '</style>')
     .replace(/^[ \t]+(?=<|[\w:-]+=")/gm, '')
     .replace(
       '<link rel="icon" href="data:," />',
-      `<link rel="manifest" href="manifest.json" />
+      `${walk ? '' : '<link rel="manifest" href="manifest.json" />'}
     ${faces ? `<link rel="preload" href="${faces}" as="image" type="image/webp" />` : ''}
     <meta name="theme-color" content="${manifest.theme_color}" />
     <link rel="icon" href="${icons[0].src}" type="image/png" />
@@ -142,15 +165,5 @@ export async function buildWeb(template, license, flightVersion) {
       '<!--BUNDLE-->',
       () => '<script>' + loader.outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>',
     )
-  parts.set('index.html', Buffer.from(page))
-  if (!flightVersion) {
-    await mkdir(dir + '/.herenow', { recursive: true })
-    parts.set('.herenow/data.json', await readFile('src/site-data.json'))
-  }
-  await Promise.all([...parts].map(([name, contents]) => writeFile(dir + '/' + name, contents)))
-  // Previous hashed builds may exist locally. Only the current manifest is published.
-  await writeFile(dir + '-filer.json', JSON.stringify([...parts.keys()].sort(), null, 2) + '\n')
-  console.log(
-    parts.size + ' nettfiler, ' + [...parts.values()].reduce((n, x) => n + x.length, 0) + ' byte',
-  )
+  parts.set(walk ? 'tur.html' : 'index.html', Buffer.from(page))
 }

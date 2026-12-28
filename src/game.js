@@ -9,6 +9,7 @@ import { trialMenu } from './trials.js'
 import { mowerSpeed } from './lawn.js'
 import { lawnCamera } from './mowing.js'
 import { followCamera } from './camera.js'
+import { visibility, bindVisibility } from './visibility.js'
 import { graphics, resolution, shadowSchedule } from './graphics.js'
 import { warmShaders } from './shaders.js'
 import { journeySave } from './journey-save.js'
@@ -502,7 +503,8 @@ async function play() {
     frames = 0,
     lastX = Infinity,
     lastZ = Infinity
-  let limited = false,
+  let viewRange,
+    limited = false,
     lastCamera = null,
     lastWidth = 0,
     lastHeight = 0,
@@ -544,15 +546,34 @@ async function play() {
     // r180 draws depth before setupLights(). Prime the light counts or the first
     // shadow pass after speed mode compiles a third set of depth programs.
     if (enabling && lastCamera) renderer.compile(new T.Group(), lastCamera, scene)
-    scene.fog.far = profile.horizon
+    viewRange = visibility($('viewDistance').value, profile)
+    scene.fog.near = viewRange.near
+    scene.fog.far = viewRange.far
+    $('viewDistance').disabled = $('graphics').value === 'speed'
+    $('rangeHint').textContent = limited
+      ? 'Kortere sikt for bedre flyt.'
+      : 'Lengre sikt krever mer grafikkraft.'
     lastX = Infinity
     sample = 0
     resize()
+  }
+  function refreshView(camera, x, z) {
+    const far = viewRange.far + 2
+    if (camera.isPerspectiveCamera && camera.far !== far) {
+      camera.far = far
+      camera.updateProjectionMatrix()
+    }
+    if ((x - lastX) ** 2 + (z - lastZ) ** 2 > 9) {
+      updateScenery(x, z, limited, viewRange)
+      lastX = x
+      lastZ = z
+    }
   }
   function applyGraphics() {
     quality.select($('graphics').value)
     updateGraphics()
   }
+  bindVisibility($('viewDistance'), updateGraphics)
   applyGraphics()
   addEventListener('resize', resize)
   globalThis.visualViewport?.addEventListener('resize', resize)
@@ -1187,7 +1208,7 @@ async function play() {
       const [x,z] = pos, floor = ui.walkFloor(x,z)
       hero.root.position.set(x, floor + .025, z)
       lastCamera = rig.update(pos, .016, false, floor, false, false)
-      updateScenery(x,z,limited)
+      refreshView(lastCamera, x, z)
       clock.update(0, pos, floor, lastCamera)
       drawWorld(renderer, lastCamera, pos)
       pack.board.welcome(!!saved || found.size > 0 || pack.s.coins.length > 0)
@@ -1242,6 +1263,7 @@ async function play() {
       updateFish(now)
       sound.update(pos, rig.heading, pack.s, travel, true, false)
       const camera = fish.view(dt, lastWidth / lastHeight)
+      refreshView(camera, ...pos)
       clock.update(seconds, pos, surface(...pos), camera)
       terrain.fade.clear()
       hero.root.visible = false
@@ -1306,16 +1328,7 @@ async function play() {
       : rig.update(pos, dt, !!travel, floor, tasks.driving, rowing))
     const boatView = skiff.frameBoat(camera, walking)
     house.update(now,seconds,camera,walking)
-    const far = scene.fog.far + 2
-    if (camera.isPerspectiveCamera && camera.far !== far) {
-      camera.far = far
-      camera.updateProjectionMatrix()
-    }
-    if ((x - lastX) ** 2 + (z - lastZ) ** 2 > 9) {
-      updateScenery(x, z, limited)
-      lastX = x
-      lastZ = z
-    }
+    refreshView(camera, x, z)
     clock.update(seconds, pos, floor, camera)
     const onIsland = islandAt(pos)
     const mooring = home(onIsland)

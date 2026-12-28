@@ -18,6 +18,10 @@ En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og 
 - Hver ring gir 5 sølvmynter og 3 ekstra sekunder. En god flytur tåler et par bom. **Juster løypa** lar deg endre starttiden og begge bonusene separat for hver topp. Velg **Standard** og **Ferdig** for å gå tilbake.
 - Testmynter, innstillinger og bestetider ligger bare i denne nettleseren. Bare standardinnstillingene gir bestetid. Flyprøven bruker ingen reisekode og sender ingen poeng til topplistene.
 
+Hårskallen er fortsatt innføringsløypa. På de tre andre må du svinge lenger ut til sidene og bygge fart ned mot lave ringer for å nå de høyere ringene etterpå. Disse løypene har fått egne bestetider.
+
+**Prøv sikten** i [flymenyen](https://supple-cipher-24yp.here.now/) øverst til høyre eller [til fots på Hårskallen](https://supple-cipher-24yp.here.now/tur.html) via tannhjulet → **Sikt**. Velg Vanlig, Lang eller Ekstra lang. Begge prøvene husker samme valg i nettleseren. Til fots kan automatisk grafikk korte ned sikten ved lav bildeflyt. «Prioriter flyt» låser kort sikt. «Høy kvalitet» beholder siktvalget.
+
 Kjør `npm run fly` for å bygge prøven. Server `dist/fly` over HTTP. Publiser bare filene i `dist/fly-filer.json` til testadressen. Det vanlige nettspillet bygges fortsatt med `npm run build`.
 
 ## Spill først

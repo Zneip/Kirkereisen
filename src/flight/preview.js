@@ -17,6 +17,7 @@ import { scale, clamp, turn } from './glide.js'
 import { flightScene } from './sky.js'
 import { controls } from './controls.js'
 import { effects } from './effects.js'
+import { visibility, bindVisibility } from '../visibility.js'
 
 const $ = (id) => document.getElementById(id)
 const text = (id, value) => {
@@ -54,6 +55,10 @@ async function fly() {
   models.at(-1).add(party)
   const world = landscape(scene, ...models)
   const view = flightScene(scene, world, avatar)
+  const range = $('viewDistance')
+  const updateRange = () => view.setRange(visibility(range.value, null, true))
+  bindVisibility(range, updateRange)
+  updateRange()
   const sound = effects(),
     saved = load()
   let w,
@@ -83,6 +88,7 @@ async function fly() {
     const airborne = mode === 'race'
     const menu = mode === 'lobby' || mode === 'settings'
     $('readings').hidden = $('controls').hidden = $('pause').hidden = $('camera').hidden = !airborne
+    $('rangeBox').hidden = !menu
     $('panel').hidden = airborne
     for (const name of ['break', 'lobby', 'settings', 'result']) $(name).hidden = mode !== name
     $('panel').scrollTop = 0
@@ -97,7 +103,7 @@ async function fly() {
     for (const [i, b] of buttons.entries()) b.setAttribute('aria-pressed', String(c === courses[i]))
     const { coins, bonus, timeAdjust } = flight.config
     text('summit', c.peak.name)
-    const record = saved.records[id()]
+    const record = saved.records[course.recordKey]
     text('stats', c.peak.moh + ' moh. · ' + c.rings + ' ringer' + (record ? ' · Beste ' + sec(record) : ''))
     text(
       'courseStats',
@@ -130,8 +136,11 @@ async function fly() {
     }
     const success = type === 'finish'
     const standard = !timeAdjust && bonus === defaults.bonus && coins === defaults.coins
-    const best = success && standard && (!saved.records[id()] || stats.elapsed < saved.records[id()])
-    if (best) saved.records[id()] = stats.elapsed
+    const best =
+      success &&
+      standard &&
+      (!saved.records[course.recordKey] || stats.elapsed < saved.records[course.recordKey])
+    if (best) saved.records[course.recordKey] = stats.elapsed
     screen('result')
     sound.cue(success ? 'finish' : 'warn')
     text('resultCourse', course.peak.name + ' · ' + (standard ? 'Standardløype' : 'Egne innstillinger'))

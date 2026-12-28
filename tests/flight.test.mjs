@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { visibility } from '../src/visibility.js'
 import { surface } from '../src/world.js'
 import { courses, defaults } from '../src/flight/courses.js'
 import { race, tuning } from '../src/flight/event.js'
@@ -9,8 +10,9 @@ import { Scene } from 'three'
 import { readFileSync } from 'node:fs'
 import { landscape } from '../src/art.js'
 const names = ['klokketarn', 'levanger', 'verdalsora', 'kirker', 'kirkegard', 'landemerker', 'mule', 'lokale']
+const scene = new Scene()
 const world = landscape(
-  new Scene(),
+  scene,
   ...(await Promise.all(
     names.map(
       async (name) =>
@@ -23,6 +25,25 @@ const world = landscape(
     ),
   )),
 )
+
+test('Fjernere skog tegnes og fjernes igjen uten å flytte spilleren', () => {
+  const { x, z } = courses[0].start
+  function instances(mode, flying) {
+    world.updateScenery(x, z, false, visibility(mode, null, flying))
+    const batches = []
+    scene.traverseVisible((obj) => {
+      if (obj.isInstancedMesh) batches.push(obj.id)
+    })
+    return batches.sort((a, b) => a - b)
+  }
+  for (const flying of [false, true]) {
+    const original = instances('normal', flying)
+    const long = instances('long', flying)
+    const wide = instances('wide', flying)
+    assert.ok(original.length < long.length && long.length < wide.length)
+    assert.deepEqual(instances('normal', flying), original)
+  }
+})
 
 // Test pilot uses stick inputs only, aiming off-centre on selected rings.
 function run(c, skip = [], hz = 60, steer = true) {
@@ -50,6 +71,29 @@ function run(c, skip = [], hz = 60, steer = true) {
   return { hits, f }
 }
 
+test('Hårskallen er uendret. De tre andre krever slalåm og gjentatte opptrekk', () => {
+  const [easy, ...challengers] = courses
+  assert.equal(easy.recordKey, 'haar')
+  assert.equal(easy.seconds, 22)
+  assert.deepEqual(
+    easy.gates.map((g) => +g.y.toFixed(4)),
+    [41.7661, 39.7928, 36.5616, 32.7465, 29.7464, 27.6813, 25.5548, 22.108, 18.3136],
+  )
+  const lateral = (c) =>
+    c.gates.map(
+      (g) => Math.round((g.x - c.start.x) * Math.cos(g.yaw) + (g.z - c.start.z) * Math.sin(g.yaw)) || 0,
+    )
+  assert.deepEqual(lateral(easy), [0, 2, 9, 11, 5, -8, -10, -2, 3])
+  for (const c of challengers) {
+    assert.notEqual(c.recordKey, c.peak.id)
+    const xs = lateral(c).slice(0, -1)
+    assert.ok(Math.max(...xs) - Math.min(...xs) >= 35)
+    const dy = c.gates.slice(1, -1).map((g, i) => g.y - c.gates[i].y)
+    assert.ok(dy.filter((v) => v > 1.5).length >= 2)
+    assert.ok(dy.filter((v) => v < -6).length >= 2)
+  }
+})
+
 for (const c of courses) {
   test(c.peak.name + ' · ringene og målporten har klaring over terreng og trær', () => {
     for (const g of c.gates) {
@@ -69,8 +113,9 @@ for (const c of courses) {
   })
   test(c.peak.name + ' · fullfør med 0–2 bom, også ved 15 bilder/s', () => {
     assert.equal(run(c, [], 60, false).f.stats.status, 'timeout')
+    const misses = c.peak.id === 'haervola' ? [3, 6] : [2, 5]
     for (const hz of [15, 20, 24, 30, 60, 120])
-      for (const skip of [[], [2], [2, 5]]) {
+      for (const skip of [[], misses.slice(0, 1), misses]) {
         const { f, hits } = run(c, skip, hz)
         const { stats } = f
         assert.equal(stats.status, 'finish')
