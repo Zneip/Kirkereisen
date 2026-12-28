@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { inventory, totalCoins, record, give } from '../src/collection.js'
+import { inventory, silverCoins, totalCoins, record, give } from '../src/collection.js'
 import { shops, shopAt, quote, sellCatch, sellGold, oreTotal } from '../src/market.js'
 import { fishIds, species } from '../src/species.js'
 import {
@@ -70,6 +70,24 @@ const stats = {
   ...Object.fromEntries(fishIds.map((id) => [id.toLowerCase(), 0])),
   torsk: 8200,
 }
+test('Delt myntvisning, medalje og større gaver bevarer rangeringen fra eldre reiser', async () => {
+  const coins = n => Array.from({length:n}, (_,i) => i)
+  const a = inventory({ coins: coins(400), borge: true, gold: { '1,2': 25 }, soldGrams: 58300 })
+  const b = inventory({ coins: coins(500), masterSeen: true })
+  assert.equal(silverCoins(a), 103)
+  assert.equal(silverCoins(b), 0)
+  assert.ok(give(a, 2, 500))
+  const old = [503, 500]
+  const rows = await Promise.all([a, b].map(async (bag, i) => {
+    assert.equal(totalCoins(inventory(bag)), old[i])
+    return signedScore({ ...(await newPlayer()), nick: i ? 'Mia' : 'Ole' }, {
+      ...stats, coins: totalCoins(bag), gifts: i ? 0 : 500,
+    })
+  }))
+  assert.deepEqual(standings(rows.reverse(), 'coins').map(r => r.value), old)
+  assert.deepEqual(standings(rows, 'gifts').map(r => r.value), [500])
+})
+
 test('Navn, artsgrenser, signering og topplister for ulike spillere med samme navn', async () => {
   const cfg = JSON.parse(readFileSync('src/site-data.json')).collections.scores
   assert.deepEqual(

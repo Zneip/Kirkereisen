@@ -40,16 +40,25 @@ export function goldValue(random = Math.random) {
 }
 export const goldCoins = (s) =>
   Object.values(s.gold ?? {}).reduce((sum, n) => sum + n, 0) - (s.ore ? oreTotal(s) : 0)
-const bonuses = (s) =>
-  (Number(!!s.borge) + Number(!!s.daily?.per || s.per === 'paid')) * bonus +
-  goldCoins(s) +
-  soldCoins(s) +
-  jobCoins(s) + firstFindCoins(s) + repeatCoins(s) +
-  summitCoins(s) + pilgrimCoins(s) +
-  (s.presents?.length ?? 0) * presentCoins +
-  (s.grove?.sold ?? 0)
-export const totalCoins = (s) => s.coins.length + bonuses(s)
-const maxCoins = (s) => coinCount + bonuses(s)
+// All revenue except the finite map pickups. Use the same breakdown in
+// the ledger and the score so a new source cannot be counted twice.
+function income(s) {
+  return [
+    ['Børge på Mule', s.borge ? bonus : 0],
+    ['Pers plen', s.daily?.per || s.per === 'paid' ? bonus : 0],
+    ['Klipperfunn', firstFindCoins(s)],
+    ['Lokale oppdrag', jobCoins(s)],
+    ['Dagsoppdrag', repeatCoins(s)],
+    ['Pilegrimer', pilgrimCoins(s)],
+    ['Ti på topp', summitCoins(s)],
+    ['Julegaver', (s.presents?.length ?? 0) * presentCoins],
+    ['Gullsalg', goldCoins(s)],
+    ['Tømmersalg', s.grove?.sold ?? 0],
+    ['Fiskesalg', soldCoins(s)],
+  ]
+}
+export const silverCoins = s => income(s).reduce((sum, [, amount]) => sum + amount, 0)
+export const totalCoins = s => s.coins.length + silverCoins(s)
 const giftDue = (s, added) =>
   Math.floor(totalCoins(s) / giftAmount) > Math.floor((totalCoins(s) - added) / giftAmount)
 const regular = places.sheep.length
@@ -65,6 +74,7 @@ const flocks = names
   .slice(0, 3)
   .map((_, i) => places.sheep.filter((_, id) => sheepKind(id) === i).length)
 const saveKey = 'kirkereisen.samling.v1'
+const validGift = amount => Number.isSafeInteger(amount) && amount > 0 && amount % giftAmount === 0
 function savedGifts(list, balance) {
   const gifts = []
   if (!Array.isArray(list)) return gifts
@@ -72,7 +82,7 @@ function savedGifts(list, balance) {
     // Up to 0.16 the save held just the recipient index, always worth ten coins.
     const { recipient, amount } = Number.isInteger(item) ? { recipient: item, amount: 10 } : (item ?? {})
     if (!Number.isInteger(recipient) || !recipients[recipient]) continue
-    if ((amount !== 10 && amount !== giftAmount) || amount > balance) continue
+    if ((amount !== 10 && !validGift(amount)) || amount > balance) continue
     gifts.push({ recipient, amount })
     balance -= amount
   }
@@ -137,6 +147,7 @@ export function inventory(raw = {}) {
     ? 3 * Math.floor(Math.min(raw.campLogs, wood({ cut, bridges, grove, cabin })) / 3) : 0
   return {
     coins,
+    masterSeen: coins.length === coinCount && raw?.masterSeen === true,
     pilgrims,
     presents,
     gold,
@@ -163,9 +174,9 @@ export function inventory(raw = {}) {
 const given = (s, to) =>
   s.gifts.reduce((sum, g) => sum + (to === undefined || g.recipient === to ? g.amount : 0), 0)
 export const giftsReady = (s) => Math.floor((totalCoins(s) - given(s)) / giftAmount)
-export function give(s, i) {
-  if (!Number.isInteger(i) || !recipients[i] || giftsReady(s) < 1) return false
-  s.gifts.push({ recipient: i, amount: giftAmount })
+export function give(s, i, amount = giftAmount) {
+  if (!Number.isInteger(i) || !recipients[i] || !validGift(amount) || amount > totalCoins(s) - given(s)) return false
+  s.gifts.push({ recipient: i, amount })
   return true
 }
 export function record(s, { species, length, weight }) {
@@ -279,6 +290,7 @@ export function collection(scene, assets, ui, samples) {
   const gift = $('offering'),
     book = $('satchel'),
     intro = $('firstCoin'),
+    master = $('coinMaster'),
     flockIntro = $('firstSheep'),
     reward = $('borgeReward'),
     peak = $('onSummit')
@@ -319,7 +331,7 @@ export function collection(scene, assets, ui, samples) {
     release()
     $('toast').hidden = true
     reward.showModal()
-    pop('purse', 'Kollektpenger', bonus, reward)
+    pop('silver', 'Sølvmynter', bonus, reward)
   }
   function mineGold(id) {
     if (s.gold[id]) return
@@ -333,7 +345,7 @@ export function collection(scene, assets, ui, samples) {
   function rewardCoins(amount, sound, dialog) {
     save()
     cue(sound)
-    pop('purse', 'Kollektpenger', amount, dialog)
+    pop('silver', 'Sølvmynter', amount, dialog)
     return giftDue(s, amount)
   }
   function rewardPresent() {
@@ -386,29 +398,58 @@ export function collection(scene, assets, ui, samples) {
     if (!complete(s, id)) return
     rewardAtDialog(jobPay, dialog)
   }
+  const slider = $('giftRange')
+  function setGift(amount) {
+    const max = Number(slider.max)
+    const value = Math.min(max, Math.max(giftAmount, amount))
+    slider.value = String(value)
+    slider.setAttribute('aria-valuetext', coinText(value))
+    $('giftTitle').textContent = 'Gi ' + coinText(value) + ' i kollekt'
+    $('giftMinus').disabled = value === giftAmount
+    $('giftMax').disabled = $('giftPlus').disabled = value === max
+  }
+  slider.oninput = () => setGift(Number(slider.value))
+  $('giftMinus').onclick = () => setGift(Number(slider.value) - giftAmount)
+  $('giftPlus').onclick = () => setGift(Number(slider.value) + giftAmount)
+  $('giftMax').onclick = () => setGift(Number(slider.max))
   function showGift() {
-    if (!giftsReady(s) || gift.open) return
+    const ready = giftsReady(s)
+    if (!ready || gift.open || master.open) return
     release()
-    $('giftTitle').textContent = 'Hvem vil du gi kollekten til?'
-    $('giftLeft').textContent =
-      totalCoins(s) +
-      ' samlet · ' +
-      giftAmount +
-      ' mynter per gave · ' +
-      giftsReady(s) +
-      ' ' +
-      (giftsReady(s) > 1 ? 'gaver klare' : 'gave klar')
+    $('giftLeft').textContent = coinText(totalCoins(s) - given(s)) + ' i pungen'
+    $('giftPicker').hidden = ready === 1
+    slider.max = String(ready * giftAmount)
+    setGift(giftAmount)
     gift.showModal()
+  }
+  // At coin 500 Solgunn gets the first word. The usual gift can follow
+  // the medal, but re-reading the greeting never reopens a gift prompt.
+  let giftAfterMedal = false
+  function congratulate(offer) {
+    release()
+    $('toast').hidden = true
+    s.masterSeen = true
+    giftAfterMedal = offer
+    master.showModal()
+  }
+  $('masterClose').onclick = () => master.close()
+  $('masterBadge').onclick = () => {
+    if (book.open && s.coins.length === coinCount && !master.open) congratulate(false)
+  }
+  master.onclose = () => {
+    if (giftAfterMedal) showGift()
+    giftAfterMedal = false
   }
   const options = recipients.map(([who, what], i) => {
     const b = document.createElement('button')
     b.innerHTML = '<b>' + who + '</b><small>' + what + '</small>'
     b.onclick = () => {
-      if (!gift.open || !give(s, i)) return
+      const amount = Number(slider.value)
+      if (!gift.open || !give(s, i, amount)) return
       gift.close()
       save()
       cue('gift')
-      note('Kollekt · ' + giftAmount + ' mynter til ' + who)
+      note('Kollekt · ' + amount + ' mynter til ' + who)
     }
     return b
   })
@@ -438,7 +479,7 @@ export function collection(scene, assets, ui, samples) {
     $('goldSold').hidden = !sold
     const ready = giftsReady(s)
     const coins = totalCoins(s)
-    const max = maxCoins(s)
+    const silver = coins - s.coins.length
     const total = regular + Number(s.diamond)
     const sheepCount = s.sheep.length + Number(s.diamond)
     const tally = sheepCount + ' / ' + total
@@ -446,9 +487,10 @@ export function collection(scene, assets, ui, samples) {
     $('pack').setAttribute(
       'aria-label',
       'Samling · Kollektpenger ' +
-        coins +
+        s.coins.length +
         ' av ' +
-        max +
+        coinCount +
+        ', ' + silver + ' sølvmynter' +
         ', ' +
         sheepCount +
         ' av ' +
@@ -483,36 +525,32 @@ export function collection(scene, assets, ui, samples) {
     $('activeTasks').textContent = (active + tasks.length + s.pilgrims.following.length) + ' aktive' +
       (held ? ' · ' + held + ' utsatt' : '') + (dailyReady ? ' · ' + dailyReady + ' ledige' : '')
     $('allCoins').textContent = coinText(coins)
-    $('giftHint').textContent = ready ? ready === 1 ? '1 gave klar' : ready + ' gaver klare' : 'Kollekt'
+    const donated = given(s)
+    const balance = coins - donated
+    $('giftHint').textContent = ready ? coinText(balance) + ' i pungen' : 'Kollekt og sølv'
     $('woodCount').textContent = wood(s) + ' tre · ' + seeds(s) + ' frø'
-    $('purse').textContent = coins + ' / ' + max
+    $('purse').textContent = $('wallet').textContent = s.coins.length + ' / ' + coinCount
+    $('silver').textContent = $('silverTotal').textContent = String(silver)
+    $('coinScore').textContent = String(coins)
+    $('masterBadge').hidden = s.coins.length !== coinCount
     $('wool').textContent = tally
     $('timber').textContent = wood(s)
     $('giftDot').hidden = !ready
     $('timberSlot').hidden = !wood(s)
     $('donate').hidden = !ready
-    $('donate').textContent =
-      'Gi ' + giftAmount + ' mynter i kollekt' + (ready > 1 ? ' · ' + ready + ' gaver klare' : '')
-    $('wallet').textContent = s.coins.length + ' / ' + coinCount
-    $('bonusCoins').hidden = !bonuses(s)
-    $('bonusCoins').textContent = [
-      s.borge && '+ 20 fra Børge',
-      s.daily.per && '+ 20 fra Per',
-      firstFindCoins(s) && '+ ' + firstFindCoins(s) + ' for klipperfunn',
-      repeatCoins(s) && '+ ' + repeatCoins(s) + ' fra dagsoppdrag',
-      jobCoins(s) && '+ ' + jobCoins(s) + ' fra lokale oppdrag',
-      pilgrimCoins(s) && '+ ' + pilgrimCoins(s) + ' fra pilegrimene',
-      summitCoins(s) && '+ ' + summitCoins(s) + ' fra Ti på topp',
-      goldCoins(s) && '+ ' + goldCoins(s) + ' fra gull',
-      s.grove.sold && '+ ' + s.grove.sold + ' fra tømmer',
-      soldCoins(s) && '+ ' + soldCoins(s) + ' fra fisk',
-      coins + ' til sammen',
-    ]
-      .filter(Boolean)
-      .join(' · ')
+    $('donate').textContent = ready > 1 ? 'Velg beløp og gi kollekt' : 'Gi 50 mynter i kollekt'
+    $('income').hidden = !silver
+    $('coinBar').max = coinCount
     $('coinBar').value = s.coins.length
-    const donated = given(s)
-    $('giver').textContent = donated + ' gitt · ' + (coins - donated) + ' i pungen'
+    $('giver').textContent = String(donated)
+    $('balance').textContent = String(balance)
+    if (opening || book.open) {
+      $('bonusCoins').replaceChildren(...income(s).filter(([, n]) => n).map(([label, amount]) => {
+        const row = document.createElement('div')
+        row.innerHTML = label + '<b>' + amount + '</b>'
+        return row
+      }))
+    }
     $('giftList').replaceChildren(
       ...recipients.map(([name], i) => {
         const el = document.createElement('div')
@@ -583,7 +621,14 @@ export function collection(scene, assets, ui, samples) {
   }
   let currentPeak = null
   function update(time, pos, camera, playing, swinging = false) {
-    if (playing && !peak.open && !flockIntro.open && !intro.open && !gift.open) {
+    if (playing && !peak.open && !flockIntro.open && !intro.open && !gift.open && !master.open) {
+      // An old save or a merge can already contain all 500 pickups.
+      if (!s.masterSeen && s.coins.length === coinCount) {
+        congratulate(false)
+        cue('milestone')
+        save()
+        return
+      }
       if (currentPeak && Math.hypot(pos[0] - currentPeak.point[0], pos[1] - currentPeak.point[1]) > 6)
         currentPeak = null
       if (!currentPeak) {
@@ -605,6 +650,7 @@ export function collection(scene, assets, ui, samples) {
         playing &&
         !intro.open &&
         !flockIntro.open &&
+        !master.open &&
         !gift.open &&
         !peak.open &&
         dist < (isCoin ? 1.61 : 1.65) ** 2 &&
@@ -612,11 +658,12 @@ export function collection(scene, assets, ui, samples) {
       ) {
         if (secret) s.diamond = true
         else s[key].push(id)
-        save()
         if (isCoin) {
           const milestone = giftDue(s, 1)
-          cue(milestone ? 'milestone' : 'coin')
-          if (s.coins.length === 1) {
+          const last = s.coins.length === coinCount
+          cue(milestone || last ? 'milestone' : 'coin')
+          if (last) congratulate(milestone)
+          else if (s.coins.length === 1) {
             release()
             $('toast').hidden = true
             intro.showModal()
@@ -629,8 +676,9 @@ export function collection(scene, assets, ui, samples) {
             flockIntro.showModal()
           }
         }
+        save()
         visible = false
-        const dialog = intro.open ? intro : gift.open ? gift : null
+        const dialog = intro.open ? intro : master.open ? master : gift.open ? gift : null
         if (isCoin) pop('purse', 'Kollektpenger', 1, dialog)
         else pop('wool', names[kind] + 'sau', 1, flockIntro.open ? flockIntro : dialog)
       }
@@ -711,6 +759,7 @@ export function collection(scene, assets, ui, samples) {
         store.open ||
         board.open ||
         intro.open ||
+        master.open ||
         flockIntro.open ||
         gift.open ||
         book.open ||

@@ -118,7 +118,12 @@ export async function buildWeb(template, license) {
     icons: [...icons, { ...icons[1], src: maskable, purpose: 'maskable' }],
   }
   parts.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
+  // Keep the largest portrait sheet cacheable across releases. The offline
+  // file still embeds all its portraits so it can be opened without a server.
+  const portraits = await readFile('blender/lokale.webp')
+  const faces = file('portretter', 'webp', portraits)
   const page = template
+    .replace('data:image/webp;base64,' + portraits.toString('base64'), faces)
     .replace('<body>', () => '<body>\n' + panel)
     .replace(/<svg\b[\s\S]*?<\/svg>/g, svg => svg.replace(/>\s+</g, '><'))
     .replace(/<style>([\s\S]*?)<\/style>/g, (_, css) =>
@@ -127,6 +132,7 @@ export async function buildWeb(template, license) {
     .replace(
       '<link rel="icon" href="data:," />',
       `<link rel="manifest" href="manifest.json" />
+    <link rel="preload" href="${faces}" as="image" type="image/webp" />
     <meta name="theme-color" content="${manifest.theme_color}" />
     <link rel="icon" href="${icons[0].src}" type="image/png" />
     <link rel="apple-touch-icon" sizes="180x180" href="${apple}" />`,

@@ -64,6 +64,16 @@ test('Nettappen starter i fullskjerm med egne ikoner for iPhone og Android', () 
   assert.ok(!readFileSync('dist/Spill.html', 'utf8').includes('rel="manifest"'))
 })
 
+test('Portrettene hentes som egen bildefil på nett og følger med den lokale spillfilen', () => {
+  const sheet = files.find(name => name.startsWith('portretter-') && name.endsWith('.webp'))
+  const source = readFileSync('blender/lokale.webp')
+  assert.deepEqual(read(sheet), source)
+  assert.ok(page.includes('background-image:url(' + sheet + ')'))
+  const data = 'data:image/webp;base64,' + source.toString('base64')
+  assert.ok(!page.includes(data))
+  assert.ok(readFileSync('dist/Spill.html', 'utf8').includes(data))
+})
+
 test('Startfilen er liten og alle versjonerte filer brukes av spillet eller manifestet', () => {
   assert.ok(read('index.html').length < 400000)
   assert.ok(!page.includes('<!--BUNDLE-->'))

@@ -1034,17 +1034,70 @@ async function testPack(t, initial = {}) {
   return { $, loadBag, view, cam, msg, pops, sounds, ui }
 }
 
+test('Større gaver kan justeres, utsettes og gis én gang, med riktig rest etter omlasting', async (t) => {
+  const { $, loadBag } = await testPack(t, {
+    coins: Array.from({ length: 240 }, (_, i) => i),
+    borge: true, gifts: [0, { recipient: 2, amount: 50 }],
+  })
+  const bag = loadBag()
+  for (const n of [0, -50, 10, 51, 150.5, '50', NaN, 250]) assert.ok(!give(bag.s, 2, n))
+  assert.ok(!give(bag.s, '0', 100))
+  $('donate').onclick()
+  const slider = $('giftRange')
+  assert.equal(slider.value, '50')
+  assert.ok($('giftMinus').disabled && !$('giftPicker').hidden)
+  slider.value = '150'
+  slider.oninput()
+  assert.equal($('giftTitle').textContent, 'Gi 150 mynter i kollekt')
+  $('giftMinus').onclick()
+  assert.equal(slider.value, '100')
+  $('giftPlus').onclick()
+  assert.equal(slider.value, '150')
+  $('giftMax').onclick()
+  assert.ok($('giftPlus').disabled && $('giftMax').disabled)
+  assert.equal(slider.value, '200')
+  $('later').onclick()
+  $('donate').onclick()
+  assert.equal(slider.value, '50')
+  $('giftPlus').onclick()
+  $('causes').nodes[2].onclick()
+  $('causes').nodes[2].onclick()
+  const restored = loadBag()
+  assert.equal(totalCoins(restored.s), 260)
+  assert.equal($('giver').textContent, '160')
+  assert.equal($('balance').textContent, '100')
+  assert.equal($('giftList').nodes[2].innerHTML, 'Kirkens SOS<b>150</b>')
+  assert.deepEqual(restored.s.gifts.map(g => g.amount), [10, 50, 100])
+})
+
+test('Tidligere Kollektmestere får én hilsen, samme poeng og beholder medaljen etter omlasting', async t => {
+  const { $, loadBag, cam } = await testPack(t, { coins: places.coins.map((_, i) => i) })
+  const bag = loadBag()
+  bag.update(0, places.coins[0], cam, true)
+  assert.ok($('coinMaster').open && !$('masterBadge').hidden)
+  $('masterClose').onclick()
+  assert.ok(!$('offering').open)
+  const restored = loadBag()
+  restored.update(1, places.coins[0], cam, true)
+  assert.ok(!$('coinMaster').open && !$('masterBadge').hidden)
+  assert.equal(totalCoins(restored.s), 500)
+  restored.reset()
+  assert.ok($('masterBadge').hidden && !restored.s.masterSeen)
+})
+
 test('Gamle og nye gaver til samme mottaker summeres med riktig beløp', async (t) => {
   const { $, loadBag } = await testPack(t, {
     coins: Array.from({ length: 100 }, (_, i) => i),
     gifts: [0, 2, 2, 1],
   })
   loadBag()
-  assert.equal($('giver').textContent, '40 gitt · 60 i pungen')
+  assert.equal($('giver').textContent, '40')
+  assert.equal($('balance').textContent, '60')
   $('donate').onclick()
   $('causes').nodes[2].onclick()
   const restored = loadBag()
-  assert.equal($('giver').textContent, '90 gitt · 10 i pungen')
+  assert.equal($('giver').textContent, '90')
+  assert.equal($('balance').textContent, '10')
   assert.equal($('giftList').nodes[2].innerHTML, 'Kirkens SOS<b>70</b>')
   assert.ok($('donate').hidden && !give(restored.s, 2))
 })
@@ -1060,14 +1113,14 @@ test('Sau og varde gir egne meldinger i begge rekkefølger, også etter omlastin
   assert.ok(view.getObjectByName('Diamantsau').visible)
   bag.update(0.1, summit, cam, true)
   assert.ok(!bag.s.diamond && $('onSummit').open && !$('firstSheep').open)
-  assert.deepEqual(pops, ['purse'])
+  assert.deepEqual(pops, ['silver'])
   assert.match($('summitPlace').textContent, /Hermannssnasa.*1 035/)
   assert.equal($('flockList').nodes.length, 3)
   $('leaveSummit').onclick()
   bag.update(0.2, peaks[0].sheep, cam, true)
   assert.ok(bag.s.diamond && $('firstSheep').open && !$('onSummit').open)
   assert.deepEqual(sounds, ['summit','sheep'])
-  assert.deepEqual(pops, ['purse','wool'])
+  assert.deepEqual(pops, ['silver','wool'])
   assert.equal($('wool').textContent, '1 / 57')
   assert.match($('flockList').nodes[3].innerHTML, /Diamant.*1 \/ 1/)
   assert.equal(view.getObjectByName('Diamantsau'), undefined)
@@ -1250,12 +1303,12 @@ test('Finnerlønn utløser kollekt og kan ikke hentes to ganger før eller etter
   const restored = loadBag()
   restored.pickupMower('per')
   assert.equal(totalCoins(restored.s), 50)
-  assert.deepEqual(pops, ['purse'])
+  assert.deepEqual(pops, ['silver'])
   restored.s.per = 'finished'
   restored.payPer($('errand'))
   restored.payPer($('errand'))
   assert.equal(totalCoins(loadBag().s), 70)
-  assert.deepEqual(pops, ['purse', 'purse'])
+  assert.deepEqual(pops, ['silver', 'silver'])
 })
 
 test('Mule-bonusen kan bare hentes én gang per spill, også etter omlasting', async (t) => {
@@ -1268,7 +1321,7 @@ test('Mule-bonusen kan bare hentes én gang per spill, også etter omlasting', a
   const reload = loadBag()
   reload.knock()
   assert.equal(totalCoins(reload.s), 20)
-  assert.deepEqual(pops, ['purse'])
+  assert.deepEqual(pops, ['silver'])
   assert.ok(!reload.paused)
   reload.reset()
   assert.equal(totalCoins(reload.s), 0)
@@ -1296,6 +1349,11 @@ test('Gavevalget åpnes automatisk bare for hver 50. mynt, også etter en manuel
   for (const [i, point] of places.coins.entries()) {
     bag.update(i, point, cam, true)
     if (!i) $('acceptQuest').onclick()
+    assert.equal($('masterBadge').hidden, i < 499)
+    if (i === 499) {
+      assert.ok($('coinMaster').open && !$('offering').open && bag.paused)
+      $('masterClose').onclick()
+    }
     assert.equal($('offering').open, (i + 1) % 50 === 0, 'mynt ' + (i + 1))
     if ($('offering').open) $('later').onclick()
     if (i === 9 || i === 48) {
@@ -1322,8 +1380,13 @@ test('Bonus før første mynt beholder Solgunns oppdrag og teller mot alle gaveg
     if ($('offering').open) $('later').onclick()
   }
   assert.equal($('wallet').textContent, '500 / 500')
-  assert.equal($('purse').textContent, '520 / 520')
-  assert.equal($('giver').textContent, '0 gitt · 520 i pungen')
+  assert.equal($('purse').textContent, '500 / 500')
+  assert.equal($('silver').textContent, '20')
+  assert.ok($('coinMaster').open)
+  $('masterClose').onclick()
+  assert.ok(!$('offering').open)
+  assert.equal($('giver').textContent, '0')
+  assert.equal($('balance').textContent, '520')
 })
 
 test('Lille Krølle introduseres bare for første sau og kommer tilbake ved nullstilling', async (t) => {
@@ -1345,7 +1408,7 @@ test('Lille Krølle introduseres bare for første sau og kommer tilbake ved null
   other.update(2, summit, cam, true)
   assert.deepEqual($('pickups').nodes, [])
   assert.ok($('onSummit').open && !$('firstSheep').open)
-  assert.deepEqual(pops, ['wool', 'wool', 'wool', 'purse'])
+  assert.deepEqual(pops, ['wool', 'wool', 'wool', 'silver'])
   $('leaveSummit').onclick()
   other.reset()
   other.update(3, places.sheep[9], cam, true)

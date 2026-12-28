@@ -114,7 +114,7 @@ export function visibleResults(rows, changes) {
 }
 const labels = ['Mynter', 'Kollekt', 'Sauer', 'Fisk', 'Løp']
 const titles = [
-  'Flest mynter samlet',
+  'Flest mynter totalt',
   'Flest mynter gitt i kollekt',
   'Flest sauer funnet',
   'Tyngste fisk av hver art',

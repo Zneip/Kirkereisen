@@ -16,9 +16,17 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.58.2 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.59.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
+
+### Mynter og kollekt i 0.59.0
+
+Gullmynten med kors viser hvor mange av Solgunns **500 kollektpenger** du har funnet. Sølvmynten med K viser alt du har tjent på oppdrag, salg og andre belønninger. Åpne **Samling → Mynter** for å se hva du har tjent, hva du har gitt til hvert formål og hvor mye du har igjen. Begge mynttypene teller like mye på **Flest mynter totalt**, også etter at du har gitt dem bort.
+
+For hver 50. mynt får du velge en sak. Startbeløpet er **50 spillmynter**. Bruk skyveknappen, minus eller pluss for å endre beløpet i trinn på 50. **Maks** velger det høyeste hele trinnet du har råd til. Trykk på mottakeren for å gi, eller velg **Velg senere**. Du kan alltid gi fra samlingen når du har minst 50 mynter igjen.
+
+Når du finner alle 500, får du **Kollektmester** og en hilsen fra Solgunn. Har du allerede samlet alle, får du hilsenen når du spiller videre. Trykk på medaljen i **Samling → Mynter** for å lese den igjen.
 
 ### Jul og automatisk oppdatering i 0.55.0
 
@@ -272,7 +280,7 @@ Frosta sentrum, Levanger og Verdalsøra har hver sin fiskehandel og gullsmed. Tr
 
 - Fiskehandleren gir **én mynt per kilo**. Selger du 2,6 kg, får du to mynter og har 600 gram til gode hos alle tre fiskehandlerne. Fangstene teller fortsatt i rekordboka. Eldre lagringer har antall og rekorder, så bare ny fangst går i kurven.
 - Gullsmeden gir **én mynt per gullklump**. Tallet ved gullmerket viser hvor mange klumper du fant. I samlingen ser du hvor mange du har i sekken. Gull fra eldre spill er allerede vekslet.
-- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer, fisk og løp. Myntlista teller alle mynter du har tjent, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
+- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer, fisk og løp. Myntlista teller både kollektpenger og sølvmynter, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
 - Under **Topplister → Fisk** ser du rekorden for hver art. Trykk på en art for å se plassering, kallenavn og vekt for opptil ti fiskere. Bare spillerens tyngste fisk av hver art teller. Like tunge fisk gir delt plassering. Flere lister kan være åpne samtidig.
 
 Bryteren under **Start spillet** og **Hent reise** avgjør om kallenavn og resultater vises offentlig. Har du slått den av, kan du velge **Topplister → Kallenavn og deling → Bli med** senere. I samme meny kan du endre navnet når du deler, eller stoppe delingen. Tidligere resultater er fortsatt offentlige. Med reisekode kan du beholde samme spiller-ID i flere nettlesere. Prøvene gir ingen plassering. Den lokale spillfilen har personlige rekorder og butikker.
@@ -289,7 +297,7 @@ I skogen kan du skimte en gammel gruvegang. Følg skinnene og se etter gullglimt
 
 ## Prøvemeny
 
-Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 56 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Under **Lokale** kan du starte ved Sabine og Gudlaug eller en av de andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler** og **Plukk bringebær**. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
+Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 60 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Under **Lokale** kan du starte ved Sabine og Gudlaug eller en av de andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler**, **Plukk bringebær** og **Kollektmester**. I den siste prøven går du fram til mynt nummer 500 og kan teste medaljen og gavevalget. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
 
 Under **Maskiner** har Selmar og Kåre hver sine knapper fra 1 til 41. Trykk på nummeret for å prøve brettet. Når du går tilbake med krysset eller **Fullfør**, er det siste brettet markert i gull. Selve prøven påvirker ikke reisen. Endringer du lagrer i redigeringen, blir en del av spillet.
 
@@ -348,9 +356,9 @@ Hør hvordan skrittene skifter mellom grus, gress og treverk. Ved elva hører du
 
 ## En overraskelse på Mule i 0.16
 
-Gå fra Levanger mot Verdalsøra. Se etter [et hvitt hus med garasje](dist/kontroll/Tun-16.jpg) på venstre side mot slutten av Mule. Stans ved inngangsdøra. Trykk **E**, dørhammeren eller **Bank på døra**. Du får 20 mynter én gang per spill. De kommer i tillegg til de 450 myntene i spillverdenen. I [Blender-modellen](dist/blender/Mule-2.blend) kan du se bygningene fra alle sider.
+Gå fra Levanger mot Verdalsøra. Se etter [et hvitt hus med garasje](dist/kontroll/Tun-16.jpg) på venstre side mot slutten av Mule. Stans ved inngangsdøra. Trykk **E**, dørhammeren eller **Bank på døra**. Du får 20 sølvmynter én gang per spill. De kommer i tillegg til de 500 kollektpengene i spillverdenen. I [Blender-modellen](dist/blender/Mule-2.blend) kan du se bygningene fra alle sider.
 
-Fra 0.16.1 er hver gave på **50 mynter**. Du får spørsmål ved hver 50. mynt, og bonusen teller med. Du kan utsette valget og gi senere fra **Samlingen**. Gaver du allerede har gitt, beholder det opprinnelige beløpet.
+Bonusen teller med i [gavevalget](#mynter-og-kollekt-i-0590). Gaver du allerede har gitt, beholder det opprinnelige beløpet.
 
 ## Synkronisert bildevisning på mobil
 
@@ -463,7 +471,7 @@ Se etter fisk som hopper. Når ringen rundt fiskestanga blir grønn, får du ras
 
 ## Fra 0.6
 
-- **Kollektpengene** er 500 spinnende gullmynter. Gå inntil dem for å samle dem. Du blir spurt om en gave ved hver 50. mynt. Hver gave er på 50 spillmynter. Du kan utsette valget. Åpne samlingen med mynt- og saueknappen eller **C**. Du ser både totalen, hvor mange du har igjen og hva du har gitt. Ingen ekte penger overføres.
+- **Kollektpengene** er 500 spinnende gullmynter. Gå inntil dem for å samle dem. Du blir spurt om en gave ved hver 50. mynt. Velg beløp i trinn på 50 spillmynter. Du kan utsette valget. Åpne samlingen med mynt- og saueknappen eller **C**. Du ser både totalen, hvor mange du har igjen og hva du har gitt. Ingen ekte penger overføres.
 - Let etter **55 glitrende sauer**. Det finnes 27 i bronse, 18 i sølv og 10 i gull. Se ut mellom trærne, og ta gjerne turen helt til enden av en øy eller opp på en fjelltopp.
 - **Bygg bru** når du kommer til ei elv uten bru i nærheten. Stå tett på tre ulike trær og velg **Hogg tre** ved hvert. Gå mot vannet på en åpen elvebredd. Du får bygge når det er mulig å nå land på den andre siden. Hver bru koster tre trær. Bruer blir stående når du laster inn spillet på nytt.
 - Gå gjennom butikkgata fra **Levanger kirke** mot **Mule**. Kapellet ligger på høyre side i den andre enden av trehusbyen. Veien fra **Ekne til Frosta** gir et nytt alternativ til turen om Åsen. Navnet **Vera kirke** er oppdatert uten at gamle besøk endres.

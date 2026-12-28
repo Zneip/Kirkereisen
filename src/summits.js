@@ -142,7 +142,7 @@ export function summitBook(ui, bag, save, afterReward) {
     $('toast').hidden = true
     ui.cue?.('summit')
     memory(p, receipt)
-    pop('purse', 'Toppbelønning', receipt, dialog)
+    pop('silver', 'Toppbelønning', receipt, dialog)
   }
   return {
     visit,

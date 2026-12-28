@@ -36,6 +36,22 @@ function trip() {
     profile: null,
   }
 }
+test('To halve samlinger gir én medalje og bevarer en stor gave uten dobbelttelling', () => {
+  const a = trip(), b = trip()
+  a.bag = inventory({ coins: Array.from({ length: 250 }, (_, i) => i), gifts: [{recipient: 1, amount: 200}] })
+  b.bag = inventory({ coins: Array.from({ length: 250 }, (_, i) => i + 250) })
+  const joined = mergeJourneys(a, b)
+  assert.equal(joined.bag.masterSeen, false)
+  assert.equal(totalCoins(joined.bag), 500)
+  joined.bag.masterSeen = true
+  for (const prior of [a, b]) {
+    const { bag } = mergeJourneys(prior, joined)
+    assert.ok(bag.masterSeen)
+    assert.deepEqual(bag.gifts, a.bag.gifts)
+    assert.equal(totalCoins(bag), 500)
+  }
+})
+
 function storage() {
   const data = new Map()
   const api = {

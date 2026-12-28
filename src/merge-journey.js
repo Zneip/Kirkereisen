@@ -113,6 +113,7 @@ export function mergeJourneys(local, cloud) {
   const a = here.bag, b = there.bag
   const bag = inventory({
     coins: union(a.coins, b.coins),
+    masterSeen: a.masterSeen || b.masterSeen,
     presents: union(a.presents, b.presents),
     sheep: union(a.sheep, b.sheep),
     diamond: a.diamond || b.diamond,

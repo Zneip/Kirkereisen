@@ -44,11 +44,11 @@ Ved første besøk viser et merke **Du har funnet** og navnet på kirken, kapell
 
 Spilleren kan følge breking fra sauer i nærheten. Lyden blir sterkere på vei mot sauen og skifter side når kameraet snur. Fuglesang, trinn på ulike underlag, vann og ferjemotor følger reisen. Fisk som hopper, duppen, trehugg, brubygging, besøk og funn har egne lyder. Alle oppgaver kan fortsatt løses med lyden av. [Hør en prøve og se lydkildene](LYD.md).
 
-Det siste huset til venstre på Mule i retning Verdalsøra skjuler en engangsbonus på 20 kollektmynter. Huset har ingen kartnål og teller utenom de 21 besøksmålene. Når spilleren banker på, åpnes døra i hilsenen fra Børge og viser et portrett. Ved myntfunn vises et symbol og +1. Merket vokser og toner ut i en lysring med stjerner. Gavevalget dukker opp for hver 50. mynt, inkludert bonusmynter.
+Det siste huset til venstre på Mule i retning Verdalsøra skjuler en engangsbonus på 20 sølvmynter. Huset har ingen kartnål og teller utenom de 21 besøksmålene. Når spilleren banker på, åpnes døra i hilsenen fra Børge og viser et portrett. Ved myntfunn vises et symbol og +1. Merket vokser og toner ut i en lysring med stjerner. Gavevalget dukker opp for hver 50. mynt, inkludert bonusmynter.
 
 Tannhjulet gir tilgang til automatisk grafikk, høy kvalitet og en enklere visning som prioriterer bildeflyt. F3 viser bildefrekvens og bildetid på PC.
 
-Spilleren kan besøke Aker Solutions Verdal på Ørin og Norske Skog Skogn på Fiborgtangen. På Hårskallen og Hermannssnasa har hver varde sitt eget toppminne. Minner kan leses igjen i samlingen. Den hemmelige diamantsauen får en egen rad først etter funnet. Samlingen rommer i tillegg 350 kollektmynter og 54 vanlige sauer.
+Spilleren kan besøke Aker Solutions Verdal på Ørin og Norske Skog Skogn på Fiborgtangen. På Hårskallen og Hermannssnasa har hver varde sitt eget toppminne. Minner kan leses igjen i samlingen. Den hemmelige diamantsauen får en egen rad først etter funnet. Samlingen rommer i tillegg 500 kollektmynter og 56 vanlige sauer.
 
 Kameraet kan se gjennom et tre når det er inne i stammen, greinene eller kronen. Andre hindringer som skjuler vandreren blir gjennomsiktige mens de er i veien.
 
@@ -129,9 +129,11 @@ Et synlig hopp gir bedre fiske nær vaket de neste 30 sekundene. Ved kast mens r
 
 ## Kollekt, sauer og bruer
 
-Solgunn har mistet kollektpengene gjennom et hull i posen. Spilleren får vite hva som har skjedd ved den første mynten. Beskjeden vises én gang per reise.
+Solgunn har mistet kollektpengene gjennom et hull i posen. Spilleren får vite hva som har skjedd ved den første mynten. Beskjeden vises én gang per reise. Ved 500 unike kartfunn takker Solgunn og deler ut medaljen Kollektmester. Medaljen gir ingen ekstra poeng.
 
-Gavevalgene i [samlingen](src/collection.js) bygger på [offertildelinger i Østre Aker og Haugerud menighetsråd, sak 6/24](https://www.kirken.no/globalassets/fellesrad/oslo/menigheter/ostre-aker-og-haugerud/sentrale%20dokumenter/mr-moter/2024-01-24%20protokoll%20fra%20menighetsr%C3%A5dsm%C3%B8te.pdf#page=3). Kirkens Nødhjelp, Kirkens Bymisjon, Kirkens SOS og Blå Kors er symbolsk representert. Ingen betalingsløsning er koblet til. I et nytt spill kan spilleren gi sju gaver på 50 mynter og beholder alle funnene i oversikten. Med alle 350 mynter og bonusen fra Mule er det da 20 mynter igjen.
+Gulltelleren viser funn av 500 mulige. Sølvtelleren viser opptjente mynter fra oppdrag, salg og andre belønninger. Begge teller likt på myntlista. Gaver reduserer bare det spilleren kan gi videre. Se [spillerveiledningen](README.md#mynter-og-kollekt-i-0590).
+
+Gavevalgene i [samlingen](src/collection.js) bygger på [offertildelinger i Østre Aker og Haugerud menighetsråd, sak 6/24](https://www.kirken.no/globalassets/fellesrad/oslo/menigheter/ostre-aker-og-haugerud/sentrale%20dokumenter/mr-moter/2024-01-24%20protokoll%20fra%20menighetsr%C3%A5dsm%C3%B8te.pdf#page=3). Kirkens Nødhjelp, Kirkens Bymisjon, Kirkens SOS og Blå Kors er symbolsk representert. Ingen betalingsløsning er koblet til. Beløpet velges i trinn på 50 spillmynter. Med alle 500 kollektpengene og bonusen fra Mule kan spilleren gi 500 på én gang og ha 20 igjen.
 
 Den lille sauen med bjelle er laget for spillet i [Blender](blender/funn.py). Tre av de ni gullsauene står sør på Ytterøy, på Hårskallen og bak Vera kirke. De andre seks står langt fra veien. De 18 sølv- og 27 bronsesauene er lettere å finne. Ved alle de 15 kirkene og kapellene kan spilleren lete etter en sau i terrenget rundt kirkegården. Ved elvene kan spilleren [bygge bruer](src/bridges.js) av trevirke fra skogen. Alle disse aktivitetene er frivillige.
 

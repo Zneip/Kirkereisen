@@ -141,7 +141,7 @@ export function market({ $, cue, pop, note, release }, s, save, onGift) {
       store = null
       save()
       cue('reward')
-      pop('purse', 'Gullsalg', amount)
+      pop('silver', 'Gullsalg', amount)
       note('Gullet er solgt for ' + coinText(amount))
       onGift(amount)
       return
@@ -152,7 +152,7 @@ export function market({ $, cue, pop, note, release }, s, save, onGift) {
     store = null
     save()
     cue(sale.coins ? 'reward' : 'gift')
-    if (sale.coins) pop('purse', 'Fiskesalg', sale.coins)
+    if (sale.coins) pop('silver', 'Fiskesalg', sale.coins)
     note(shopWeight(sale.grams) + ' levert' + (sale.left ? ' · ' + sale.left + ' g til gode' : ''))
     if (sale.coins) onGift(sale.coins)
   }

@@ -71,6 +71,8 @@ export const trials = [
     ['Plukk bringebær', 'På vei til Vera', 'raspberry', [984.81, -163.9], 2.23, {}],
     ['Ti på topp', 'Siste varde · kikkert', 'peak', peaks.find((p) => p.id === 'stokk').point, -2.46,
       { coins: [], summits: peaks.filter((p) => p.id !== 'stokk').map((p) => p.id) }],
+    ['Kollektmester', 'Finn siste mynt', 'coin', beforeCoin, 0,
+      { coins: places.coins.map((_, i) => i).slice(1) }],
   ],
   shops.map((shop, i) => [
     shop.title,

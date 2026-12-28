@@ -33,6 +33,7 @@ export function pickupPop($) {
     const row = $(named && dialog ? dialog.id + 'Badge' : dialog ? dialog.id + 'Pops' : 'pickups')
     const badge = document.createElement('span')
     badge.className = named ? 'pickup named' : fruit ? 'pickup fruit' : 'pickup'
+    if (kind === 'silver') badge.className += ' silver'
     badge.setAttribute('role', 'img')
     if (named) {
       if (symbol === 'mainCount') badge.setAttribute('data-church', '')
@@ -67,7 +68,7 @@ export function pickupPop($) {
       counter.animate?.(
         [
           { transform: 'scale(1)' },
-          { transform: 'scale(1.32)', color: '#b05112' },
+          { transform: 'scale(1.32)', color: kind === 'silver' ? '#336184' : '#b05112' },
           { transform: 'scale(1)' },
         ],
         { duration: 390, easing: 'ease-out' },
