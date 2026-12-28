@@ -63,8 +63,8 @@ test('Én utbetaling per topp og spilldag, også ved to frakoblede målganger og
   const a = trip(), b = trip()
   const finish = (s, course, hits, elapsed) => recordFlight(s, course, { status: 'finish', hits, elapsed })
   const base = totalCoins(a.bag)
-  assert.deepEqual(finish(a.bag, haar, 6, 31), { best: true, coins: 8 })
-  assert.deepEqual(finish(a.bag, haar, 8, 30), { best: true, coins: 0 })
+  assert.deepEqual(finish(a.bag, haar, 6, 31), { best: true, perfectBest: false, coins: 8 })
+  assert.deepEqual(finish(a.bag, haar, 8, 30), { best: true, perfectBest: true, coins: 0 })
   assert.equal(totalCoins(a.bag), base + 8)
   finish(b.bag, haar, 7, 34)
   finish(b.bag, haervola, 8, 33)
@@ -76,10 +76,28 @@ test('Én utbetaling per topp og spilldag, også ved to frakoblede målganger og
     const s = copy.bag
     assert.equal(s.gameDay, 2)
     assert.equal(s.flight.records.haar, 30)
+    assert.deepEqual(s.flight.perfect, { [haar.scoreField]: 3000, [haervola.scoreField]: 3300 })
     assert.equal(totalCoins(s), base + 9 + 12 + 10)
     assert.ok(alreadyPaid(s, haar))
     assert.ok(!alreadyPaid(s, haervola))
     assert.ok(!alreadyPaid(s, havren))
+  }
+})
+
+test('Gamle flytider med ukjent treffantall overføres bare som personlige rekorder', () => {
+  const a = trip(), b = trip()
+  const c = courses[0]
+  a.bag.flight = { records: { haar: 28 }, paid: { haar: { 1: 10 } } }
+  const prior = unbox(a)
+  assert.deepEqual(prior.bag.flight.perfect, {})
+  const finish = (s, elapsed) => recordFlight(s, c, { status: 'finish', practice: true, hits: 8, elapsed })
+  a.bag = prior.bag
+  finish(a.bag, 33.22)
+  finish(b.bag, 31.54)
+  for (const copy of [mergeJourneys(a,b), mergeJourneys(b,a)]) {
+    assert.equal(copy.bag.flight.records.haar, 28)
+    assert.deepEqual(copy.bag.flight.perfect, { flyhaar: 3154 })
+    assert.equal(totalCoins(copy.bag), totalCoins(prior.bag))
   }
 })
 

@@ -3,6 +3,9 @@ import { isGameOrigin } from './game-origins.js'
 import { fishIds, species } from './species.js'
 import { openPage } from './guide.js'
 import { shopWeight } from './market.js'
+import { courses as flights } from './flight/courses.js'
+import { flightFields, flightTime, validFlightTime } from './flight/log.js'
+import { summitTarget } from './landmarks.js'
 import { courses, runFields, runTime, startTarget, validTime } from './runs.js'
 
 const endpoint = './.herenow/data/scores'
@@ -36,6 +39,7 @@ export function validScore(d) {
     !!d.nick &&
     fields.every((f, i) => Number.isSafeInteger(d[f]) && d[f] >= 0 && d[f] <= limits[i]) &&
     courses.every(c => d[c.id] === undefined || validTime(c, d[c.id])) &&
+    flights.every(c => d[c.scoreField] === undefined || validFlightTime(c, d[c.scoreField])) &&
     d.gifts <= d.coins &&
     d.gifts % 10 === 0
   )
@@ -49,6 +53,8 @@ function payload(d) {
   const record = ['Kirkereisen 1', d.nick, ...fields.map(f => d[f])]
   if (runFields.some(f => d[f] !== undefined))
     record.push('Løp 1', ...runFields.map(f => d[f] ?? 0))
+  if (flightFields.some(f => d[f] !== undefined))
+    record.push('Hangglider 1', ...flightFields.map(f => d[f] ?? 0))
   return new TextEncoder().encode(JSON.stringify(record))
 }
 // Only voluntary encrypted travel backups include the private signing key.
@@ -89,7 +95,7 @@ export async function verified(d) {
 // Here.now keeps the submitted records. The newest signature supplies the
 // player's name. Keep one personal best across successive snapshots.
 export function standings(rows, field, limit = 10) {
-  const timed = runFields.includes(field)
+  const timed = runFields.includes(field) || flightFields.includes(field)
   const seen = new Map()
   for (const row of rows) {
     let best = seen.get(row.player)
@@ -112,13 +118,14 @@ export const readResults = (get) => readRecords(endpoint, verified, get)
 export function visibleResults(rows, changes) {
   return rows.filter((r) => !changes.get(r.player)?.removed)
 }
-const labels = ['Mynter', 'Kollekt', 'Sauer', 'Fisk', 'Løp']
+const labels = ['Mynter', 'Kollekt', 'Sauer', 'Fisk', 'Løp', 'Hangglider']
 const titles = [
   'Flest mynter totalt',
   'Flest mynter gitt i kollekt',
   'Flest sauer funnet',
   'Tyngste fisk av hver art',
   'Raskeste løp',
+  'Hangglider uten bom',
 ]
 export function rankings(ui, getScore, testing) {
   const { $, release, note } = ui
@@ -172,13 +179,14 @@ export function rankings(ui, getScore, testing) {
   // Keep the native disclosures in place when refreshing or switching tabs.
   const lists = new Map()
   function renderGroup(id, title, course, personal) {
-    const format = course ? runTime : shopWeight
+    const flying = !!course?.peak
+    const format = flying ? flightTime : course ? runTime : shopWeight
     const top = standings(rows ?? [], id.toLowerCase())
     let details = lists.get(id)
     if (!details) {
       details = element('details')
       lists.set(id, details)
-      $(course ? 'runRanks' : 'fishRanks').append(details)
+      $(flying ? 'flightRanks' : course ? 'runRanks' : 'fishRanks').append(details)
     }
     const summary = element('summary')
     summary.append(element('strong', title))
@@ -201,16 +209,18 @@ export function rankings(ui, getScore, testing) {
       content.push(element('p', 'Ingen har delt en fangst av denne arten ennå.'))
     }
     if (course) {
-      if (personal) content.push(element('p', 'Din beste tid · ' + format(personal)))
+      if (personal) content.push(element('p', (flying ? 'Din beste tid uten bom · ' : 'Din beste tid · ') + format(personal)))
+      else if (flying) content.push(element('p', 'Treff alle ' + course.rings + ' ringene og fly gjennom målporten i tide.'))
       if (ui.racing?.()) content.push(element('p', 'Fullfør eller avbryt løpet før du velger en ny start.'))
       else {
         const buttons = element('div')
         buttons.setAttribute('class', 'routes')
-        for (const end of course.ends) {
-          const button = element('button', 'Finn start · ' + end.name)
+        const starts = flying ? [summitTarget(course.peak)] : course.ends.map(startTarget)
+        for (const target of starts) {
+          const button = element('button', flying ? 'Vis vei til ' + target.name : 'Finn start · ' + target.startLine)
           button.onclick = () => {
             panel.close()
-            ui.navigate(startTarget(end))
+            ui.navigate(target)
           }
           buttons.append(button)
         }
@@ -225,12 +235,15 @@ export function rankings(ui, getScore, testing) {
       $('rankTab' + i).setAttribute('aria-pressed', String(tab === i))
     const fish = tab === 3
     const runs = tab === 4
-    $('rankTable').hidden = fish || runs || !rows
+    const gliding = tab === 5
+    $('rankTable').hidden = fish || runs || gliding || !rows
     $('fishRanks').hidden = !fish || !rows
     $('runRanks').hidden = !runs
+    $('flightRanks').hidden = !gliding
     $('rankEmpty').hidden = true
-    if (runs) {
+    if (runs || gliding) {
       const personal = getScore()
+      if (gliding) return flights.forEach(c => renderGroup(c.scoreField, c.peak.name, c, personal[c.scoreField]))
       return courses.forEach(c => renderGroup(c.id, c.ends.map(e => e.name).join(' – '), c, personal[c.id]))
     }
     if (!rows) return

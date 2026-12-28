@@ -2,7 +2,7 @@ import { courses, defaults } from './courses.js'
 import { race, tuning, limits } from './event.js'
 import { scale, clamp, turn } from './glide.js'
 import { flightScene } from './sky.js'
-import { alreadyPaid } from './log.js'
+import { alreadyPaid, flightTime } from './log.js'
 import { landingTrack } from './landing.js'
 import { controls } from './controls.js'
 import { effects } from './effects.js'
@@ -82,7 +82,14 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     text('summit', walk ? c.level : c.peak.name)
     if (walk) text('routeTitle', 'Fly fra ' + c.peak.name)
     const record = records()[course.recordKey]
-    text('stats', c.peak.moh + ' moh. · ' + c.rings + ' ringer' + (record ? ' · Beste ' + sec(record) : ''))
+    text(
+      'stats',
+      c.peak.moh +
+        ' moh. · ' +
+        c.rings +
+        ' ringer' +
+        (record ? ' · Egen bestetid ' + flightTime(Math.round(record * 100)) : ''),
+    )
     text('courseStats', c.seconds + timeAdjust + ' s fra start · +' + bonus + ' s per ring')
     if (walk) {
       const done = practice()
@@ -91,10 +98,10 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
       text(
         'explain',
         done
-          ? 'Prøv å slå bestetiden din. Du kan tjene sølv her igjen ved neste soloppgang.'
+          ? 'Løp uten bom teller på topplisten også på trening. Nytt sølv ved neste soloppgang.'
           : 'Dagens første målgang gir 1 sølvmynt per treff og ' +
               c.finishBonus +
-              ' i målbonus. Du kan også fly fritt uten tidspress.',
+              ' i målbonus. Bare løp uten bom teller på topplisten.',
       )
     } else
       text(
@@ -133,10 +140,12 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     if (walk) text('choose', landed ? 'Gå videre' : 'Tilbake til toppen')
     const standard = !timeAdjust && bonus === defaults.bonus && coins === defaults.coins
     let best = false,
+      perfectBest = false,
       earned = 0
     if (success && walk) {
       const result = walk.pack.finishFlight(course, stats)
       best = result.best
+      perfectBest = result.perfectBest
       earned = result.coins
       if (result.donate) afterLanding = result.donate
     } else if (success) {
@@ -174,7 +183,7 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     text(
       'headline',
       {
-        finish: best ? 'Ny bestetid!' : 'I mål!',
+        finish: perfectBest ? 'Ny rekord uten bom!' : best ? 'Ny egen bestetid!' : 'I mål!',
         wide: 'Utenfor målporten',
         ground: 'Du landet',
         tree: 'Du traff et tre',
@@ -183,12 +192,14 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
       }[type],
     )
     text('hit', stats.hits + ' / ' + course.rings)
-    text('elapsed', sec(stats.elapsed))
+    text('elapsed', flightTime(Math.round(stats.elapsed * 100)))
     text('earned', earned ? '+' + earned : '0')
     text(
       'advice',
       success
-        ? 'Du hadde ' +
+        ? walk && stats.hits < course.rings
+          ? course.rings - stats.hits + ' bom. Bare løp uten bom teller på topplisten.'
+          : 'Du hadde ' +
             sec(stats.left) +
             ' igjen. ' +
             (stats.next === stats.hits

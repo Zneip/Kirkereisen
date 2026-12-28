@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.60.1" />
+    <meta name="application-name" content="Kirkereisen 0.61.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -2822,9 +2822,9 @@
         padding: 11px clamp(10px,1.55vw,20px);
         list-style: none;
       }
-      .chapter>summary::-webkit-details-marker, :is(#fishRanks,#runRanks) summary::-webkit-details-marker { display: none }
-      .chapter>summary:focus-visible, :is(#fishRanks,#runRanks) summary:focus-visible { outline: 3px solid #c17f0e; outline-offset: -4px; border-radius: 12px }
-      .chapter>summary::after, :is(#fishRanks,#runRanks) summary::after {
+      .chapter>summary::-webkit-details-marker, :is(#fishRanks,#runRanks,#flightRanks) summary::-webkit-details-marker { display: none }
+      .chapter>summary:focus-visible, :is(#fishRanks,#runRanks,#flightRanks) summary:focus-visible { outline: 3px solid #c17f0e; outline-offset: -4px; border-radius: 12px }
+      .chapter>summary::after, :is(#fishRanks,#runRanks,#flightRanks) summary::after {
         content: "";
         width: 8px; height: 8px;
         flex: none;
@@ -2832,7 +2832,7 @@
         transform: translateY(-2px) rotate(45deg);
         margin: 0 2px;
       }
-      .chapter[open]>summary::after, :is(#fishRanks,#runRanks) details[open] summary::after { transform: translateY(2px) rotate(225deg) }
+      .chapter[open]>summary::after, :is(#fishRanks,#runRanks,#flightRanks) details[open] summary::after { transform: translateY(2px) rotate(225deg) }
       .chapter[open] { border-color: #689281 }
       .chapter[open]>summary { background: #eaf2e6 }
       .chapter>summary svg {
@@ -2899,6 +2899,13 @@
       #journal #mapTools button+button { border-top: 1px solid #173d3429 }
       .rankBody { max-width: 770px; padding-top: clamp(12px, 3vh, 28px) }
       #rankTabs { padding: 0 0 12px }
+      #rankTabs #rankTab5 { flex-grow: 1.4 }
+      @media (max-width:660px) {
+        #rankTabs button { font-size: 14px; padding-inline: 3px }
+      }
+      @media (max-width:500px) {
+        #rankTabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+      }
       .chapter, .chapterBody details { scroll-margin-top: 8px }
       #compareInfo, #saveOptions { scroll-margin-top: 70px; cursor: pointer }
       #saveOptions { border-top: 1px solid #15433726; margin-top: 10px }
@@ -2906,9 +2913,9 @@
       #rankTabs button { text-align: center; min-height: 44px; border-radius: 12px; background: #e3e6d8 }
       #ranks .receipt { background: #fffef8; border-radius: 18px }
       #ranks .receipt>.line { justify-content: space-between }
-      :is(#fishRanks,#runRanks) > p { margin: 2px 0 12px; color: #466355; font-size: 14px }
-      :is(#fishRanks,#runRanks) details { margin: 6px 0; border: 1px solid #d8e2d2; border-radius: 12px; overflow: hidden }
-      :is(#fishRanks,#runRanks) summary {
+      :is(#fishRanks,#runRanks,#flightRanks) > p { margin: 2px 0 12px; color: #466355; font-size: 14px }
+      :is(#fishRanks,#runRanks,#flightRanks) details { margin: 6px 0; border: 1px solid #d8e2d2; border-radius: 12px; overflow: hidden }
+      :is(#fishRanks,#runRanks,#flightRanks) summary {
         display: grid;
         grid-template-columns: minmax(5em, 26%) 1fr auto auto;
         align-items: center;
@@ -2919,25 +2926,25 @@
         background: #eef3e8;
         font-size: clamp(14px, 2.4vw, 16px);
       }
-      :is(#fishRanks,#runRanks) summary span { min-width: 0; overflow-wrap: anywhere; font-weight: 500 }
-      :is(#fishRanks,#runRanks) summary b { white-space: nowrap }
-      :is(#fishRanks,#runRanks) summary::after { grid-column: -2 }
-      :is(#fishRanks,#runRanks) summary:hover { background: #e3ecdc }
-      :is(#fishRanks,#runRanks) details[open] { border-color: #689281 }
-      :is(#fishRanks,#runRanks) details[open] summary { background: #16463a; color: #fff9eb; grid-template-columns: 1fr auto }
-      :is(#fishRanks,#runRanks) details[open] summary::after { border-color: #ffda80 }
-      :is(#fishRanks,#runRanks) details[open] summary :is(span,b) { display: none }
-      :is(#fishRanks,#runRanks) details p { padding: 0 12px }
-      #runRanks .routes { margin:6px 10px 10px }
-      #runRanks details:not([open]) summary { grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) auto auto; font-variant-numeric:tabular-nums }
-      #runRanks summary strong { overflow-wrap:anywhere }
-      #runRanks summary span { font-size:.92em }
+      :is(#fishRanks,#runRanks,#flightRanks) summary span { min-width: 0; overflow-wrap: anywhere; font-weight: 500 }
+      :is(#fishRanks,#runRanks,#flightRanks) summary b { white-space: nowrap }
+      :is(#fishRanks,#runRanks,#flightRanks) summary::after { grid-column: -2 }
+      :is(#fishRanks,#runRanks,#flightRanks) summary:hover { background: #e3ecdc }
+      :is(#fishRanks,#runRanks,#flightRanks) details[open] { border-color: #689281 }
+      :is(#fishRanks,#runRanks,#flightRanks) details[open] summary { background: #16463a; color: #fff9eb; grid-template-columns: 1fr auto }
+      :is(#fishRanks,#runRanks,#flightRanks) details[open] summary::after { border-color: #ffda80 }
+      :is(#fishRanks,#runRanks,#flightRanks) details[open] summary :is(span,b) { display: none }
+      :is(#fishRanks,#runRanks,#flightRanks) details p { padding: 0 12px }
+      :is(#runRanks,#flightRanks) .routes { margin:6px 10px 10px }
+      :is(#runRanks,#flightRanks) details:not([open]) summary { grid-template-columns:minmax(0,1.45fr) minmax(0,1fr) auto auto; font-variant-numeric:tabular-nums }
+      :is(#runRanks,#flightRanks) summary strong { overflow-wrap:anywhere }
+      :is(#runRanks,#flightRanks) summary span { font-size:.92em }
       @media (max-width:540px) {
         #rankTabs button { font-size:13px; padding-inline:1px }
-        #runRanks details:not([open]) summary { grid-template-columns:1fr auto auto; gap:3px 8px }
-        #runRanks details:not([open]) strong { grid-column:1/3 }
-        #runRanks details:not([open]) summary::after { grid-row:1/3; grid-column:3 }
-        #runRanks details:not([open]) summary span { grid-row:2 }
+        :is(#runRanks,#flightRanks) details:not([open]) summary { grid-template-columns:1fr auto auto; gap:3px 8px }
+        :is(#runRanks,#flightRanks) details:not([open]) strong { grid-column:1/3 }
+        :is(#runRanks,#flightRanks) details:not([open]) summary::after { grid-row:1/3; grid-column:3 }
+        :is(#runRanks,#flightRanks) details:not([open]) summary span { grid-row:2 }
       }
       #rankReload { margin: 0 }
       #rankForm { padding: 0 }
@@ -3986,6 +3993,7 @@
         <button id="rankTab2">Sauer</button>
         <button id="rankTab3">Fisk</button>
         <button id="rankTab4">Løp</button>
+        <button id="rankTab5">Hangglider</button>
       </nav>
       <div class="receipt">
         <div class="line"><h3 id="rankTitle"></h3><button id="rankReload">Oppdater</button></div>
@@ -3996,6 +4004,9 @@
         <div id="runRanks" hidden>
           <p>Stopp ved en av portene. Trykk «Start løp» over hodet på spilleren eller bruk E. Kryss startlinjen. Klokka går også i menyene.</p>
           <p>De ti raskeste vises. Beste tid per spiller teller i begge retninger.</p>
+        </div>
+        <div id="flightRanks" hidden>
+          <p>De ti raskeste per løype. Bare din beste tid med treff i alle ringene teller. Du kan også sette rekord i treningsløp.</p>
         </div>
         <p id="rankEmpty">Ingen resultater ennå.</p>
         <p id="rankStatus" role="status"></p>

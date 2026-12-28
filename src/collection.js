@@ -307,6 +307,7 @@ export function collection(scene, assets, ui, samples) {
     gifts: given(s),
     sheep: s.sheep.length + Number(s.diamond),
     ...s.runs,
+    ...s.flight.perfect,
     ...Object.fromEntries(fishIds.map((id) => [id.toLowerCase(), s.fish[id].weight])),
   })
   const board = rankings(ui, scores, () => temporary)
@@ -741,10 +742,10 @@ export function collection(scene, assets, ui, samples) {
     rewardAtDialog,
     rewardPresent,
     finishFlight(course, stats) {
-      const { best, coins } = recordFlight(s, course, stats)
-      if (best || coins) save()
+      const { best, perfectBest, coins } = recordFlight(s, course, stats)
+      if (best || perfectBest || coins) save()
       // Keep the result and free flight clear until the pilot returns to walking.
-      return { best, coins, donate: coins && giftDue(s, coins) ? showGift : null }
+      return { best, perfectBest, coins, donate: coins && giftDue(s, coins) ? showGift : null }
     },
     mineGold,
     atScope: register.atScope,

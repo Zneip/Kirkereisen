@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { inventory, silverCoins, totalCoins, record, give } from '../src/collection.js'
 import { shops, shopAt, quote, sellCatch, sellGold, oreTotal } from '../src/market.js'
+import { courses as flights, defaults } from '../src/flight/courses.js'
 import { fishIds, species } from '../src/species.js'
 import {
   nickname,
@@ -228,6 +229,64 @@ test('Løp viser fem uavhengige lister med raskeste tid, delt plass og start i b
   for (const button of groups[2].children.at(-1).children) button.onclick()
   assert.deepEqual(goals.map(g => g.startLine), ['Stokkvola', 'Hermannssnasa'])
   assert.deepEqual(standings([old, best], 'sheep').map(r => r.value), [57])
+})
+
+test('Hangglider bruker fire valgfrie tidsfelt som kan kombineres med løp og eldre resultater', async () => {
+  const schema = JSON.parse(readFileSync('src/site-data.json')).collections.scores.fields
+  const pilot = { ...(await newPlayer()), nick: 'Ingrid' }
+  const old = await signedScore(pilot, { ...stats, runstiklestad: 2900 })
+  const times = {}
+  for (const c of flights) {
+    const field = c.scoreField
+    const max = (c.seconds + c.rings * defaults.bonus) * 100
+    assert.deepEqual(schema[field], { type: 'integer', minimum: 1, maximum: max })
+    assert.ok(!await verified({ ...old, [field]: max }))
+    for (const invalid of [1, -2, 31.25, max+1])
+      await assert.rejects(signedScore(pilot, { ...stats, [field]: invalid }))
+    times[field] = max
+  }
+  const full = await signedScore(pilot, { ...stats, ...times, runstiklestad: 2900 })
+  assert.ok(await verified(old) && await verified(full))
+  for (const f of Object.keys(times)) {
+    assert.ok(!await verified({ ...full, [f]: times[f] - 1 }))
+    assert.ok(!await verified({ ...full, [f]: undefined }))
+  }
+})
+
+test('Hangglider viser topp ti per løype, delt plass, egen tid og vei til rampen', async t => {
+  const { $, writes } = mockBoard(t)
+  const a = { ...(await newPlayer()), nick: 'Anna' }
+  const b = { ...(await newPlayer()), nick: 'Birk' }
+  writes.push(await signedScore(a, { ...stats, flyhaar: 3117, flyhaervolav2: 3001 }))
+  writes.push(await signedScore(a, { ...stats, flyhaar: 3244 }))
+  writes.push(await signedScore(b, { ...stats, flyhaar: 3117, flyhaervolav2: 2850 }))
+  for (let i = 0; i < 10; i++)
+    writes.push(await signedScore({ ...(await newPlayer()), nick: 'Else ' + i }, { ...stats, flyhaar: 3200 + i }))
+  const targets = []
+  rankings({ $, navigate: end => targets.push(end) }, () => ({ ...stats, flyhaar: 3654 }), () => false)
+  $('rankTab5').onclick()
+  const groups = $('flightRanks').children
+  assert.equal(groups.length, 4)
+  assert.equal($('rankTab5')['aria-pressed'], 'true')
+  assert.ok($('rankTable').hidden && $('runRanks').hidden && !$('flightRanks').hidden)
+  const text = node => node.children.map(child => child.textContent)
+  assert.deepEqual(text(groups[0].children[0]), ['Hårskallen', 'Din tid', '36,54 s'])
+  groups[0].open = true
+  await $('rankReload').onclick()
+  assert.ok(groups[0].open)
+  assert.deepEqual(text(groups[0].children[0]), ['Hårskallen', 'Delt førsteplass', '31,17 s'])
+  const entries = groups[0].children[1].children[0].children
+  assert.equal(entries.length, 10)
+  assert.deepEqual(entries.slice(0,3).map(text), [
+    ['1.', 'Anna', '31,17 s'], ['1.', 'Birk', '31,17 s'], ['3.', 'Else 0', '32,00 s'],
+  ])
+  assert.deepEqual(text(groups[1].children[0]), ['Hærvola', 'Birk', '28,50 s'])
+  assert.deepEqual(text(groups[2].children[0]), ['Storhavren','Ingen tider ennå'])
+  assert.match(groups[0].children[2].textContent, /36,54 s/)
+  for (const group of groups) group.children.at(-1).children[0].onclick()
+  assert.deepEqual(targets.map(s => s.peak), flights.map(c => c.peak.id))
+  $('rankTab4').onclick()
+  assert.ok($('flightRanks').hidden && !$('runRanks').hidden)
 })
 
 test('Fisketoppen viser opptil ti fiskere per art, delt plass, egen rekord og tomme lister', async (t) => {

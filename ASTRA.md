@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.60.1 på nett
+## Start her · Kirkereisen 0.61.0 på nett
 
-Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [hangglider og styring](README.md#hangglider-i-0601), [overleveringen](#daglige-ringløp-i-0601), [sikt og ytelse](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
+Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [hangglider og styring](README.md#hangglider-i-0610), [overleveringen](#hangglidertoppliste-i-0610), [sikt og ytelse](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
 | Når du skal … | Begynn her |
 |---|---|
@@ -14,11 +14,17 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.60.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.61.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+
+### Hangglidertoppliste i 0.61.0
+
+- [Topplister → Hangglider](src/index.html) viser de ti raskeste per [løype](src/flight/courses.js). [Resultatlisten](src/rankings.js) teller én tid per spiller og gir delt plass ved lik tid. Åpne løypa for å se egen tid og velge «Vis vei». [Flymenyen](src/flight/session.js) forklarer regelen. Se også [spillereglene](README.md#hangglider-i-0610).
+- [Flyloggen](src/flight/log.js) godtar bare målgang med alle ringene, også på trening. [Samlingen](src/collection.js) lagrer `bag.flight.perfect` i hundredeler per løypeversjon. Ved synk beholdes laveste gyldige tid. Eldre `records` mangler treffantall og beholdes som personlige tider. Dagsutbetalingene er uendret. Fire valgfrie felt i [here.now](src/site-data.json) signeres bare når spilleren har en kvalifiserende tid. Ingen endring i reisekoder eller R2.
+- [Flytester](tests/flight.test.mjs), [topplistetester](tests/market.test.mjs) og [reisetester](tests/travel.test.mjs) dekker blant annet bom, treningsrekorder, delte plasseringer og sammenslåing. 312 spilltester, 51 berøringstester og 7 byggkontroller besto. Simulert flyging på alle fire topper ga ingen topplistetid for 8 av 9 på Storhavren. Meny og veiviser er sjekket i nettleser ved 720 × 360. Fysisk telefon er ikke testet. Ingen prøveresultater lagt ut. Bruk [nettbygget](web-build.mjs) fra `dist/nett-filer.json` på hovedadressen.
 
 ### Daglige ringløp i 0.60.1
 
-- [Løypene](src/flight/courses.js) gir én sølvmynt per treff og 2, 4, 4 eller 8 i målbonus. [Løpet](src/flight/event.js) gir fortsatt tre sekunder per treff. Første målgang per topp per spilldag gir belønning, maksimalt 55 sølvmynter totalt. [Flymenyen](src/flight/session.js) og [visningen](src/flight/preview.html) viser en grønn hake og Treningsløp etterpå. Bestetider kan forbedres hele dagen. Se [styring og satser](README.md#hangglider-i-0601).
+- [Løypene](src/flight/courses.js) gir én sølvmynt per treff og 2, 4, 4 eller 8 i målbonus. [Løpet](src/flight/event.js) gir fortsatt tre sekunder per treff. Første målgang per topp per spilldag gir belønning, maksimalt 55 sølvmynter totalt. [Flymenyen](src/flight/session.js) og [visningen](src/flight/preview.html) viser en grønn hake og Treningsløp etterpå. Bestetider kan forbedres hele dagen. Se [styring og satser](README.md#hangglider-i-0610).
 - [Samlingen](src/collection.js) lagrer rekorden og hele utbetalingen samtidig. [Flyloggen](src/flight/log.js) bruker `bag.flight.paid[topp][gameDay]` og samme spillmorgen som [dagsoppdragene](src/daily.js). Sølv fra 0.60.0 er bevart i `bag.flight.silver`. Gamle flygninger har ingen dag og sperrer derfor ingen nye løp. Ved [sammenslåing](src/merge-journey.js) teller høyeste utbetaling fra to frakoblede reiser på samme topp og dag én gang. Server og reisekoder er uendret.
 - [Flytester](tests/flight.test.mjs) og [reisetester](tests/travel.test.mjs) dekker avbrudd, bom, trening, bestetider, ny spillmorgen, gamle mynter og gjentatt synk. Simulert styrespak i alle fire løyper ga 54 ved én bom og null i trening. 308 spilltester, 51 berøringstester og 7 byggkontroller besto. Fysisk mobil er ikke testet. Publiser [nettbygget](web-build.mjs) fra `dist/nett-filer.json`. Den separate flyprøven på nett er uendret.
 

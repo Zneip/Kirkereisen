@@ -2,12 +2,13 @@
 
 En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
-## Hangglider i 0.60.1
+## Hangglider i 0.61.0
 
 I [Kirkereisen](https://reise.kirkepass.no/) kan du fly fra Hårskallen, Hærvola, Storhavren og Hermannssnasa. Følg vindpølsa og gå ut på trerampen mellom rekkverkene. Stopp ved hangglideren og trykk på symbolet over hodet eller **E**.
 
 - **Ringløp** gir tre ekstra sekunder per treff. Fly gjennom de oransje ringene og nå den rutete målporten før tiden går ut. De blå ringene viser veien videre. Ved dagens første målgang på hver topp får du én sølvmynt per treff og en målbonus. Hvis du avbryter eller bommer på mål, kan du prøve igjen.
 - **Treningsløp** vises når du har hentet dagens belønning på toppen. Du kan fortsatt sette ny personlig rekord. Ved neste soloppgang i spillet kan du tjene sølv der igjen.
+- **Topplister → Hangglider** viser de ti raskeste spillerne per løype. Treff alle ringene og passér målporten før tiden går ut. Også treningsløp teller. Bare din raskeste tid uten bom vises, og like tider gir delt plassering. Åpne en løype for å se din egen tid og velge **Vis vei** til toppen.
 - **Fly videre** lar deg beholde høyde, fart og retning når du går fra målgang til fri flyging.
 - **Fly fritt** lar deg velge kurs fra første stund. Du har ingen tidsfrist. Ved landing forsvinner hangglideren, og du fortsetter til fots. Over vann eller sperret terreng settes du på trygg grunn.
 - **Innstillinger → Sikt** gir valgene Vanlig, Lang og Ekstra lang. Valget gjelder både til fots og i lufta og huskes på enheten. Velg en annen grafikkprofil hvis «Prioriter flyt» har låst feltet. [Se avstandene](YTELSE.md).
@@ -25,7 +26,7 @@ Hver ring vender mot midten av den forrige. Første ring vender mot rampen. Den 
 
 - Bruk stikka eller dra på skjermen. På PC kan du også bruke piltastene eller WASD. Skyv fram for å senke nesen og få fart. Trekk bakover for å løfte nesen. Hold til siden for å svinge. Slipp stikka ved steiling.
 - Kameraknappen eller **V** veksler mellom følgekamera og pilotens utsikt. Trykk pause eller **Esc** for å ta en pause, gå tilbake til toppen eller prøve på nytt.
-- Ringmyntene teller som inntekt i samlingen og på topplisten. Reisekoden tar med sølvet og din raskeste tid per løype. En tur som avbrytes ved å lukke spillet, gjenopptas på bakken.
+- Ringmyntene teller som inntekt i samlingen og på topplisten. Reisekoden tar med sølvet, din personlige bestetid og din beste tid uten bom per løype. Tider fra før 0.61.0 beholdes som personlige bestetider. De mangler antall treff og kommer derfor ikke med på hanggliderlisten. En tur som avbrytes ved å lukke spillet, gjenopptas på bakken.
 
 Hårskallen er fortsatt innføringsløypa. På de tre andre må du svinge lenger ut til sidene og bygge fart ned mot lave ringer for å nå de høyere ringene etterpå. Disse løypene har fått egne bestetider.
 
@@ -49,7 +50,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.60.1 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen 0.61.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -313,7 +314,7 @@ Frosta sentrum, Levanger og Verdalsøra har hver sin fiskehandel og gullsmed. Tr
 
 - Fiskehandleren gir **én mynt per kilo**. Selger du 2,6 kg, får du to mynter og har 600 gram til gode hos alle tre fiskehandlerne. Fangstene teller fortsatt i rekordboka. Eldre lagringer har antall og rekorder, så bare ny fangst går i kurven.
 - Gullsmeden gir **én mynt per gullklump**. Tallet ved gullmerket viser hvor mange klumper du fant. I samlingen ser du hvor mange du har i sekken. Gull fra eldre spill er allerede vekslet.
-- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer, fisk og løp. Myntlista teller både kollektpenger og sølvmynter, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
+- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer, fisk, løp og [hangglider](#hangglider-i-0610). Myntlista teller både kollektpenger og sølvmynter, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
 - Under **Topplister → Fisk** ser du rekorden for hver art. Trykk på en art for å se plassering, kallenavn og vekt for opptil ti fiskere. Bare spillerens tyngste fisk av hver art teller. Like tunge fisk gir delt plassering. Flere lister kan være åpne samtidig.
 
 Bryteren under **Start spillet** og **Hent reise** avgjør om kallenavn og resultater vises offentlig. Har du slått den av, kan du velge **Topplister → Kallenavn og deling → Bli med** senere. I samme meny kan du endre navnet når du deler, eller stoppe delingen. Tidligere resultater er fortsatt offentlige. Med reisekode kan du beholde samme spiller-ID i flere nettlesere. Prøvene gir ingen plassering. Den lokale spillfilen har personlige rekorder og butikker.

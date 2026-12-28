@@ -158,5 +158,7 @@ export const courses = plans.map(({ id, finishBonus, level, bearing, radius, lin
     seconds,
     dist,
     recordKey,
+    // A revised course gets its own column. Never mix different layouts.
+    scoreField: 'fly' + recordKey.replace('-', ''),
   }
 })

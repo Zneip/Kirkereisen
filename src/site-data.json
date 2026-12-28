@@ -43,6 +43,10 @@
         "runstokkvola": { "type": "integer", "minimum": 1, "maximum": 8640000 },
         "runskog": { "type": "integer", "minimum": 1, "maximum": 8640000 },
         "runalstadhaug": { "type": "integer", "minimum": 1, "maximum": 8640000 },
+        "flyhaar": { "type": "integer", "minimum": 1, "maximum": 4600 },
+        "flyhaervolav2": { "type": "integer", "minimum": 1, "maximum": 4200 },
+        "flyhavrenv2": { "type": "integer", "minimum": 1, "maximum": 5000 },
+        "flyhermannv2": { "type": "integer", "minimum": 1, "maximum": 6300 },
         "torsk": {
           "type": "integer",
           "required": true,

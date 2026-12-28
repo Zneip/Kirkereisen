@@ -286,7 +286,7 @@ test('Alle perfekte løp gir 55 sølv per spilldag. Trening gir bare bestetider.
       assert.equal(practice.stats.status, 'finish')
       assert.equal(practice.stats.coins, 0)
       const faster = { ...practice.stats, elapsed: practice.stats.elapsed - day }
-      assert.deepEqual(recordFlight(s, c, faster), { best: true, coins: 0 })
+      assert.deepEqual(recordFlight(s, c, faster), { best: true, perfectBest: true, coins: 0 })
       assert.equal(s.flight.records[c.recordKey], faster.elapsed)
     }
     s.flight = flightLog(day, JSON.parse(JSON.stringify(s.flight)))
@@ -323,6 +323,33 @@ test('Ingen gratis energi ved veksling mellom stup og opptrekk i stille luft', (
     assert.ok(energy() < before)
   }
 })
+test('Bare målgang med alle ringer teller, også på trening etter en raskere tur med bom', () => {
+  for (const c of courses) {
+    const s = { gameDay: 1, flight: flightLog(1, { records: { [c.recordKey]: 25 } }) }
+    const key = c.scoreField
+    const misses = c.peak.id === 'haervola' ? [3, 6] : [2, 5]
+    for (const skip of [misses, misses.slice(0, 1)]) {
+      const result = run(c, skip).f.stats
+      assert.equal(result.status, 'finish')
+      assert.ok(!recordFlight(s, c, result).perfectBest)
+      assert.deepEqual(s.flight.perfect, {})
+    }
+    const earned = flightCoins(s.flight)
+    const { f } = run(c, [], 60, true, true)
+    const elapsed = f.stats.elapsed
+    assert.deepEqual(recordFlight(s, c, f.stats), { best: false, perfectBest: true, coins: 0 })
+    assert.equal(s.flight.records[c.recordKey], 25)
+    assert.equal(s.flight.perfect[key], Math.round(elapsed * 100))
+    assert.ok(!recordFlight(s, c, { ...f.stats, elapsed: elapsed + 0.1 }).perfectBest)
+    assert.ok(!recordFlight(s, c, { ...f.stats, status: 'wide', elapsed: elapsed - 0.1 }).perfectBest)
+    assert.ok(recordFlight(s, c, { ...f.stats, elapsed: elapsed - 0.2 }).perfectBest)
+    assert.ok(f.flyFree())
+    assert.ok(!recordFlight(s, c, f.stats).perfectBest)
+    assert.equal(flightCoins(s.flight), earned)
+    assert.deepEqual(flightLog(1, s.flight).perfect, { [key]: Math.round((elapsed - 0.2) * 100) })
+  }
+})
+
 test('Treff gir tid, og kun en vellykket målgang gir sølv', () => {
   assert.deepEqual(tuning({ bonus: 90, coins: -1, timeAdjust: null }), { bonus: 10, coins: 0, timeAdjust: 0 })
   const c = courses[0],
