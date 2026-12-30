@@ -2,15 +2,17 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.63.0 på nett
+## Start her · Kirkereisen 0.63.1 på nett
 
-**[Spill Kirkereisen 0.63.0](https://reise.kirkepass.no/)** og seil [Ytterøy rundt](README.md#ytterøy-rundt) fra ferjekaia på Ytterøy. Ved Vuku kirke kan du [padle og svinge med én tommel](README.md#kajakk-på-verdalselva). Skyv opp for å padle og skrått opp for å svinge samtidig. «Padle» er fortsatt tilgjengelig.
+**[Spill Kirkereisen 0.63.1](https://reise.kirkepass.no/)** og hør [vinden, seilene, sjøsprøyten og måkene](LYD.md#ytterøy-rundt) i regattaen. Lydknappen øverst til høyre følger valget på land. Se [endring og tester](#lyd-i-regattaen).
+
+Seil [Ytterøy rundt](README.md#ytterøy-rundt) fra ferjekaia på Ytterøy. Ved Vuku kirke kan du [padle og svinge med én tommel](README.md#kajakk-på-verdalselva). Skyv opp for å padle og skrått opp for å svinge samtidig. «Padle» er fortsatt tilgjengelig.
 
 For en rask mobiltest velger du **På tur → Ytterøy rundt** eller **På tur → Padle kajakk** i [prøvemenyen](README.md#prøvemeny). Fra den vanlige reisen viser **Topplister → Kajakk → Vis vei** veien til brua. Se [regatta og tester](#ytterøy-rundt) og [kajakkstyringen](#padling-med-én-hånd).
 
 Gårdsoppdragene på Frosta, Skogn og Vinne og den nye styringen hos Per og Bjørn er med i hovedspillet. Se [kjøretips](README.md#traktor-og-plenklipping-i-0620), [oppdrag](OPPDRAG.md#traktor) og [overlevering](#gårdsoppdrag-og-plenklipping-i-0620).
 
-Ved brua i Vuku starter [kajakk på Verdalselva](README.md#kajakk-på-verdalselva). Den nye [topplista for kajakk](#kajakk-ved-vuku-kirke) teller bare turer med alle 23 porter.
+Topplistene bruker nå **beste sluttid med tillegg**. Hver bom koster to sekunder i [kajakk](README.md#kajakk-på-verdalselva) og tre i [hangglider](README.md#hangglider-i-0610). Se [tidtaking og lagring](#sluttider-med-tillegg).
 
 Åpne [nettspillet](https://reise.kirkepass.no/), [mobiltesten med FPS](https://reise.kirkepass.no/?fps=1) eller [det lokale spillet](dist/Spill.html). Se [hangglider og styring](README.md#hangglider-i-0610), [overleveringen](#hangglidertoppliste-i-0610), [sikt og ytelse](YTELSE.md) og [main på GitHub](https://github.com/Zneip/Kirkereisen/tree/main). Sjekk `git status -sb` og [package.json](package.json) før du begynner. Flere tråder kan arbeide i samme mappe.
 
@@ -22,7 +24,7 @@ Ved brua i Vuku starter [kajakk på Verdalselva](README.md#kajakk-på-verdalselv
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.63.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.63.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 ### Gårdsoppdrag og plenklipping i 0.62.0
 
@@ -30,6 +32,18 @@ I 0.63.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 k
 - [Styringen](src/drive-controls.js) brukes også fra du finner klipperen hos Per eller Bjørn. [Kameraet](src/camera.js) følger føreren, og knappen for hele plenen finnes fortsatt. [Gårdsprøven](https://supple-cipher-24yp.here.now/gard.html) er separat.
 - [Oppdragslagringen](src/jobs.js) tar vare på utført arbeid, last og traktorens plassering i `worked`, `load` og `pose`. [Dagsoppdrag](src/daily.js) gir 20 sølvmynter per gård etter parkering ved blå P. Samme jorder og radplasseringer brukes ved omspill. Eldre reiser trenger ingen konvertering. [Statistikken](src/activity-data.js) har tre nye oppdrag til slutt. Oppdater [Cloudflare-tjenesten](cloud/activity.mjs) før nettspillet, slik at den godtar alle tre.
 - 344 spilltester, 52 [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. Se [gårder og plen](tests/gard.test.mjs), [Vinne](tests/vinne.test.mjs), [lagring og utbetaling](tests/tractor.test.mjs) og [kajakk](tests/kayak.test.mjs). Sjekket alle fem kjøreturer i nettleser med mobilmål. Ingen fysisk telefon eller ekte topplisteresultater ble brukt i sluttkontrollen.
+
+### Sluttider med tillegg
+
+- I 0.63.1 publiseres tidtakingen sammen med [regattalyden](#lyd-i-regattaen). [Nettbygget](web-build.mjs) har 63 filer. Startfilen, spillkoden, manifestet og begge deler av lydbanken er endret fra 0.63.0. Ingen endring i tjenestene.
+- [Kajakk](src/kayak/race.js) har allerede to sekunder per bom i `bag.kayak`. [Topplistene](src/rankings.js) bruker den tiden fra [samlingen](src/collection.js), også for eldre reiser. `kayakPerfect` er fortsatt separat.
+- [Ringløp](src/flight/log.js) får tre sekunder per bom ved målgang. Dette endrer verken nedtelling, dagslønn eller krav om målgang. [Resultatskjermen](src/flight/session.js) viser sluttid og regnestykket. `flight.ranked` lagrer beste sluttid i hundredeler per løype, også for trening. Ved innlasting og [synk](src/merge-journey.js) tas laveste sluttid eller kjent feilfri tid fra `perfect`. Gamle `records` i sekunder mangler treffantall og gir ingen topplistetid alene.
+- Samme felter i [here.now](src/site-data.json) og uendrede signaturer. [Flytester](tests/flight.test.mjs), [kajakk](tests/kayak.test.mjs), [reise](tests/travel.test.mjs), [signerte resultater](tests/market.test.mjs) og [berøring](tests/touch.test.mjs) dekker tillegg, målgang, lagring og rangering. Ingen testtider sendt til felleslisten.
+
+### Lyd i regattaen
+
+- [Seiløkta](src/regatta/session.js) sender fart, vind og bomstilling til [regattalyden](src/regatta/sound.js) via [spillets lydmotor](src/sound.js). [Lydknappen](src/index.html) bruker eksisterende `kirkereisen.lyd.v1`. Lagring og regattatider er uendret. [Lydkildene](LYD.md#ytterøy-rundt) og [byggeskriptet](lyd/bygg.py) gir fire nye klipp i [lydbanken](src/lyd.json). Kjør `npm run build` for å prøve med ferdig lydbank.
+- 353 spilltester inkludert [lydtestene](tests/sound.test.mjs), åtte utvalgte [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. Testet lyd av og på ved start, på sjøen og tilbake på land i nettleser ved 568 × 320. [Lydprøven](dist/Ytteroy-rundt.mp3) er mikset med spillets lydmotor under en simulert seilas. Fysisk telefon er ikke testet.
 
 ### Ytterøy rundt
 

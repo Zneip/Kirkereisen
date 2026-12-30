@@ -27,7 +27,7 @@ export function kayakSession({ root, renderer, models, pack, walk }) {
     'tips',
     (touch ? touchTip : 'Sving med ← →. Hold mellomrom for fart. Slipp før krappe svinger.') +
       ' Blå piler gir fart. Bom gir +' + missCost + ' s.' +
-      (walk ? ' Bare løp uten bom teller på topplisten.' : ''),
+      (walk ? ' Beste sluttid teller på topplisten.' : ''),
   )
   function screen(next) {
     mode = next
@@ -88,7 +88,7 @@ export function kayakSession({ root, renderer, models, pack, walk }) {
     sound.cue('finish')
     const { best, perfectBest } = recordKayak(pack.s, run)
     if (best || perfectBest) pack.save()
-    text('kicker', run.tour ? 'Verdalsøra' : walk && perfectBest ? 'Ny rekord uten bom!'
+    text('kicker', run.tour ? 'Verdalsøra' : walk && best && perfectBest ? 'Ny rekord uten bom!'
       : best ? 'Ny personlig rekord!' : 'I mål ved Verdalsøra')
     text('title', run.tour ? 'Vel framme!' : timeText(result(run)))
     text(
@@ -105,7 +105,7 @@ export function kayakSession({ root, renderer, models, pack, walk }) {
             ' + ' +
             run.missed * missCost +
             ' s i tillegg' +
-            (!walk ? '' : run.missed ? '\nBare løp uten bom teller på topplisten.'
+            (!walk ? '' : run.missed ? '\nSluttiden inkluderer alle tillegg.'
               : '\nAlle portene er passert!'),
     )
     text('again', run.tour ? 'Ny tur' : 'Prøv igjen')

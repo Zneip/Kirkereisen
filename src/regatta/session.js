@@ -66,6 +66,7 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
   function screen(next) {
     keys.clear()
     center()
+    if (next !== 'intro' && next !== 'race') sound.sail(null)
     mode = next
     $('regatta').hidden = !mode
     $('sailIntro').hidden = mode !== 'intro'
@@ -252,7 +253,7 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     helm.setAttribute('aria-valuenow', String(Math.round(x * 100)))
     const wait = Math.min(delay, dt)
     delay -= wait
-    if (wait && !delay && !b.seconds) sound.cue('depart')
+    if (wait && !delay && !b.seconds) sound.cue('regattaStart')
     lag += dt - wait
     while (lag >= step && !finished(b)) {
       const gate = b.passed,
@@ -264,13 +265,16 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
       if (gate !== b.passed || (grounded > 1.4 && !b.grounded)) {
         message = gate !== b.passed ? 'Gjennom port ' + gate + '!' : 'Tilbake ved forrige port'
         until = b.seconds + 1.4
-        if (gate !== b.passed) sound.cue('coin')
+        if (gate !== b.passed) sound.cue('buoy')
       }
     }
     hud(b)
   }
   function frame(dt, w, h) {
-    if (blocked()) return pause()
+    if (blocked()) {
+      if (mode === 'intro') sound.sail(null)
+      return pause()
+    }
     if ((mode === 'pause' || mode === 'finish') && w === lastWidth && h === lastHeight) return
     const intro = mode === 'intro'
     const b = boats[0]
@@ -287,7 +291,10 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     for (const r of boats) {
       const m = fleet[r.id]
       m.root.visible = !intro || !r.id
-      if (m.root.visible) m.pose(r, trim(r).from, time)
+      if (!m.root.visible) continue
+      const wind = trim(r)
+      if (r === b && (intro || mode === 'race')) sound.sail(b, wind)
+      m.pose(r, wind.from, time)
     }
     foam(boats, time)
     mark(b.x, b.z, time, intro || finished(b) ? -1 : b.passed % gates.length)

@@ -286,7 +286,7 @@ test('Alle perfekte løp gir 55 sølv per spilldag. Trening gir bare bestetider.
       assert.equal(practice.stats.status, 'finish')
       assert.equal(practice.stats.coins, 0)
       const faster = { ...practice.stats, elapsed: practice.stats.elapsed - day }
-      assert.deepEqual(recordFlight(s, c, faster), { best: true, perfectBest: true, coins: 0 })
+      assert.deepEqual(recordFlight(s, c, faster), { best: true, rankBest: true, perfectBest: true, coins: 0 })
       assert.equal(s.flight.records[c.recordKey], faster.elapsed)
     }
     s.flight = flightLog(day, JSON.parse(JSON.stringify(s.flight)))
@@ -323,7 +323,7 @@ test('Ingen gratis energi ved veksling mellom stup og opptrekk i stille luft', (
     assert.ok(energy() < before)
   }
 })
-test('Bare målgang med alle ringer teller, også på trening etter en raskere tur med bom', () => {
+test('Ringløp og trening teller med tre sekunder per bom på alle fire toppene', () => {
   for (const c of courses) {
     const s = { gameDay: 1, flight: flightLog(1, { records: { [c.recordKey]: 25 } }) }
     const key = c.scoreField
@@ -331,13 +331,16 @@ test('Bare målgang med alle ringer teller, også på trening etter en raskere t
     for (const skip of [misses, misses.slice(0, 1)]) {
       const result = run(c, skip).f.stats
       assert.equal(result.status, 'finish')
+      const previous = s.flight.ranked[key] ?? Infinity
       assert.ok(!recordFlight(s, c, result).perfectBest)
+      const cs = Math.round(result.elapsed * 100) + skip.length * 300
+      assert.equal(s.flight.ranked[key], Math.min(cs, previous))
       assert.deepEqual(s.flight.perfect, {})
     }
     const earned = flightCoins(s.flight)
     const { f } = run(c, [], 60, true, true)
     const elapsed = f.stats.elapsed
-    assert.deepEqual(recordFlight(s, c, f.stats), { best: false, perfectBest: true, coins: 0 })
+    assert.deepEqual(recordFlight(s, c, f.stats), { best: false, rankBest: true, perfectBest: true, coins: 0 })
     assert.equal(s.flight.records[c.recordKey], 25)
     assert.equal(s.flight.perfect[key], Math.round(elapsed * 100))
     assert.ok(!recordFlight(s, c, { ...f.stats, elapsed: elapsed + 0.1 }).perfectBest)

@@ -1,7 +1,7 @@
 import { sites, roads, landing, speed, start as origin } from '../src/world.js'
 import { shops } from '../src/market.js'
 import { rotateInput } from '../src/camera.js'
-import { courses } from '../src/runs.js'
+import { courses, runTime } from '../src/runs.js'
 import { jobById } from '../src/jobs.js'
 import { inventory } from '../src/collection.js'
 import { complete, available } from '../src/daily.js'
@@ -2343,7 +2343,7 @@ test('Kajakk ved Vuku · start, pause, retur, ny tur, målgang og videre til fot
   assert.ok(!bag().kayakPerfect)
   await kayak('leaderboard').onclick()
   assert.ok(get('ranks').open)
-  assert.match(get('kayakBest').textContent, /ingen tid uten bom/)
+  assert.equal(get('kayakBest').textContent, 'Din beste tid · ' + runTime(bag().kayak))
   get('rankClose').onclick()
   assert.ok(!kayak('veil').hidden && !kayak('land').hidden)
   assert.deepEqual(pose(), before)

@@ -1,12 +1,13 @@
 # Kirkereisen · Fra Frosta til Vera
 
-[Spill Kirkereisen 0.63.0](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
+[Spill Kirkereisen 0.63.1](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
 ## Ytterøy rundt
 
 Ta ferja fra Levanger og gå noen skritt østover langs kaia på Ytterøy. Trykk på seilbåten eller **E**. Du kan også velge **På tur → Ytterøy rundt** i prøvemenyen eller [gå rett til start lokalt](dist/kontroll/Regatta.html).
 
 - **Seil mot Bris og Svale.** Følg den gule pila og seil mellom rødt og grønt flagg. Det er 15 porter rundt øya. Den siste er startlinja. Kartet viser alle tre båtene og neste port.
+- **Lytt til fjorden.** Vinden følger kursen og skvulpet øker med farten. Du hører en klokke når du passerer en port. Høyttaleren øverst til høyre slår [lyden](LYD.md#ytterøy-rundt) av og på både på sjøen og på land.
 - **Styr med én hånd.** Dra til siden på venstre skjermhalvdel. Slipp for å rette opp roret. På tastatur bruker du ← og → eller A og D.
 - **Fang vinden.** Den lille gule trekanten ved fartsmåleren viser hvor vinden kommer fra. Mister du fart i motvind, seil på skrå mot vinden og bytt side underveis. Sjøbrisen øker utover dagen. Se om du finner sundet hvor det blåser ekstra godt.
 - **Juster seilet.** Auto passer seilet for deg. For litt ekstra fart kan du selv følge det gule merket med skyveren eller W og S. Trykk på Auto eller mellomrom for å bytte tilbake.
@@ -26,9 +27,9 @@ Velg **Elveløp** for en konkurranse på 464 spillmeter fra Vuku til Verdalsøra
 
 - **Til Vuku** tar deg tilbake til stedet du startet. Ved mål kan du også velge **Gå i land** og fortsette til fots mot Verdalsøra kapell.
 
-**Topplister → Kajakk** viser de ti raskeste fra Vuku til Verdalsøra. Du kan også trykke på pokalen i kajakkmenyen eller etter målgang. Bare elveløp der du passerer alle 23 portene teller. Hver spiller får én tid, og like tider gir delt plassering. Velg **Vis vei til kajakken ved Vuku kirke** i reiseboka for å finne brua.
+**Topplister → Kajakk** viser de ti raskeste fra Vuku til Verdalsøra. Du kan også trykke på pokalen i kajakkmenyen eller etter målgang. Alle fullførte elveløp teller. Sluttiden er padletiden pluss to sekunder per bom. Hver spiller får én tid, og like tider gir delt plassering. Velg **Vis vei til kajakken ved Vuku kirke** i reiseboka for å finne brua.
 
-Reisen husker både din personlige rekord med tidstillegg og din beste tid uten bom. Eldre tider mangler antall treff og beholdes som personlige rekorder. Den felles lista krever nettutgaven og følger valget om deling av resultater. Rolig tur og prøvespill gir ingen plassering. Kajakk gir ingen sølv.
+Reisen husker både din personlige rekord med tidstillegg og din beste tid uten bom. Eldre kajakktider har allerede tilleggene med og kan deles når du åpner reisen. Den felles lista krever nettutgaven og følger valget om deling av resultater. Rolig tur og prøvespill gir ingen plassering. Kajakk gir ingen sølv.
 
 [Start rett ved brua i prøvemodus](dist/kontroll/Kajakk-Vuku.html) eller velg **På tur → Padle kajakk** i prøvemenyen. Prøvemodus lar den vanlige reisen være i fred.
 
@@ -58,7 +59,7 @@ I [Kirkereisen](https://reise.kirkepass.no/) kan du fly fra Hårskallen, Hærvol
 
 - **Ringløp** gir tre ekstra sekunder per treff. Fly gjennom de oransje ringene og nå den rutete målporten før tiden går ut. De blå ringene viser veien videre. Ved dagens første målgang på hver topp får du én sølvmynt per treff og en målbonus. Hvis du avbryter eller bommer på mål, kan du prøve igjen.
 - **Treningsløp** vises når du har hentet dagens belønning på toppen. Du kan fortsatt sette ny personlig rekord. Ved neste soloppgang i spillet kan du tjene sølv der igjen.
-- **Topplister → Hangglider** viser de ti raskeste spillerne per løype. Treff alle ringene og passér målporten før tiden går ut. Også treningsløp teller. Bare din raskeste tid uten bom vises, og like tider gir delt plassering. Åpne en løype for å se din egen tid og velge **Vis vei** til toppen.
+- **Topplister → Hangglider** viser de ti raskeste spillerne per løype. Passér målporten før tiden går ut. Sluttiden er flytiden pluss tre sekunder for hver ring du bommet på. Et løp på 30 sekunder med én bom gir dermed 33 sekunder på topplista. Treningsløp teller også. Din beste sluttid vises, og like tider gir delt plassering. Åpne en løype for å se din egen tid og velge **Vis vei** til toppen.
 - **Fly videre** lar deg beholde høyde, fart og retning når du går fra målgang til fri flyging.
 - **Fly fritt** lar deg velge kurs fra første stund. Du har ingen tidsfrist. Ved landing forsvinner hangglideren, og du fortsetter til fots. Over vann eller sperret terreng settes du på trygg grunn.
 - **Innstillinger → Sikt** gir valgene Vanlig, Lang og Ekstra lang. Valget gjelder både til fots og i lufta og huskes på enheten. Velg en annen grafikkprofil hvis «Prioriter flyt» har låst feltet. [Se avstandene](YTELSE.md).
@@ -76,7 +77,7 @@ Hver ring vender mot midten av den forrige. Første ring vender mot rampen. Den 
 
 - Bruk stikka eller dra på skjermen. På PC kan du også bruke piltastene eller WASD. Skyv fram for å senke nesen og få fart. Trekk bakover for å løfte nesen. Hold til siden for å svinge. Slipp stikka ved steiling.
 - Kameraknappen eller **V** veksler mellom følgekamera og pilotens utsikt. Trykk pause eller **Esc** for å ta en pause, gå tilbake til toppen eller prøve på nytt.
-- Ringmyntene teller som inntekt i samlingen og på topplisten. Reisekoden tar med sølvet, din personlige bestetid og din beste tid uten bom per løype. Tider fra før 0.61.0 beholdes som personlige bestetider. De mangler antall treff og kommer derfor ikke med på hanggliderlisten. En tur som avbrytes ved å lukke spillet, gjenopptas på bakken.
+- Ringmyntene teller som inntekt i samlingen og på topplisten. Reisekoden tar med sølvet, din beste flytid, din beste sluttid med tillegg og din beste tid uten bom per løype. Eldre feilfrie tider teller fortsatt. Flytider der antall bom er ukjent, beholdes som personlige flytider. En tur som avbrytes ved å lukke spillet, gjenopptas på bakken.
 
 Hårskallen er fortsatt innføringsløypa. På de tre andre må du svinge lenger ut til sidene og bygge fart ned mot lave ringer for å nå de høyere ringene etterpå. Disse løypene har fått egne bestetider.
 

@@ -129,7 +129,7 @@ const titles = [
   'Flest sauer funnet',
   'Tyngste fisk av hver art',
   'Raskeste løp',
-  'Hangglider uten bom',
+  'Raskeste ringløp',
   'Kajakk på Verdalselva',
 ]
 export function rankings(ui, getScore, testing) {
@@ -215,8 +215,8 @@ export function rankings(ui, getScore, testing) {
       content.push(element('p', 'Ingen har delt en fangst av denne arten ennå.'))
     }
     if (course) {
-      if (personal) content.push(element('p', (flying ? 'Din beste tid uten bom · ' : 'Din beste tid · ') + format(personal)))
-      else if (flying) content.push(element('p', 'Treff alle ' + course.rings + ' ringene og fly gjennom målporten i tide.'))
+      if (personal) content.push(element('p', 'Din beste tid · ' + format(personal)))
+      else if (flying) content.push(element('p', course.rings + ' ringer · Fly gjennom målporten før tiden går ut.'))
       if (ui.racing?.()) content.push(element('p', 'Fullfør eller avbryt løpet før du velger en ny start.'))
       else {
         const buttons = element('div')
@@ -252,8 +252,8 @@ export function rankings(ui, getScore, testing) {
     if (kayaking) {
       const personal = getScore()[kayakField]
       $('kayakBest').textContent = personal
-        ? 'Din beste tid uten bom · ' + runTime(personal)
-        : 'Du har ingen tid uten bom ennå.'
+        ? 'Din beste tid · ' + runTime(personal)
+        : 'Du har ingen sluttid ennå.'
       $('kayakRoute').hidden = onRiver || !!ui.racing?.()
       const top = standings(rows ?? [], kayakField)
       $('rankRows').replaceChildren(...rankedRows(top, runTime))

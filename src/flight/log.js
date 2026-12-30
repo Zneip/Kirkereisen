@@ -1,6 +1,13 @@
 import { courses, defaults, payout } from './courses.js'
 import { scale } from './glide.js'
 
+// A miss costs the same on the results board as a hit adds to the countdown.
+// Only the finish time changes. The in-flight clock is handled in event.js.
+export const flightMissCost = defaults.bonus
+export function flightResult(course, stats) {
+  return Math.round(stats.elapsed * 100) + (course.rings - stats.hits) * flightMissCost * 100
+}
+
 export const flightFields = courses.map((c) => c.scoreField)
 export const flightTime = (cs) => (cs / 100).toFixed(2).replace('.', ',') + ' s'
 
@@ -22,15 +29,19 @@ export function flightLog(today, ...logs) {
   const silver = {},
     records = {},
     perfect = {},
+    ranked = {},
     paid = {}
   for (const log of logs) {
     for (const course of courses) {
       const id = course.peak.id
-      // Legacy records have no hit counts. Only merge independently recorded
-      // clean finishes, never infer the time from a past payout.
+      // Old raw records lack hit counts. Only verified clean times can seed
+      // the new standings without guessing how many rings were missed.
       const field = course.scoreField
       const cs = log?.perfect?.[field]
       if (validFlightTime(course, cs)) perfect[field] = Math.min(perfect[field] ?? Infinity, cs)
+      const result = log?.ranked?.[field]
+      if (validFlightTime(course, result)) ranked[field] = Math.min(ranked[field] ?? Infinity, result)
+      if (perfect[field]) ranked[field] = Math.min(ranked[field] ?? Infinity, perfect[field])
       for (const [key, n] of Object.entries(log?.paid?.[id] ?? {})) {
         const day = Number(key)
         if (!Number.isSafeInteger(day) || day < 1 || day > today || String(day) !== key) continue
@@ -47,7 +58,7 @@ export function flightLog(today, ...logs) {
       if (/^(haar|haervola|havren|hermann)(-v\d+)?$/.test(id) && Number.isFinite(seconds) && seconds > 0)
         records[id] = Math.min(records[id] ?? Infinity, seconds)
   }
-  return { silver, records, perfect, paid }
+  return { silver, records, perfect, ranked, paid }
 }
 
 export function alreadyPaid(s, course) {
@@ -55,22 +66,26 @@ export function alreadyPaid(s, course) {
 }
 
 export function recordFlight(s, course, stats) {
-  if (stats.status !== 'finish' || stats.free) return { best: false, perfectBest: false, coins: 0 }
-  const { records, perfect, paid } = s.flight
+  if (stats.status !== 'finish' || stats.free || !Number.isInteger(stats.hits) ||
+      stats.hits < 0 || stats.hits > course.rings)
+    return { best: false, rankBest: false, perfectBest: false, coins: 0 }
+  const { records, perfect, ranked, paid } = s.flight
   const { recordKey, scoreField } = course
   const best = !records[recordKey] || stats.elapsed < records[recordKey]
   if (best) records[recordKey] = stats.elapsed
-  const cs = Math.round(stats.elapsed * 100)
+  const cs = flightResult(course, stats)
+  const rankBest = validFlightTime(course, cs) && (!ranked[scoreField] || cs < ranked[scoreField])
+  if (rankBest) ranked[scoreField] = cs
   const perfectBest =
     stats.hits === course.rings &&
     validFlightTime(course, cs) &&
     (!perfect[scoreField] || cs < perfect[scoreField])
   if (perfectBest) perfect[scoreField] = cs
-  if (stats.practice || alreadyPaid(s, course)) return { best, perfectBest, coins: 0 }
+  if (stats.practice || alreadyPaid(s, course)) return { best, rankBest, perfectBest, coins: 0 }
   const days = (paid[course.peak.id] ??= {})
   const coins = payout(course, stats.hits)
   days[s.gameDay] = coins
-  return { best, perfectBest, coins }
+  return { best, rankBest, perfectBest, coins }
 }
 
 export function flightCoins(log) {

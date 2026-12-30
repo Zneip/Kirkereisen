@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.63.0" />
+    <meta name="application-name" content="Kirkereisen 0.63.1" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -1580,7 +1580,9 @@
       #view:not([data-wide]) .inward,
       #view[data-wide] .outward,
       #sound[aria-pressed="true"] .mute,
-      #sound[aria-pressed="false"] .waves {
+      #sound[aria-pressed="false"] .waves,
+      #sailSound[aria-pressed="true"] .mute,
+      #sailSound[aria-pressed="false"] .waves {
         display: none;
       }
       @media (max-width: 750px), (max-height: 520px) {
@@ -3284,7 +3286,7 @@
       #sailIntro strong,#sailBest{color:#ffe7a1}
       #sailStart{padding:.8em 1.55em;min-height:48px;font-size:1.09em}
       #sailBest{font-size:.87em;margin:1.4em 0 0}
-      #sailExit{position:absolute;top:max(13px,env(safe-area-inset-top));right:var(--safe)}
+      #sailExit{position:absolute;top:max(13px,env(safe-area-inset-top));right:calc(var(--safe) + 56px)}
       #sailHud{pointer-events:none;background:linear-gradient(#06284140,transparent 23%,transparent 76%,#03263a4a)}
       #regatta .sailBox{background:var(--panel);border:1px solid #fff4;border-radius:17px;box-shadow:0 2px 6px #04152533}
       #sailChart{position:absolute;top:12px;left:var(--safe);width:clamp(114px,19vw,194px);overflow:hidden}
@@ -3300,7 +3302,9 @@
         font-size:1.24em;font-weight:900}
       #sailCountdown{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);font-size:clamp(48px,13vh,106px);
         font-weight:950;color:var(--gold);text-shadow:0 5px #04263d}
-      #sailPause{position:absolute;top:12px;right:var(--safe);width:46px;height:46px;display:grid;place-items:center;padding:0;border-radius:50%!important}
+      #sailPause,#sailSound{position:absolute;top:max(12px,env(safe-area-inset-top));right:var(--safe);width:46px;height:46px;display:grid;place-items:center;padding:0;border-radius:50%!important}
+      #sailHud:not([hidden]) ~ #sailSound{right:calc(var(--safe) + 56px)}
+      #sailSound svg{width:26px;height:26px;pointer-events:none}
       #sailHelm{right:50%;pointer-events:auto;cursor:grab}
       #sailStick{position:absolute;display:grid;place-items:center;top:calc(100% - var(--sea-gap) - clamp(58px,15vh,82px));
         left:calc(var(--safe) + clamp(65px,18vh,98px));width:clamp(104px,26vh,138px);aspect-ratio:1;
@@ -3630,9 +3634,9 @@
           <button id="sound" aria-label="Lyd" aria-pressed="true" title="Slå av lyden">
             <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7"
               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M4 11h4l6-5v20l-6-5H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z" />
-              <path class="waves" d="M20 11a7.5 7.5 0 0 1 0 10m4.5-14a13 13 0 0 1 0 18" />
-              <path class="mute" d="M21 12.5l7 7m0-7-7 7" />
+              <path id="speakerShape" d="M4 11h4l6-5v20l-6-5H4a1 1 0 0 1-1-1v-8a1 1 0 0 1 1-1Z" />
+              <path id="speakerWaves" class="waves" d="M20 11a7.5 7.5 0 0 1 0 10m4.5-14a13 13 0 0 1 0 18" />
+              <path id="speakerMute" class="mute" d="M21 12.5l7 7m0-7-7 7" />
             </svg>
           </button>
           <button
@@ -4046,6 +4050,12 @@
           <button id="sailResume" class="sailGo">Fortsett</button><button id="sailRestart">Ny start</button><button id="sailBack">Til kaia</button>
         </article>
       </div>
+      <button id="sailSound" aria-label="Lyd" aria-pressed="true" title="Slå av lyden">
+        <svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.7"
+          stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <use href="#speakerShape"/><use class="waves" href="#speakerWaves"/><use class="mute" href="#speakerMute"/>
+        </svg>
+      </button>
     </section>
     <dialog id="farm" aria-labelledby="farmTitle">
       <div id="farmPad"><div id="farmStick" hidden><div id="farmKnob"></div></div></div>
@@ -4210,7 +4220,7 @@
       <div class="receipt">
         <div class="line"><h3 id="rankTitle"></h3><button id="rankReload">Oppdater</button></div>
         <div id="kayakRanks" hidden>
-          <p>De ti raskeste fra Vuku til Verdalsøra. Bare ditt beste elveløp gjennom alle 23 portene teller.</p>
+          <p>De ti raskeste fra Vuku til Verdalsøra. Beste sluttid teller, med 2 sekunder i tillegg per bom.</p>
           <div class="line">
             <strong id="kayakBest"></strong>
             <button id="kayakRoute">Vis vei til kajakken ved Vuku kirke</button>
@@ -4225,7 +4235,7 @@
           <p>De ti raskeste vises. Beste tid per spiller teller i begge retninger.</p>
         </div>
         <div id="flightRanks" hidden>
-          <p>De ti raskeste per løype. Bare din beste tid med treff i alle ringene teller. Du kan også sette rekord i treningsløp.</p>
+          <p>De ti raskeste per løype. Beste sluttid teller, med 3 sekunder i tillegg per bom. Treningsløp teller også.</p>
         </div>
         <p id="rankEmpty">Ingen resultater ennå.</p>
         <p id="rankStatus" role="status"></p>

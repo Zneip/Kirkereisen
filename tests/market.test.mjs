@@ -1,7 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { inventory, silverCoins, totalCoins, record, give } from '../src/collection.js'
+import { recordFlight } from '../src/flight/log.js'
+import { inventory, leaderboardScores, silverCoins, totalCoins, record, give } from '../src/collection.js'
 import { shops, shopAt, quote, sellCatch, sellGold, oreTotal } from '../src/market.js'
 import { courses as flights, defaults } from '../src/flight/courses.js'
 import { kayakField, kayakTarget } from '../src/kayak/log.js'
@@ -251,6 +252,26 @@ test('Hangglider bruker fire valgfrie tidsfelt som kan kombineres med løp og el
   for (const f of Object.keys(times)) {
     assert.ok(!await verified({ ...full, [f]: times[f] - 1 }))
     assert.ok(!await verified({ ...full, [f]: undefined }))
+  }
+})
+
+test('Sluttid med tillegg slår en langsommere feilfri runde i begge topplistene', async () => {
+  const me = { ...(await newPlayer()), nick: 'Ine' }
+  const course = flights[0]
+  const bag = inventory({ flight: { perfect: { flyhaar: 3400 } }, kayakPerfect: 8100 })
+  const before = await signedScore(me, leaderboardScores(bag))
+  const attempt = (elapsed, hits) => recordFlight(bag, course, { status: 'finish', practice: true, elapsed, hits })
+  assert.equal(before.flyhaar, 3400)
+  assert.equal(before[kayakField], 8100)
+  assert.ok(!attempt(29, 6).rankBest) // 29 + 6 = 35
+  assert.ok(attempt(30.21, 7).rankBest) // 30,21 + 3 = 33,21
+  assert.ok(!attempt(33.50, 8).rankBest)
+  bag.kayak = 7932
+  const after = await signedScore(me, leaderboardScores(inventory(bag)))
+  assert.ok(await verified(before) && await verified(after))
+  for (const rows of [[before, after], [after, before]]) {
+    assert.deepEqual(standings(rows, 'flyhaar').map(row => row.value), [3321])
+    assert.deepEqual(standings(rows, kayakField).map(row => row.value), [7932])
   }
 })
 

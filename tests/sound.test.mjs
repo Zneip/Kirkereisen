@@ -76,6 +76,10 @@ test('Hele lydbanken finnes i spillet med skille mellom hvert klipp', () => {
     'mower',
     'bark',
     'parcel',
+    'gull0',
+    'gull1',
+    'sail',
+    'bow',
     'wood',
     'split',
     'cast',
@@ -133,11 +137,12 @@ test('Sildring, bølger og motor følger terrenget og fergeturen', () => {
 })
 
 function soundPage(t) {
-  const button = {
+  const control = () => ({
     setAttribute(key, value) {
       this[key] = value
     },
-  }
+  })
+  const button = control(), sailButton = control()
   const messages = []
   const events = {}
   const listen = (type, fn) => {
@@ -159,12 +164,12 @@ function soundPage(t) {
   }
   const load = (factory, decode) =>
     gameSound(
-      () => button,
+      (id) => id === 'sailSound' ? sailButton : button,
       (msg) => messages.push(msg),
       factory,
       decode,
     )
-  return { load, button, events, messages }
+  return { load, button, sailButton, events, messages }
 }
 
 const settle = () => new Promise((resolve) => setImmediate(resolve))
@@ -244,7 +249,7 @@ test('Tast, mus og berøring kan starte lyd etter blokkert autospill med én dek
 })
 
 test('Demping under første dekoding varer også etter fanebytte og omlasting', async (t) => {
-  const { load, button, messages, events } = soundPage(t)
+  const { load, button, sailButton, messages, events } = soundPage(t)
   let resolve,
     started = 0
   const sound = load(
@@ -261,7 +266,9 @@ test('Demping under første dekoding varer også etter fanebytte og omlasting', 
   sound.cue('church')
   sound.step(start)
   assert.equal(started, 1)
-  button.onclick()
+  assert.equal(sailButton['aria-pressed'], 'true')
+  sailButton.onclick()
+  assert.equal(sailButton['aria-pressed'], 'false')
   resolve({})
   await settle()
   document.hidden = true
@@ -280,7 +287,78 @@ test('Demping under første dekoding varer også etter fanebytte og omlasting', 
   assert.deepEqual(messages, [])
   await button.onclick()
   assert.equal(button.title, 'Slå på lyden')
+  assert.equal(sailButton.title, button.title)
   assert.equal(messages.length, 1)
+})
+
+test('Regattaen følger vinden, veksler måkeskrik og stopper ved pause og retur', () => {
+  const sources = [], filters = []
+  const param = () => ({ setTargetAtTime(value) { this.value = value } })
+  const ctx = {
+    currentTime: 0,
+    createDynamicsCompressor: () => ({
+      threshold: {}, knee: {}, ratio: {}, attack: {}, release: {}, connect() {},
+    }),
+    createGain: () => ({ gain: param(), connect() {} }),
+    createStereoPanner: () => ({ pan: param(), connect() {} }),
+    createBiquadFilter() {
+      const filter = { frequency: param(), Q: {}, connect(output) { this.output = output } }
+      filters.push(filter)
+      return filter
+    },
+    createBuffer: () => ({ name: 'wind', getChannelData: () => new Float32Array(10) }),
+    createBufferSource: () => ({
+      playbackRate: param(),
+      connect(node) { this.output = node },
+      start() { sources.push(this) },
+      stop(t) { this.until = t },
+    }),
+  }
+  const clips = Object.fromEntries(Object.keys(bank.clips).map(name => [name, { name, duration: 1 }]))
+  const mix = createMix(ctx, clips, () => 0.5)
+  const calls = (name) => sources.filter(s => s.buffer.name === name)
+  const boat = { speed: 0, boom: -0.82, turn: 0, seconds: 0 }
+  const wind = { speed: 6, relative: 0.8, apparent: 0.8 }
+  function tick(t) {
+    ctx.currentTime = t
+    mix.sail(boat, wind)
+  }
+
+  assert.equal(sources.length, 0)
+  tick(0)
+  const waves = calls('waves')[0], breeze = filters[0]
+  const idle = waves.output.gain.value, light = breeze.frequency.value
+  assert.ok(waves.loop && calls('wind')[0].loop)
+  tick(1.5)
+  assert.equal(calls('gull0').length, 1)
+  Object.assign(boat, { speed: 9, boom: 0.31, turn: 0.7, seconds: 1 })
+  wind.speed = 12
+  tick(3)
+  assert.ok(waves.output.gain.value > idle && breeze.frequency.value > light)
+  assert.equal(calls('bow').length, 1)
+  assert.equal(calls('sail').length, 0)
+  boat.boom = -0.4
+  tick(4)
+  boat.boom = 0.3
+  tick(4.3)
+  assert.equal(calls('sail').length, 1)
+  boat.grounded = 1
+  tick(5)
+  tick(5.6)
+  assert.equal(calls('wood').length, 1)
+  assert.equal(calls('gull1').length, 0)
+  assert.equal(calls('waves').length, 1)
+  mix.sail(null)
+  assert.ok(sources.filter(s => s.loop).every(s => s.until < 5.75))
+  boat.grounded = 0
+  tick(6)
+  tick(8)
+  assert.equal(calls('waves').length, 2)
+  assert.equal(calls('gull0').length, 1)
+  tick(23)
+  assert.equal(calls('gull1').length, 1)
+  mix.sail(null)
+  assert.ok(sources.filter(s => s.loop).every(s => s.until < 23.15))
 })
 
 test('Hakka har metallklang og steinsprut, mens julegaven har ett eget lydklipp', () => {

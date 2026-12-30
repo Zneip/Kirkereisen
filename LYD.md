@@ -6,6 +6,14 @@ Nøklene i Vuku har en kort, retningsbestemt klirring. Fire toner i Web Audio gi
 
 [Lytt til 32 sekunder fra spillets lydmotor](dist/Lydproeve.mp3). Prøven setter sammen noen korte situasjoner. Først går du på grus, finner en mynt og hører klokkene. Etter seks sekunder nærmer du deg en sau ute i gresset. Fra tolv sekunder hører du elva og en fisk som hopper. Til slutt går du ut på kaia og tar ferja. Tiden mellom hendelsene er forkortet i prøven.
 
+## Ytterøy rundt
+
+[Hør starten og de to første portene](dist/Ytteroy-rundt.mp3) eller [prøv regattaen lokalt](dist/kontroll/Regatta.html). [Lydmiksen](src/regatta/sound.js) følger bare spillerens båt. Farten øker styrken og tempoet i bølgene. I en sving høres det ekstra skvulp på utsiden av båten. Vinden følger retningen og styrken du kjenner om bord, også når du vender mot vinden. Seilduken blafrer når bommen går over. Et kort horn markerer starten, en liten klokke hver port og et dunk med plask en grunnstøting.
+
+Sound laget [måkene](lyd/kilder/gulls.mp3), [seilduken](lyd/kilder/sail.mp3) og [baugbølgen](lyd/kilder/bow.mp3). [Byggeskriptet](lyd/bygg.py) klipper ut to korte måkeskrik som veksler med 13 til 28 sekunders mellomrom. Retning, volum og tonehøyde varierer. Vind er filtrert støy fra Web Audio. Bølger, småplask, ferjehorn og treverk kommer fra opptakene nedenfor.
+
+Lydknappen i regattaen og på land styrer samme [lydmotor](src/sound.js). Vind, vann og måker dempes ved pause, målgang og retur til kaia. Den vanlige lyden på land tar over når du går av båten.
+
 ## Maskinverksted
 
 Tannhjul får et kort metallklikk og reimer en mykere lyd. Et låst drivverk gir fire raske slag. [Lydmotoren](src/sound.js) bruker eksisterende lydklipp og korte pulser fra Web Audio. Motorlyden følger hastigheten under prøvekjøring og fader ut når motoren stopper eller verkstedet lukkes.
@@ -50,7 +58,7 @@ Alle de 15 opptakene var merket [Creative Commons Zero (CC0)](https://creativeco
 
 [Byggeskriptet](lyd/bygg.py) klipper og filtrerer opptakene, jevner ut nivåene og fletter endene sammen på de fire lydene som går i sløyfe. Det blander de to bekkene, legger litt tyngde i trinnene og gir ferjehornet et dypere leie. [Lydmotoren](src/sound.js) lager kirkeklokkene og melodiene for funn og belønninger direkte med Web Audio. Tonehøyde og rytme skiller små og store funn.
 
-Den ferdige [lydbanken](src/lyd.json) inneholder 23 klipp i én komprimert lydfil med en tabell over hvor hvert klipp begynner og slutter. Spillet virker uten nettilgang. Du trenger bare å bygge lydbanken på nytt hvis du endrer lydopptak eller klipp.
+Den ferdige [lydbanken](src/lyd.json) inneholder 27 klipp i én komprimert lydfil med en tabell over hvor hvert klipp begynner og slutter. Spillet virker uten nettilgang. Du trenger bare å bygge lydbanken på nytt hvis du endrer lydopptak eller klipp.
 
 Kjør disse kommandoene fra prosjektmappen med Python og Node installert. På macOS og Linux kan du bruke `python3` i stedet for `py -3`.
 

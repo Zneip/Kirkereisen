@@ -1,4 +1,4 @@
-"""Bake a mono game bank from the CC0 recordings and the gift effect in kilder/."""
+"""Bake a mono game bank from the field recordings and Sound effects in kilder/."""
 from pathlib import Path
 import base64, json, subprocess, tempfile
 import numpy as np
@@ -58,6 +58,11 @@ add('splash',read(507092,.42,1.91,100,9800),attack=.054,release=.36)
 add('mower',read(431477,5,8,48,6900),.78)
 add('bark',read(277058,0,.389,100,9100),attack=.002,release=.038)
 add('parcel',read('parcel',0,1.12),attack=.001)
+# Leave the shrill flock at the end out of the two isolated gull calls.
+add('gull0',read('gulls',.19,1.07,470,7100),attack=.12,release=.22)
+add('gull1',read('gulls',3.32,1.25,470,7100),attack=.12,release=.21)
+add('sail',read('sail',.08,1.18,130,8300),attack=.04,release=.13)
+add('bow',read('bow',3.89,.98,180,9400),attack=.1,release=.14)
 # Pad both sides. The loop stays continuous with or without an MP3 decoder
 # compensating its initial delay. Never play into the next clip.
 clips, parts, total = {}, [], 0

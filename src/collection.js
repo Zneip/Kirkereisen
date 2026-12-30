@@ -231,6 +231,18 @@ function template(asset, tint) {
   return new T.Mesh(mergeGeometries(pieces), mat)
 }
 
+export function leaderboardScores(s) {
+  return {
+    coins: totalCoins(s),
+    gifts: given(s),
+    sheep: s.sheep.length + Number(s.diamond),
+    ...s.runs,
+    ...s.flight.ranked,
+    ...(s.kayak ? { [kayakField]: s.kayak } : {}),
+    ...Object.fromEntries(fishIds.map((id) => [id.toLowerCase(), s.fish[id].weight])),
+  }
+}
+
 export function collection(scene, assets, ui, samples) {
   const { $, note, cue = () => {}, release, pop } = ui
   let temporary = false
@@ -309,16 +321,7 @@ export function collection(scene, assets, ui, samples) {
   const register = summitBook(ui, s, save, (amount) => {
     if (giftDue(s, amount)) showGift()
   })
-  const scores = () => ({
-    coins: totalCoins(s),
-    gifts: given(s),
-    sheep: s.sheep.length + Number(s.diamond),
-    ...s.runs,
-    ...s.flight.perfect,
-    ...(s.kayakPerfect ? { [kayakField]: s.kayakPerfect } : {}),
-    ...Object.fromEntries(fishIds.map((id) => [id.toLowerCase(), s.fish[id].weight])),
-  })
-  const board = rankings(ui, scores, () => temporary)
+  const board = rankings(ui, () => leaderboardScores(s), () => temporary)
   const store = market(ui, s, save, (amount) => {
     if (giftDue(s, amount)) showGift()
   })
@@ -751,10 +754,10 @@ export function collection(scene, assets, ui, samples) {
     rewardAtDialog,
     rewardPresent,
     finishFlight(course, stats) {
-      const { best, perfectBest, coins } = recordFlight(s, course, stats)
-      if (best || perfectBest || coins) save()
+      const { best, rankBest, perfectBest, coins } = recordFlight(s, course, stats)
+      if (best || rankBest || perfectBest || coins) save()
       // Keep the result and free flight clear until the pilot returns to walking.
-      return { best, perfectBest, coins, donate: coins && giftDue(s, coins) ? showGift : null }
+      return { rankBest, perfectBest, coins, donate: coins && giftDue(s, coins) ? showGift : null }
     },
     mineGold,
     atScope: register.atScope,

@@ -13,7 +13,7 @@ export function kayakLog(...bags) {
   for (const bag of bags) {
     // Legacy times include penalties and have no gate count.
     const best = bag?.kayak, clean = bag?.kayakPerfect
-    if (Number.isSafeInteger(best) && best > 0 && (!kayak || best < kayak)) kayak = best
+    if (validKayakTime(best) && (!kayak || best < kayak)) kayak = best
     if (validKayakTime(clean) && (!kayakPerfect || clean < kayakPerfect)) kayakPerfect = clean
   }
   if (kayakPerfect && (!kayak || kayakPerfect < kayak)) kayak = kayakPerfect

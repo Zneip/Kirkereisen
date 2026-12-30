@@ -99,8 +99,8 @@ test('Én utbetaling per topp og spilldag, også ved to frakoblede målganger og
   const a = trip(), b = trip()
   const finish = (s, course, hits, elapsed) => recordFlight(s, course, { status: 'finish', hits, elapsed })
   const base = totalCoins(a.bag)
-  assert.deepEqual(finish(a.bag, haar, 6, 31), { best: true, perfectBest: false, coins: 8 })
-  assert.deepEqual(finish(a.bag, haar, 8, 30), { best: true, perfectBest: true, coins: 0 })
+  assert.deepEqual(finish(a.bag, haar, 6, 31), { best: true, rankBest: true, perfectBest: false, coins: 8 })
+  assert.deepEqual(finish(a.bag, haar, 8, 30), { best: true, rankBest: true, perfectBest: true, coins: 0 })
   assert.equal(totalCoins(a.bag), base + 8)
   finish(b.bag, haar, 7, 34)
   finish(b.bag, haervola, 8, 33)
@@ -120,12 +120,27 @@ test('Én utbetaling per topp og spilldag, også ved to frakoblede målganger og
   }
 })
 
+test('Beste sluttid og feilfri flytid tåler synk i begge retninger uten ekstra straff', () => {
+  const a = trip(), b = trip()
+  a.bag.flight = { records: { haar: 26 }, perfect: { flyhaar: 3400 } }
+  recordFlight(b.bag, courses[0], { status: 'finish', practice: true, elapsed: 27.55, hits: 7 })
+  for (const merged of [mergeJourneys(a,b), mergeJourneys(b,a)]) {
+    const { flight } = unbox(merged).bag
+    assert.equal(flight.ranked.flyhaar, 3055)
+    assert.equal(flight.perfect.flyhaar, 3400)
+    assert.equal(flight.records.haar, 26)
+  }
+  for (const flyhaar of [1, -1, 3200.5, '3100', 4601])
+    assert.deepEqual(inventory({ flight: { ranked: { flyhaar } } }).flight.ranked, {})
+})
+
 test('Gamle flytider med ukjent treffantall overføres bare som personlige rekorder', () => {
   const a = trip(), b = trip()
   const c = courses[0]
   a.bag.flight = { records: { haar: 28 }, paid: { haar: { 1: 10 } } }
   const prior = unbox(a)
   assert.deepEqual(prior.bag.flight.perfect, {})
+  assert.deepEqual(prior.bag.flight.ranked, {})
   const finish = (s, elapsed) => recordFlight(s, c, { status: 'finish', practice: true, hits: 8, elapsed })
   a.bag = prior.bag
   finish(a.bag, 33.22)
@@ -133,6 +148,7 @@ test('Gamle flytider med ukjent treffantall overføres bare som personlige rekor
   for (const copy of [mergeJourneys(a,b), mergeJourneys(b,a)]) {
     assert.equal(copy.bag.flight.records.haar, 28)
     assert.deepEqual(copy.bag.flight.perfect, { flyhaar: 3154 })
+    assert.deepEqual(copy.bag.flight.ranked, { flyhaar: 3154 })
     assert.equal(totalCoins(copy.bag), totalCoins(prior.bag))
   }
 })

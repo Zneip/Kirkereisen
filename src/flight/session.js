@@ -2,7 +2,7 @@ import { courses, defaults } from './courses.js'
 import { race, tuning, limits } from './event.js'
 import { scale, clamp, turn } from './glide.js'
 import { flightScene } from './sky.js'
-import { alreadyPaid, flightTime } from './log.js'
+import { alreadyPaid, flightTime, flightResult, flightMissCost } from './log.js'
 import { landingTrack } from './landing.js'
 import { controls } from './controls.js'
 import { effects } from './effects.js'
@@ -82,13 +82,15 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     text('summit', walk ? c.level : c.peak.name)
     if (walk) text('routeTitle', 'Fly fra ' + c.peak.name)
     const record = records()[course.recordKey]
+    const ranked = walk?.pack.s.flight.ranked[course.scoreField]
     text(
       'stats',
       c.peak.moh +
         ' moh. · ' +
         c.rings +
         ' ringer' +
-        (record ? ' · Egen bestetid ' + flightTime(Math.round(record * 100)) : ''),
+        (ranked ? ' · Beste sluttid ' + flightTime(ranked)
+          : record ? ' · Beste flytid ' + flightTime(Math.round(record * 100)) : ''),
     )
     text('courseStats', c.seconds + timeAdjust + ' s fra start · +' + bonus + ' s per ring')
     if (walk) {
@@ -98,10 +100,10 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
       text(
         'explain',
         done
-          ? 'Løp uten bom teller på topplisten også på trening. Nytt sølv ved neste soloppgang.'
+          ? `Trening teller på topplisten. Hver bom gir +${flightMissCost} s på sluttiden. Nytt sølv ved soloppgang.`
           : 'Dagens første målgang gir 1 sølvmynt per treff og ' +
               c.finishBonus +
-              ' i målbonus. Bare løp uten bom teller på topplisten.',
+              ` i målbonus. Hver bom gir +${flightMissCost} s på sluttiden.`,
       )
     } else
       text(
@@ -129,7 +131,8 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
         view.spark(flight.s)
       }
       feedback = 1.18
-      text('feedback', type === 'ring' ? 'Treff · +' + bonus + ' s' : 'Bom · videre til neste')
+      const miss = walk ? `Bom · +${flightMissCost} s på sluttiden` : 'Bom · videre til neste'
+      text('feedback', type === 'ring' ? 'Treff · +' + bonus + ' s' : miss)
       return
     }
     const landed = ['ground', 'tree', 'outside'].includes(type)
@@ -144,7 +147,7 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
       earned = 0
     if (success && walk) {
       const result = walk.pack.finishFlight(course, stats)
-      best = result.best
+      best = result.rankBest
       perfectBest = result.perfectBest
       earned = result.coins
       if (result.donate) afterLanding = result.donate
@@ -183,7 +186,7 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
     text(
       'headline',
       {
-        finish: perfectBest ? 'Ny rekord uten bom!' : best ? 'Ny egen bestetid!' : 'I mål!',
+        finish: best && perfectBest ? 'Ny rekord uten bom!' : best ? 'Ny egen bestetid!' : 'I mål!',
         wide: 'Utenfor målporten',
         ground: 'Du landet',
         tree: 'Du traff et tre',
@@ -192,13 +195,16 @@ export function flightSession({ renderer, scene, world, avatar, root, walk }) {
       }[type],
     )
     text('hit', stats.hits + ' / ' + course.rings)
-    text('elapsed', flightTime(Math.round(stats.elapsed * 100)))
+    const raw = Math.round(stats.elapsed * 100)
+    const total = success && walk ? flightResult(course, stats) : raw
+    text('timeLabel', success && walk ? 'Sluttid' : 'Flytid')
+    text('elapsed', flightTime(total))
     text('earned', earned ? '+' + earned : '0')
     text(
       'advice',
       success
         ? walk && stats.hits < course.rings
-          ? course.rings - stats.hits + ' bom. Bare løp uten bom teller på topplisten.'
+          ? `Flytid ${flightTime(raw)} + ${(total - raw) / 100} s for ${course.rings - stats.hits} bom.`
           : 'Du hadde ' +
             sec(stats.left) +
             ' igjen. ' +

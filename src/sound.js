@@ -1,5 +1,6 @@
 import { musicBox } from './carol.js'
 import { motorSignal } from './errand-sites.js'
+import { sailingAudio } from './regatta/sound.js'
 import bank from './lyd.json' with { type: 'json' }
 import { environment, nearbySheep, surfaceSound } from './soundscape.js'
 
@@ -295,6 +296,15 @@ export function createMix(ctx, clips, random = Math.random) {
       case 'depart':
         sample('horn', 0.55, 0.93)
         break
+      case 'regattaStart':
+        sample('horn', 0.35, 1.24)
+        break
+      case 'buoy':
+        // Small brass bell on the course marker.
+        partial(896, 0.046, 0.79, 0)
+        partial(1413, 0.017, 0.52, 0)
+        partial(2180, 0.009, 0.21, 0.002)
+        break
       case 'dock':
         sample('wood', 0.31, 0.62)
         tune(phrases.dock, 0.14, 0.12, 0.05)
@@ -421,7 +431,8 @@ export function createMix(ctx, clips, random = Math.random) {
       limit.disconnect()
     }, 105)
   }
-  return { cue, update, step, stop }
+  const sail = sailingAudio(ctx, { master, bus, sample, start, target, random })
+  return { cue, update, step, stop, sail }
 }
 
 const soundKey = 'kirkereisen.lyd.v1'
@@ -430,6 +441,7 @@ const makeContext = globalThis.AudioContext && (() => new AudioContext())
 // The player's choice is independent of the browser's autoplay permission.
 export function gameSound($, note, context = makeContext, decode = decodeSounds) {
   const button = $('sound')
+  const sailButton = $('sailSound')
   let ctx,
     loading,
     mix,
@@ -442,8 +454,10 @@ export function gameSound($, note, context = makeContext, decode = decodeSounds)
   }
   function state(next) {
     enabled = next
-    button.setAttribute('aria-pressed', String(next))
-    button.title = button.disabled ? 'Lyd er utilgjengelig' : next ? 'Slå av lyden' : 'Slå på lyden'
+    for (const control of [button, sailButton]) {
+      control.setAttribute('aria-pressed', String(next))
+      control.title = control.disabled ? 'Lyd er utilgjengelig' : next ? 'Slå av lyden' : 'Slå på lyden'
+    }
   }
   function silence() {
     const token = ++generation
@@ -474,7 +488,7 @@ export function gameSound($, note, context = makeContext, decode = decodeSounds)
       note('Kunne ikke starte lyden. Trykk på lydknappen for å prøve igjen.')
     }
   }
-  button.onclick = () => {
+  button.onclick = sailButton.onclick = () => {
     state(!enabled)
     try {
       localStorage.setItem(soundKey, String(enabled))
@@ -485,7 +499,7 @@ export function gameSound($, note, context = makeContext, decode = decodeSounds)
     silence()
   }
   function resume(event) {
-    if (!enabled || document.hidden || event.target === button || ctx?.state === 'running') return
+    if (!enabled || document.hidden || event.target === button || event.target === sailButton || ctx?.state === 'running') return
     if (!mix) return activate(false)
     ctx.resume().catch(() => {})
   }
@@ -497,11 +511,12 @@ export function gameSound($, note, context = makeContext, decode = decodeSounds)
     if (document.hidden) silence()
     else if (enabled) activate(false)
   })
-  button.disabled = !context
+  button.disabled = sailButton.disabled = !context
   state(enabled && !button.disabled)
   if (enabled && !document.hidden) activate(false)
   return {
     cue: (name, n) => mix?.cue(name, n),
+    sail: (boat, wind) => mix?.sail(boat, wind),
     update: (...args) => mix?.update(...args),
     step: (pos, deck) => mix?.step(pos, deck),
   }

@@ -158,7 +158,7 @@ test('Med vanlige venstre- og høyretrykk er alle porter og stryk oppnåelige ve
   assert.equal(first.missed + first.bumps, 0)
   for (const hz of [24, 30, 59, 60, 90, 120]) assert.deepEqual(simulate(hz), first)
 })
-test('Bare elveløp med alle portene gir topplistetid, uavhengig av rekorden med tillegg', () => {
+test('Beste sluttid i elveløp teller også med bom og lagres separat fra feilfri tid', () => {
   const run = simulate(60)
   const bag = {}
   const unchanged = { best: false, perfectBest: false }
