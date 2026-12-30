@@ -25,7 +25,6 @@ export function followCamera() {
     steering = false,
     headroom = 0,
     lift = 0,
-    shoulder = 0,
     arm = distance
   let look = null,
     snap = true,
@@ -57,22 +56,15 @@ export function followCamera() {
     // Keep the full length of the double-ended ferry in frame on narrow screens.
     const reach = distance * (sailing ? 2.52 * Math.max(1, 1.56 / low.aspect) : rowing ? 1.47 : pushing ? 1.34 : 1)
     const target = floor + (sailing ? 1.31 : rowing ? 0.9 : 1.62 + headroom)
-    // Leave room for the mower while preserving the hiker's normal viewing angle.
-    lift += ((sailing || rowing ? 0.27 : 0) - lift) * smooth(8)
+    // Look over the cap so the whole cutting deck stays visible on a straight run.
+    lift += ((sailing || rowing ? 0.27 : pushing ? 1.06 : 0) - lift) * smooth(8)
     arm += (reach - arm) * smooth(9)
     const pitch = Math.min(1.35, tilt + lift)
     const horizontal = arm * Math.cos(pitch)
-    // Look just past the backpack so the red deck stays visible down a straight row.
-    shoulder += ((pushing && !sailing ? 0.47 : 0) - shoulder) * smooth(9)
-    const offset = horizontal * shoulder
-    low.position.set(
-      x + sx * horizontal + sz * offset,
-      target + arm * Math.sin(pitch),
-      z + sz * horizontal - sx * offset,
-    )
+    low.position.set(x + sx * horizontal, target + arm * Math.sin(pitch), z + sz * horizontal)
     low.position.y = Math.max(low.position.y, ground(low.position.x, low.position.z) + 0.42)
-    const aim = offset * Math.min(0.45, low.aspect * 0.23)
-    low.lookAt(x + sz * aim, target, z - sx * aim)
+    low.lookAt(x, target, z)
+    if (pushing) low.rotateX(0.075)
     snap = false
     return low
   }

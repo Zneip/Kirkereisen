@@ -19,6 +19,9 @@ export const activities = [
   ['borge', 'Børge · Besøk på Mule'],
   ['guides', 'Los minst én pilegrim'],
   ['summits', 'Ti på topp'],
+  ['gulrot', 'Traktor · Gulrotopptak på Frosta'],
+  ['rundball', 'Traktor · Rundballer på Skogn'],
+  ['plog', 'Traktor · Pløying på Vinne'],
 ]
 
 export function completedTasks(s) {

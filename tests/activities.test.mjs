@@ -283,10 +283,21 @@ test('Ricky får ferten fra veien og alle seks kjeksene har fri adkomst gjennom 
   }
 })
 
-test('Nye oppdrag ligger utenfor veibanen og kan nås i den faktiske spillverdenen', () => {
+test('Nye oppdrag ligger utenfor veibanen og kan nås i den faktiske spillverdenen', async () => {
+  const { worldField } = await import('../src/farm-world.js')
+  const fleet = await load('traktor')
   for (const j of jobs) {
     assert.ok(roadDistance(...j.at) > 1.1, j.name)
-    for (const p of [j.at, ...(j.items ?? [])]) assert.ok(free(...p), j.name + ' ' + p)
+    if (j.kind === 'tractor') {
+      // The body of a parked tractor is solid. All four approaches must
+      // be walkable and within reach of the drive prompt.
+      const field = worldField(new Scene(), fleet, { jobs: {} }, {}, j)
+      assert.ok(free(...j.at) && field.blocks(...j.at), j.name)
+      for (let a = 0; a < 2*Math.PI; a += Math.PI/2) {
+        const p = [j.at[0] + 2.65*Math.sin(a), j.at[1] + 2.65*Math.cos(a)]
+        assert.ok(free(...p) && !field.blocks(...p) && distance(p, j.at) < talkRange, j.name)
+      }
+    } else for (const p of [j.at, ...(j.items ?? [])]) assert.ok(free(...p), j.name + ' ' + p)
   }
   for (const { item } of trees.values()) assert.ok(item.retired || !onLawn(item, 4, bjornCenter))
   for (const trial of trials.at(-1)) assert.ok(free(...trial.pos), trial.title)
@@ -1851,7 +1862,9 @@ test('Ved Sul 28 ligger både korn og jord utenfor rv. 72', () => {
       }
     }
   })
-  assert.ok(stalks >= 60 && corners > 0)
+  // The northern part is now the playable field. Keep the remaining
+  // wheat beside Sul 28, with the original soil and stalk road checks.
+  assert.ok(stalks >= 45 && corners > 0)
 })
 
 test('Veien fra Vinne via Sul til Sverige og avstikkeren til Olskjelda er åpne', () => {

@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="nb">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Verdalselva · Kirkereisen</title>
+    <link rel="icon" href="data:," />
+    <style>
+      :root {
+        --cream: #fff9df;
+        --deep: #092f38;
+        --sun: #ffcf52;
+        --pad: max(16px, env(safe-area-inset-left), env(safe-area-inset-right));
+        font:
+          650 16px/1.34 'Segoe UI',
+          system-ui,
+          sans-serif;
+        color: var(--cream);
+        font-variant-numeric: tabular-nums;
+      }
+      * {
+        box-sizing: border-box;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-tap-highlight-color: transparent;
+        touch-action: none;
+      }
+      body {
+        background: #136375;
+        margin: 0;
+        overflow: hidden;
+        overscroll-behavior: none;
+      }
+      body,
+      main,
+      canvas,
+      section,
+      #loading {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      [hidden] {
+        display: none !important;
+      }
+      svg {
+        height: 1.35em;
+        width: 1.35em;
+        fill: none;
+        stroke: currentColor;
+        stroke-width: 2.3;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+        flex: none;
+      }
+      button {
+        font: inherit;
+        font-weight: 800;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        border-radius: 16px;
+        color: var(--cream);
+        background: #0c414af0;
+        padding: 0 21px;
+        min-height: 50px;
+        box-shadow:
+          0 4px #042128aa,
+          inset 0 0 0 1px #f3ffef45;
+        transition: transform 0.1s;
+      }
+      button:active,
+      button.on {
+        transform: translateY(3px) scale(0.98);
+        box-shadow: 0 1px #051d2188;
+        background: #177161;
+      }
+      button:focus-visible {
+        outline: 3px solid #fff;
+        outline-offset: 4px;
+      }
+      button.go {
+        color: #16363a;
+        background: var(--sun);
+        box-shadow:
+          0 4px #bd7524,
+          inset 0 2px #fff5b3;
+      }
+      button.go:active,
+      button.go.on {
+        background: #ffab25;
+        box-shadow: 0 1px #bd7524;
+      }
+      button:disabled {
+        opacity: 0.38;
+      }
+      @media (hover: hover) {
+        button:hover {
+          filter: brightness(1.12);
+        }
+      }
+      #loading {
+        background: #0b4147;
+        display: grid;
+        place-content: center;
+        text-align: center;
+        gap: 15px;
+      }
+      #loading svg {
+        color: var(--sun);
+        height: 4em;
+        width: 4em;
+        margin: auto;
+      }
+      #menu {
+        display: flex;
+        align-items: center;
+        padding: 0 max(6vw, var(--pad));
+        background:
+          linear-gradient(90deg, #052834f2 0%, #062f39cd 29%, #09293522 61%, transparent 85%),
+          linear-gradient(0deg, #05263740, transparent 40%);
+      }
+      .intro {
+        width: min(49vw, 570px);
+      }
+      #brand,
+      .route,
+      .row,
+      .stat,
+      #tools,
+      .cluster,
+      .stamp {
+        display: flex;
+        align-items: center;
+      }
+      #brand {
+        gap: 12px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        font-weight: 800;
+        font-size: clamp(12px, 1.34vw, 18px);
+      }
+      #brand svg {
+        color: var(--sun);
+        font-size: 1.65em;
+      }
+      h1,
+      h2,
+      p {
+        margin: 0;
+      }
+      h1 {
+        font-size: clamp(44px, 6.64vw, 103px);
+        line-height: 1.07;
+        font-weight: 950;
+        letter-spacing: -0.057em;
+        text-shadow: 0 4px 0 #001d3030;
+        margin: 0.13em 0 0.16em;
+      }
+      .route {
+        font-size: clamp(15px, 1.6vw, 24px);
+        color: var(--sun);
+        gap: 0.47em;
+        font-weight: 800;
+      }
+      .route svg {
+        width: 1.18em;
+      }
+      .intro p {
+        font-size: clamp(14px, 1.42vw, 21px);
+        max-width: 24em;
+        margin: clamp(16px, 4.4vh, 48px) 0 0.8em;
+        font-weight: 600;
+        line-height: 1.46;
+        text-wrap: pretty;
+      }
+      .row {
+        gap: 14px;
+      }
+      #menu button {
+        font-size: clamp(16px, 1.5vw, 21px);
+        min-height: clamp(50px, 7.7vh, 65px);
+        white-space: nowrap;
+      }
+      .stamp {
+        gap: 9px;
+        font-size: clamp(13px, 1.1vw, 16px);
+        color: #d1f4e9;
+        margin-top: 1.75em;
+      }
+      .stamp svg {
+        color: var(--sun);
+      }
+      #tools {
+        position: absolute;
+        right: var(--pad);
+        top: max(13px, env(safe-area-inset-top));
+        gap: 10px;
+      }
+      #tools button {
+        border-radius: 50%;
+        min-height: 45px;
+        width: 45px;
+        padding: 0;
+      }
+      #tools #exit, #tools #leaderboard {
+        width: auto;
+        padding: 0 14px;
+        border-radius: 16px;
+        font-size: 15px;
+        gap: 4px;
+      }
+      #exit svg {
+        width: 1em;
+      }
+      #leaderboard svg {
+        color: var(--sun);
+      }
+      @media (max-width: 690px) {
+        #tools #leaderboard { padding: 0 10px; }
+        #leaderboard span { display: none; }
+      }
+      #land {
+        background: #137665;
+      }
+      #hud {
+        padding: max(13px, env(safe-area-inset-top)) var(--pad);
+        background: linear-gradient(#091e3140, transparent 22%);
+        pointer-events: none;
+      }
+      .stat {
+        gap: 10px;
+        font-size: clamp(17px, 2vw, 23px);
+        font-weight: 800;
+      }
+      .stat > div {
+        display: flex;
+        align-items: center;
+        gap: 0.39em;
+        border-radius: 15px;
+        padding: 8px 0.68em;
+        background: #092f39ec;
+        box-shadow: 0 2px 4px #0019273b;
+      }
+      .stat svg {
+        color: var(--sun);
+        width: 1.08em;
+        height: 1.08em;
+      }
+      #penalty {
+        color: #ffcb68;
+        font-size: 0.7em;
+      }
+      #penalty:empty {
+        display: none;
+      }
+      #progress {
+        position: absolute;
+        top: 18px;
+        left: 52%;
+        transform: translateX(-50%);
+        width: clamp(166px, 27vw, 460px);
+        text-shadow:
+          0 1px 5px #001b26,
+          0 2px 2px #001b26;
+        font-size: 15px;
+      }
+      #progress div {
+        height: 8px;
+        border-radius: 12px;
+        background: #072f3ade;
+        box-shadow: 0 0 0 1px #fff9e77a;
+        margin: 6px 0;
+        position: relative;
+      }
+      #fill {
+        display: block;
+        background: var(--sun);
+        height: 100%;
+        border-radius: 12px;
+        width: 0;
+      }
+      #fill::after {
+        content: '';
+        display: block;
+        float: right;
+        background: #fff9df;
+        width: 12px;
+        height: 12px;
+        transform: translate(6px, -2px);
+        border-radius: 50%;
+        box-shadow: 0 0 0 2px #0a3842;
+      }
+      #remaining {
+        float: right;
+      }
+      #feedback {
+        position: absolute;
+        top: 19%;
+        left: 50%;
+        transform: translateX(-50%);
+        font-size: clamp(18px, 2.5vw, 30px);
+        font-weight: 900;
+        text-shadow:
+          0 2px 3px #06222c,
+          0 0 12px #051b31;
+        color: #fff;
+      }
+      #count {
+        position: absolute;
+        left: 50%;
+        top: 33%;
+        transform: translate(-50%, -50%);
+        font-size: clamp(55px, 11vh, 98px);
+        font-weight: 950;
+        text-shadow:
+          0 5px #14323b,
+          0 0 14px #001c32;
+        color: var(--sun);
+      }
+      #keys {
+        position: absolute;
+        bottom: max(22px, env(safe-area-inset-bottom));
+        left: max(4vw, var(--pad));
+        right: max(4vw, var(--pad));
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        pointer-events: none;
+      }
+      .cluster {
+        gap: 12px;
+      }
+      #keys button {
+        pointer-events: auto;
+        min-height: clamp(58px, 11vh, 84px);
+        border-radius: 30px;
+        opacity: 0.91;
+        min-width: clamp(65px, 8vw, 94px);
+        padding: 0 18px;
+        font-size: clamp(17px, 2.2vw, 24px);
+      }
+      #keys svg {
+        width: 1.62em;
+        height: 1.62em;
+      }
+      #keys #paddle {
+        border-radius: 35px;
+        min-width: clamp(130px, 17vw, 214px);
+      }
+      #veil {
+        background: #05263266;
+        display: grid;
+        place-items: center;
+      }
+      #panel {
+        text-align: center;
+        border-radius: 25px;
+        padding: clamp(17px, 4vh, 37px);
+        background: #08353ef7;
+        box-shadow:
+          0 8px 38px #04172955,
+          inset 0 0 0 1px #fff4;
+        width: min(460px, 94vw);
+      }
+      #kicker {
+        font-size: 14px;
+        color: var(--sun);
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+      }
+      h2 {
+        font-size: clamp(25px, 5vh, 42px);
+        letter-spacing: -0.035em;
+        margin: 0.17em 0;
+      }
+      #summary {
+        white-space: pre-line;
+        font-size: clamp(14px, 2.5vh, 18px);
+        line-height: 1.6;
+      }
+      #panel .row {
+        margin-top: clamp(13px, 3.4vh, 26px);
+        justify-content: center;
+      }
+      #panel small {
+        display: block;
+        color: #c4ddda;
+        font-size: 11px;
+        line-height: 1.4;
+        margin-top: 16px;
+      }
+      #panel a {
+        color: inherit;
+      }
+      #panel button {
+        white-space: nowrap;
+      }
+      @media (max-width: 480px) {
+        #panel .row {
+          flex-wrap: wrap;
+        }
+        #panel {
+          padding: 18px 10px;
+        }
+        #panel button {
+          font-size: 14px;
+        }
+      }
+      #back {
+        padding: 0 14px;
+      }
+      @media (max-height: 490px), (max-width: 790px) {
+        #menu {
+          padding: 0 max(4vw, var(--pad));
+        }
+        .intro {
+          width: 51vw;
+        }
+        .intro p {
+          font-size: 14px;
+          margin: 14px 0 13px;
+          max-width: 23em;
+        }
+        #brand {
+          font-size: 12px;
+        }
+        h1 {
+          font-size: 6.65vw;
+        }
+        .stamp {
+          margin-top: 15px;
+          font-size: 13px;
+        }
+        .row {
+          gap: 10px;
+        }
+        #menu button {
+          font-size: 15px;
+          min-height: 45px;
+          padding: 0 15px;
+        }
+        #progress {
+          font-size: 12px;
+          top: 15px;
+          width: 22vw;
+          left: 56%;
+        }
+        #tools {
+          gap: 7px;
+        }
+        #tools button {
+          min-height: 40px;
+          width: 40px;
+        }
+        .stat {
+          font-size: 15px;
+          gap: 5px;
+        }
+        #feedback {
+          top: 20%;
+        }
+      }
+      @media (max-aspect-ratio: 1/1) {
+        #menu {
+          align-items: flex-end;
+          padding: 0 6vw max(4vh, env(safe-area-inset-bottom));
+          background: linear-gradient(0deg, #062b36 4%, #052e38ed 31%, transparent 61%);
+        }
+        .intro {
+          width: 100%;
+        }
+        h1 {
+          font-size: min(12vw, 8vh);
+        }
+        .intro p {
+          margin: 1.4vh 0 1.9vh;
+          font-size: clamp(14px, 2.15vh, 18px);
+          max-width: 27em;
+        }
+        .stamp {
+          margin-top: 2vh;
+        }
+        #progress {
+          top: 64px;
+          left: 50%;
+          width: 78vw;
+        }
+        #brand {
+          font-size: 13px;
+        }
+        .row button {
+          flex: auto;
+        }
+        #keys button {
+          min-width: 56px;
+          padding: 0 12px;
+          border-radius: 22px;
+        }
+        #keys #paddle {
+          min-width: 103px;
+        }
+        #hud #feedback {
+          top: 18%;
+        }
+        #tools {
+          gap: 5px;
+        }
+        #tools button {
+          min-height: 36px;
+          width: 36px;
+        }
+        .stat {
+          font-size: 14px;
+          gap: 4px;
+        }
+        .stat > div {
+          padding: 7px;
+        }
+      }
+      @media (max-width: 620px) {
+        #full {
+          display: none;
+        }
+        #progress {
+          font-size: 12px;
+        }
+        .stamp {
+          font-size: 12px;
+        }
+        #panel button {
+          padding: 0 10px;
+        }
+      }
+      @media (max-height: 335px) {
+        .intro p {
+          margin: 7px 0;
+        }
+        .stamp {
+          margin-top: 10px;
+        }
+        #brand {
+          font-size: 10px;
+        }
+        #menu button {
+          min-height: 41px;
+        }
+        #panel {
+          padding: 14px;
+        }
+        #panel button {
+          min-height: 42px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg style="position: absolute; width: 0; height: 0" aria-hidden="true">
+      <defs>
+        <symbol id="oar" viewBox="0 0 32 32">
+          <path d="M10 22 22 10M9 28l3-5-3-3-5 3-2 5 2 2 5-2ZM23 4l-3 5 3 3 5-3 2-5-2-2-5 2Z" />
+        </symbol>
+        <symbol id="mark" viewBox="0 0 32 32">
+          <path d="m2 24q3-3 7 0t7 0 7 0 7 0M4 29q3-2 6 0t6 0 6 0 6 0M4 18l7-5 4 4 7-10 7 11M10 4v10M7 7h6" />
+        </symbol>
+        <symbol id="pauseIcon" viewBox="0 0 24 24"><path d="M8 5v14m8 0V5" stroke-width="4" /></symbol>
+        <symbol id="clock" viewBox="0 0 24 24">
+          <circle cx="12" cy="14" r="8" />
+          <path d="M10 2h4m-2 4V2m0 12 3-3" />
+        </symbol>
+        <symbol id="flag" viewBox="0 0 24 24"><path d="M5 21V4q4-3 8-1t7 0v10q-4 2-8 0t-7 1" /></symbol>
+        <symbol id="speaker" viewBox="0 0 24 24">
+          <path d="M4 9h3l5-5v16l-5-5H4zM16 9q3 3 0 6m3-9q5 6 0 12" />
+        </symbol>
+        <symbol id="quiet" viewBox="0 0 24 24"><path d="M4 9h3l5-5v16l-5-5H4zM16 9l6 6m0-6-6 6" /></symbol>
+        <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h18m-7-7 7 7-7 7" /></symbol>
+        <symbol id="chevron" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7" stroke-width="3.6" /></symbol>
+      </defs>
+    </svg>
+    <main id="ui" hidden>
+      <section id="menu">
+        <div class="intro">
+          <div id="brand">
+            <svg><use href="#mark" /></svg>Kirkereisen · Kajakk
+          </div>
+          <h1>Verdalselva</h1>
+          <div class="route">
+            Vuku <svg><use href="#arrow" /></svg> Verdalsøra &nbsp;·&nbsp; <span id="distance"></span>
+          </div>
+          <p id="tips"></p>
+          <div class="row">
+            <button class="go" id="race">
+              <svg><use href="#flag" /></svg>Elveløp</button
+            ><button id="tour">
+              <svg><use href="#oar" /></svg>Rolig tur
+            </button>
+          </div>
+          <div class="stamp">
+            <svg><use href="#clock" /></svg><span id="record"></span>
+          </div>
+        </div>
+      </section>
+      <section id="hud" hidden>
+        <div class="stat">
+          <div id="watch">
+            <svg><use href="#clock" /></svg><span id="timer"></span><span id="penalty"></span>
+          </div>
+          <div>
+            <svg><use href="#flag" /></svg><span id="hits"></span>
+          </div>
+        </div>
+        <div id="progress">
+          <div><i id="fill"></i></div>
+          <span id="remaining"></span><span id="section"></span>
+        </div>
+        <output id="feedback"></output>
+        <div id="count"></div>
+        <div id="keys">
+          <div class="cluster">
+            <button id="left" aria-label="Venstre">
+              <svg><use href="#chevron" /></svg></button
+            ><button id="right" aria-label="Høyre">
+              <svg style="transform: rotate(180deg)"><use href="#chevron" /></svg>
+            </button>
+          </div>
+          <button id="paddle" class="go">
+            <svg><use href="#oar" /></svg>Padle
+          </button>
+        </div>
+      </section>
+      <section id="veil" hidden>
+        <div id="panel">
+          <div id="kicker"></div>
+          <h2 id="title"></h2>
+          <p id="summary"></p>
+          <div class="row">
+            <button class="go" id="again">Fortsett</button><button id="restart">Start på nytt</button
+            ><button id="land" hidden>Gå i land</button><button id="back">Meny</button>
+          </div>
+          <small id="credit"
+            >Forenklet spillkart · ©
+            <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener"
+              >Kartverket · CC BY 4.0</a
+            >
+            · N50, DTM1, SSR ·
+            <a
+              href="https://kart.nve.no/enterprise/rest/services/Elvenett1/MapServer"
+              target="_blank"
+              rel="noopener"
+              >NVE · ELVIS</a
+            >
+            · SSB ·
+            <a href="https://nvdb-docs.atlas.vegvesen.no/nvdbapil/Vegnett/" target="_blank" rel="noopener"
+              >Statens vegvesen · NVDB</a
+            >
+            ·
+            <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener"
+              >© OpenStreetMap-bidragsytere</a
+            ></small
+          >
+        </div>
+      </section>
+      <div id="tools">
+        <button id="exit" hidden><svg><use href="#chevron" /></svg>Til Vuku</button>
+        <button id="leaderboard" aria-label="Toppliste" title="Toppliste" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M6 3h12v5q0 7-6 7T6 8ZM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v5m-5 1h10" />
+          </svg><span>Toppliste</span>
+        </button>
+        <button id="sound" aria-label="Lyd" aria-pressed="true">
+          <svg><use href="#speaker" /></svg>
+        </button>
+        <button id="full" aria-label="Fullskjerm">
+          <svg viewBox="0 0 24 24"><path d="M3 9V3h6m6 0h6v6m0 6v6h-6M9 21H3v-6" /></svg>
+        </button>
+        <button id="pause" aria-label="Pause" hidden>
+          <svg><use href="#pauseIcon" /></svg>
+        </button>
+      </div>
+    </main>
+    <div id="loading">
+      <svg><use href="#mark" /></svg>
+      <div id="loadText">Gjør klar Verdalselva …</div>
+    </div>
+    <!--BUNDLE-->
+  </body>
+</html>

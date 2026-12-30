@@ -4,6 +4,7 @@ import * as T from 'three'
 import { nursery } from './art.js'
 import { churchChristmas } from './church-christmas.js'
 import { species, christmas, canSow, clockSeconds, growthSeconds, harvest, seeds, sow } from './timber.js'
+import { inField, worldFarms, sheepByField } from './farm-sites.js'
 import { destinations, distance, navigable, roadDistance, surface, zone } from './world.js'
 import { waterKind } from './hydrology.js'
 import { onSet } from './stiklestad.js'
@@ -26,7 +27,7 @@ const protectedPoints = [
   ...residents.flatMap((j) => [j.at, ...(j.items ?? [])]),
   ...shops.map((j) => [j.x, j.z]),
   ...places.coins,
-  ...places.sheep,
+  ...(worldFarms ? places.sheep.map((p,id)=>sheepByField.get(id) ?? p) : places.sheep),
   peaks[0].sheep,
   ...peaks.flatMap((p) => [p.point, p.cairn]),
 ]
@@ -39,6 +40,7 @@ export function openGround(terrain, forest, x, z, maxStep = 0.52) {
     [0, 5].includes(zone(x, z)) &&
     !waterKind(x, z) &&
     !underground(x, z) &&
+    !(worldFarms && inField(x,z,1.4)) &&
     roadDistance(x, z) > 2.3 &&
     !byTing(x, z) &&
     !lines.some(({ point }) => distance(p, point) < 4.5) &&

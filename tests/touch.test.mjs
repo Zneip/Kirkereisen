@@ -2,7 +2,6 @@ import { sites, roads, landing, speed, start as origin } from '../src/world.js'
 import { shops } from '../src/market.js'
 import { rotateInput } from '../src/camera.js'
 import { courses } from '../src/runs.js'
-import { mowerSpeed } from '../src/lawn.js'
 import { jobById } from '../src/jobs.js'
 import { inventory } from '../src/collection.js'
 import { complete, available } from '../src/daily.js'
@@ -39,7 +38,23 @@ class Element extends EventTarget {
     return this.children?.length ?? 0
   }
   get classList() {
-    return { contains: (name) => this.className.split(' ').includes(name) }
+    const names = new Set((this.className || '').split(' '))
+    return {
+      contains: (name) => names.has(name),
+      toggle: (name, on) => {
+        if (on) names.add(name)
+        else names.delete(name)
+        this.className = [...names].join(' ').trim()
+      },
+    }
+  }
+  getAttribute(name) {
+    return this[name]
+  }
+  attachShadow() {
+    const root = new Element()
+    root.getElementById = (id) => root.children[0].get(id)
+    return root
   }
   style = {}
   firstElementChild = {
@@ -103,6 +118,17 @@ async function startGame(
   const html = readFileSync(new URL('../src/index.html', import.meta.url), 'utf8')
   const elements = new Map([...html.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, new Element(id)]))
   const get = (id) => elements.get(id)
+  let river
+  const template = new Element('kayakUI')
+  template.content = {
+    cloneNode() {
+      const ui = readFileSync('src/kayak/index.html', 'utf8')
+      river = new Map([...ui.matchAll(/\bid="([^"]+)"/g)].map(([, id]) => [id, new Element(id)]))
+      river.get('sound').querySelector = () => new Element('use')
+      return river
+    },
+  }
+  elements.set('kayakUI', template)
   get('toast').hidden = true
   const pickups = get('pickups')
   pickups.getElementsByClassName = (name) => ({
@@ -203,7 +229,7 @@ async function startGame(
           }
           return null
         } }) : new Element(),
-      body: { prepend() {} },
+      body: { prepend() {}, append() {} },
       getElementById: get,
     },
     requestAnimationFrame(cb) {
@@ -218,8 +244,8 @@ async function startGame(
   await new Promise((resolve) => setImmediate(resolve))
   assert.equal(typeof frame, 'function', get('toast').textContent)
 
-  function tick(count) {
-    for (let i = 0; i < count; i++) frame((time += 1000 / 60))
+  function tick(count, ms = 1000 / 60) {
+    for (let i = 0; i < count; i++) frame((time += ms))
   }
   function rotate(width = context.innerHeight, height = context.innerWidth) {
     context.innerWidth = width
@@ -239,6 +265,26 @@ async function startGame(
     tick(frames)
     point('lostpointercapture', 160, 200)
     tick(1)
+  }
+  // Drive to each waypoint using only relative joystick input, including turns.
+  function driveMower(path) {
+    const pos = player.position
+    hold(0, 0)
+    for (const [x, z] of path) {
+      for (let n = 0; n < 600; n++) {
+        const gap = Math.hypot(x - pos.x, z - pos.z)
+        if (gap < .45 || get('lawnMeter').hidden && get('next').textContent !== 'Til Pers plen') break
+        const target = Math.atan2(x - pos.x, z - pos.z)
+        const diff = player.rotation.y - target
+        const angle = Math.atan2(Math.sin(diff), Math.cos(diff))
+        const side = Math.abs(angle) < .004 ? 0 : Math.sign(angle) * Math.min(1, .13 + Math.abs(angle) * 2.7)
+        const ahead = Math.abs(angle) > .66 ? 0 : Math.min(1, .23 + gap * .45)
+        point('pointermove', 160 + 34 * side, 200 - 34 * ahead)
+        tick(1)
+      }
+    }
+    point('pointerup', 160, 200)
+    tick(14)
   }
   // Full speed except for the last fraction of a step at each corner.
   function follow(path, pace = speed, yaw = 0) {
@@ -273,10 +319,12 @@ async function startGame(
   }
   return {
     get,
+    kayak: (id) => river.get(id),
     tick,
     rotate,
     point,
     hold,
+    driveMower,
     walk,
     follow,
     canvas,
@@ -982,7 +1030,7 @@ test('Lagrede besøk åpner hurtigreise til egne interessepunkter og ingen andre
 
 test('Et pass fra 0.4 beholder 18 funn og får to nye industribesøk i tillegg til kapellet', async () => {
   const original = sites.filter((s) => s.id !== 'verdalsora').map((s) => s.id)
-  const { get, tick, rotate, follow, pose, bag } = await startGame(original)
+  const { get, tick, rotate, follow, pose, bag, driveMower } = await startGame(original)
   rotate()
   get('count').onclick()
   assert.equal(get('progress').textContent, '18 av 21 besøkt')
@@ -1054,7 +1102,7 @@ test('Et pass fra 0.4 beholder 18 funn og får to nye industribesøk i tillegg t
   assert.equal(get('silver').textContent, '20')
   tick(2)
   assert.equal(get('next').textContent, 'Til Pers plen')
-  follow(trip.slice(3).reverse(), mowerSpeed)
+  driveMower(trip.slice(3, -1).reverse())
   assert.equal(bag().per, 'mowing')
   assert.ok(!get('errand').open && get('lawnMeter').value > 0)
   assert.ok(get('perIcon').hidden && get('mowerIcon').hidden)
@@ -1700,8 +1748,8 @@ test('Gullsteinen forklares én gang, veksles hos gullsmeden og kan ikke tømmes
   assert.ok(!next.get('goldStory').open && !next.get('pickIcon').hidden)
 })
 
-test('Pers plen klippes med vanlig gange. Funnet og klippingen gir 20 mynter hver', async () => {
-  const { get, tick, rotate, bag, follow, pose, camera } = await startGame(
+test('Pers plen klippes med gass og styring. Funnet og klippingen gir 20 mynter hver', async () => {
+  const { get, tick, rotate, bag, follow, pose, camera, driveMower } = await startGame(
     [],
     { per: 'done', coins: [0] },
     {},
@@ -1724,19 +1772,18 @@ test('Pers plen klippes med vanlig gange. Funnet og klippingen gir 20 mynter hve
   tick(2)
   assert.ok(camera().isOrthographicCamera)
   const here = () => pose().slice(0, 2)
-  follow([here(), [263, -131], [267, -129.5], [269, -128.5]], mowerSpeed)
-  const drive = (x, z) => follow([here(), [x, z]], mowerSpeed)
+  driveMower([[263, -131], [267, -129.5], [268.4, -128.5]])
   for (let j = 0; j < 9 && bag().per === 'mowing'; j++) {
-    const x = 269 + j,
-      end = j % 2 ? -128.5 : -146.5
-    if (j > 0) drive(x, here()[1])
-    drive(x, end)
+    const x = 269 + j, end = j % 2 ? -128.5 : -146.5
+    driveMower([[x, end]])
     if (j === 2) assert.ok(get('lawnMeter').value > 20 && get('lawnMeter').value < 55)
   }
   assert.equal(bag().per, 'finished', 'Klippet ' + get('lawnMeter').value + ' % ved ' + here())
   assert.equal(get('purse').textContent, bag().coins.length + ' / 500')
   assert.equal(get('silver').textContent, '20')
   assert.deepEqual(bag().lawn, [])
+  if (camera().isPerspectiveCamera) get('view').onclick()
+  tick(2)
   follow([here(), [270, -138], [269, -136], [263, -131], [255, -131]])
   tick(3)
   assert.ok(!get('payIcon').hidden)
@@ -1753,7 +1800,7 @@ test('Pers plen klippes med vanlig gange. Funnet og klippingen gir 20 mynter hve
   assert.equal(get('silver').textContent, '40')
 })
 
-test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reisen', async () => {
+test('Prøvemenyen krever kode, styrer klipperen relativt til kjøreretningen og bevarer reisen', async () => {
   const attempts = [], opened = []
   const { get, tick, rotate, pose, deck, walk, bag, visits, camera } = await startGame(
     ['levanger'],
@@ -1872,15 +1919,19 @@ test('Prøvemenyen krever kode, styrer klipperen etter skjermen og bevarer reise
   assert.equal(get('view')['aria-label'], 'Vis spillkamera')
   assert.equal(get('view')['data-wide'], true)
   assert.ok(camera().isOrthographicCamera)
+  const forwardEnd = deck()
   walk(0, 1, 90)
-  assert.ok(Math.hypot(deck()[0] - start[0], deck()[1] - start[1]) < 0.08)
+  tick(8)
+  assert.ok(Math.abs(deck()[0] - start[0]) < .01)
+  assert.ok(deck()[1] > forwardEnd[1] + 2.9 && deck()[1] < start[1])
   click('view')
   tick(2)
   assert.ok(camera().isPerspectiveCamera)
   const [x, z, beforeTurn] = pose()
   walk(1, 0, 30)
   assert.ok(Math.abs(pose()[2] - beforeTurn) > 0.7)
-  assert.ok(Math.hypot(pose()[0] - x, pose()[1] - z) < 0.01)
+  const turnDistance = Math.hypot(pose()[0] - x, pose()[1] - z)
+  assert.ok(turnDistance > .3 && turnDistance < .9)
   assert.ok(Math.hypot(deck()[0] - start[0], deck()[1] - start[1]) > 1)
   for (let i = 0; i < 3; i++)
     for (let j = Number(i === 0); j < 6; j++) {
@@ -2070,6 +2121,67 @@ test('En lokal reise fortsetter der spilleren var og Min reise stopper tastaturs
   second.get('settingsClose').onclick()
   second.tick(1)
   assert.deepEqual(second.pose().slice(0, 2), point.pos)
+})
+
+test('Kajakk ved Vuku · start, pause, retur, ny tur, målgang og videre til fots', async () => {
+  const { pos } = trials.flat().find(t => t.title === 'Padle kajakk')
+  const { get, tick, rotate, pose, key, bag, kayak, walk } = await startGame([], { coins: [0] }, {}, pos)
+  rotate()
+  tick(24)
+  assert.equal(get('localTitle').textContent, 'Padle kajakk')
+  const before = pose()
+  key('e', true)
+  key('e', false)
+  tick(2)
+  assert.ok(get('hud').hidden && !kayak('menu').hidden && !kayak('exit').hidden)
+  assert.ok(!kayak('leaderboard').hidden)
+  await kayak('leaderboard').onclick()
+  assert.ok(get('ranks').open && !get('kayakRanks').hidden && get('kayakRoute').hidden)
+  get('rankClose').onclick()
+  assert.ok(!get('ranks').open && !kayak('menu').hidden)
+  kayak('tour').onclick()
+  assert.ok(kayak('leaderboard').hidden)
+  tick(30, 150)
+  assert.ok(kayak('watch').hidden)
+  key('m', true)
+  key('m', false)
+  assert.ok(!get('journal').open)
+  rotate(390, 844)
+  rotate(844, 390)
+  assert.equal(kayak('title').textContent, 'Pause')
+  kayak('exit').onclick()
+  tick(24)
+  assert.ok(!get('hud').hidden && !bag().kayak)
+  assert.deepEqual(pose(), before)
+  get('localIcon').onclick()
+  tick(2)
+  kayak('race').onclick()
+  assert.ok(!kayak('watch').hidden)
+  kayak('paddle').onpointerdown({ pointerId: 4, preventDefault() {} })
+  for (let i = 0; i < 1200 && kayak('veil').hidden; i++) tick(1, 150)
+  assert.ok(!kayak('veil').hidden && !kayak('land').hidden)
+  assert.ok(bag().kayak > 5000 && bag().kayak < 22000)
+  assert.ok(!bag().kayakPerfect)
+  await kayak('leaderboard').onclick()
+  assert.ok(get('ranks').open)
+  assert.match(get('kayakBest').textContent, /ingen tid uten bom/)
+  get('rankClose').onclick()
+  assert.ok(!kayak('veil').hidden && !kayak('land').hidden)
+  assert.deepEqual(pose(), before)
+  kayak('land').onclick()
+  tick(2)
+  assert.ok(!get('hud').hidden)
+  const [x, z] = pose()
+  assert.ok(x >= 233 && x <= 236 && Math.abs(z + 138.35) < 2)
+  walk(0, -1, 10)
+  assert.ok(pose()[0] > x)
+  await get('openRanks').onclick()
+  get('rankTab6').onclick()
+  assert.ok(!get('kayakRoute').hidden)
+  get('kayakRoute').onclick()
+  tick(3)
+  assert.ok(!get('ranks').open)
+  assert.equal(get('next').textContent, 'Kajakk ved Vuku kirke')
 })
 
 test('Fra Peter over brua til den store nøkkelen og tilbake med alle tre', async () => {

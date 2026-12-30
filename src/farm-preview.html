@@ -1,0 +1,36 @@
+<style>
+  #hud #trialOpen {display:none}
+  #hud #farmPick {background:#ffdc81;color:#163e37;min-width:106px;min-height:46px;pointer-events:auto;
+    padding:7px 14px;box-shadow:0 3px #9f742d;border-radius:15px;font-size:16px}
+  #farmChoices{width:min(485px,91vw);padding:17px 20px;border-radius:22px;background:#fffaeb;color:#163e37}
+  #farmChoices h2{margin:0 0 10px}
+  #farmChoices p{font-size:14px;margin:10px 0 0}
+  #farmChoices a{border:0;display:flex;align-items:center;gap:14px;min-height:46px;padding:5px 13px;
+    text-decoration:none;background:#dfeadb;color:#173f36;font-size:16px;border-radius:12px;margin-bottom:6px}
+  #farmChoices a::before{content:"";display:block;width:13px;height:13px;border-radius:50%;background:#4c9e40}
+  #farmChoices a:nth-of-type(2)::before{background:#d94230}
+  #farmChoices a:nth-of-type(3)::before{background:#287bcb}
+  #farmChoices strong{margin-left:auto}
+  #farmChoices button{float:right;min-height:40px;width:42px;border-radius:18px;font-size:21px}
+</style>
+<dialog id="farmChoices" aria-label="Velg gård">
+  <button aria-label="Lukk" type="button">×</button>
+  <h2>Velg gård</h2>
+  <a href="traktor.html?gard=frosta">Frosta<strong>Gulrotopptak</strong></a>
+  <a href="traktor.html?gard=skogn">Skogn<strong>Rundballer</strong></a>
+  <a href="traktor.html?gard=vinne">Vinne<strong>Pløying</strong></a>
+  <p>Når du velger en gård, starter prøven på nytt. Reisen din påvirkes ikke.</p>
+</dialog>
+<script>
+  {
+    const farm = new URLSearchParams(location.search).get('gard')
+    document.body.dataset.preview = farm === 'vinne' ? 'Pløying' : farm === 'skogn' ? 'Rundballer' : 'Gulrotopptak'
+    const picker = document.getElementById('farmChoices')
+    const button = document.createElement('button')
+    button.id = 'farmPick'
+    button.textContent = 'Bytt gård'
+    button.onclick = () => picker.showModal()
+    document.getElementById('trialOpen').after(button)
+    picker.querySelector('button').onclick = () => picker.close()
+  }
+</script>

@@ -2,6 +2,45 @@
 
 En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
+## Kajakk på Verdalselva
+
+I [Kirkereisen](https://reise.kirkepass.no/) flyter en oransje kajakk ved brua nedenfor **Vuku kirke**. Stopp ved kajakken på brua eller langs bredden. Trykk på **Padle kajakk** eller **E**. Du kan fortsatt fiske her og hjelpe Peter med nøklene hans.
+
+Velg **Elveløp** for en konkurranse på 464 spillmeter fra Vuku til Verdalsøra, eller **Rolig tur** for samme elv uten porter og tidtaking.
+
+- **Sving** med ← og → eller A og D. På mobil kan du holde en av pilene og gli over til den andre med samme finger. Et kort trykk dreier baugen. Kajakken har litt fart i den gamle retningen før den følger etter. Begynn svingen tidlig og rett opp med et kort trykk motsatt vei.
+- **Padle** med mellomrom, W, ↑ eller knappen på høyre side. Slipp for å ta en krapp sving. Strømmen fører deg videre. Padleren senker åra automatisk ved begge bruene.
+- **Sikt mellom de rødhvite stengene.** Hver av de 23 portene du bommer på gir to sekunder i tillegg. De ni blå pilfeltene gir ekstra fart. Stein og drivtømmer bremser deg.
+- **Pause** med P, Esc eller pauseknappen. Du kan fortsette, starte på nytt eller gå til menyen. Klokka stopper også når du bytter fane.
+
+- **Til Vuku** tar deg tilbake til stedet du startet. Ved mål kan du også velge **Gå i land** og fortsette til fots mot Verdalsøra kapell.
+
+**Topplister → Kajakk** viser de ti raskeste fra Vuku til Verdalsøra. Du kan også trykke på pokalen i kajakkmenyen eller etter målgang. Bare elveløp der du passerer alle 23 portene teller. Hver spiller får én tid, og like tider gir delt plassering. Velg **Vis vei til kajakken ved Vuku kirke** i reiseboka for å finne brua.
+
+Reisen husker både din personlige rekord med tidstillegg og din beste tid uten bom. Eldre tider mangler antall treff og beholdes som personlige rekorder. Den felles lista krever nettutgaven og følger valget om deling av resultater. Rolig tur og prøvespill gir ingen plassering. Kajakk gir ingen sølv.
+
+[Start rett ved brua i prøvemodus](dist/kontroll/Kajakk-Vuku.html) eller velg **På tur → Padle kajakk** i prøvemenyen. Prøvemodus lar den vanlige reisen være i fred.
+
+Kjør `npm run build` for å bygge hovedspillet. Den [frittstående kajakken](dist/Kajakk.html) bygges med `npm run kajakk` og beholder sin egen rekord i nettleseren. Se [kart og bruer](KART.md#kajakk-på-verdalselva) og [overleveringen](ASTRA.md#kajakk-ved-vuku-kirke).
+
+## Traktor og plenklipping i 0.62.0
+
+Finn gårdene i **Samling → Oppdrag** eller zoom inn på kartet. Gå bort til traktoren og velg **Kjør traktor**. På Frosta tar du opp gulrøtter, på Skogn henter du rundballer og på Vinne pløyer du. Alt skjer ute i spillverdenen.
+
+Dra opp for å kjøre framover, til siden for å svinge og ned for å rygge. Du kan også bruke piltastene eller WASD. Du holder kursen selv. Minikartet viser hva som gjenstår. **Gå ut** lar deg fortsette der traktoren står. Parker ved den blå P-en etter arbeidet for å få **20 sølvmynter**. Hver gård gir ny jobb neste spillmorgen.
+
+Per og Bjørn har samme styring på plenklipperne. Kameraet følger deg, og du kan bytte til oversikt over hele plenen. Se [oppdrag og tips](OPPDRAG.md#traktor).
+
+### Tidligere prøver
+
+**[Åpne alle fem oppdragene i spillverdenen](https://supple-cipher-24yp.here.now/gard.html)**. Først står du ved gulrotåkeren på Frosta. Velg **Bytt oppdrag** for å dra til Skogn eller Vinne eller for å klippe plen hos Per eller Bjørn. Hvert bytte starter en ny prøve. Hvis du kjører traktor, trykker du **Gå ut** først.
+
+[Test på Frosta, Skogn og Vinne](https://supple-cipher-24yp.here.now/traktor.html). Trykk på traktorsymbolet over spilleren og velg **Kjør traktor**. Dra i retningen du vil kjøre. **Ta pause** og deretter **Bytt gård** lar deg prøve de andre oppdragene. Se [kjøretips og oppgaver](OPPDRAG.md#traktor).
+
+[Pløy rett i spillverdenen ved Vinne kirke](https://supple-cipher-24yp.here.now/vinne.html). Trykk på traktoren, kjør de sju radene og parker ved den blå P-en. **Gå ut** lar deg gå av og fortsette der traktoren står.
+
+[Prøv Vinne med kamera bak traktoren](https://supple-cipher-24yp.here.now/plog.html). Velg **Prøv ovenfra** når du står til fots for å sammenligne med den første prøven.
+
 ## Hangglider i 0.61.0
 
 I [Kirkereisen](https://reise.kirkepass.no/) kan du fly fra Hårskallen, Hærvola, Storhavren og Hermannssnasa. Følg vindpølsa og gå ut på trerampen mellom rekkverkene. Stopp ved hangglideren og trykk på symbolet over hodet eller **E**.
@@ -50,7 +89,7 @@ Du kan lete etter Gudruns salmebøker i Levanger uten å utløse oppdragene for 
 
 Viktige beskjeder vises over hodet på spilleren. Prøver du å bygge ei bru med for lite trevirke, ser du hvor mye du har og hvordan du kan hogge mer.
 
-Åpne [Kirkereisen 0.61.0 lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
+Åpne [Kirkereisen lokalt](dist/Spill.html) i liggende format. Du finner også [nettutgaven på reise.kirkepass.no](https://reise.kirkepass.no/). De hvite veiviserne ved kryssene viser veien til kirkene. Ferjesymbolet ved Ytterøy viser vei til kaia. Blå skilt markerer stedene du kommer til, og tallene på de guloransje skiltene viser omtrent hvor mange kilometer det er igjen langs spillveien. Trykk **Besøk** eller tellerne for å se kirker og andre steder. Filtrer på **Besøkt** eller **Ikke besøkt**. Velg en rad for å se stedet på kartet.
 
 Kirketjenerne står litt til siden for inngangen. Se etter det gule utropstegnet og gå bort til personen. Kirkenavnet vises over spilleren ved hvert besøk. Kommer du raskt bort til kirketjeneren, kan du trykke på portrettet ved siden av spilleren mens navnet vises.
 
@@ -314,7 +353,7 @@ Frosta sentrum, Levanger og Verdalsøra har hver sin fiskehandel og gullsmed. Tr
 
 - Fiskehandleren gir **én mynt per kilo**. Selger du 2,6 kg, får du to mynter og har 600 gram til gode hos alle tre fiskehandlerne. Fangstene teller fortsatt i rekordboka. Eldre lagringer har antall og rekorder, så bare ny fangst går i kurven.
 - Gullsmeden gir **én mynt per gullklump**. Tallet ved gullmerket viser hvor mange klumper du fant. I samlingen ser du hvor mange du har i sekken. Gull fra eldre spill er allerede vekslet.
-- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer, fisk, løp og [hangglider](#hangglider-i-0610). Myntlista teller både kollektpenger og sølvmynter, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
+- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer, fisk, løp, [hangglider](#hangglider-i-0610) og [kajakk](#kajakk-på-verdalselva). Myntlista teller både kollektpenger og sølvmynter, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
 - Under **Topplister → Fisk** ser du rekorden for hver art. Trykk på en art for å se plassering, kallenavn og vekt for opptil ti fiskere. Bare spillerens tyngste fisk av hver art teller. Like tunge fisk gir delt plassering. Flere lister kan være åpne samtidig.
 
 Bryteren under **Start spillet** og **Hent reise** avgjør om kallenavn og resultater vises offentlig. Har du slått den av, kan du velge **Topplister → Kallenavn og deling → Bli med** senere. I samme meny kan du endre navnet når du deler, eller stoppe delingen. Tidligere resultater er fortsatt offentlige. Med reisekode kan du beholde samme spiller-ID i flere nettlesere. Prøvene gir ingen plassering. Den lokale spillfilen har personlige rekorder og butikker.

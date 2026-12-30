@@ -288,7 +288,7 @@ export function errands(scene, library, pack, ui, pos, blockedByUI, free, localM
     guide,
     reset,
     get paused() {
-      return story.open || !!local?.wash.open || !!$('repair').open || !!$('grill').open
+      return story.open || !!local?.farm.open || !!local?.wash.open || !!$('repair').open || !!$('grill').open
     },
     get eating() {
       return actors.eating

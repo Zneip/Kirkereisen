@@ -1,3 +1,4 @@
+import { farms } from './farms.js'
 import { openPage } from './guide.js'
 import { shops } from './market.js'
 import { jamtland, toSpring } from './sul.js'
@@ -10,7 +11,8 @@ const $ = (id) => document.getElementById(id)
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const displayName = (s) => s.poi || sites.indexOf(s) + 1
 const markerClass = (s, found) => (found.has(s.id) ? 'visited' : s.poi ? 'extra' : '')
-const status = (s, found) => (found.has(s.id) ? 'Besøkt' : 'Ikke besøkt')
+const status = (s, found) => (found.has(s.id) ? 'Besøkt' : 'Ikke besøkt') +
+  (s.id === 'vuku' ? ' · Kajakk ved brua' : '')
 const middle = (group) =>
   group.reduce((p, s) => [p[0] + s.x / group.length, p[1] + s.z / group.length], [0, 0])
 const gap = ([x, z], [u, v]) => Math.hypot(x - u, z - v)
@@ -257,7 +259,7 @@ export function popupPosition([x, y], width, height, bounds, marker = 'site') {
   }
 }
 
-export function atlas({ openMap, found, pos, choose, visit, onClose, cabin = () => null, travelBlocked = () => false }) {
+export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cabin = () => null, travelBlocked = () => false }) {
   const dialog = $('journal'),
     map = $('map'),
     choice = $('choice'),
@@ -366,6 +368,14 @@ export function atlas({ openMap, found, pos, choose, visit, onClose, cabin = () 
     el.className = 'landmark'
     el.onclick = () => select(point === ting ? tingTarget : { custom: true, name, x: point[0], z: point[1], radius: 2.5 }, false)
     landmarks.push({ point, scale: name === 'Skardstjønna' ? 1.4 : 0.36, el })
+  }
+  for (const { id, name, at } of farms) {
+    const point = fields?.[id]?.spot ?? at
+    const el = document.createElement('button')
+    el.textContent = 'Traktor · ' + name
+    el.className = 'landmark farmPin'
+    el.onclick = () => select({ custom: true, name, x: point[0], z: point[1], radius: 2.5 }, false)
+    landmarks.push({ point, scale: 1.28, el })
   }
   function placeChoice([x, y], w, h, credit) {
     // Panning past the marker hides its actions until the marker reappears.

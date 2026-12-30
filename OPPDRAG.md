@@ -19,6 +19,37 @@ Se etter det gule utropstegnet over en person som trenger hjelp. Gå bort til pe
 | Olskjelda i Sul | Einar | Tenn bålet med tre stokker. Bruk én fisk fra kurven. Trykk på grønt for å snu fisken og deretter for å ta den av grillen. Server den til Einar. Første gang får du også pilegrimsmerket. |
 | Nesvatnet | Sabine og Gudlaug | Finn ti bursdagsgaver langs veien ved vannet. Lever alle ti til presten og organisten sammen. |
 
+## Traktor
+
+### I spillverdenen
+
+Fra 0.62.0 finner du gårdene i [hovedspillet](https://reise.kirkepass.no/) under **Samling → Oppdrag**, ved innzooming på kartet og i **Admin → Lokale**. Velg **Kjør traktor** over spilleren ved gården. Kameraet følger traktoren og plenklipperen. Hold opp for å kjøre framover, sving med sideutslag og dra ned for å rygge. Et fullt sideutslag gir en krapp sving i lav fart. Redskapet retter seg aldri etter radene.
+
+Lenkene under åpner egne prøver uten lagring.
+
+- [Frosta](https://supple-cipher-24yp.here.now/gard.html?gard=frosta) har seks rader. Kjør med opptakeren foran gjennom de grønne feltene. Kassene fylles ved jordekanten.
+- [Skogn](https://supple-cipher-24yp.here.now/gard.html?gard=skogn) har ti rundballer. Kjør frem til en rundball for å laste den. Du får plass til to om gangen. Kjør inn på den gule plassen ved låven for å losse. Telleren viser hvor mange du har levert.
+- [Vinne](https://supple-cipher-24yp.here.now/gard.html?gard=vinne) har sju rader. Kjør litt forbi enden av hver rad, så får plogen bak med seg hele raden.
+- [Per på Verdalsøra](https://supple-cipher-24yp.here.now/gard.html?gard=per) og [Bjørn på Okkenhaug](https://supple-cipher-24yp.here.now/gard.html?gard=bjorn) lar deg starte rett ved plenen. Kameraknappen viser hele plenen. Klipperen har krappere sving enn traktoren.
+
+**Gå ut** lar deg fortsette der traktoren står. Når arbeidet er ferdig, kjører du tilbake til den blå P-en for å få 20 sølvmynter. Neste spillmorgen kan du gjøre oppdraget igjen. I [mobilprøven](https://supple-cipher-24yp.here.now/gard.html) starter **Bytt oppdrag** en ny prøve. Du kan ikke flytte prøveresultatene til den vanlige reisen.
+
+### Tidligere prøver
+
+I [mobilprøven](https://supple-cipher-24yp.here.now/traktor.html) starter du ved traktoren. Velg **Kjør traktor** over hodet på spilleren. Hold fingeren på skjermen og dra i ønsket retning. Slipp for å stoppe. På PC kan du bruke piltastene eller WASD. Trykk **Nærmere** for å følge traktoren og **Hele jordet** for oversikt.
+
+I [den tredje prøven på Vinne](https://supple-cipher-24yp.here.now/vinne.html) ligger åkeren i selve spillverdenen. Du styrer selv hele veien. Når du drar styrespaken rett fram etter en sving, fortsetter traktoren i den retningen du valgte, også på skrå over radene. Du kan gå ut av traktoren, se på furene og velge **Kjør videre** der du gikk av. Kjør inn i den blå ringen ved P-skiltet etter at alle 119 feltene er pløyd for å få 20 sølvmynter. Furene blir liggende til neste spillmorgen. Prøven starter på nytt hvis du laster inn siden igjen.
+
+I [den andre prøven på Vinne](https://supple-cipher-24yp.here.now/plog.html) følger kameraet traktoren skrått ovenfra og bakfra. Dra opp for å kjøre fram, til siden for å svinge og ned for å rygge. Kjør til plogen har passert radenden, dra så rett til siden for å snu mot neste rad. Den hvite pila på minikartet viser kjøreretningen. Gult er upløyd. **Nærmere** og **Lenger unna** bytter kameraavstand.
+
+| Gård | Redskap | Slik gjør du |
+| --- | --- | --- |
+| [Frosta](https://supple-cipher-24yp.here.now/traktor.html?gard=frosta) | Gulrotopptaker | Kjør langs de seks radene. Opptakeren sitter foran, og kassene fylles langs gjerdet. |
+| [Skogn i Levanger](https://supple-cipher-24yp.here.now/traktor.html?gard=skogn) | Lastegaffel og henger | Kjør bort til rundballene. Ta inntil to om gangen og kjør inn på det gule feltet ved låven for å levere. |
+| [Vinne i Verdal](https://supple-cipher-24yp.here.now/traktor.html?gard=vinne) | Plog | Kjør til all gul stubb er vendt. Plogen henger bak. Kjør litt forbi enden av hver rad før du svinger. |
+
+**Ta pause** lar deg gå tilbake til traktoren og fortsette. I prøven starter et gårdsbytte eller en oppdatering av nettsiden en ny test. I hovedspillet gir de tre jobbene 20 sølvmynter hver per spilldag. Det gir 19 dagsoppdrag og inntil 420 mynter totalt når alle er tilgjengelige for omspill.
+
 ## Verkstedet
 
 [Spillveiledningen](README.md#maskinverksted) forklarer montering, testing og hint. Begge maskinene gir 20 mynter hver gang jobben fullføres. Hver maskin har sin egen progresjon. Første reparasjon er nivå 1. Neste dagsoppdrag er nivå 2, og hver fullført reparasjon låser opp et vanskeligere brett fram til nivå 6. Å stå over en dag, utsette eller gi opp øker ikke nivået.
@@ -56,7 +87,7 @@ Fortsett med samme styring som på turen dit. Klippingen starter automatisk ved 
 
 ## Dagsoppdrag
 
-Når du har fullført et oppdrag, åpner neste runde neste morgen i spillet. Spilldøgnet varer i 20 minutter. Du kan også sove til neste morgen i hytta. Spillklokka står stille når spillet er lukket eller satt på pause. Når du åpner en eldre reise første gang, er fullførte jobber klare igjen. Påbegynte og utsatte jobber fortsetter der du slapp. De 14 oppdragene i tabellen, Per ved Verdalsøra kapell og bjørnen på veien til Vera gir til sammen **16 dagsoppdrag**. Med 20 mynter per jobb og 20 ekstra for hver av de to gressklipperne kan du få **360 mynter** på én dag. Veien forblir åpen når du har gitt bjørnen blåbær første gang.
+Når du har fullført et oppdrag, åpner neste runde neste morgen i spillet. Spilldøgnet varer i 20 minutter. Du kan også sove til neste morgen i hytta. Spillklokka står stille når spillet er lukket eller satt på pause. Når du åpner en eldre reise første gang, er fullførte jobber klare igjen. Påbegynte og utsatte jobber fortsetter der du slapp. I 0.61.0 gir de 14 oppdragene i tabellen, Per ved Verdalsøra kapell og bjørnen på veien til Vera til sammen **16 dagsoppdrag**. Med 20 mynter per jobb og 20 ekstra for hver av de to gressklipperne kan du få **360 mynter** på én dag. Veien forblir åpen når du har gitt bjørnen blåbær første gang.
 
 - **Start** i **Samling → Oppdrag** eller ta en ny runde hos oppdragsgiveren. **Sett kurs** viser veien dit.
 - **Utsett** tar vare på plasseringene, funnene og arbeidet du allerede har gjort. Velg **Fortsett** når du vil ta opp tråden, også en annen dag.

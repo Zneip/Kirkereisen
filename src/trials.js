@@ -54,6 +54,7 @@ export const trials = [
     ['Gruvegangen', 'Finn gull', 'gold', [gate[0], gate[1] - 6], Math.PI, {}],
     ['Svenskegrensa', 'Jämtlandsvegen', 'tree', [1232, 228], 1.08, {}],
     ['Stiklestad 2030', 'Les om jubileet', 'memorial', [memorial[0] - 1.9, memorial[1] + 2.7], -0.44, {}],
+    ['Padle kajakk', 'Vuku kirke · Verdalselva', 'kayak', [565.48, -42.68], -0.68, {}, false, 163],
     ...courses.map(c => [
       'Fly fra ' + c.peak.name, c.level + ' · ' + c.rings + ' ringer', 'peak',
       trailStart(c), c.start.yaw, { summits: [c.peak.id] }, false,
@@ -103,7 +104,7 @@ export const trials = [
       j.name,
       j.place,
       'local' + i,
-      j.kind === 'timber'
+      j.kind === 'tractor' ? [j.at[0], j.at[1] + 2.65] : j.kind === 'timber'
         ? [318.05, -127.54]
         : j.kind === 'camp'
           ? [868.8, 266.36]
@@ -227,6 +228,7 @@ export const trials = [
 )
 
 const art = {
+  kayak: '<path fill="none" stroke="#268eac" stroke-width="4" d="M3 46q7-6 14 0t14 0 14 0 15 0M7 55q7-6 14 0t14 0 14 0"/><path fill="#fc8826" stroke="#b84514" stroke-width="2" d="M2 28Q32 5 62 28Q32 51 2 28Z"/><ellipse cx="32" cy="28" rx="10" ry="6" fill="#123649"/><path stroke="#113851" stroke-width="3" d="M14 9l36 38"/><path stroke="#ffc129" stroke-linecap="round" stroke-width="8" d="M12 7l6 6m28 30 6 6"/>',
   lawn: '<path fill="#417c42" d="M7 54L1 25L19 41L17 9L34 41L49 7L44 42L62 26L55 54Z"/><path fill="#8bb933" d="M7 55L10 31L25 46L33 12L38 45L60 33L54 55Z"/><path stroke="#35603d" stroke-width="5" stroke-linecap="round" d="M9 55H55"/>',
   mower:
     '<path stroke="#364753" stroke-width="4" fill="none" d="M3 9H11L31 43"/><rect x="21" y="36" width="41" height="12" rx="5" fill="#b43322"/><rect x="29" y="25" width="23" height="12" rx="3" fill="#283934"/><rect x="29" y="21" width="23" height="8" rx="4" fill="#eb5231"/><g fill="#fff8e3" stroke="#293939" stroke-width="6"><circle cx="28" cy="47" r="8"/><circle cx="53" cy="47" r="7"/></g>',
@@ -245,6 +247,7 @@ const art = {
 function picture(name, $) {
   if (name.startsWith('local')) {
     const i = Number(name.slice(5))
+    if (residents[i].kind === 'tractor') return '<span class="localFace" data-tractor="true"></span>'
     return '<span class="localFace" style="background-position:' + portraitPosition(residents[i].model) + '"></span>'
   }
   if (['bear', 'per', 'borge'].includes(name)) {

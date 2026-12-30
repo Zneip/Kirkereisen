@@ -26,6 +26,8 @@ const model = async (file) =>
 const models = await model('lokale'),
   machine = (await model('oppdrag')).getObjectByName('Mower')
 
+models.add(await model('traktor'))
+
 class Control extends EventTarget {
   style = {}
   open = false
@@ -86,6 +88,57 @@ function game() {
   }
   return { local, visit, talk, s, $, reload }
 }
+
+test('Traktor med berøring, tapt peker, pause og betaling etter siste felt', () => {
+  const { local, visit, $, s, reload } = game()
+  const j = jobById.gulrot
+  const near = [j.at[0], j.at[1]+2.65]
+  const start = visit(near)
+  assert.equal(start.text, 'Kjør traktor')
+  start.run()
+  $('questYes').onclick()
+  const { farm } = local
+  const pad = $('farmPad')
+  let captured = true
+  pad.hasPointerCapture = () => captured
+  const frame = () => farm.frame(1/30,844,390,{ render() {} })
+  const event = { pointerId: 4, button: 0, clientX: 33, clientY: 80, preventDefault() {} }
+  assert.ok(farm.open)
+  pad.onpointerdown(event)
+  pad.onpointermove({ ...event, clientX: 99 })
+  for (let i = 0; i < 45; i++) frame()
+  assert.ok(s.jobs.gulrot.worked.length > 0)
+  captured = false
+  for (let i = 0; i < 30; i++) frame()
+  assert.ok($('farmStick').hidden)
+  const pose = [...s.jobs.gulrot.pose]
+  frame()
+  assert.deepEqual(s.jobs.gulrot.pose,pose)
+  $('farmClose').onclick()
+  assert.ok(!farm.open && !s.daily.gulrot)
+  reload()
+  visit(near).run()
+  assert.ok(farm.open)
+  frame()
+  assert.deepEqual(s.jobs.gulrot.pose,pose)
+  $('farmClose').onclick()
+  s.jobs.gulrot.worked = Array.from({ length: j.total - 1 }, (_, i) => i + 1)
+  delete s.jobs.gulrot.pose
+  visit(near).run()
+  $('farm').onkeydown({ key:'d', preventDefault() {} })
+  for (let i = 0; i < 60 && farm.open; i++) frame()
+  assert.ok(!farm.open)
+  assert.equal($('errandTitle').textContent,'Godt kjørt!')
+  assert.equal(totalCoins(s),20)
+  assert.equal(s.jobs.gulrot.stage,'paid')
+  assert.ok(!visit(near))
+  s.gameDay++
+  visit(near).run()
+  $('questYes').onclick()
+  assert.ok(farm.open)
+  assert.deepEqual(s.jobs.gulrot.worked,[])
+  $('farmClose').onclick()
+})
 
 test('Sabine og Gudlaug deler ti pakker, siste pil og én lønn ved Nesvatnet', () => {
   const { local, visit, talk, s, $, reload } = game()

@@ -1,3 +1,4 @@
+import { farms } from './farms.js'
 import localJobs from './oppdrag.json' with { type: 'json' }
 import { cells, mownPercent } from './lawn.js'
 import { pilgrim } from './sul.js'
@@ -23,6 +24,7 @@ export const jobs = [
     hint: 'Bruk tre vedkubber på bålplassen',
     thanks: 'Nå er jeg både mett og varm! Takk for maten. Nå kan jeg gå videre mot Stiklestad.',
   },
+  ...farms,
 ]
 export const buyer = {
   id: 'persteinar',
@@ -58,6 +60,18 @@ export function readJobs(input) {
       stage = row?.stage
     if (stage === 'paid') {
       result[j.id] = { stage }
+      continue
+    }
+    if (j.kind === 'tractor') {
+      if (stage === 'active') {
+        const worked = uniqueIds(row.worked, j.total)
+        const state = result[j.id] = { stage, worked }
+        const pose = row.pose
+        if (Array.isArray(pose) && pose.length === 3 && pose.every(Number.isFinite) &&
+            Math.abs(pose[0]) <= 18.65 && Math.abs(pose[1]) <= 9.75) state.pose = [...pose]
+        if (j.id === 'rundball')
+          state.load = uniqueIds(row.load, j.total).filter(i => !worked.includes(i)).slice(0, 2)
+      }
       continue
     }
     if (j.kind === 'camp') {
@@ -109,6 +123,8 @@ export function jobStatus(s, j) {
   if (!t) return j.hint
   if (t.stage === 'paid') return '✓ Fullført · ' + jobPay + ' mynter' +
     (j.kind === 'row' ? ' · Du kan låne båten' : '')
+  if (j.kind === 'tractor') return j.hint + ' · ' +
+    (t.load ? t.worked.length + ' / ' + j.total + ' levert' : Math.floor(100*t.worked.length/j.total) + ' %')
   if (j.kind === 'camp') {
     if (t.stage === 'finished') return 'Server fisken til Einar'
     if (t.stage === 'found') return quote(s).count ? 'Grill en fisk på bålet' : 'Fisk i Inna ved Sul'

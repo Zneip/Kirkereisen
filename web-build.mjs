@@ -7,7 +7,7 @@ import { readFile, mkdir, writeFile } from 'node:fs/promises'
 import { build, transformSync } from 'esbuild'
 
 // Only the unbuilt source file needs a shortcut to the playable offline copy.
-export async function gameTemplate() {
+export async function gameTemplate(includeRiver = true) {
   const source = await readFile('src/index.html', 'utf8')
   let html = source.replace(/^[ \t]*<script id="local-launch">[\s\S]*?<\/script>\r?\n/m, '')
   for (const name of ['borge', 'per', 'bear', 'lokale']) {
@@ -19,7 +19,14 @@ export async function gameTemplate() {
   const flight = await readFile('src/flight/preview.html', 'utf8')
   const styles = flight.match(/<style>[\s\S]*?<\/style>/)[0].replaceAll(':root', ':host')
   const controls = flight.slice(flight.indexOf('<main id="hud">'), flight.indexOf('<!--BUNDLE-->'))
-  return html.replace('</body>', () => '<template id="summitUI">' + styles + controls + '</template></body>')
+  if (!includeRiver) return html.replace('</body>', () =>
+    '<template id="summitUI">' + styles + controls + '</template></body>')
+  const kayak = await readFile('src/kayak/index.html', 'utf8')
+  const riverStyles = kayak.match(/<style>[\s\S]*?<\/style>/)[0].replaceAll(':root', ':host')
+  const riverControls = kayak.slice(kayak.indexOf('<body>') + 6, kayak.indexOf('<!--BUNDLE-->'))
+  return html.replace('</body>', () =>
+    '<template id="summitUI">' + styles + controls + '</template>' +
+    '<template id="kayakUI">' + riverStyles + riverControls + '</template></body>')
 }
 
 export async function buildWeb(template, license, flightVersion) {
@@ -48,9 +55,31 @@ export async function buildWeb(template, license, flightVersion) {
   )
 }
 
+// Add a self-contained walking trial to the playtest host. Leave its existing
+// glider pages, manifest and versioned files untouched.
+export async function buildFarmPreview(controls, license, plough = false, vinne = false, farms = false) {
+  const stem = farms ? 'gard' : vinne ? 'vinne' : plough ? 'plog' : 'traktor'
+  const dir = 'dist/' + stem
+  await mkdir(dir, { recursive: true })
+  const parts = new Map()
+  const version = '0.62.0-' + stem + (vinne ? '.2' : '.1')
+  const start = plough ? 'Pløying' : 'Gulrotopptak'
+  const html = (await gameTemplate(!farms))
+    .replace(/content="Kirkereisen [\d.]+"/, 'content="Kirkereisen ' + version + '"')
+    .replace('<body>', '<body data-preview="' + start + '"' + (vinne ? ' data-vinne' : '') + '>')
+    .replace('<!--BUNDLE-->', () => controls + '\n<!--BUNDLE-->')
+  await pageParts(parts, version, html, license, farms ? 'gard' : vinne ? 'vinne' : plough ? 'plough' : 'walk')
+  parts.set(stem + '.html', parts.get('tur.html'))
+  parts.delete('tur.html')
+  await Promise.all([...parts].map(([name, contents]) => writeFile(dir + '/' + name, contents)))
+  await writeFile(dir + '-filer.json', JSON.stringify([...parts.keys()].sort(), null, 2) + '\n')
+  console.log(parts.size, 'filer til mobilprøven')
+}
+
 async function pageParts(parts, version, template, license, pageType) {
   const flight = pageType === 'flight'
-  const walk = pageType === 'walk'
+  const vinne = pageType === 'vinne' || pageType === 'gard'
+  const walk = pageType === 'walk' || pageType === 'plough' || vinne
   const data = new Map()
   function file(stem, ext, bytes) {
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16)
@@ -75,6 +104,8 @@ async function pageParts(parts, version, template, license, pageType) {
       }))
       builder.onLoad({ filter: /\.(glb|json)$/ }, async ({ path }) => {
         const name = basename(path)
+        // esbuild resolves static imports before eliminating unused activities.
+        if (pageType === 'gard' && name === 'verdalselva.json') return { loader: 'json', contents: await readFile(path, 'utf8') }
         const raw = await readFile(path)
         const chunks = []
         for (let i = 0; i < raw.length; i += 786432) {
@@ -105,7 +136,13 @@ async function pageParts(parts, version, template, license, pageType) {
   const engine = file('three', 'js', Buffer.from('/* Three.js\n' + license + '*/\n' + three.outputFiles[0].text))
   const game = await build({
     ...options,
-    define: { WEB_VERSION: walk ? 'undefined' : JSON.stringify(version), WALK_TRIAL: JSON.stringify(walk) },
+    define: {
+      WEB_VERSION: walk ? 'undefined' : JSON.stringify(version),
+      WALK_TRIAL: JSON.stringify(walk),
+      PLOUGH_TRIAL: JSON.stringify(vinne || pageType === 'plough'),
+      VINNE_TRIAL: JSON.stringify(vinne),
+      FARM_TRIAL: JSON.stringify(pageType === 'gard'),
+    },
     entryPoints: [flight ? 'src/flight/preview.js' : 'src/game.js'],
     plugins: [assets],
     globalName: 'gameEntry',
@@ -152,7 +189,7 @@ async function pageParts(parts, version, template, license, pageType) {
   const faces = !flight && file('portretter', 'webp', portraits)
   const page = template
     .replace('data:image/webp;base64,' + portraits.toString('base64'), faces)
-    .replace(/<body(?: data-preview="[^"]+")?>/, tag => tag + '\n' + panel)
+    .replace(/<body\b[^>]*>/, tag => tag + '\n' + panel)
     .replace(/<svg\b[\s\S]*?<\/svg>/g, svg => svg.replace(/>\s+</g, '><'))
     .replace(/<style>([\s\S]*?)<\/style>/g, (_, css) =>
       '<style>' + transformSync(css, { loader: 'css', minifyWhitespace: true }).code + '</style>')
@@ -170,5 +207,6 @@ async function pageParts(parts, version, template, license, pageType) {
       '<!--BUNDLE-->',
       () => '<script>' + loader.outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>',
     )
+  if (!page.includes('id="loadScreen"')) throw new Error('Mangler lasteskjerm')
   parts.set(walk ? 'tur.html' : 'index.html', Buffer.from(page))
 }

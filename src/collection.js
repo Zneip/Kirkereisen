@@ -9,8 +9,11 @@ import { market, loadBasket, soldCoins, shops, oreTotal, coinText } from './mark
 import { rankings } from './rankings.js'
 import { flightCoins, flightLog, recordFlight } from './flight/log.js'
 import { bestRuns } from './runs.js'
+import { kayakField, kayakLog } from './kayak/log.js'
 import { readGameDay, changeRound, complete, readDaily, repeatCoins, firstFindCoins, takeMower } from './daily.js'
 import { dailyPanel } from './daily-panel.js'
+import { worldFarms, sheepByField } from './farm-sites.js'
+import { farms } from './farms.js'
 import { jobs, jobCoins, jobPay, jobStatus, readJobs, jobById } from './jobs.js'
 import { cells, mownPercent } from './lawn.js'
 import { atSummit, peaks } from './landmarks.js'
@@ -165,6 +168,7 @@ export function inventory(raw = {}) {
     summits,
     summitDates,
     runs: bestRuns(raw?.runs),
+    ...kayakLog(raw),
     flight,
     gifts: savedGifts(raw?.gifts, totalCoins({ coins, borge, ...tasks, daily, gold, ore, soldGrams, grove, summits, pilgrims, presents, flight })),
     fish,
@@ -268,6 +272,7 @@ export function collection(scene, assets, ui, samples) {
       samples.add(new T.Mesh(model.geometry, faint.get(model.material)))
   }
   const pickups = { coins: places.coins, sheep: [...places.sheep, peaks[0].sheep] }
+  if (worldFarms) for (const [id, point] of sheepByField) pickups.sheep[id] = point
   for (const key of ['coins', 'sheep'])
     pickups[key].forEach((p, id) => {
       const isCoin = key === 'coins',
@@ -308,6 +313,7 @@ export function collection(scene, assets, ui, samples) {
     sheep: s.sheep.length + Number(s.diamond),
     ...s.runs,
     ...s.flight.perfect,
+    ...(s.kayakPerfect ? { [kayakField]: s.kayakPerfect } : {}),
     ...Object.fromEntries(fishIds.map((id) => [id.toLowerCase(), s.fish[id].weight])),
   })
   const board = rankings(ui, scores, () => temporary)
@@ -399,7 +405,7 @@ export function collection(scene, assets, ui, samples) {
   }
   function payJob(id, dialog) {
     if (!Object.hasOwn(jobById, id) || !s.jobs[id] || s.jobs[id].stage === 'paid') return
-    if (['dagpetter', 'pilgrim', 'bjorn'].includes(id) && s.jobs[id].stage !== 'finished') return
+    if ((jobById[id].kind === 'tractor' || ['dagpetter', 'pilgrim', 'bjorn'].includes(id)) && s.jobs[id].stage !== 'finished') return
     if (!complete(s, id)) return
     rewardAtDialog(jobPay, dialog)
   }
@@ -520,6 +526,7 @@ export function collection(scene, assets, ui, samples) {
     if (opening || book.open) partyPanel(ui, s.pilgrims)
     const { active, ready: dailyReady, held } = dailyPanel(ui, s, round, opening || book.open)
     $('firstJobHint').hidden = Object.keys(s.daily).length === jobs.length + 2
+    for (const j of farms) $('route' + j.id).hidden = !!s.daily[j.id]
     $('routesunniva').hidden = !!s.daily.sunniva
     $('routebirthday').hidden = !!s.daily.birthday
     $('routedagpetter').hidden = !!s.daily.dagpetter

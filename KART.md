@@ -118,6 +118,14 @@ Spillet viser 26 ulike elvenavn. N50-elvene i kartpakken mangler navn. Vi sammen
 
 Strømretningen er et anslag fra elvas form og terrenghøydene. Algoritmen følger hver sammenhengende elv mot et lavpunkt, med større vekt på midten av brede løp. Hastighet, farger og forekomsten av hoppende fisk er visuelle valg for spillet.
 
+### Kajakk på Verdalselva
+
+[Kajakken](src/kayak/vuku.js) flyter på nedsiden av brua ved Vuku kirke, ved `[562.1, -42.25]`. Handlingen vises innen 3,65 spillmeter når vandreren stopper. Ved målgang kan spilleren gå i land øst for målporten. Spillet sjekker at bredden og det første skrittet mot Verdalsøra kapell er fri. Hvis hele bredden er blokkert, går turen tilbake til Vuku.
+
+[Løpslinja](src/verdalselva.json) er hentet fra sammenhengende vann med god avstand til land i spillkartet, glattet gjennom svingene og flyttet litt ut fra veien nedenfor Vuku. [Banen](src/kayak/course.js) måler bredden mot vannkanten og veidekket. Kartets målestokk og portavstander gjelder bare spillet. Målet ligger seks spillenheter før siste punkt på linja.
+
+[Kajakkløypa](README.md#kajakk-på-verdalselva) gir [terrengvisningen](src/terrain.js) en egen kopi av veiene ved elva. Ved 294,5 og 439,7 spillmeter følger undersiden av bruene et lokalt vannplan med omtrent 1,26 spillmeter fri høyde. [Padleren og kameraet](src/kayak/river.js) går lavere under bruene. [Testene](tests/kayak.test.mjs) sjekker skrog, padletak, modellens høyde og kamera mot brudekket. Gangveier, fiskeplasser, vannlag og spillerbygde bruer i hovedspillet er uendret.
+
 ### Veivisning
 
 [Skiltene](src/signs.js) bruker egne tegninger etter bildeeksemplene fra Statens vegvesen i Store norske leksikon. Se [tabellvegviser 711](https://snl.no/Tabellvegviser_-_trafikkskilt), [vanlig vegviser 713](https://snl.no/Vanlig_vegviser_-_trafikkskilt), [avstandsskilt 725](https://snl.no/Avstandsskilt_%E2%80%93_vegvisning_-_trafikkskilt) og [stedsnavnskilt 727](https://snl.no/Stedsnavnskilt_-_trafikkskilt). De hvite tavlene peker mot lokale mål. Stedsskilt har hvit tekst på blå bunn. Avstandsskiltene har en varmere guloransje tone enn de vanlige gule skiltene.

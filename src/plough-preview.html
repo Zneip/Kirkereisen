@@ -1,0 +1,22 @@
+<style>
+  #hud #trialOpen {display:none}
+  #hud #tryOverview {
+    display:flex;align-items:center;justify-content:center;min-height:46px;padding:8px 14px;
+    background:#ffdc81;color:#163e37;pointer-events:auto;box-shadow:0 3px #9f742d;border-radius:15px;
+    text-decoration:none;font-weight:bold;font-size:15px
+  }
+</style>
+<script>
+  {
+    const link = document.createElement('a')
+    link.id = 'tryOverview'
+    link.textContent = 'Prøv ovenfra'
+    link.href = 'traktor.html?gard=vinne'
+    document.getElementById('trialOpen').after(link)
+    if (document.body.hasAttribute('data-vinne')) {
+      link.textContent = 'Prøv egen åker'
+      link.href = 'plog.html'
+      document.title = 'Pløying ved Vinne kirke · Kirkereisen'
+    }
+  }
+</script>

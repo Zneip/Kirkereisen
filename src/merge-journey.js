@@ -4,6 +4,7 @@ import { mergeDaily } from './daily.js'
 import { inventory } from './collection.js'
 import { flightLog } from './flight/log.js'
 import { bestRuns } from './runs.js'
+import { kayakLog } from './kayak/log.js'
 import { quote } from './market.js'
 
 const union = (a = [], b = []) => [...new Set([...a, ...b])]
@@ -28,8 +29,12 @@ function combinedJobs(left, right) {
       row.drive = (a.drive?.stamp ?? -1) >= (b.drive?.stamp ?? -1) ? a.drive : b.drive
       continue
     }
+    if (a.pose || b.pose) {
+      const progress = r => (r.worked?.length ?? 0) * 3 + (r.load?.length ?? 0)
+      row.pose = (progress(b) > progress(a) ? b.pose : a.pose) ?? b.pose ?? a.pose
+    }
     // readJobs discards intermediate progress for paid tasks.
-    for (const key of ['found', 'fixed', 'cleaned', 'lawn'])
+    for (const key of ['found', 'fixed', 'cleaned', 'lawn', 'worked', 'load'])
       if (a[key] || b[key]) row[key] = union(a[key], b[key])
   }
   return result
@@ -121,6 +126,7 @@ export function mergeJourneys(local, cloud) {
     diamond: a.diamond || b.diamond,
     summits: union(a.summits, b.summits),
     runs: bestRuns(a.runs, b.runs),
+    ...kayakLog(a, b),
     flight: flightLog(gameDay, a.flight, b.flight),
     pilgrims: {
       safe: union(a.pilgrims.safe, b.pilgrims.safe),

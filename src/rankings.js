@@ -5,6 +5,7 @@ import { openPage } from './guide.js'
 import { shopWeight } from './market.js'
 import { courses as flights } from './flight/courses.js'
 import { flightFields, flightTime, validFlightTime } from './flight/log.js'
+import { kayakField, kayakTarget, validKayakTime } from './kayak/log.js'
 import { summitTarget } from './landmarks.js'
 import { courses, runFields, runTime, startTarget, validTime } from './runs.js'
 
@@ -40,6 +41,7 @@ export function validScore(d) {
     fields.every((f, i) => Number.isSafeInteger(d[f]) && d[f] >= 0 && d[f] <= limits[i]) &&
     courses.every(c => d[c.id] === undefined || validTime(c, d[c.id])) &&
     flights.every(c => d[c.scoreField] === undefined || validFlightTime(c, d[c.scoreField])) &&
+    (d[kayakField] === undefined || validKayakTime(d[kayakField])) &&
     d.gifts <= d.coins &&
     d.gifts % 10 === 0
   )
@@ -55,6 +57,7 @@ function payload(d) {
     record.push('Løp 1', ...runFields.map(f => d[f] ?? 0))
   if (flightFields.some(f => d[f] !== undefined))
     record.push('Hangglider 1', ...flightFields.map(f => d[f] ?? 0))
+  if (d[kayakField] !== undefined) record.push('Kajakk 1', d[kayakField])
   return new TextEncoder().encode(JSON.stringify(record))
 }
 // Only voluntary encrypted travel backups include the private signing key.
@@ -95,7 +98,7 @@ export async function verified(d) {
 // Here.now keeps the submitted records. The newest signature supplies the
 // player's name. Keep one personal best across successive snapshots.
 export function standings(rows, field, limit = 10) {
-  const timed = runFields.includes(field) || flightFields.includes(field)
+  const timed = runFields.includes(field) || flightFields.includes(field) || field === kayakField
   const seen = new Map()
   for (const row of rows) {
     let best = seen.get(row.player)
@@ -118,7 +121,8 @@ export const readResults = (get) => readRecords(endpoint, verified, get)
 export function visibleResults(rows, changes) {
   return rows.filter((r) => !changes.get(r.player)?.removed)
 }
-const labels = ['Mynter', 'Kollekt', 'Sauer', 'Fisk', 'Løp', 'Hangglider']
+const labels = ['Mynter', 'Kollekt', 'Sauer', 'Fisk', 'Løp', 'Hangglider', 'Kajakk']
+const kayakTab = labels.indexOf('Kajakk')
 const titles = [
   'Flest mynter totalt',
   'Flest mynter gitt i kollekt',
@@ -126,6 +130,7 @@ const titles = [
   'Tyngste fisk av hver art',
   'Raskeste løp',
   'Hangglider uten bom',
+  'Kajakk på Verdalselva',
 ]
 export function rankings(ui, getScore, testing) {
   const { $, release, note } = ui
@@ -137,6 +142,7 @@ export function rankings(ui, getScore, testing) {
   let profile = null,
     rows = null,
     tab = 0,
+    onRiver = false,
     requestId = 0,
     timer,
     pending = null,
@@ -236,11 +242,24 @@ export function rankings(ui, getScore, testing) {
     const fish = tab === 3
     const runs = tab === 4
     const gliding = tab === 5
+    const kayaking = tab === kayakTab
     $('rankTable').hidden = fish || runs || gliding || !rows
     $('fishRanks').hidden = !fish || !rows
     $('runRanks').hidden = !runs
     $('flightRanks').hidden = !gliding
+    $('kayakRanks').hidden = !kayaking
     $('rankEmpty').hidden = true
+    if (kayaking) {
+      const personal = getScore()[kayakField]
+      $('kayakBest').textContent = personal
+        ? 'Din beste tid uten bom · ' + runTime(personal)
+        : 'Du har ingen tid uten bom ennå.'
+      $('kayakRoute').hidden = onRiver || !!ui.racing?.()
+      const top = standings(rows ?? [], kayakField)
+      $('rankRows').replaceChildren(...rankedRows(top, runTime))
+      $('rankEmpty').hidden = !rows || top.length !== 0
+      return
+    }
     if (runs || gliding) {
       const personal = getScore()
       if (gliding) return flights.forEach(c => renderGroup(c.scoreField, c.peak.name, c, personal[c.scoreField]))
@@ -324,7 +343,8 @@ export function rankings(ui, getScore, testing) {
     rows = null
     render()
     if (!online) {
-      status('Åpne nettversjonen for å se felles topplister. Dine egne rekorder lagres lokalt.')
+      status(testing() ? 'Prøvespill teller ikke på topplistene.'
+        : 'Åpne nettversjonen for å se felles topplister. Dine egne rekorder lagres lokalt.')
       return
     }
     status('Henter resultater …')
@@ -406,11 +426,23 @@ export function rankings(ui, getScore, testing) {
       tab = i
       render()
     }
-  $('openRanks').onclick = () => {
-    release()
-    openPage($, panel)
-    refresh()
+  $('kayakRoute').onclick = () => {
+    if (onRiver || ui.racing?.()) return
+    panel.close()
+    ui.navigate(kayakTarget)
   }
+  function openBoard(fromRiver) {
+    release()
+    onRiver = fromRiver
+    panel.setAttribute('data-river', String(onRiver))
+    if (onRiver) {
+      tab = kayakTab
+      panel.showModal()
+    } else openPage($, panel)
+    $('rankScroll').scrollTop = 0
+    return refresh()
+  }
+  $('openRanks').onclick = () => openBoard(false)
   $('rankClose').onclick = () => panel.close()
   $('rankReload').onclick = refresh
   if (online) {
@@ -459,6 +491,7 @@ export function rankings(ui, getScore, testing) {
     get open() {
       return panel.open
     },
+    openKayak: () => openBoard(true),
     named,
     get waiting() {
       return required && !testing() && !named()

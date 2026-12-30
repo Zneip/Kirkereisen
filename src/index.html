@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.61.0" />
+    <meta name="application-name" content="Kirkereisen 0.62.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -1533,6 +1533,7 @@
         border-radius: 6px;
         text-shadow: none;
       }
+      #labels .farmPin { background: #205340; color:#ffefc8; border-color:#fff9eb }
       .hudDials {
         --dial: 54px;
         gap: 10px;
@@ -2693,6 +2694,38 @@
         box-shadow:inset 0 0 28px #c4803566;
       }
       .localFace{background-color:#7bb5a0;border-radius:50%}
+      #jobPortrait[data-tractor="true"],.localFace[data-tractor="true"] {
+        background:#b9e4da center / 96% no-repeat url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cpath fill='%2383b646' d='M0 72Q48 58 100 69V100H0Z'/%3E%3Cpath stroke='%23213c3a' stroke-width='5' fill='%23e1f5e5' d='M21 55L24 25H49L54 52M74 56V33'/%3E%3Cpath fill='%23268559' d='M15 20H55V27H15ZM16 43H56L86 48V68H16Z'/%3E%3Cpath stroke='%23ffe49b' stroke-width='4' d='M55 53H85'/%3E%3Cg stroke='%23233139' stroke-width='9' fill='%23ffbc34'%3E%3Ccircle cx='30' cy='64' r='17'/%3E%3Ccircle cx='75' cy='69' r='11'/%3E%3C/g%3E%3Ccircle cx='30' cy='64' r='5' fill='%23b9682a'/%3E%3C/svg%3E");
+      }
+      #farm{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;padding:0;
+        border:none;border-radius:0;box-shadow:none;background:transparent;overflow:hidden;touch-action:none}
+      #farm::backdrop{background:transparent}
+      #farmPad{position:absolute;inset:0;touch-action:none;cursor:grab}
+      #farmPad:active{cursor:grabbing}
+      #farmStick{position:absolute;width:92px;height:92px;transform:translate(-50%,-50%);border-radius:50%;
+        border:2px solid #fff7deba;background:#16383161;pointer-events:none}
+      #farmKnob{position:absolute;inset:25px;background:#fff7de;border-radius:50%;box-shadow:0 3px 0 #194b44a6}
+      #farm header,#farm footer{position:absolute;left:max(10px,env(safe-area-inset-left));right:max(10px,env(safe-area-inset-right));
+        display:flex;justify-content:space-between;align-items:center;gap:7px;pointer-events:none}
+      #farm header{top:max(6px,env(safe-area-inset-top))}
+      #farm footer{bottom:max(7px,env(safe-area-inset-bottom))}
+      #farm header div,#farm footer div,#farm button{background:#163e37f5;color:#fff8e7;
+        border:2px solid #fff8e7ed;box-shadow:0 3px 0 #17383155;border-radius:16px;
+        padding:8px 14px;font-size:clamp(14px,2.85vh,19px);font-weight:700}
+      #farm button{pointer-events:auto;min-height:44px}
+      #farm header div{display:flex;gap:12px;align-items:center;min-height:44px}
+      #farm header strong{color:#ffde85;font-variant-numeric:tabular-nums}
+      #farm footer div {border:none;padding:8px 14px}
+      #farmHelp {font-size:.84em;display:block;color:#f5e2b5}
+      #ploughMap{position:absolute;top:calc(100% + 9px);right:0;width:clamp(90px,28vh,162px);height:auto;
+        border-radius:12px;border:2px solid #fff8e7ed;box-shadow:0 3px 0 #17383155;pointer-events:none}
+      #farm:has(#ploughMap:not([hidden])) #farmHint{max-width:35vw;display:block}
+      #farm:has(#ploughMap:not([hidden])) #farmHelp{max-width:38vw}
+      #farmBar{width:clamp(74px,19vw,230px);height:16px;accent-color:#fdcd51}
+      @media(max-width:600px),(max-height:390px){
+        #farm header div,#farm footer div,#farm button{font-size:13px;padding:5px 10px}
+        #farm header div{gap:7px}
+      }
       #wash header{display:flex;gap:12px;align-items:center}
       #wash h2{font-size:clamp(17px,3.7vh,27px);margin:0;flex:1}
       #washClose{min-height:44px;padding:6px 14px;background:#194b44;color:#fff8e5;border-radius:14px}
@@ -2700,7 +2733,7 @@
       #wash{position:fixed;inset:0;width:100%;height:100%;max-width:none;max-height:none;margin:0;border:0;border-radius:0;background:transparent;
         overflow:hidden;padding:0;touch-action:none;box-shadow:none}
       #wash::backdrop{background:transparent}
-      body:has(#wash[open]) #hud{visibility:hidden}
+      body:has(#wash[open],#farm[open]) #hud{visibility:hidden}
       #wash header,#wash footer{position:absolute;left:50%;transform:translateX(-50%);width:max-content;max-width:96%;
         border-radius:18px;background:#fff9e9;box-shadow:0 3px 0 #193d4240;padding:5px 10px;gap:10px}
       #wash header{top:max(6px,env(safe-area-inset-top));padding-left:16px;z-index:2}
@@ -2900,11 +2933,19 @@
       .rankBody { max-width: 770px; padding-top: clamp(12px, 3vh, 28px) }
       #rankTabs { padding: 0 0 12px }
       #rankTabs #rankTab5 { flex-grow: 1.4 }
+      #ranks[data-river=true] :is(#guideNav,#rankTabs), #ranks:not([data-river=true]) #riverTitle { display: none }
+      #riverTitle { font: bold 21px Georgia, serif; margin-right: auto }
+      #kayakRanks p { margin: 4px 0 10px; font-size: 14px; color: #466355 }
+      #kayakRanks .line { justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 0 0 10px }
+      #kayakBest { font-size: 15px; font-variant-numeric: tabular-nums }
+      #kayakRoute { background: #dceadb; color: #154337; min-height: 44px; padding: 6px 12px; border-radius: 12px; font-size: 14px; box-shadow: none }
       @media (max-width:660px) {
         #rankTabs button { font-size: 14px; padding-inline: 3px }
       }
-      @media (max-width:500px) {
-        #rankTabs { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)) }
+      @media (max-width:530px) {
+        #rankTabs { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)) }
+        #rankTabs button { grid-column: span 3 }
+        #rankTabs button:nth-last-child(-n+3) { grid-column: span 4 }
       }
       .chapter, .chapterBody details { scroll-margin-top: 8px }
       #compareInfo, #saveOptions { scroll-margin-top: 70px; cursor: pointer }
@@ -3853,6 +3894,22 @@
       </div>
       <div id="driveGhost" hidden></div>
     </dialog>
+    <dialog id="farm" aria-labelledby="farmTitle">
+      <div id="farmPad"><div id="farmStick" hidden><div id="farmKnob"></div></div></div>
+      <header>
+        <div>
+          <span id="farmTitle"></span>
+          <progress id="farmBar" value="0" max="100" aria-label="Ferdig arbeid"></progress>
+          <strong id="farmCount"></strong>
+        </div>
+        <button id="farmClose">Gå ut</button>
+        <canvas id="ploughMap" width="264" height="150" aria-label="Jordet med gjenstående arbeid og parkering" hidden></canvas>
+      </header>
+      <footer>
+        <div><span id="farmHint"></span><span id="farmHelp"></span></div>
+        <button id="farmZoom">Nærmere</button>
+      </footer>
+    </dialog>
     <dialog id="wash" aria-labelledby="washTitle">
       <header><h2 id="washTitle"></h2>
         <progress id="washBar" value="0" max="100" aria-label="Vasket"></progress>
@@ -3981,11 +4038,12 @@
     </dialog>
     <dialog id="ranks" aria-label="Topplister" class="guidePage">
       <header id="ranksHeader" class="guideHead">
+        <strong id="riverTitle">Toppliste</strong>
         <button id="rankClose" class="dismiss" aria-label="Lukk" title="Lukk">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
       </header>
-      <div class="pageScroll">
+      <div class="pageScroll" id="rankScroll">
       <div class="rankBody">
       <nav aria-label="Velg toppliste" id="rankTabs">
         <button id="rankTab0">Mynter</button>
@@ -3994,9 +4052,17 @@
         <button id="rankTab3">Fisk</button>
         <button id="rankTab4">Løp</button>
         <button id="rankTab5">Hangglider</button>
+        <button id="rankTab6">Kajakk</button>
       </nav>
       <div class="receipt">
         <div class="line"><h3 id="rankTitle"></h3><button id="rankReload">Oppdater</button></div>
+        <div id="kayakRanks" hidden>
+          <p>De ti raskeste fra Vuku til Verdalsøra. Bare ditt beste elveløp gjennom alle 23 portene teller.</p>
+          <div class="line">
+            <strong id="kayakBest"></strong>
+            <button id="kayakRoute">Vis vei til kajakken ved Vuku kirke</button>
+          </div>
+        </div>
         <table id="rankTable" aria-labelledby="rankTitle"><tbody id="rankRows"></tbody></table>
         <div id="fishRanks" hidden>
           <p>Velg en art for å se de ti beste. Bare den tyngste fisken til hver spiller teller.</p>
@@ -4527,6 +4593,9 @@
                   <div id="pilgrimParty" class="dailyRow daily1"></div>
                   <div id="dailyJobs" hidden></div>
                   <p id="firstJobHint">Snakk med folk på reisen. Dagsoppdrag kan gjentas hver morgen i spillet.</p>
+                  <button class="way" id="routegulrot">Traktor · Gulrotopptak på Frosta</button>
+                  <button class="way" id="routerundball">Traktor · Rundballer på Skogn</button>
+                  <button class="way" id="routeplog">Traktor · Pløying på Vinne</button>
                   <button class="way" id="routesunniva">Finn Sunniva og Ricky · Skogn</button>
                   <button class="way" id="routebirthday">Finn Sabine og Gudlaug · Nesvatnet</button>
                   <p id="pilgrimBadge" hidden><svg viewBox="0 0 40 44" aria-hidden="true">

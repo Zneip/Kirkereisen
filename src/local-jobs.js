@@ -1,3 +1,5 @@
+import { buildTractor } from './farm-view.js'
+import { tractorJob } from './tractor.js'
 import { campfire } from './camp.js'
 import { escort } from './escort.js'
 import { available, canTakeMower, offerPay } from './daily.js'
@@ -33,6 +35,8 @@ import { washStation, pathAt } from './wash.js'
 export function localJobs(scene, library, machine, pack, ui, pos) {
   const { s, save } = pack,
     { $, cue, release, note } = ui
+  const fields = Object.values(ui.fields ?? {})
+  const farm = tractorJob(library, pack, ui, finish)
   const repair = workshop(ui),
     wash = washStation(scene, library, s, ui)
   const dialog = $('errand'),
@@ -79,10 +83,18 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
   const camp = campfire(model, pack, ui, pos, show)
   const party = escort(scene, library, pack, ui, pos, show, dialog)
   const skiff = rowboat(scene, library, pack, ui, pos)
+  function park(j) {
+    if (ui.fields?.[j.id]) return ui.fields[j.id].vehicle
+    const tractor = buildTractor(library, j)
+    tractor.position.set(j.at[0], surface(...j.at), j.at[1])
+    tractor.rotation.y = -0.78
+    scene.add(tractor)
+    return tractor
+  }
   const people = residents.map((j) => {
     // One conversation and one set of finds, even when two people share a job.
     const [x, z] = j.at
-    const actors = j.partner
+    const actors = j.kind === 'tractor' ? [park(j)] : j.partner
       ? [model(j.model, [x - 0.78, z]), model(j.partner, [x + 0.78, z])]
       : [model(j.model, j.at)]
     const mark = exclamation(scene)
@@ -112,12 +124,14 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
     $('bearPortrait').hidden = $('perPortrait').hidden = true
     $('jobPortrait').hidden = false
     const portrait = $('jobPortrait')
-    portrait.style.backgroundPosition = j.goal ? 'center' : portraitPosition(keyCloseup ? 'VukuKey' : j.model)
+    portrait.setAttribute('data-tractor', String(j.kind === 'tractor'))
+    portrait.style.backgroundPosition = j.goal || j.kind === 'tractor' ? 'center' : portraitPosition(keyCloseup ? 'VukuKey' : j.model)
     portrait.setAttribute('data-pilgrim', String(!!j.goal))
     portrait.setAttribute('data-key', String(keyCloseup))
     portrait.setAttribute('aria-label', keyCloseup ? 'Kirkenøkkelen til Vuku kirke' : j.name)
     $('errandFrom').textContent = keyCloseup
       ? 'Vuku kirke · Nøkkelfunn'
+      : j.kind === 'tractor' ? 'Traktor · ' + j.place
       : j.id === 'persteinar'
         ? 'Per Steinar · Stiklestad'
         : j.place +
@@ -141,13 +155,15 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
     if (j.kind === 'row') {
       show(j, 'Takk for hjelpen!', thanks + ' Du kan låne båten når du vil. Vil du ta en fisketur nå?',
         'Lån båten', skiff.borrow)
-    } else show(j, 'Takk for hjelpen!', thanks, 'Takk, ' + j.name + '!')
+    } else if (j.kind === 'tractor') show(j, 'Godt kjørt!', thanks, ui.fields?.[j.id] ? 'Gå ut av traktoren' : 'Tilbake til gården')
+    else show(j, 'Takk for hjelpen!', thanks, 'Takk, ' + j.name + '!')
     pack.payJob(j.id, dialog)
   }
   function begin(j) {
     const t = (s.jobs[j.id] ??= readJobs({ [j.id]: { stage: 'active' } })[j.id])
     save()
-    if (j.kind === 'repair') repair(j, t, save, () => finish(j), s.daily?.[j.id]?.run)
+    if (j.kind === 'tractor') farm.start(j, t)
+    else if (j.kind === 'repair') repair(j, t, save, () => finish(j), s.daily?.[j.id]?.run)
     else if (j.kind === 'wash') wash.start(j, t, save, () => finish(j))
     else {
       cue('site')
@@ -255,7 +271,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
         j,
         j.ask,
         j.message + offerPay(s, j.id),
-        j.kind === 'wash' ? 'Start vasken' : j.kind === 'repair' ? 'Åpne maskinen' : 'Jeg hjelper deg!',
+        j.kind === 'tractor' ? 'Kjør traktor' : j.kind === 'wash' ? 'Start vasken' : j.kind === 'repair' ? 'Åpne maskinen' : 'Jeg hjelper deg!',
         () => begin(j),
       )
     } else if (j.kind === 'mow' && t.stage === 'found') {
@@ -276,7 +292,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
         t.found.includes(i) ? [] : [label + ' – ' + j.clues[i].toLowerCase() + '.'],
       )
       show(j, 'Her gikk jeg i dag', left.join(' '), 'Jeg fortsetter')
-    } else if (j.kind === 'wash' || j.kind === 'repair') begin(j)
+    } else if (j.kind === 'wash' || j.kind === 'repair' || j.kind === 'tractor') begin(j)
     else {
       let left = j.items?.length ? j.labels.filter((_, i) => !t.found.includes(i)) : null
       const info = j.id === 'bob' ? 'Du mangler ' + left.join(', ').toLowerCase() + '.' : j.message
@@ -357,15 +373,16 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
           pack.pickupMower('bjorn')
         },
       }
+    if (ui.fields) for (const field of fields) field.walk(pos)
     for (const { j: base, actors, mark, finds } of people) {
-      const j = currentJob(s, base)
+      const j = ui.fields?.[base.id] ? { ...base, at: ui.fields[base.id].spot, mark } : currentJob(s, base)
       const d = distance(pos, j.at),
         t = s.jobs[j.id],
         paid = t?.stage === 'paid',
         again = paid && available(s, j.id)
       for (const actor of actors) {
         actor.visible = d < 52
-        if (!actor.visible) continue
+        if (!actor.visible || j.kind === 'tractor') continue
         const desired = d < 8 ? Math.atan2(pos[0] - actor.position.x, pos[1] - actor.position.z) : 0.22
         const diff = desired - actor.rotation.y
         actor.rotation.y += Math.atan2(Math.sin(diff), Math.cos(diff)) * (1 - Math.exp(-dt * 6))
@@ -374,7 +391,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       mark.visible = d < 52 && (!paid || again) && t?.stage !== 'mowing'
       if (mark.visible) {
         mark.position.set(j.at[0], actors[0].position.y, j.at[1])
-        mark.position.y += (j.kind === 'camp' ? 2.42 : 2.92) + 0.09 * Math.sin(time * 3)
+        mark.position.y += (j.kind === 'tractor' ? 4.08 : j.kind === 'camp' ? 2.42 : 2.92) + 0.09 * Math.sin(time * 3)
         mark.quaternion.copy(camera.quaternion)
       }
       const canBorrow = paid && j.kind === 'row'
@@ -389,11 +406,12 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
               : j.partner ? j.name : 'Snakk med ' + j.name
         nearest = {
           icon: ready && j.kind !== 'camp' ? 'pay' : 'local',
-          model: ready && j.kind === 'camp' ? 'GrillFish' : j.model,
+          model: j.kind === 'tractor' ? j.id : ready && j.kind === 'camp' ? 'GrillFish' : j.model,
+          figure: j.kind === 'tractor' ? actors[0] : undefined,
           speaker: j.at,
-          text: canBorrow ? 'Lån båten' : again ? 'Dagsoppdrag · ' + j.name : talk,
+          text: j.kind === 'tractor' ? (t?.stage === 'active' ? 'Kjør videre' : 'Kjør traktor') : canBorrow ? 'Lån båten' : again ? 'Dagsoppdrag · ' + j.name : talk,
           detail:
-            canBorrow ? 'Dag Petter · E' : j.kind === 'timber'
+            j.kind === 'tractor' ? j.name + ' · E' : canBorrow ? 'Dag Petter · E' : j.kind === 'timber'
               ? 'Selg tømmer · E'
               : j.id === 'sunniva'
                 ? 'Ricky på sporet · E'
@@ -511,11 +529,13 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
           label: trail.near ? 'Ricky har fått ferten!' : 'Følg sporet',
         }
       }
-      const d = distance(j.at, pos)
+      const at = ui.fields?.[j.id]?.spot ?? j.at
+      const d = distance(at, pos)
       if (d > closest || (j.kind === 'fish' && d > 35)) continue
       closest = d
-      let point = j.at,
-        label = jobStatus(s, j),
+      let point = ui.fields?.[j.id] && d < talkRange ? null : at,
+        label = ui.fields?.[j.id] && t.worked?.length === j.total
+          ? 'Parker traktoren ved den blå P-en' : jobStatus(s, j),
         title = j.name + ' · ' + j.place
       if (j.kind === 'find' && t.found.length < j.items.length) {
         const missing = j.items.filter((_, i) => !t.found.includes(i))
@@ -560,6 +580,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
     return result
   }
   return {
+    farm,
     wash,
     testDrive(id, round, token) {
       if (jobById[id]?.kind !== 'repair') return
@@ -590,6 +611,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       return robot
     },
     blocks(x, z) {
+      for (const field of fields) if (field.blocks(x,z)) return true
       if (Math.abs(x - vehicleAt[0]) < 1.21 && Math.abs(z - vehicleAt[1]) < 2.61) return true
       return bodies.some(p => Math.abs(x - p.x) < 0.48 && Math.hypot(x - p.x, z - p.z) < 0.48)
     },
@@ -601,6 +623,7 @@ export function localJobs(scene, library, machine, pack, ui, pos) {
       if (!id || id === 'sunniva') ricky.reset()
       if (!id || id === 'dagpetter') skiff.reset()
       if (!id || id === 'bjorn') grass.reset()
+      if (!id || jobById[id]?.kind === 'tractor') farm.reset()
       if (!id || jobById[id]?.kind === 'wash') wash.reset()
       if (!id || jobById[id]?.kind === 'repair') repair.close()
     },

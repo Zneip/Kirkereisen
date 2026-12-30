@@ -7,6 +7,7 @@ import { validActivityId } from './activity-data.js'
 import { peaks, summitTarget } from './landmarks.js'
 import { lines, startTarget } from './runs.js'
 import { tingTarget } from './frosta.js'
+import { kayakTarget } from './kayak/log.js'
 
 export const keys = {
   visits: 'kirkereisen.local.v1',
@@ -70,6 +71,7 @@ export function resume(p, free, home = null) {
   const focus =
     (line ? startTarget(line) : null) ??
     (pair(pin) && pin[0] === tingTarget.x && pin[1] === tingTarget.z ? tingTarget : null) ??
+    (pair(pin) && pin[0] === kayakTarget.x && pin[1] === kayakTarget.z ? kayakTarget : null) ??
     (peak ? summitTarget(peak) : null) ??
     (p.target?.cabin === true ? home : null) ??
     destinations.find((s) => s.id === id) ??

@@ -87,12 +87,13 @@ export function terrainView(scene, tiles) {
   }
 }
 
-export function relief(scene) {
+export function relief(scene, network = roadMesh, includeTile) {
   const first = scene.children.length
   const water = waterMaterial()
   // 64-unit tiles provide frustum culling even though the whole route is loaded.
   for (let j = 0; j < h - 1; j += 32)
     for (let i = 0; i < w - 1; i += 32) {
+      if (includeTile && !includeTile(x0 + i * 2, z0 + j * 2)) continue
       const vertices = [],
         colors = [],
         indices = []
@@ -146,7 +147,7 @@ export function relief(scene) {
     polygon(tile, bridge ? 0x89573a : 0xbd955d, a, b, bottom(a, bridge), bottom(b, bridge))
   }
   const sand = 0xf3d399
-  for (const { rows, radius } of roadMesh.strips) {
+  for (const { rows, radius } of network.strips) {
     let nextPost = 0, railEnd = 0
     for (let i = 1; i < rows.length; i++) {
       const p = rows[i - 1],
@@ -158,6 +159,10 @@ export function relief(scene) {
       const bridge = p.bridge || q.bridge
       const top = bridge ? (i % 2 ? 0xb27b55 : 0xd29b65) : sand
       polygon(tile, top, p.left, p.right, q.left, q.right)
+      if (bridge && network.underside) {
+        const underside = (v) => bottom(v, true)
+        polygon(tile, 0x714338, underside(p.left), underside(p.right), underside(q.left), underside(q.right))
+      }
       side(tile, p.left, q.left, bridge)
       side(tile, q.right, p.right, bridge)
       if (i === 1) side(tile, p.right, p.left, bridge)
@@ -182,7 +187,7 @@ export function relief(scene) {
       }
     }
   }
-  for (const { center, rim } of roadMesh.joins) {
+  for (const { center, rim } of network.joins) {
     const tile = roadTile(center)
     for (let j = 1; j < rim.length; j++) {
       const a = rim[j - 1],

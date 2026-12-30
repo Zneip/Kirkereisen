@@ -13,8 +13,8 @@ import { solutions } from '../src/drivetrain.js'
 
 const t = Date.parse('2026-01-01T12:00Z'), day = 86400000
 const reload = s => inventory(JSON.parse(JSON.stringify(s)))
-const legacy = () => inventory({ per: 'paid', bear: 'fed',
-  jobs: Object.fromEntries(jobs.map(j => [j.id, { stage: 'paid' }])) })
+const legacy = (withFarms = false) => inventory({ per: 'paid', bear: 'fed',
+  jobs: Object.fromEntries(jobs.filter(j => withFarms || j.kind !== 'tractor').map(j => [j.id, { stage: 'paid' }])) })
 const trip = bag => ({ version: 1, visits: [], bag, profile: null,
   point: waypoint(start, { yaw: 0, tilt: 0.3, distance: 4.75 }, 0) })
 const merge = (a, b) => mergeJourneys(trip(a), trip(b)).bag
@@ -113,10 +113,10 @@ test('Sammenslåing beholder tiden fra nyeste spilldag og én betaling per oppdr
   }
 })
 
-test('16 dagsoppdrag gir 360 mynter med begge klipperne og bevarer førsterundene', () => {
-  let s = legacy()
-  assert.equal(dailyIds.length, 16)
-  assert.equal(totalCoins(s), 300)
+test('19 dagsoppdrag gir 420 mynter med begge klipperne og bevarer førsterundene', () => {
+  let s = legacy(true)
+  assert.equal(dailyIds.length, 19)
+  assert.equal(totalCoins(s), 360)
   for (let i = 0; i < 9; i++) {
     s.gameDay = i + 1
     const time = t + i * 100
@@ -143,7 +143,7 @@ test('16 dagsoppdrag gir 360 mynter med begge klipperne og bevarer førsterunden
       assert.ok(!changeRound(s, id, 'start', time + 6))
       assert.equal(veraLocked(s, { id: 'vera' }), false)
     }
-    assert.equal(repeatCoins(s), 360 * (i + 1))
+    assert.equal(repeatCoins(s), 420 * (i + 1))
   }
 })
 
@@ -244,7 +244,7 @@ test('Samme oppdrag på to enheter gir bare én lønn og gamle lagringer gjenåp
 })
 
 test('Utsatte deloppgaver bevarer klipping, vask, øsing, reparasjon og blåbær', () => {
-  let s = legacy()
+  let s = legacy(true)
   for (const id of ['per','bjorn','henning','selmar','dagpetter','bear']) changeRound(s,id,'start',t)
   s.per = 'mowing'
   s.lawn = [12,34]

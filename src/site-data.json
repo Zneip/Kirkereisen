@@ -47,6 +47,7 @@
         "flyhaervolav2": { "type": "integer", "minimum": 1, "maximum": 4200 },
         "flyhavrenv2": { "type": "integer", "minimum": 1, "maximum": 5000 },
         "flyhermannv2": { "type": "integer", "minimum": 1, "maximum": 6300 },
+        "kayakverdalselva": { "type": "integer", "minimum": 3000, "maximum": 8640000 },
         "torsk": {
           "type": "integer",
           "required": true,

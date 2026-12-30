@@ -1,3 +1,5 @@
+import { worldFarms, inField, fieldSites } from './farm-sites.js'
+import { farmAt } from './farms.js'
 import { factories, peaks, clearForIndustry, inSummitClearing } from './landmarks.js'
 import { clearGallery, cliff, oreBeds } from './verdalen.js'
 import { onSet, installCentre, memorial, atMemorial } from './stiklestad.js'
@@ -753,6 +755,7 @@ export function landscape(
       fields.add([x, z], x, z, x, z, 16)
       return true
     }
+    const replaced = worldFarms && inField(x, z)
     const g = add(x, z, center)
     g.rotation.y = angle
     for (let j = -4; j <= 4; j++) {
@@ -761,6 +764,7 @@ export function landscape(
           size = 0.84 + rng() * 0.32
         // Trim both soil and crops against newer roads. The midpoint check
         // drops isolated tips across the road. Keep the original forest seed.
+        if (replaced || (worldFarms && inField(px, pz, .8))) continue
         if (byTing(px,pz,.55) || roadDistance(px, pz) < 2.55 || roadDistance((x + px) / 2, (z + pz) / 2) < 2) continue
         const level = ground(px, pz)
         part(
@@ -778,8 +782,11 @@ export function landscape(
     }
     const [tx, tz] = at(7, 1)
     if (free(tx, tz, 1.81)) {
-      stamp(tractor, 0, tx, tz, 1, angle + 0.26)
-      reserve(tx, tz, 1.82, 2.9)
+      // Playable tractors are parked by localJobs, with the same footprint.
+      const moved = worldFarms && (fieldSites[farmAt(tx,tz)?.id] || inField(tx,tz,2))
+      if (!moved && !farmAt(tx, tz)) stamp(tractor, 0, tx, tz, 1, angle + 0.26)
+      const stall = reserve(tx, tz, 1.82, 2.9)
+      if (moved) lotObstacles.push(stall)
     }
     fields.add([x, z], x, z, x, z, 16)
     return true
@@ -967,6 +974,7 @@ export function landscape(
     const verge = roadDistance(x, z)
     const mowerClearance = !rock && (onLawn([x, z], 2) || onLawn([x, z], 4, bjornCenter))
     if (
+      (worldFarms && inField(x,z,canopy + 3.1)) ||
       mowerClearance || atCamp(x, z, canopy) || water(zone(x, z)) ||
       byTing(x, z, canopy) ||
       lines.some(({point: [a,b],u,v}) =>
@@ -1113,6 +1121,7 @@ export function landscape(
     stamp(wildflowers, v > 0.8 ? (kind + 1) % 4 : kind, x, z, 0.7 + 0.49 * variation(z, x), v * 6.28)
   }
   function scrub(x, z, size, trailDistance = 0, berry = false) {
+    if (worldFarms && inField(x,z,size)) return false
     const r = 0.82 * size
     if (
       !free(x, z, r) ||

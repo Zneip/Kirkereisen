@@ -1,0 +1,53 @@
+<style>
+  #hud #trialOpen{display:none}
+  #hud #farmPick{
+    min-height:45px;pointer-events:auto;border-radius:15px;padding:6px 14px;font-size:15px;
+    color:#163e37;background:#ffdc81;box-shadow:0 3px #9f742d
+  }
+  #farmChoices{
+    width:min(560px,92vw);max-height:94dvh;overflow:auto;border-radius:22px;padding:14px 18px;
+    background:#fffaeb;color:#163e37
+  }
+  #farmChoices h2{margin:0 0 10px;font-size:24px;line-height:42px}
+  #farmChoices button{float:right;width:44px;height:42px;border-radius:50%;font-size:22px;background:#dfeadb}
+  #farmChoices nav{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+  #farmChoices a{
+    display:flex;flex-direction:column;grid-column:span 2;text-decoration:none;padding:8px 10px;
+    border-radius:12px;font-size:14px;line-height:1.35;background:#e1ebdc;color:#173f36;
+    border-left:6px solid #478b43
+  }
+  #farmChoices a:nth-child(2){border-color:#c04b39}
+  #farmChoices a:nth-child(3){border-color:#267dbd}
+  #farmChoices a:nth-child(n+4){grid-column:span 3;border-color:#d29938}
+  #farmChoices a[aria-current]{background:#185146;color:#fff9e6}
+  #farmChoices a strong{font-size:16px}
+  #farmChoices p{font-size:14px;margin:11px 0 0}
+</style>
+<dialog id="farmChoices" aria-label="Velg oppdrag">
+  <button type="button" aria-label="Lukk">×</button>
+  <h2>Velg oppdrag</h2>
+  <nav>
+    <a href="?gard=frosta" data-start="Gulrotopptak"><strong>Gulrotopptak</strong>Frosta</a>
+    <a href="?gard=skogn" data-start="Rundballer"><strong>Rundballer</strong>Skogn</a>
+    <a href="?gard=vinne" data-start="Pløying"><strong>Pløying</strong>Vinne</a>
+    <a href="?gard=per" data-start="Klipp plenen"><strong>Plenklipping hos Per</strong>Verdalsøra</a>
+    <a href="?gard=bjorn" data-start="Klipp hos Bjørn"><strong>Plenklipping hos Bjørn</strong>Okkenhaug</a>
+  </nav>
+  <p>Hvert valg starter en ny prøve. Reisen din påvirkes ikke.</p>
+</dialog>
+<script>
+  {
+    const choice = document.getElementById('farmChoices')
+    const links = Array.from(choice.querySelectorAll('a'))
+    const selected = links.find(a=>a.search===location.search) ?? links[0]
+    selected.setAttribute('aria-current','page')
+    document.body.dataset.preview = selected.dataset.start
+    document.title = selected.querySelector('strong').textContent+' · Kirkereisen'
+    const button = document.createElement('button')
+    button.id = 'farmPick'
+    button.textContent = 'Bytt oppdrag'
+    button.onclick = () => choice.showModal()
+    document.getElementById('trialOpen').after(button)
+    choice.querySelector('button').onclick = () => choice.close()
+  }
+</script>

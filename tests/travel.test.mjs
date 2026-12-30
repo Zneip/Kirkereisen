@@ -19,6 +19,7 @@ import { inventory, totalCoins } from '../src/collection.js'
 import { alreadyPaid, recordFlight } from '../src/flight/log.js'
 import { courses } from '../src/flight/courses.js'
 import { mergeJourneys } from '../src/merge-journey.js'
+import { kayakTarget } from '../src/kayak/log.js'
 import { newPlayer } from '../src/rankings.js'
 import { shops } from '../src/market.js'
 import { start, landing, destinations } from '../src/world.js'
@@ -28,6 +29,29 @@ import { lines, startTarget } from '../src/runs.js'
 import { churchTrees, openPresent } from '../src/christmas.js'
 
 const origin = new URL(gameUrl).origin
+
+test('Reisen beholder den beste kajakktida ved synk og tåler lagringer uten kajakk', () => {
+  const a = trip(), b = trip()
+  delete a.bag.kayak
+  b.bag.kayak = 7900
+  assert.equal(unbox(a).bag.kayak, 0)
+  assert.equal(mergeJourneys(a, b).bag.kayak, 7900)
+  a.bag.kayak = 6789
+  assert.equal(mergeJourneys(a, b).bag.kayak, 6789)
+  assert.equal(mergeJourneys(b, a).bag.kayak, 6789)
+  for (const kayak of ['14', -20, 3.4, Infinity]) assert.equal(inventory({ kayak }).kayak, 0)
+  assert.equal(mergeJourneys(a, b).bag.kayakPerfect, 0)
+  a.bag.kayakPerfect = 9100
+  b.bag.kayakPerfect = 8200
+  for (const merged of [mergeJourneys(a, b), mergeJourneys(b, a)]) {
+    assert.equal(merged.bag.kayak, 6789)
+    assert.equal(merged.bag.kayakPerfect, 8200)
+  }
+  for (const kayakPerfect of [null, -1, 1, 3000.5, '6315', 8640001])
+    assert.equal(inventory({ kayakPerfect }).kayakPerfect, 0)
+  const point = waypoint(start, view, 0, kayakTarget)
+  assert.equal(resume(point, () => true).focus, kayakTarget)
+})
 const view = { yaw: 2, tilt: 0.3, distance: 4.75, overhead: true }
 function trip() {
   return {

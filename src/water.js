@@ -209,11 +209,20 @@ export function waterMaterial() {
         if(dot(offset,offset)<576.){
           float aft=dot(offset,ferryPose.zw);
           float across=abs(dot(offset,vec2(ferryPose.w,-ferryPose.z)));
+          #ifdef KAYAK
+          float beam=2.12*max(.0,1.-.021*aft*aft);
+          float edge=max(across-beam,abs(aft)-6.12);
+          #else
           float edge=max(across-1.88,abs(aft)-6.12);
+          #endif
           water*=.58+.42*smoothstep(.0,.75,edge+.24*(wave-.5));
           if(wake>0. && aft>-6.7){
             float trail=aft+6.5;
+            #ifdef KAYAK
+            float swell=across-.48-.34*trail+.42*(wave-.5);
+            #else
             float swell=across-1.65-.195*trail+.42*(wave-.5);
+            #endif
             float crest=(1.-smoothstep(.035,.12+.027*trail,abs(swell)))
               *smoothstep(.0,.87,trail)*(1.-smoothstep(1.,16.,trail));
             float wash=smoothstep(5.95,6.45,aft)*(1.-smoothstep(6.6,19.,aft))

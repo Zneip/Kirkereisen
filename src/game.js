@@ -1,4 +1,8 @@
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
+import { worldFarms, farmTrial, fieldSites } from './farm-sites.js'
+import { worldField } from './farm-world.js'
+import tractorBytes from '../blender/traktor.glb'
+import { farms } from './farms.js'
 import galleryBytes from '../blender/gruve.glb'
 import { waterfall } from './skjaeker.js'
 import { gallery } from './gruve.js'
@@ -6,6 +10,7 @@ import { oreBeds, underground, gate, falls } from './verdalen.js'
 import towerBytes from '../blender/klokketarn.glb'
 import * as T from 'three'
 import { trialMenu } from './trials.js'
+import { steerMower } from './drive-controls.js'
 import { mowerSpeed } from './lawn.js'
 import { lawnCamera } from './mowing.js'
 import { followCamera } from './camera.js'
@@ -23,6 +28,8 @@ import itemsBytes from '../blender/funn.glb'
 import { orchard } from './fruit.js'
 import { collection } from './collection.js'
 import { summitFlights, clearRamp } from './flight/summits.js'
+import { riverTrips, landingSpot, byKayak } from './kayak/vuku.js'
+import { kayakTarget } from './kayak/log.js'
 import { gameSound } from './sound.js'
 import { churchSite, pickupPop } from './pop.js'
 import { planting } from './planting.js'
@@ -124,6 +131,7 @@ async function play() {
   const muleHouse = (await new GLTFLoader().parseAsync(muleBytes.buffer, '')).scene
   const localModels = (await new GLTFLoader().parseAsync(localBytes.buffer, '')).scene
   localModels.add((await new GLTFLoader().parseAsync(hikerBytes.buffer, '')).scene)
+  localModels.add((await new GLTFLoader().parseAsync(tractorBytes.buffer, '')).scene)
   const terrain = landscape(
     scene,
     tower,
@@ -149,6 +157,7 @@ async function play() {
   let stopFadingBoat = terrain.fade.follow(boat.children[0])
   const rig = followCamera()
   const lawnView = lawnCamera()
+  const mower = { speed: 0, angle: 0 }
   hero.root.rotation.y = Math.PI
   function mowing() {
     return tasks.cutting && !travel
@@ -183,6 +192,7 @@ async function play() {
     if (cutting === enabled) return
     cutting = enabled
     if (cutting) {
+      note('Opp for fart · Sving til siden · Ned for revers', 3100)
       restoreOverview = rig.overview
       if (restoreOverview) rig.toggle()
       lawnView.setWide(restoreOverview && !rig.steering)
@@ -225,7 +235,7 @@ async function play() {
       remember = false
     }
   }
-  const ui = { $, release, note, cue: sound.cue, pop: pickupPop($), fade: terrain.fade }
+  const ui = { $, touch, release, note, cue: sound.cue, pop: pickupPop($), fade: terrain.fade }
   const quality = graphics(touch)
   const preferences = settings(ui, rig, applyGraphics, options, sync)
   const help = tutorial(ui, rig, touch)
@@ -252,6 +262,42 @@ async function play() {
     fishLibrary,
     localModels,
   )
+  if (worldFarms) {
+    ui.fields = {}
+    for (const j of farms) if (fieldSites[j.id]) ui.fields[j.id] = worldField(scene, localModels, pack.s, ui, j)
+    ui.enterField = () => {
+      hideActions()
+      hero.root.visible = false
+      terrain.fade.clear()
+      return lastCamera?.isPerspectiveCamera ? lastCamera.clone() : null
+    }
+    ui.drawField = (camera, at, dt) => {
+      now += dt
+      waterMat.uniforms.time.value = now
+      const floor = surface(...at)
+      refreshView(camera, ...at)
+      clock.update(dt, at, floor, camera)
+      terrain.prepareView(camera)
+      terrain.fade.update(camera, at, floor, dt)
+      scheduleShadow(dt*1000, at, pack.s, clock.time)
+      drawWorld(renderer, camera, at)
+    }
+    ui.leaveField = ([x,z], angle) => {
+      hero.root.visible = true
+      terrain.fade.clear()
+      // Step down beside the cab, even when parked across a sloping row.
+      for (const side of [1,-1]) {
+        const dx = side*2.18*Math.cos(angle), dz = -side*2.18*Math.sin(angle)
+        if (!free(x+dx,z+dz) || tasks.blocks(x+dx,z+dz)) continue
+        pos.splice(0,2,x+dx,z+dz)
+        rig.restore({yaw: Math.atan2(-dx,dz), tilt:.27, distance:5.05, overhead:false})
+        hero.root.rotation.y = Math.atan2(-dx,-dz)
+        showView()
+        break
+      }
+      hideActions()
+    }
+  }
   const tasks = errands(
     scene,
     taskModels,
@@ -262,10 +308,12 @@ async function play() {
     free,
     localModels,
   )
-  let airfields
+  let airfields, kayaking
   function paused() {
     return (
       airfields?.active ||
+      kayaking?.active ||
+      (farmTrial && $('farmChoices').open) ||
       $('welcome').open ||
       $('cabinDesign').open ||
       $('trials').open ||
@@ -329,12 +377,13 @@ async function play() {
   const race = races(scene, ui, pack, pos, () => onLand() && !paused() && !house.active && !house.building && !house.furnishing)
   ui.racing = () => race.active
   ui.onFerry = () => !!travel
-  for (const j of [buyer, jobById.sunniva, jobById.birthday, jobById.dagpetter, jobById.pilgrim]) {
+  for (const j of [buyer, jobById.sunniva, jobById.birthday, jobById.dagpetter, jobById.pilgrim, ...farms]) {
     $('route' + j.id).onclick = () => {
       $('satchel').close()
       grove.cancel()
       house.cancel()
-      ui.navigate({ custom: true, x: j.at[0], z: j.at[1], name: j.name, radius: 2.5 })
+      const at = ui.fields?.[j.id]?.spot ?? j.at
+      ui.navigate({ custom: true, x: at[0], z: at[1], name: j.name, radius: 2.5 })
     }
   }
   $('seePack').onclick = () => $('pack').onclick()
@@ -478,6 +527,7 @@ async function play() {
     )
     const work = grove.nearbyTree(forest.nearbyTree(pos))
     actions = {
+      local: onLand() && !race.active && kayaking?.prompt(pos),
       ferry: departures[dockIndex(pos)],
       work,
       bridge,
@@ -490,6 +540,7 @@ async function play() {
   const rotate = $('rotate')
   rotate.addEventListener('cancel', (event) => event.preventDefault())
   const screens = atlas({
+    fields: ui.fields,
     cabin: () => house.target,
     openMap,
     pos,
@@ -523,7 +574,9 @@ async function play() {
     const width = canvas.clientWidth || innerWidth,
       height = canvas.clientHeight || innerHeight
     if (width <= height) {
+      kayaking?.pause()
       tasks.wash.stop()
+      tasks.local.farm.stop()
       screens.stop()
       if (!rotate.open) {
         release()
@@ -538,6 +591,7 @@ async function play() {
       lawnView.resize(width / height)
       // Resize the backing store once, without assigning a CSS width or height.
       renderer.setDrawingBufferSize(width, height, ratio)
+      kayaking?.resize(width, height)
       // Resizing clears WebGL, even when the tutorial has paused the frame loop.
       if (lastCamera && (help.dialog.open || $('welcome').open)) drawWorld(renderer, lastCamera, pos)
       lastWidth = width
@@ -676,6 +730,7 @@ async function play() {
     pad.firstElementChild.style.transform = ''
   }
   function release() {
+    mower.speed = 0
     keys.clear()
     fish.letGo()
     stopStick()
@@ -687,6 +742,7 @@ async function play() {
   }
   addEventListener('blur', release)
   addEventListener('blur', screens.stop)
+  addEventListener('blur', tasks.local.farm.stop)
   addEventListener('pagehide', release)
   // The finger may lift over a button or outside the canvas. Keep the other
   // thumb independent, and don't rely on a later lostpointercapture event.
@@ -748,7 +804,7 @@ async function play() {
     { passive: false },
   )
   addEventListener('keydown', (e) => {
-    if (airfields?.active) return
+    if (airfields?.active || kayaking?.active) return
     const k = e.key.toLowerCase()
     if (
       $('welcome').open ||
@@ -837,7 +893,6 @@ async function play() {
     return Number.isFinite(forest.deck(x, z)) || (!grove.blocks(x, z) && navigable(blocked, x, z))
   }
   const clearForMower = (x, z) => !tasks.blocks(x, z) && free(x, z) && (!airfields || airfields.allows(pos,x,z))
-  let mowerHeading = null
   function move(dt, boost) {
     const side = key('arrowright', 'd') - key('arrowleft', 'a') + (stick?.dx || 0)
     const forward = key('arrowdown', 's') - key('arrowup', 'w') + (stick?.dz || 0)
@@ -852,24 +907,25 @@ async function play() {
       skiff.step(dx, dz, dt)
       return false
     }
-    let [dx, dz] = lawnView.wide && !rig.steering ? [side, forward] : rig.walkInput(side, forward, dt)
+    if (tasks.driving) {
+      mower.angle = hero.root.rotation.y
+      const [dx, dz] = steerMower(mower, dt, side, forward)
+      hero.root.rotation.y = mower.angle
+      if (mower.speed) {
+        const offset = rig.facing - mower.angle
+        rig.turn(Math.atan2(Math.sin(offset), Math.cos(offset)))
+        if (dx && clearForMower(pos[0] + dx, pos[1])) pos[0] += dx
+        if (dz && clearForMower(pos[0], pos[1] + dz)) pos[1] += dz
+      }
+      return mower.speed < 0
+    }
+    mower.speed = 0
+    let [dx, dz] = rig.walkInput(side, forward, dt)
     if (rig.steering) hero.root.rotation.y = rig.facing
     const k = Math.hypot(dx, dz)
-    if (k < 0.1) {
-      if (!tasks.driving) mowerHeading = null
-      else if (rig.steering) mowerHeading = hero.root.rotation.y
-      return false
-    }
+    if (k < 0.1) return false
     if (!rig.steering) hero.root.rotation.y = Math.atan2(dx, dz)
-    if (tasks.driving) {
-      const target = hero.root.rotation.y
-      mowerHeading ??= target
-      const delta = target - mowerHeading
-      const maxTurn = dt * 6.2
-      mowerHeading += T.MathUtils.clamp(Math.atan2(Math.sin(delta), Math.cos(delta)), -maxTurn, maxTurn)
-      hero.root.rotation.y = mowerHeading
-    } else mowerHeading = null
-    const pace = tasks.driving ? mowerSpeed : speed * boost
+    const pace = speed * boost
     dx *= (dt * pace) / Math.max(k, 1)
     dz *= (dt * pace) / Math.max(k, 1)
     // Check the valley boundary even on player-built bridges.
@@ -940,7 +996,7 @@ async function play() {
     pack.reset()
     fruit.restore()
     mine.reset()
-    mowerHeading = null
+    mower.speed = 0
     tasks.reset()
     arrival = null
     found.clear()
@@ -1013,7 +1069,7 @@ async function play() {
     forest.restore()
     mine.restore()
     tasks.reset()
-    mowerHeading = null
+    mower.speed = 0
     setCutting(false)
     arrival = next.arrival ?? null
     focus = restoreTarget(pack.s.pilgrims, next.focus ?? null)
@@ -1025,7 +1081,7 @@ async function play() {
     if (trial) {
       rig.restore({
         yaw: trial.yaw,
-        tilt: trial.tilt ?? (trial.bag.per === 'mowing' ? 0.018 : trial.bag.cabin ? 0.075 : 0.21),
+        tilt: trial.tilt ?? (trial.bag.per === 'mowing' || trial.bag.jobs?.bjorn?.stage === 'mowing' ? 0.018 : trial.bag.cabin ? 0.075 : 0.21),
         distance: 5.05,
         overhead: false,
       })
@@ -1183,7 +1239,7 @@ async function play() {
   function saveLawn() {
     if (saves.closed) return
     if (!journey) progress?.flush(true)
-    if (pack.s.per === 'mowing' || pack.s.jobs.bjorn?.stage === 'mowing' || tasks.wash.open)
+    if (pack.s.per === 'mowing' || pack.s.jobs.bjorn?.stage === 'mowing' || tasks.wash.open || tasks.local.farm.open)
       pack.save(false)
     saves.leave()
   }
@@ -1191,6 +1247,7 @@ async function play() {
   addEventListener('visibilitychange', () => {
     if (document.hidden) {
       tasks.wash.stop()
+      tasks.local.farm.stop()
       saveLawn()
     } else saves.reconnect()
     prev = 0
@@ -1212,6 +1269,16 @@ async function play() {
       quality.restart()
     }
     if (!document.hidden) saves.tick(ms)
+    if (kayaking?.active) {
+      sound.update(pos, rig.heading, pack.s, null, false, true, null, null)
+      renderer.info.reset()
+      kayaking.frame(dt, lastWidth, lastHeight)
+      if (!journey && !saves.closed && !document.hidden) progress?.tick(seconds, kayaking.racing)
+      quality.restart()
+      frameTimes.length = 0
+      sample = 0
+      return
+    }
     if (pack.board.waiting && !paused() && !document.hidden && !saves.closed) {
       // Show the landscape behind the dialog without moving, collecting or
       // starting any quests before the player has chosen a name or journey.
@@ -1222,6 +1289,17 @@ async function play() {
       clock.update(0, pos, floor, lastCamera)
       drawWorld(renderer, lastCamera, pos)
       pack.board.welcome(!!saved || found.size > 0 || pack.s.coins.length > 0)
+    }
+    const farm = tasks.local.farm
+    if (farm.open && !document.hidden && !rotate.open && !$('otherTab').open && !saves.closed) {
+      if (!journey) progress?.tick(seconds, true)
+      sound.update(pos, rig.heading, pack.s, null, false, true, null, null, false, farm.rpm)
+      renderer.info.reset()
+      farm.frame(dt, lastWidth, lastHeight, renderer)
+      if (worldFarms && !farm.open) guide()
+      quality.restart()
+      sample = 0
+      return
     }
     if (tasks.wash.open && !document.hidden && !rotate.open && !$('otherTab').open && !saves.closed) {
       if (!journey) progress?.tick(seconds, tasks.wash.spraying)
@@ -1289,7 +1367,7 @@ async function play() {
     if (stick?.captured && !canvas.hasPointerCapture(stick.id)) stopStick()
     setCutting(mowing())
     const rowing = skiff.aboard
-    display($('controlHelp'), movementHelp(rig.steering, rowing))
+    display($('controlHelp'), tasks.driving ? 'Opp for fart · Sving til siden · Ned for revers' : movementHelp(rig.steering, rowing))
     const onFoot = !travel && !tasks.driving && !rowing
     const boost = onFoot ? fruit.multiplier(dt) : 1
     const steps = Math.max(1, Math.ceil(dt * 40 * boost))
@@ -1305,8 +1383,9 @@ async function play() {
       if (focus?.cabin && (focus.x !== pack.s.cabin?.x || focus.z !== pack.s.cabin?.z)) focus = house.target
       if (focus?.peak && atSummit(pos, peaks.find((p) => p.id === focus.peak))) {
         focus = null
-      } else if (focus?.custom && near(pos, focus)) {
+      } else if (focus?.custom && (focus === kayakTarget ? byKayak(pos) : near(pos, focus))) {
         if (focus === tingTarget) note('Velkommen til Tinghaugen')
+        else if (focus === kayakTarget) note('Stopp ved brua og velg «Padle kajakk»')
         else if (focus.startLine) note('Du er ved startlinjen på ' + focus.startLine)
         else if (focus.cabin) note('Velkommen til ' + focus.name)
         else if (!focus.town && !guiding(pack.s.pilgrims, focus)) note('Du er framme ved kartpunktet')
@@ -1327,6 +1406,7 @@ async function play() {
     }
     const [x, z] = pos
     airfields?.update(pos, now)
+    kayaking?.update(pos, now)
     const bob = Math.sin(now * 2) * 0.045
     const floor = travel ? bob + carDeck : rowing ? waterHeight(x, z) : ui.walkFloor(x, z)
     hero.root.position.set(x, floor + 0.025, z)
@@ -1385,6 +1465,24 @@ async function play() {
     if (help.pending && lastCamera && !paused() && !journey) help.offer()
     lastCamera = camera
   }
+  if (!farmTrial) kayaking = riverTrips({
+    $, scene, renderer, models: [explorerLibrary, churches, verdalsora], pack,
+    blocked: () => document.hidden || rotate.open || $('otherTab').open || saves.closed || pack.board.open,
+    restore(land) {
+      release()
+      prev = 0
+      if (!land) return
+      const bank = landingSpot((x, z) => clearForMower(x, z) && navigable(blocked, x, z))
+      if (!bank) return note('Ingen ledig plass på bredden · Tilbake i Vuku')
+      pos.splice(0, 2, ...bank)
+      rig.face(Math.PI / 2, 0.18)
+      hero.root.rotation.y = Math.PI / 2
+      arrival = null
+      terrain.fade.clear()
+      saves.changed()
+      note('I land ved Verdalsøra')
+    },
+  })
   airfields = summitFlights({
     scene, world: terrain, renderer, avatar: explorerLibrary, hero, clock, $, release, pack,
     canLand: (x, z) => !clearRamp(x, z, 0.3) && !tasks.blocks(x, z) && free(x, z) && navigable(blocked, x, z),
@@ -1404,7 +1502,8 @@ async function play() {
     },
   })
   if (document.body.dataset?.preview)
-    preview(typeof WALK_TRIAL !== 'undefined' && WALK_TRIAL ? airfields.initial : document.body.dataset.preview)
+    preview(typeof WALK_TRIAL !== 'undefined' && WALK_TRIAL && document.body.dataset.preview === 'Hårskallen'
+      ? airfields.initial : document.body.dataset.preview)
   await warmShaders(renderer, scene, sun, icons, samples)
   requestAnimationFrame(frame)
 }

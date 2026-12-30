@@ -4,6 +4,7 @@ import { readFileSync } from 'node:fs'
 import { inventory, silverCoins, totalCoins, record, give } from '../src/collection.js'
 import { shops, shopAt, quote, sellCatch, sellGold, oreTotal } from '../src/market.js'
 import { courses as flights, defaults } from '../src/flight/courses.js'
+import { kayakField, kayakTarget } from '../src/kayak/log.js'
 import { fishIds, species } from '../src/species.js'
 import {
   nickname,
@@ -287,6 +288,60 @@ test('Hangglider viser topp ti per løype, delt plass, egen tid og vei til rampe
   assert.deepEqual(targets.map(s => s.peak), flights.map(c => c.peak.id))
   $('rankTab4').onclick()
   assert.ok($('flightRanks').hidden && !$('runRanks').hidden)
+})
+
+test('Kajakktid er valgfri for gamle signerte rader og kan deles sammen med løp og hangglider', async () => {
+  const fields = JSON.parse(readFileSync('src/site-data.json')).collections.scores.fields
+  assert.deepEqual(fields[kayakField], { type: 'integer', minimum: 3000, maximum: 8640000 })
+  const pilot = { ...(await newPlayer()), nick: 'Elvevenn' }
+  const other = { ...stats, runstiklestad: 4415, flyhaar: 3117 }
+  const old = await signedScore(pilot, other)
+  const complete = await signedScore(pilot, { ...other, [kayakField]: 7021 })
+  assert.ok(await verified(old) && await verified(complete))
+  assert.ok(!await verified({ ...old, [kayakField]: 7021 }))
+  assert.ok(!await verified({ ...complete, [kayakField]: undefined }))
+  assert.ok(!await verified({ ...complete, [kayakField]: 7019 }))
+  for (const bad of [0, 2999, 7000.5, '7021', 8640001])
+    await assert.rejects(signedScore(pilot, { ...stats, [kayakField]: bad }))
+})
+
+test('Kajakk viser topp ti, én tid per spiller, delt plass, egen tid og veien til brua', async t => {
+  const { $, saved, writes } = mockBoard(t)
+  const me = { ...(await newPlayer()), nick: 'Ada', paused: true }
+  saved.set('kirkereisen.toppliste.v1', JSON.stringify(me))
+  const goals = []
+  let racing = false
+  const board = rankings({ $, release() {}, racing: () => racing, navigate: p => goals.push(p) },
+    () => ({ ...stats, [kayakField]: 8045 }), () => false)
+  $('rankTab6').onclick()
+  await $('rankReload').onclick()
+  assert.equal($('rankTab6')['aria-pressed'], 'true')
+  assert.ok(!$('rankEmpty').hidden && !$('kayakRanks').hidden && $('flightRanks').hidden)
+  assert.match($('kayakBest').textContent, /1:20,45/)
+  writes.push(await signedScore(me, { ...stats, [kayakField]: 8045 }))
+  writes.push(await signedScore({ ...me, nick: 'Gammelt' }, { ...stats, [kayakField]: 9999 }))
+  for (let i = 0; i < 11; i++)
+    writes.push(await signedScore({ ...(await newPlayer()), nick: 'Bente ' + i },
+      { ...stats, [kayakField]: 8045 + i }))
+  await $('rankReload').onclick()
+  assert.ok($('rankEmpty').hidden && !$('rankTable').hidden)
+  const entries = $('rankRows').children
+  assert.equal(entries.length, 10)
+  assert.deepEqual(entries.slice(0, 3).map(row => row.children.map(td => td.textContent)), [
+    ['1.', 'Ada (du)', '1:20,45'], ['1.', 'Bente 0', '1:20,45'], ['3.', 'Bente 1', '1:20,46'],
+  ])
+  $('kayakRoute').onclick()
+  assert.deepEqual(goals, [kayakTarget])
+  racing = true
+  $('rankTab6').onclick()
+  assert.ok($('kayakRoute').hidden)
+  $('kayakRoute').onclick()
+  assert.equal(goals.length, 1)
+  $('rankTab5').onclick()
+  assert.ok($('kayakRanks').hidden && !$('flightRanks').hidden)
+  await board.openKayak()
+  assert.ok($('ranks').open && !$('kayakRanks').hidden && $('kayakRoute').hidden)
+  assert.equal(writes.length, 13)
 })
 
 test('Fisketoppen viser opptil ti fiskere per art, delt plass, egen rekord og tomme lister', async (t) => {
