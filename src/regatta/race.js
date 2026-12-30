@@ -1,12 +1,12 @@
 import { shoreDistance, waterKind } from '../hydrology.js'
 import { atFerry, roadMesh } from '../world.js'
 import { cycleSeconds } from '../daylight.js'
-import { regattaTarget } from './log.js'
+import { base } from './harbors.js'
 
 // Coordinates on the same fjord as the ferry. x is east, z is south.
 // Start and finish outside the harbour, away from the ferry ramp.
-export const berth = [-158.5, -153.15]
-export const dock = [regattaTarget.x, regattaTarget.z]
+export const berth = base.berth
+export const dock = [base.x, base.z]
 export const nearYacht = ([x, z]) => Math.hypot(x - berth[0], z - berth[1]) < 4.6
 export const course = [
   [-142, -128],
@@ -49,6 +49,11 @@ export function openWater(x, z) {
     x < -22 &&
     z > -255 &&
     z < 47 &&
+    clearSea(x, z)
+  )
+}
+export function clearSea(x, z) {
+  return (
     waterKind(x, z) === 1 &&
     shoreDistance(x, z) > 2.56 &&
     !Number.isFinite(roadMesh.deck(x, z)) &&
@@ -112,8 +117,8 @@ export function pilot(b) {
   return clamp(1.7 * wrap(aim - b.angle) - b.turn * 0.2, -1, 1)
 }
 
-export function advance(b, steer, adjust = 0) {
-  if (finished(b)) return
+// Both modes use exactly the same rudder, wind, trim and inertia.
+export function driveBoat(b, steer, adjust) {
   b.seconds += step
   const { speed, relative, apparent, ideal } = trim(b)
   const windAngle = Math.abs(relative)
@@ -132,8 +137,11 @@ export function advance(b, steer, adjust = 0) {
   b.angle = wrap(b.angle + b.turn * step)
   b.speed += (power * (1 - 0.14 * Math.abs(b.turn)) - b.speed) * ease(0.77)
   const dist = b.speed * step
-  const x = b.x + Math.cos(b.angle) * dist,
-    z = b.z + Math.sin(b.angle) * dist
+  return [b.x + Math.cos(b.angle) * dist, b.z + Math.sin(b.angle) * dist]
+}
+export function advance(b, steer, adjust = 0) {
+  if (finished(b)) return
+  const [x, z] = driveBoat(b, steer, adjust)
   if (!openWater(x, z)) {
     if (!b.grounded) b.hits++
     b.grounded += step

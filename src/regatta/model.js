@@ -212,7 +212,9 @@ export function markers(scene) {
     }),
   )
   scene.add(marks)
-  return (x, z, t, current = -1) => {
+  return (x, z, t, current = -1, cruising = false) => {
+    marks.visible = !cruising
+    if (cruising) return
     arrow.visible = false
     for (const [i, g] of gates.entries()) {
       const distance = Math.hypot(x - g.x, z - g.z)

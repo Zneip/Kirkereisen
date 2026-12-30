@@ -57,6 +57,7 @@ export const trials = [
     ['Stiklestad 2030', 'Les om jubileet', 'memorial', [memorial[0] - 1.9, memorial[1] + 2.7], -0.44, {}],
     ['Padle kajakk', 'Vuku kirke · Verdalselva', 'kayak', [565.48, -42.68], -0.68, {}, false, 163],
     ['Ytterøy rundt', 'Vest for ferjekaia', 'regatta', regattaDock, Math.PI, {}, false, 185],
+    ['Seil fritt', 'Oppdag åtte brygger', 'regatta', regattaDock, Math.PI, {}, false, 185],
     ...courses.map(c => [
       'Fly fra ' + c.peak.name, c.level + ' · ' + c.rings + ' ringer', 'peak',
       trailStart(c), c.start.yaw, { summits: [c.peak.id] }, false,

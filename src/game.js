@@ -32,6 +32,7 @@ import { riverTrips, landingSpot, byKayak } from './kayak/vuku.js'
 import { regatta } from './regatta/session.js'
 import { regattaTarget } from './regatta/log.js'
 import { nearYacht } from './regatta/race.js'
+import { pierDeck } from './regatta/piers.js'
 import { kayakTarget } from './kayak/log.js'
 import { gameSound } from './sound.js'
 import { churchSite, pickupPop } from './pop.js'
@@ -311,7 +312,7 @@ async function play() {
     free,
     localModels,
   )
-  let airfields, kayaking, regattaRace
+  let airfields, kayaking, regattaRace, pendingSailTrial = false
   function paused() {
     return (
       airfields?.active ||
@@ -377,7 +378,7 @@ async function play() {
       ui.changed?.()
     },
   })
-  ui.walkFloor = (x,z) => Math.max(surface(x,z), forest.deck(x,z), house.deck(x,z), house.steps(x,z), airfields?.deck(x,z) ?? -Infinity)
+  ui.walkFloor = (x,z) => Math.max(surface(x,z), pierDeck(x,z), forest.deck(x,z), house.deck(x,z), house.steps(x,z), airfields?.deck(x,z) ?? -Infinity)
   const race = races(scene, ui, pack, pos, () => onLand() && !paused() && !house.active && !house.building && !house.furnishing)
   ui.racing = () => race.active
   ui.onFerry = () => !!travel
@@ -545,6 +546,7 @@ async function play() {
   rotate.addEventListener('cancel', (event) => event.preventDefault())
   const screens = atlas({
     fields: ui.fields,
+    ports: () => pack.s.harbors,
     cabin: () => house.target,
     openMap,
     pos,
@@ -894,6 +896,7 @@ async function play() {
   const key = (...a) => Number(a.some((k) => keys.has(k)))
   function free(x, z) {
     if (inside(pack.s.cabin, x, z, .18) || house.blocks(x,z)) return false
+    if (Number.isFinite(pierDeck(x,z))) return true
     if (Number.isFinite(house.deck(x,z)) || Number.isFinite(airfields?.deck(x,z))) return true
     return Number.isFinite(forest.deck(x, z)) || (!grove.blocks(x, z) && navigable(blocked, x, z))
   }
@@ -1036,6 +1039,7 @@ async function play() {
   )
 
   function swapTrial(trial) {
+    pendingSailTrial = trial?.title === 'Seil fritt'
     race.cancel()
     if (trial && !journey) saves.leave()
     release()
@@ -1393,6 +1397,7 @@ async function play() {
         if (focus === tingTarget) note('Velkommen til Tinghaugen')
         else if (focus === kayakTarget) note('Stopp ved brua og velg «Padle kajakk»')
         else if (focus === regattaTarget) note('Stopp ved seilbåten og velg «Ytterøy rundt»')
+        else if (focus.pier) note('Stopp ved brygga og velg «Seil videre»')
         else if (focus.startLine) note('Du er ved startlinjen på ' + focus.startLine)
         else if (focus.cabin) note('Velkommen til ' + focus.name)
         else if (!focus.town && !guiding(pack.s.pilgrims, focus)) note('Du er framme ved kartpunktet')
@@ -1469,6 +1474,11 @@ async function play() {
     drawWorld(renderer, camera, pos)
     fruit.display(camera, hero.root.position, lastHeight, onFoot)
     icons.render(renderer, camera, hero.head, actions, now, lastWidth, lastHeight)
+    // Wait for landscape orientation and the ferry's first frame at Ytterøy.
+    if (pendingSailTrial && !paused() && !document.hidden) {
+      pendingSailTrial = false
+      regattaRace?.previewCruise()
+    }
     // Let the browser present the first landscape frame before pausing for help.
     if (help.pending && lastCamera && !paused() && !journey) help.offer()
     lastCamera = camera
@@ -1502,12 +1512,22 @@ async function play() {
       scheduleShadow(dt * 1000, point, pack.s, clock.time)
       renderer.render(scene, camera)
     },
-    leave() {
+    leave(port, message) {
       hero.root.visible = true
       $('hud').hidden = false
       lastX = Infinity
       prev = 0
       release()
+      if (port) {
+        const yaw = Math.atan2(port.dx, -port.dz)
+        pos.splice(0, 2, port.x, port.z)
+        rig.face(yaw, 0.18)
+        hero.root.rotation.y = Math.PI - yaw
+        arrival = null
+        terrain.fade.clear()
+        saves.changed()
+        note(message, 3400)
+      }
       renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled
     },
   })

@@ -118,9 +118,15 @@ Spillet viser 26 ulike elvenavn. N50-elvene i kartpakken mangler navn. Vi sammen
 
 Strømretningen er et anslag fra elvas form og terrenghøydene. Algoritmen følger hver sammenhengende elv mot et lavpunkt, med større vekt på midten av brede løp. Hastighet, farger og forekomsten av hoppende fisk er visuelle valg for spillet.
 
+### Fri seiling
+
+[Sjøkartet](src/regatta/chart.js) viser ni brygger. Utgangspunktet ligger vest for ferja på Ytterøy. Du kan oppdage to andre brygger på øya og én ved hvert av stedene Levanger, Verdalsøra, Skogn, Ekne, Frosta og Tautra. [Bryggene](src/regatta/harbors.js) er plassert for spillet. Landpunktet er starten på gangbanen, og seilbåten ligger på tvers ved enden. [Bryggemodellene](src/regatta/piers.js) bruker samme høyder som vandreren. [Spillverdenen](src/world.js) regner også den ytterste delen av brygga som en del av øya den tilhører.
+
+[Veiviseren](src/regatta/cruise.js) beregner ruter i fjorden med svingrom ved grunner, ferjer og brygger. Pila peker mot neste etappe. Spillerens ror styrer båten. Ved en grunnstøting langt fra brygga kan båten rygge ut i eget kjølvann. [Kartet på land](src/atlas.js) viser avgangsbrygga og besøkte brygger når du zoomer inn. [Reisen](src/checkpoint.js) husker valgt brygge som reisemål.
+
 ### Ytterøy rundt
 
-[Seilbåten](src/regatta/race.js) ligger i vannet ved `[-158.5, -153.15]` utenfor odden 10,5 spillmeter vest for ferjerampa på Ytterøy. Vandreren kan gå om bord innen 4,6 spillmeter. [Vis vei](src/regatta/log.js) og [prøven](src/trials.js) bruker samme punkt på land ved `[-158.35, -157.1]`. Fra fastlandet går veien via ferja i Levanger. [Reisen](src/checkpoint.js) husker målet om du tar en pause underveis.
+[Seilbåten](src/regatta/race.js) ligger i vannet ved `[-158.35, -153.15]` utenfor odden drøyt ti spillmeter vest for ferjerampa på Ytterøy. Vandreren kan gå om bord innen 4,6 spillmeter. [Vis vei](src/regatta/log.js) og [prøven](src/trials.js) bruker samme punkt på land ved `[-158.35, -157.1]`. Fra fastlandet går veien via ferja i Levanger. [Reisen](src/checkpoint.js) husker målet om du tar en pause underveis.
 
 [Banen](src/regatta/race.js) har start og mål ved `[-142, -128]`. Den går først østover og deretter mot klokka rundt øya. De 15 portene er 17 spillmeter brede. [Bøyene](src/regatta/model.js) vises også fra land. [Testene](tests/regatta.test.mjs) sjekker hele portbredden, vannet mellom portene og at banen omslutter Ytterøy kirke én gang.
 

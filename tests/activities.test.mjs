@@ -86,6 +86,13 @@ const scenery = landscape(
 const { trees, rails, blocked, signs } = scenery
 const free = (x, z) => navigable(blocked, x, z)
 
+test('Alle seilbryggene har fri gangvei fra vannkanten forbi trær og gjerder', async () => {
+  const { harbors } = await import('../src/regatta/harbors.js')
+  for (const p of harbors)
+    for (let i = 0; i <= 2; i += 0.25)
+      assert.ok(free(p.x - p.dx * i, p.z - p.dz * i), p.name)
+})
+
 test('Ni bortkomne pilegrimer på fri fjellgrunn, tre per mål, med engangslønn i ankomstrekkefølge', async () => {
   const library = await load('folge')
   const world = new Scene(), camera = new PerspectiveCamera(), pos = [0,0]

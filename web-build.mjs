@@ -76,10 +76,29 @@ export async function buildFarmPreview(controls, license, plough = false, vinne 
   console.log(parts.size, 'filer til mobilprøven')
 }
 
+// A separate entry point on the shared test host. Keep all normal scenery,
+// but do not register an app manifest, update watcher or production collections.
+export async function buildSailingPreview(license) {
+  const dir = 'dist/seiling'
+  const version = '0.63.2-seiling.1'
+  const parts = new Map()
+  const html = (await gameTemplate())
+    .replace(/content="Kirkereisen [\d.]+"/, 'content="Kirkereisen ' + version + '"')
+    .replace(/<title>.*?<\/title>/, '<title>Kirkereisen · Fri seiling</title>')
+    .replace('<body>', '<body data-preview="Seil fritt">')
+  await pageParts(parts, version, html, license, 'sailing')
+  await mkdir(dir, { recursive: true })
+  await Promise.all([...parts].map(([name, contents]) => writeFile(dir + '/' + name, contents)))
+  await writeFile(dir + '-filer.json', JSON.stringify([...parts.keys()].sort(), null, 2) + '\n')
+  console.log(parts.size, 'filer til seilprøven')
+}
+
 async function pageParts(parts, version, template, license, pageType) {
   const flight = pageType === 'flight'
   const vinne = pageType === 'vinne' || pageType === 'gard'
   const walk = pageType === 'walk' || pageType === 'plough' || vinne
+  const sailing = pageType === 'sailing'
+  const preview = walk || sailing
   const data = new Map()
   function file(stem, ext, bytes) {
     const hash = createHash('sha256').update(bytes).digest('hex').slice(0, 16)
@@ -137,7 +156,7 @@ async function pageParts(parts, version, template, license, pageType) {
   const game = await build({
     ...options,
     define: {
-      WEB_VERSION: walk ? 'undefined' : JSON.stringify(version),
+      WEB_VERSION: preview ? 'undefined' : JSON.stringify(version),
       WALK_TRIAL: JSON.stringify(walk),
       PLOUGH_TRIAL: JSON.stringify(vinne || pageType === 'plough'),
       VINNE_TRIAL: JSON.stringify(vinne),
@@ -182,7 +201,7 @@ async function pageParts(parts, version, template, license, pageType) {
     theme_color: '#143d36',
     icons: [...icons, { ...icons[1], src: maskable, purpose: 'maskable' }],
   }
-  if (!walk) parts.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
+  if (!preview) parts.set('manifest.json', Buffer.from(JSON.stringify(manifest, null, 2) + '\n'))
   // Keep the largest portrait sheet cacheable across releases. The offline
   // file still embeds all its portraits so it can be opened without a server.
   const portraits = await readFile('blender/lokale.webp')
@@ -196,7 +215,7 @@ async function pageParts(parts, version, template, license, pageType) {
     .replace(/^[ \t]+(?=<|[\w:-]+=")/gm, '')
     .replace(
       '<link rel="icon" href="data:," />',
-      `${walk ? '' : '<link rel="manifest" href="manifest.json" />'}
+      `${preview ? '' : '<link rel="manifest" href="manifest.json" />'}
     ${faces ? `<link rel="preload" href="${faces}" as="image" type="image/webp" />` : ''}
     <meta name="theme-color" content="${manifest.theme_color}" />
     <link rel="icon" href="${icons[0].src}" type="image/png" />
@@ -208,5 +227,5 @@ async function pageParts(parts, version, template, license, pageType) {
       () => '<script>' + loader.outputFiles[0].text.replaceAll('</script', '<\\/script') + '</script>',
     )
   if (!page.includes('id="loadScreen"')) throw new Error('Mangler lasteskjerm')
-  parts.set(walk ? 'tur.html' : 'index.html', Buffer.from(page))
+  parts.set(sailing ? 'seiling.html' : walk ? 'tur.html' : 'index.html', Buffer.from(page))
 }

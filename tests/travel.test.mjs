@@ -21,6 +21,7 @@ import { courses } from '../src/flight/courses.js'
 import { mergeJourneys } from '../src/merge-journey.js'
 import { kayakTarget } from '../src/kayak/log.js'
 import { regattaTarget } from '../src/regatta/log.js'
+import { harbors, portTarget } from '../src/regatta/harbors.js'
 import { newPlayer } from '../src/rankings.js'
 import { shops } from '../src/market.js'
 import { start, landing, destinations } from '../src/world.js'
@@ -30,6 +31,19 @@ import { lines, startTarget } from '../src/runs.js'
 import { churchTrees, openPresent } from '../src/christmas.js'
 
 const origin = new URL(gameUrl).origin
+
+test('Oppdagede brygger slås sammen uten duplikater og gamle reiser starter med tom liste', () => {
+  const a = trip(), b = trip()
+  delete a.bag.harbors
+  assert.deepEqual(unbox(a).bag.harbors, [])
+  a.bag.harbors = ['tautra','east','east',null,'ytteroy']
+  b.bag.harbors = ['east','levanger','ukjent']
+  assert.deepEqual(mergeJourneys(a, b).bag.harbors, ['east','levanger','tautra'])
+  assert.deepEqual(mergeJourneys(b, a).bag.harbors, ['east','levanger','tautra'])
+  assert.deepEqual(inventory({ harbors: 'east' }).harbors, [])
+  const goal = portTarget(harbors.find(p => p.id === 'levanger'))
+  assert.deepEqual(resume(waypoint(start, view, 0, goal), () => true).focus, goal)
+})
 
 test('Reisen tar vare på raskeste regatta rundt Ytterøy uten å kreve ny lagring', () => {
   const a = trip(), b = trip()

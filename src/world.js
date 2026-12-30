@@ -10,6 +10,7 @@ import { jamtland, toSpring } from './sul.js'
 import { fromMule, fromMarkabygd } from './tomtvatnet.js'
 import { gradeIsland, islandRoads } from './ytteroy.js'
 import { halfLength, rampLength } from './ferry.js'
+import { jettyAt } from './regatta/harbors.js'
 import map from './kartdata.json' with { type: 'json' }
 
 // Local axes are east and south. Each terrain cell covers 80 m of the source map.
@@ -124,7 +125,13 @@ export function zone(x, z, originalLand = false) {
   return waterKind(x, z, originalLand) || (water(original) ? 0 : original)
 }
 export const water = (k) => k >= 1 && k <= 3
-export const islandAt = ([x, z]) => zone(x, z) === 5
+export function islandAt([x, z]) {
+  const kind = zone(x, z)
+  if (kind === 5) return true
+  if (kind !== 1 && kind !== 0) return false
+  const pier = jettyAt(x, z)
+  return !!pier && zone(pier.x, pier.z) === 5
+}
 export function level(cell) {
   const kind = cell >> 12
   return (cell & 4095) / 36 - (kind === 1 ? 0.54 : kind === 2 || kind === 3 ? 0.28 : 0)

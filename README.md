@@ -2,6 +2,16 @@
 
 [Spill Kirkereisen 0.63.2](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
+## Fri seiling
+
+**[Prøv fri seiling på mobil](https://supple-cipher-24yp.here.now/seiling.html)**. Snu telefonen på langs og trykk **Seil fritt**. Du har hele fjorden å utforske uten porter, konkurrenter eller tidtaking. Prøven er separat fra nettspillet 0.63.2 og lagres ikke. Last siden på nytt for å begynne på nytt.
+
+I den nye spillkoden kan du også velge **På tur → Seil fritt** i prøvemenyen eller gå til [seilbåten på Ytterøy](#ytterøy-rundt). [Prøv seilingen lokalt](dist/kontroll/Regatta.html).
+
+- **Finn en brygge.** Trykk på **Sjøkart** eller **M**. Båten venter mens du leser kartet. Velg et nummer på kartet eller et navn i lista. Følg den gule pila, eller velg **Fri kurs** og utforsk på egen hånd. Ytterøy øst er en kort første tur.
+- **Gå i land.** Når du nærmer deg en brygge, senker båten farten. Trykk **Legg til** eller **E**. Du kan gå på land og utforske som vanlig. Med **Pause** kan du også gå tilbake til brygga du dro fra.
+- **Seil videre.** De åtte nye bryggene blir merket som besøkt etter første ilandstigning. Zoom inn i det vanlige kartet for å finne dem igjen. Gå tilbake til en besøkt brygge og velg **Seil videre**. Regattaen starter fortsatt på Ytterøy. I hovedspillet husker reisen hvilke brygger du har funnet. I prøvemenyen gjelder funnene bare for prøven.
+
 ## Ytterøy rundt
 
 Ta ferja fra Levanger til Ytterøy. Seilbåten ligger utenfor den lille odden vest for ferjekaia. Velg **Topplister → Regatta → Vis vei** for å finne den.

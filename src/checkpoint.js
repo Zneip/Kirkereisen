@@ -8,7 +8,7 @@ import { peaks, summitTarget } from './landmarks.js'
 import { lines, startTarget } from './runs.js'
 import { tingTarget } from './frosta.js'
 import { kayakTarget } from './kayak/log.js'
-import { regattaTarget } from './regatta/log.js'
+import { harbors, portTarget } from './regatta/harbors.js'
 
 export const keys = {
   visits: 'kirkereisen.local.v1',
@@ -67,13 +67,14 @@ export function resume(p, free, home = null) {
     ;[x, z] = replacement
   }
   const { id, shop, pin } = p.target ?? {}
+  const port = pair(pin) && harbors.find(p => p.x === pin[0] && p.z === pin[1])
   const peak = peaks.find((s) => s.id === p.target?.peak)
   const line = lines.find((s) => s.name === p.target?.startLine)
   const focus =
     (line ? startTarget(line) : null) ??
     (pair(pin) && pin[0] === tingTarget.x && pin[1] === tingTarget.z ? tingTarget : null) ??
     (pair(pin) && pin[0] === kayakTarget.x && pin[1] === kayakTarget.z ? kayakTarget : null) ??
-    (pair(pin) && pin[0] === regattaTarget.x && pin[1] === regattaTarget.z ? regattaTarget : null) ??
+    (port ? portTarget(port) : null) ??
     (peak ? summitTarget(peak) : null) ??
     (p.target?.cabin === true ? home : null) ??
     destinations.find((s) => s.id === id) ??

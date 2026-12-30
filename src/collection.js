@@ -11,6 +11,7 @@ import { flightCoins, flightLog, recordFlight } from './flight/log.js'
 import { bestRuns } from './runs.js'
 import { kayakField, kayakLog } from './kayak/log.js'
 import { bestRegatta, regattaField, validRegattaTime } from './regatta/log.js'
+import { discoveries } from './regatta/harbors.js'
 import { readGameDay, changeRound, complete, readDaily, repeatCoins, firstFindCoins, takeMower } from './daily.js'
 import { dailyPanel } from './daily-panel.js'
 import { worldFarms, sheepByField } from './farm-sites.js'
@@ -171,6 +172,7 @@ export function inventory(raw = {}) {
     runs: bestRuns(raw?.runs),
     ...kayakLog(raw),
     regatta: bestRegatta(raw?.regatta),
+    harbors: discoveries(raw?.harbors),
     flight,
     gifts: savedGifts(raw?.gifts, totalCoins({ coins, borge, ...tasks, daily, gold, ore, soldGrams, grove, summits, pilgrims, presents, flight })),
     fish,

@@ -107,7 +107,7 @@ class Element extends EventTarget {
 
 async function startGame(
   visited = [], bag = {}, preferences = {}, spawn = null, checkpoint = null,
-  { firstVisit = false, expectDesynchronized = false, ...network } = {},
+  { firstVisit = false, expectDesynchronized = false, preview, ...network } = {},
 ) {
   const saves = new Map([
     ['kirkereisen.sted.v1', JSON.stringify(checkpoint)],
@@ -230,7 +230,7 @@ async function startGame(
           }
           return null
         } }) : new Element(),
-      body: { prepend() {}, append() {} },
+      body: { dataset: { preview }, prepend() {}, append() {} },
       getElementById: get,
     },
     requestAnimationFrame(cb) {
@@ -1969,6 +1969,16 @@ test('Prøvemenyen krever kode, styrer klipperen relativt til kjøreretningen og
       assert.deepEqual(bag(), original)
       assert.deepEqual(visits(), originalVisits)
     }
+  choose(1, trials[1].findIndex(t => t.title === 'Seil fritt'))
+  assert.equal(get('sailHeadline').textContent, 'Fri seiling')
+  assert.equal(get('sailIntroActions').hidden, true)
+  click('sailFree')
+  tick(3)
+  assert.ok(!get('sailOpenMap').hidden)
+  click('sailPause')
+  click('sailBack')
+  tick(24)
+  assert.deepEqual(bag(), original)
   choose(1, 6)
   assert.equal(get('castIcon').hidden, false)
   choose(1, 7)
@@ -2134,6 +2144,119 @@ test('En lokal reise fortsetter der spilleren var og Min reise stopper tastaturs
   second.get('settingsClose').onclick()
   second.tick(1)
   assert.deepEqual(second.pose().slice(0, 2), point.pos)
+})
+
+test('Fri seiling · mobillenken venter på liggende skjerm og lar turen starte med ett trykk', async () => {
+  const { get, tick, rotate, bag } = await startGame([], { coins: [2], harbors: ['ekne'] }, {}, null, null, {
+    preview: 'Seil fritt',
+    location: { protocol: 'https:', origin: 'https://supple-cipher-24yp.here.now' },
+    matchMedia: q => ({ matches: q === '(pointer: coarse)' }),
+  })
+  tick(3)
+  assert.ok(get('rotate').open)
+  rotate(740, 360)
+  tick(4)
+  assert.ok(!get('sailIntro').hidden && !get('welcome').open && !get('trials').open)
+  assert.equal(get('sailHeadline').textContent, 'Fri seiling')
+  assert.match(get('sailTips').textContent, /venstre side/)
+  assert.equal(get('sailPortCount').textContent, '0/8 brygger')
+  get('sailFree').onclick()
+  tick(4)
+  get('sailOpenMap').onclick()
+  assert.equal(get('sailPorts').children.length, 9)
+  get('sailPorts').children[1].onclick()
+  tick(2)
+  assert.equal(get('sailTarget').textContent, 'Ytterøy øst')
+  get('sailPause').onclick()
+  get('sailBack').onclick()
+  tick(24)
+  get('localIcon').onclick()
+  assert.equal(get('sailHeadline').textContent, 'Ytterøy rundt')
+  assert.ok(!get('sailIntroActions').hidden)
+  assert.deepEqual(bag().harbors, ['ekne'])
+})
+
+test('Fri seiling · velg brygge, legg til, fortsett og seil hjem uten å endre rekorden', async () => {
+  const { pos } = trials.flat().find(t => t.title === 'Ytterøy rundt')
+  const { get, tick, rotate, pose, bag } = await startGame([], { coins: [0], regatta: 13179 }, {}, pos)
+  rotate()
+  tick(24)
+  get('localIcon').onclick()
+  get('sailFree').onclick()
+  tick(3)
+  assert.ok(get('sailChart').hidden && !get('sailOpenMap').hidden && get('sailLand').hidden)
+  assert.equal(get('sailTarget').textContent, 'Fri seiling')
+  get('sailPause').onclick()
+  assert.ok(get('sailRestart').hidden && get('sailFinishRanks').hidden)
+  get('sailResume').onclick()
+  tick(2)
+  get('sailChoose').onclick()
+  assert.ok(!get('sailAtlas').hidden && get('sailHud').hidden)
+  get('sailPorts').children[2].onclick()
+  tick(1)
+  assert.equal(get('sailTarget').textContent, 'Ytterøy vest')
+  get('sailOpenMap').onclick()
+  get('sailClearCourse').onclick()
+  tick(1)
+  assert.equal(get('sailTarget').textContent, 'Fri seiling')
+  function visit(i, title) {
+    get('sailOpenMap').onclick()
+    const before = get('sailSeaBoat').getAttribute('transform')
+    tick(20)
+    get('sailMapClose').onclick()
+    get('sailOpenMap').onclick()
+    assert.equal(get('sailSeaBoat').getAttribute('transform'), before)
+    get('sailPorts').children[i].onclick()
+    tick(1)
+    const helm = get('sailHelm')
+    const finger = { pointerId: 8, clientX: 100, clientY: 300, preventDefault() {} }
+    helm.onpointerdown(finger)
+    for (let j = 0; j < 400 && get('sailLand').hidden; j++) {
+      const angle = parseFloat(get('sailArrow').style.transform.slice(7))
+      const turn = Math.min(1, Math.abs(angle) * 1.5)
+      const dx = Math.sign(angle) * (4 + 38 * (Math.sqrt(0.25 + 2 * turn) - 0.5))
+      helm.onpointermove({ ...finger, clientX: finger.clientX + dx })
+      tick(1, 150)
+    }
+    assert.ok(!get('sailLand').hidden)
+    assert.equal(get('sailPierName').textContent, title)
+    get('sailLand').onclick()
+    tick(24)
+    assert.ok(!get('hud').hidden && get('regatta').hidden)
+    assert.equal(bag().regatta, 13179)
+    assert.deepEqual(bag().harbors, ['east'])
+  }
+  visit(1, 'Ytterøy øst · Ny brygge')
+  assert.equal(get('localTitle').textContent, 'Seil videre')
+  const east = pose()
+  assert.deepEqual(east.slice(0, 2), [-98, -152])
+  get('open').onclick()
+  const piers = get('labels').children.filter(el => el.className === 'landmark pierPin')
+  assert.equal(piers.filter(el => !el.hidden).length, 0)
+  const eastern = piers.find(el => el.textContent === 'Brygge · Ytterøy øst')
+  get('locate').onclick()
+  get('plus').onclick()
+  assert.ok(!eastern.hidden)
+  eastern.onclick()
+  assert.match(get('status').textContent, /Seil videre/)
+  get('close').onclick()
+  tick(24)
+  get('localIcon').onclick()
+  tick(4)
+  get('sailPause').onclick()
+  get('sailBack').onclick()
+  tick(24)
+  assert.deepEqual(pose(), east)
+  get('localIcon').onclick()
+  tick(3)
+  visit(0, 'Ytterøy')
+  assert.equal(get('localTitle').textContent, 'Ytterøy rundt')
+  get('localIcon').onclick()
+  assert.equal(get('sailPortCount').textContent, '1/8 brygger')
+  get('sailStart').onclick()
+  tick(2)
+  assert.ok(!get('sailChart').hidden && get('sailOpenMap').hidden && get('sailLand').hidden)
+  assert.equal(get('sailTarget').textContent, 'Port 1/15')
 })
 
 test('Ytterøy rundt · styrespak, trim, pause, ny start, retur og rekord etter en hel runde', async () => {

@@ -4,6 +4,9 @@ import { waterKind } from '../src/hydrology.js'
 import { atFerry, dockIndex, islandAt, landing, piers, sites, walkable } from '../src/world.js'
 import { targetFor } from '../src/atlas.js'
 import { regattaTarget } from '../src/regatta/log.js'
+import { base, boarding, harbors, jettyAt, portTarget } from '../src/regatta/harbors.js'
+import { approach, castOff, fairway, navigatorFor, nearbyPier, sail } from '../src/regatta/cruise.js'
+import { pierDeck } from '../src/regatta/piers.js'
 import {
   launch,
   finished,
@@ -35,6 +38,59 @@ test('Seilbåten ligger i vannet ved odden vest for ferja og kan nås fra land',
   assert.ok(!nearYacht(landing(1)))
   assert.deepEqual(targetFor(regattaTarget, landing(0)), { point: piers[0], label: 'Ferje til Ytterøy' })
   assert.deepEqual(targetFor(regattaTarget, landing(1)), { point: dock, label: regattaTarget.name })
+})
+
+test('Bryggene har farbart vann, sammenhengende dekke, gangbar strand og riktig øytilhørighet', () => {
+  assert.equal(harbors.length, 9)
+  for (const p of harbors) {
+    const land = [p.x, p.z]
+    assert.ok(walkable(land))
+    assert.equal(boarding(land, []), p === base ? p : undefined)
+    assert.equal(boarding(land, [p.id]), p)
+    assert.equal(waterKind(...p.berth), 1)
+    assert.ok(!fairway(...p.berth))
+    assert.ok(fairway(...approach(p)))
+    assert.equal(nearbyPier(castOff(p)), p)
+    assert.equal(islandAt(land), ['ytteroy','east','west'].includes(p.id))
+    for (let d = 0; d < p.length; d += 0.125) {
+      const x = p.x + p.dx * d, z = p.z + p.dz * d
+      assert.equal(jettyAt(x,z), p)
+      assert.ok(Number.isFinite(pierDeck(x, z)))
+      assert.equal(islandAt([x,z]), islandAt(land))
+    }
+    assert.deepEqual(targetFor(portTarget(p), land).point, land)
+  }
+})
+
+test('Sjøkartet viser seilbar rute begge veier mellom alle ni brygger', () => {
+  for (const end of harbors) {
+    const guide = navigatorFor(end)
+    for (const start of harbors) {
+      if (start === end) continue
+      const course = guide(castOff(start))
+      assert.deepEqual(course.at(-1), approach(end))
+      let [a, c] = approach(start)
+      for (const [x, z] of course) {
+        const n = Math.max(1, Math.ceil(Math.hypot(x - a, z - c) * 2))
+        for (let i = 0; i <= n; i++)
+          assert.ok(fairway(a + (x - a) * i / n, c + (z - c) * i / n), start.id + ' → ' + end.id)
+        a = x
+        c = z
+      }
+    }
+  }
+})
+
+test('Seiling utenfor regattabanen teller ingen porter og en grunnstøting setter båten ut i eget kjølvann', () => {
+  const b = castOff(harbors.find(p => p.id === 'frosta'))
+  assert.ok(!openWater(b.x,b.z))
+  for (let i = 0; i < 5000 && !b.grounded; i++) sail(b, 0)
+  assert.ok(b.grounded && !nearbyPier(b))
+  const back = b.trail[0]
+  for (let i = 0; i < 130 && b.grounded; i++) sail(b, 0)
+  assert.equal(b.grounded, 0)
+  assert.deepEqual([b.x,b.z], back)
+  assert.ok(fairway(b.x,b.z) && b.passed === 1 && !finished(b))
 })
 
 test('Ytterøy rundt har 15 porter i fjorden og én hel runde om kirka', () => {

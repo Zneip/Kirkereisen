@@ -6,13 +6,14 @@ import { peaks, summitTarget } from './landmarks.js'
 import { destinations as sites, terrain, piers, islandAt, ground, zone, water } from './world.js'
 import { terrainMap } from './journey.js'
 import { ting, tingTarget } from './frosta.js'
+import { base, harbors, knownPort, portTarget } from './regatta/harbors.js'
 
 const $ = (id) => document.getElementById(id)
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const displayName = (s) => s.poi || sites.indexOf(s) + 1
 const markerClass = (s, found) => (found.has(s.id) ? 'visited' : s.poi ? 'extra' : '')
 const status = (s, found) => (found.has(s.id) ? 'Besøkt' : 'Ikke besøkt') +
-  (s.id === 'vuku' ? ' · Kajakk ved brua' : s.id === 'ytteroy' ? ' · Regatta vest for ferjekaia' : '')
+  (s.id === 'vuku' ? ' · Kajakk ved brua' : s.id === 'ytteroy' ? ' · Fri seiling og regatta vest for ferjekaia' : '')
 const middle = (group) =>
   group.reduce((p, s) => [p[0] + s.x / group.length, p[1] + s.z / group.length], [0, 0])
 const gap = ([x, z], [u, v]) => Math.hypot(x - u, z - v)
@@ -259,7 +260,7 @@ export function popupPosition([x, y], width, height, bounds, marker = 'site') {
   }
 }
 
-export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cabin = () => null, travelBlocked = () => false }) {
+export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cabin = () => null, ports = () => [], travelBlocked = () => false }) {
   const dialog = $('journal'),
     map = $('map'),
     choice = $('choice'),
@@ -289,6 +290,7 @@ export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cab
     $('title').textContent = s.name
     if (blocked) $('status').textContent = blocked
     else if (s.cabin) $('status').textContent = 'Hytta mi · ' + pointInfo(s, pos)
+    else if (s.pier) $('status').textContent = 'Seil videre · ' + distanceText([s.x, s.z], pos)
     else if (s.custom) $('status').textContent = pointInfo(s, pos)
     else
       $('status').textContent =
@@ -376,6 +378,13 @@ export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cab
     el.className = 'landmark farmPin'
     el.onclick = () => select({ custom: true, name, x: point[0], z: point[1], radius: 2.5 }, false)
     landmarks.push({ point, scale: 1.28, el })
+  }
+  for (const port of harbors) {
+    const el = document.createElement('button')
+    el.textContent = port === base ? 'Seiling · Ytterøy' : 'Brygge · ' + port.name
+    el.className = 'landmark pierPin'
+    el.onclick = () => select(portTarget(port), false)
+    landmarks.push({ point: port.berth, scale: 1.35, el, port })
   }
   function placeChoice([x, y], w, h, credit) {
     // Panning past the marker hides its actions until the marker reappears.
@@ -495,7 +504,11 @@ export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cab
         boxes.push([cx - width / 2, t, cx + width / 2, t + 18])
       }
     })
-    for (const { point, scale, el } of landmarks) {
+    for (const { point, scale, el, port } of landmarks) {
+      if (port && !knownPort(port, ports())) {
+        el.hidden = true
+        continue
+      }
       const [x, y] = view.screen(point),
         w = el.textContent.length * 3.78 + 10
       const pos = [

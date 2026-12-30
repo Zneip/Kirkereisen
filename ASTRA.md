@@ -4,6 +4,8 @@ Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for model
 
 ## Start her · Kirkereisen 0.63.2 på nett
 
+**[Mobilprøve · Fri seiling](https://supple-cipher-24yp.here.now/seiling.html)** ligger på den separate testadressen. Snu telefonen på langs og trykk **Seil fritt**. Prøv [åtte nye brygger](README.md#fri-seiling) uten å endre reisen. Hovedspillet på nett kjører fortsatt 0.63.2. Se [brygger, lagring og tester](#fri-seiling).
+
 **[Spill Kirkereisen 0.63.2](https://reise.kirkepass.no/)** med [toppliste for Ytterøy rundt](#toppliste-for-ytterøy-rundt). Finn båten ved odden vest for ferjekaia med **Topplister → Regatta → Vis vei**. Trykk på pokalen ved start eller mål for å se tidene. [Prøv regattaen lokalt](dist/kontroll/Regatta.html).
 
 I regattaen hører du [vinden, seilene, sjøsprøyten og måkene](LYD.md#ytterøy-rundt). Lydknappen øverst til høyre følger valget på land. Se [endring og tester](#lyd-i-regattaen).
@@ -34,6 +36,14 @@ I 0.63.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 k
 - [Styringen](src/drive-controls.js) brukes også fra du finner klipperen hos Per eller Bjørn. [Kameraet](src/camera.js) følger føreren, og knappen for hele plenen finnes fortsatt. [Gårdsprøven](https://supple-cipher-24yp.here.now/gard.html) er separat.
 - [Oppdragslagringen](src/jobs.js) tar vare på utført arbeid, last og traktorens plassering i `worked`, `load` og `pose`. [Dagsoppdrag](src/daily.js) gir 20 sølvmynter per gård etter parkering ved blå P. Samme jorder og radplasseringer brukes ved omspill. Eldre reiser trenger ingen konvertering. [Statistikken](src/activity-data.js) har tre nye oppdrag til slutt. Oppdater [Cloudflare-tjenesten](cloud/activity.mjs) før nettspillet, slik at den godtar alle tre.
 - 344 spilltester, 52 [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. Se [gårder og plen](tests/gard.test.mjs), [Vinne](tests/vinne.test.mjs), [lagring og utbetaling](tests/tractor.test.mjs) og [kajakk](tests/kayak.test.mjs). Sjekket alle fem kjøreturer i nettleser med mobilmål. Ingen fysisk telefon eller ekte topplisteresultater ble brukt i sluttkontrollen.
+
+### Fri seiling
+
+- [Mobilprøven 0.63.2-seiling.1](https://supple-cipher-24yp.here.now/seiling.html) bygges med `npm run seiling`. [Byggeskriptet](seiling-build.mjs) bruker [nettbygget](web-build.mjs) med `data-preview="Seil fritt"`. De 61 filene i `dist/seiling-filer.json` supplerer de øvrige prøvene på `supple-cipher-24yp`. Bevar eksisterende filer ved senere oppdateringer. Ingen endring i hovedspillets publiserte filer eller datatjenester.
+- I [prøvemenyen](src/trials.js) finnes **På tur → Seil fritt** ved siden av «Ytterøy rundt». Samme prøve starter via direktelenken etter første bilde i liggende format. Åpning av sjøkartet og skjermrotasjon er kontrollert på nett i mobilformat. [Berøringstestene](tests/touch.test.mjs) dekker begge inngangene, liggende format, retur til regattaen og bevaring av reisen. Alle 72 tidligere filer på testadressen er uendret. Fem nye filer ble lagt til.
+- [Seiløkta](src/regatta/session.js) og [skjermknappene](src/index.html) tilbyr fri seiling og regatta fra samme båt. Begge bruker samme [seilfysikk](src/regatta/race.js) og [lyd](LYD.md#ytterøy-rundt). Fri seiling har egne [ruter](src/regatta/cruise.js) og [sjøkart](src/regatta/chart.js). [Spillet](src/game.js) tar spilleren tilbake til lands ved valgt brygge. Se [brygger og kart](KART.md#fri-seiling).
+- [Samlingen](src/collection.js) lagrer de åtte mulige [brygge-ID-ene](src/regatta/harbors.js) i `bag.harbors`. [Synk](src/merge-journey.js) kombinerer funn uten duplikater. Eldre lagringer starter med tom liste. Turen begynner og slutter på land. Båtens posisjon ute på fjorden lagres ikke. Prøver endrer ikke reisen. Fri seiling gir ingen regattatid eller deling på topplista.
+- 361 spilltester, ni utvalgte [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. Sjekket [alle 72 ruter og grunnstøting](tests/regatta.test.mjs), [adkomst på land](tests/activities.test.mjs), [lagring og synk](tests/travel.test.mjs) og tur til Ytterøy øst med retur. 48 simulerte seilaser fra eller til hovedbrygga ved tre starttidspunkt kom fram uten grunnstøting. Prøvd i nettleser ved 568 × 320 og 844 × 390. Ingen fysisk telefon er testet.
 
 ### Toppliste for Ytterøy rundt
 

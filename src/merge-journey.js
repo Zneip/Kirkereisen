@@ -129,6 +129,7 @@ export function mergeJourneys(local, cloud) {
     runs: bestRuns(a.runs, b.runs),
     ...kayakLog(a, b),
     regatta: bestRegatta(a.regatta, b.regatta),
+    harbors: union(a.harbors, b.harbors),
     flight: flightLog(gameDay, a.flight, b.flight),
     pilgrims: {
       safe: union(a.pilgrims.safe, b.pilgrims.safe),
