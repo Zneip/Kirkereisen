@@ -2,6 +2,7 @@ import { finish } from './course.js'
 import { launch, advance, gates, tick, timeText, result, missCost, recordKayak } from './race.js'
 import { riverSounds } from './sound.js'
 import { river } from './river.js'
+import { kayakControls } from './controls.js'
 
 // Both builds drive this session from their own frame loop. Only the standalone
 // page owns a canvas. On the trail the controls live in a shadow root.
@@ -12,30 +13,25 @@ export function kayakSession({ root, renderer, models, pack, walk }) {
   }
   const view = river(renderer, ...models)
   const sound = riverSounds()
-  const held = new Map()
-  const controls = ['left', 'right', 'paddle']
   let mode,
     run,
     countdown = 0,
     lag = 0,
     fresh = true,
-    note = 0,
-    moving = false
+    note = 0
+  const controls = kayakControls($, () => mode === 'race')
   const touch = globalThis.matchMedia?.('(pointer: coarse)').matches
+  const touchTip = 'Dra på venstre side for å svinge. Hold Padle for fart.'
   text('distance', finish + ' m')
   text(
     'tips',
-    (touch ? 'Sving med pilene. Hold Padle for fart.' : 'Sving med ← →. Hold mellomrom for fart.') +
+    (touch ? touchTip : 'Sving med ← →. Hold mellomrom for fart.') +
       ' Slipp før krappe svinger. Blå piler gir fart. Bom gir +' + missCost + ' s.' +
       (walk ? ' Bare løp uten bom teller på topplisten.' : ''),
   )
-  function refresh() {
-    for (const id of controls) $(id).classList.toggle('on', [...held.values()].includes(id))
-  }
   function screen(next) {
     mode = next
-    held.clear()
-    refresh()
+    controls.clear()
     for (const id of ['menu', 'hud', 'veil'])
       $(id).hidden = id !== (mode === 'race' ? 'hud' : mode === 'menu' ? 'menu' : 'veil')
     $('pause').hidden = mode !== 'race'
@@ -77,9 +73,7 @@ export function kayakSession({ root, renderer, models, pack, walk }) {
       'summary',
       Math.ceil(finish - run.s) +
         ' m igjen til Verdalsøra\n' +
-        (touch
-          ? 'Sving med pilene. Hold Padle for fart.'
-          : 'Sving med ← → eller A og D. Mellomrom gir fart.'),
+        (touch ? touchTip : 'Sving med ← → eller A og D. Mellomrom gir fart.'),
     )
     text('again', 'Fortsett')
     $('restart').hidden = false
@@ -151,40 +145,6 @@ export function kayakSession({ root, renderer, models, pack, walk }) {
       $('full').hidden = true
     }
   }
-  for (const id of controls) {
-    const button = $(id)
-    button.onpointerdown = (e) => {
-      if (mode !== 'race') return
-      e.preventDefault()
-      button.setPointerCapture(e.pointerId)
-      held.set(e.pointerId, id)
-      refresh()
-    }
-    button.onlostpointercapture =
-      button.onpointercancel =
-      button.onpointerup =
-        (e) => {
-          held.delete(e.pointerId)
-          refresh()
-        }
-    if (id !== 'paddle')
-      button.onpointermove = (e) => {
-        if (!held.has(e.pointerId)) return
-        const center = button.parentElement.getBoundingClientRect()
-        held.set(e.pointerId, e.clientX < center.left + center.width / 2 ? 'left' : 'right')
-        refresh()
-      }
-    button.oncontextmenu = (e) => e.preventDefault()
-  }
-  const mapping = {
-    ArrowLeft: 'left',
-    KeyA: 'left',
-    ArrowRight: 'right',
-    KeyD: 'right',
-    Space: 'paddle',
-    KeyW: 'paddle',
-    ArrowUp: 'paddle',
-  }
   addEventListener('keydown', (e) => {
     if (!mode || walk?.blocked() || e.altKey || e.ctrlKey || e.metaKey) return
     if (e.code === 'Escape' || e.code === 'KeyP') {
@@ -195,15 +155,9 @@ export function kayakSession({ root, renderer, models, pack, walk }) {
       }
       return
     }
-    if (mode === 'race' && mapping[e.code]) {
-      e.preventDefault()
-      held.set(e.code, mapping[e.code])
-      refresh()
-    }
+    if (mode === 'race') controls.press(e)
   })
-  addEventListener('keyup', (e) => {
-    if (held.delete(e.code)) refresh()
-  })
+  addEventListener('keyup', (e) => controls.release(e.code))
   addEventListener('blur', pause)
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) pause()
@@ -241,8 +195,7 @@ export function kayakSession({ root, renderer, models, pack, walk }) {
     const dt = fresh ? 0 : Math.max(0, Math.min(0.16, elapsed))
     fresh = false
     if (mode === 'race') {
-      const steer = Number($('right').classList.contains('on')) - Number($('left').classList.contains('on'))
-      moving = $('paddle').classList.contains('on')
+      const { steer, moving } = controls
       const waiting = Math.min(countdown, dt)
       countdown -= waiting
       if (waiting > 0 && countdown === 0) sound.cue('go')

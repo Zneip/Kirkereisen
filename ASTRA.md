@@ -2,7 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.62.0 på nett
+## Start her · Kirkereisen 0.62.1 på nett
+
+**Kajakken har fått [styrespak på mobil](README.md#kajakk-på-verdalselva).** Åpne [nettspillet](https://reise.kirkepass.no/) og velg **Topplister → Kajakk → Vis vei** for å finne brua ved Vuku kirke. Dra på venstre side for å svinge og hold «Padle» med høyre tommel. Se [endring og tester](#styrespak-for-kajakk-i-0621).
 
 Gårdsoppdragene på Frosta, Skogn og Vinne og den nye styringen hos Per og Bjørn er med i hovedspillet. Se [kjøretips](README.md#traktor-og-plenklipping-i-0620), [oppdrag](OPPDRAG.md#traktor) og [overlevering](#gårdsoppdrag-og-plenklipping-i-0620).
 
@@ -18,7 +20,7 @@ Ved brua i Vuku starter [kajakk på Verdalselva](README.md#kajakk-på-verdalselv
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.62.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.62.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 ### Gårdsoppdrag og plenklipping i 0.62.0
 
@@ -26,6 +28,12 @@ I 0.62.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 k
 - [Styringen](src/drive-controls.js) brukes også fra du finner klipperen hos Per eller Bjørn. [Kameraet](src/camera.js) følger føreren, og knappen for hele plenen finnes fortsatt. [Gårdsprøven](https://supple-cipher-24yp.here.now/gard.html) er separat.
 - [Oppdragslagringen](src/jobs.js) tar vare på utført arbeid, last og traktorens plassering i `worked`, `load` og `pose`. [Dagsoppdrag](src/daily.js) gir 20 sølvmynter per gård etter parkering ved blå P. Samme jorder og radplasseringer brukes ved omspill. Eldre reiser trenger ingen konvertering. [Statistikken](src/activity-data.js) har tre nye oppdrag til slutt. Oppdater [Cloudflare-tjenesten](cloud/activity.mjs) før nettspillet, slik at den godtar alle tre.
 - 344 spilltester, 52 [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. Se [gårder og plen](tests/gard.test.mjs), [Vinne](tests/vinne.test.mjs), [lagring og utbetaling](tests/tractor.test.mjs) og [kajakk](tests/kayak.test.mjs). Sjekket alle fem kjøreturer i nettleser med mobilmål. Ingen fysisk telefon eller ekte topplisteresultater ble brukt i sluttkontrollen.
+
+### Styrespak for kajakk i 0.62.1
+
+- I [kajakkvisningen](src/kayak/index.html) kan venstre tommel starte hvor som helst på venstre skjermhalvdel. [Styrespaken](src/kayak/controls.js) måler bare sideveis bevegelse, med fire piksler dødsone og mykere utslag nær midten. «Padle» virker samtidig. [Spilløkta](src/kayak/session.js) nullstiller styringen ved pause, ny tur og avslutning. Svingfysikk, tastatur, lagring og toppliste er uendret.
+- [Nettbygget](web-build.mjs) og [prøven fra Vuku](dist/kontroll/Kajakk-Vuku.html) lages med `npm run build`. Kjør `npm run kajakk` for [den frittstående prøven](dist/Kajakk.html). Versjonen står i [spillmalen](src/index.html), `package.json` og `package-lock.json`. Ingen endring i tjenestene eller dataskjemaet.
+- 344 spilltester, de to [berøringstestene for kajakk](tests/touch.test.mjs) og sju [byggkontroller](tests/web-check.mjs) besto. Simulert padling med gradvis utslag ved 108, 120 og 140 pikslers spakdiameter traff alle 23 porter og ni stryk uten kollisjoner. Prøvd i nettleser ved 740 × 360 og 568 × 320. Samtidige berøringer er simulert. Fysisk telefon er ikke testet.
 
 ### Kajakk ved Vuku kirke
 

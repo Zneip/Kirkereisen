@@ -8,7 +8,7 @@ I [Kirkereisen](https://reise.kirkepass.no/) flyter en oransje kajakk ved brua n
 
 Velg **Elveløp** for en konkurranse på 464 spillmeter fra Vuku til Verdalsøra, eller **Rolig tur** for samme elv uten porter og tidtaking.
 
-- **Sving** med ← og → eller A og D. På mobil kan du holde en av pilene og gli over til den andre med samme finger. Et kort trykk dreier baugen. Kajakken har litt fart i den gamle retningen før den følger etter. Begynn svingen tidlig og rett opp med et kort trykk motsatt vei.
+- **Sving** ved å sette tommelen på venstre halvdel av skjermen og dra til siden. Styrespaken flytter seg dit du trykker. Dra litt for å finjustere kursen, lenger for en krapp sving. Slipp for å sentrere spaken. Kajakken glir litt videre i den gamle retningen, så begynn svingen tidlig. På tastatur bruker du ← og → eller A og D.
 - **Padle** med mellomrom, W, ↑ eller knappen på høyre side. Slipp for å ta en krapp sving. Strømmen fører deg videre. Padleren senker åra automatisk ved begge bruene.
 - **Sikt mellom de rødhvite stengene.** Hver av de 23 portene du bommer på gir to sekunder i tillegg. De ni blå pilfeltene gir ekstra fart. Stein og drivtømmer bremser deg.
 - **Pause** med P, Esc eller pauseknappen. Du kan fortsette, starte på nytt eller gå til menyen. Klokka stopper også når du bytter fane.

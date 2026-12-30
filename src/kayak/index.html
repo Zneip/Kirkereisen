@@ -135,7 +135,6 @@
       .row,
       .stat,
       #tools,
-      .cluster,
       .stamp {
         display: flex;
         align-items: center;
@@ -231,6 +230,9 @@
         background: #137665;
       }
       #hud {
+        --radius: clamp(54px, 14vh, 70px);
+        --edge: max(4vw, var(--pad));
+        --bottom: max(20px, env(safe-area-inset-bottom));
         padding: max(13px, env(safe-area-inset-top)) var(--pad);
         background: linear-gradient(#091e3140, transparent 22%);
         pointer-events: none;
@@ -325,25 +327,81 @@
           0 0 14px #001c32;
         color: var(--sun);
       }
-      #keys {
+      #steering {
         position: absolute;
-        bottom: max(22px, env(safe-area-inset-bottom));
-        left: max(4vw, var(--pad));
-        right: max(4vw, var(--pad));
+        inset: 0 50% 0 0;
+        pointer-events: auto;
+        cursor: grab;
+        outline: none;
+        -webkit-touch-callout: none;
+      }
+      #stick {
+        position: absolute;
+        left: calc(var(--edge) + var(--radius));
+        top: calc(100% - var(--bottom) - var(--radius));
+        transform: translate(-50%, -50%);
+        width: calc(2 * var(--radius));
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 2px solid #fff9dfbf;
+        background: #082e3ba3;
+        box-shadow: inset 0 2px 13px #06252e80, 0 2px 5px #07263755;
         display: flex;
-        justify-content: space-between;
         align-items: center;
+        justify-content: space-between;
+        padding: 0 calc(0.1 * var(--radius));
         pointer-events: none;
       }
-      .cluster {
-        gap: 12px;
+      #steering:focus-visible #stick {
+        outline: 3px solid white;
+        outline-offset: 4px;
+      }
+      #steering:active {
+        cursor: grabbing;
+      }
+      #stick svg {
+        width: 20%;
+        height: 24%;
+      }
+      #stick svg:last-child {
+        transform: rotate(180deg);
+      }
+      #knob {
+        position: absolute;
+        left: 30%;
+        width: 40%;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        border: 2px solid #fffbe9;
+        background: var(--cream);
+        box-shadow: inset 0 -3px #16363a26, 0 3px 6px #031c26a6;
+        display: grid;
+        place-items: center;
+        z-index: 1;
+      }
+      #knob::after {
+        content: '';
+        width: 3px;
+        height: 35%;
+        border-radius: 2px;
+        background: #16363a55;
+        box-shadow: -6px 0 #16363a55, 6px 0 #16363a55;
+      }
+      #steering.on #knob {
+        background: var(--sun);
+      }
+      #keys {
+        position: absolute;
+        bottom: var(--bottom);
+        right: var(--edge);
+        height: calc(2 * var(--radius));
+        display: flex;
+        align-items: center;
       }
       #keys button {
         pointer-events: auto;
         min-height: clamp(58px, 11vh, 84px);
-        border-radius: 30px;
         opacity: 0.91;
-        min-width: clamp(65px, 8vw, 94px);
         padding: 0 18px;
         font-size: clamp(17px, 2.2vw, 24px);
       }
@@ -500,12 +558,8 @@
         .row button {
           flex: auto;
         }
-        #keys button {
-          min-width: 56px;
-          padding: 0 12px;
-          border-radius: 22px;
-        }
         #keys #paddle {
+          padding: 0 12px;
           min-width: 103px;
         }
         #hud #feedback {
@@ -623,14 +677,15 @@
         </div>
         <output id="feedback"></output>
         <div id="count"></div>
-        <div id="keys">
-          <div class="cluster">
-            <button id="left" aria-label="Venstre">
-              <svg><use href="#chevron" /></svg></button
-            ><button id="right" aria-label="Høyre">
-              <svg style="transform: rotate(180deg)"><use href="#chevron" /></svg>
-            </button>
+        <div id="steering" role="slider" tabindex="0" aria-label="Sving kajakken"
+          aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+          <div id="stick" aria-hidden="true">
+            <svg><use href="#chevron" /></svg>
+            <div id="knob"></div>
+            <svg><use href="#chevron" /></svg>
           </div>
+        </div>
+        <div id="keys">
           <button id="paddle" class="go">
             <svg><use href="#oar" /></svg>Padle
           </button>

@@ -7,6 +7,7 @@ import { inventory } from '../src/collection.js'
 import { complete, available } from '../src/daily.js'
 import { launchCourse, stranded, mooring } from '../src/rowboat.js'
 import { trials } from '../src/trials.js'
+import { kayakControls } from '../src/kayak/controls.js'
 import { wood } from '../src/timber.js'
 import { bear, patches, mower, valley } from '../src/errand-sites.js'
 import { yardPoint } from '../src/mule.js'
@@ -2123,9 +2124,53 @@ test('En lokal reise fortsetter der spilleren var og Min reise stopper tastaturs
   assert.deepEqual(second.pose().slice(0, 2), point.pos)
 })
 
+test('Kajakkspaken gir gradvis utslag og virker uavhengig av padletommelen', () => {
+  const zone = new Element(), paddle = new Element(), stick = new Element()
+  stick.getBoundingClientRect = () => ({ width: 110 })
+  const ui = { steering: zone, paddle, stick, knob: new Element() }
+  const input = kayakControls((id) => ui[id], () => true)
+  const finger = {
+    pointerType: 'touch', pointerId: 2, isPrimary: false, button: 0,
+    clientX: 170, clientY: 282, preventDefault() {},
+  }
+  paddle.onpointerdown({ ...finger, pointerId: 1, isPrimary: true })
+  zone.onpointerdown(finger)
+  assert.equal(stick.style.left, '170px')
+  zone.onpointermove({ ...finger, clientX: 173, clientY: 150 })
+  assert.equal(input.steer, 0)
+  zone.onpointermove({ ...finger, clientX: 190 })
+  const gentle = input.steer
+  assert.ok(gentle > 0 && gentle < 0.5)
+  zone.onpointerdown({ ...finger, pointerId: 3, clientX: 50 })
+  zone.onpointermove({ ...finger, pointerId: 3, clientX: 10 })
+  zone.onpointerup({ pointerId: 3 })
+  assert.equal(input.steer, gentle)
+  zone.onpointermove({ ...finger, clientX: 150 })
+  assert.equal(input.steer, -gentle)
+  zone.onpointermove({ ...finger, clientX: 30 })
+  assert.equal(input.steer, -1)
+  zone.onpointerup(finger)
+  assert.equal(input.steer, 0)
+  assert.equal(stick.style.left, '')
+  assert.ok(input.moving)
+  zone.onpointerdown(finger)
+  zone.onpointermove({ ...finger, clientX: 470 })
+  paddle.onpointercancel({ pointerId: 1 })
+  assert.equal(input.steer, 1)
+  assert.ok(!input.moving)
+  zone.onlostpointercapture(finger)
+  assert.equal(input.steer, 0)
+  input.press({ code: 'KeyA', preventDefault() {} })
+  assert.equal(input.steer, -1)
+  input.release('KeyA')
+  assert.equal(input.steer, 0)
+})
+
 test('Kajakk ved Vuku · start, pause, retur, ny tur, målgang og videre til fots', async () => {
   const { pos } = trials.flat().find(t => t.title === 'Padle kajakk')
-  const { get, tick, rotate, pose, key, bag, kayak, walk } = await startGame([], { coins: [0] }, {}, pos)
+  const { get, tick, rotate, pose, key, bag, kayak, walk } = await startGame([], { coins: [0] }, {}, pos, null, {
+    matchMedia: (query) => ({ matches: query === '(pointer: coarse)' }),
+  })
   rotate()
   tick(24)
   assert.equal(get('localTitle').textContent, 'Padle kajakk')
@@ -2134,6 +2179,7 @@ test('Kajakk ved Vuku · start, pause, retur, ny tur, målgang og videre til fot
   key('e', false)
   tick(2)
   assert.ok(get('hud').hidden && !kayak('menu').hidden && !kayak('exit').hidden)
+  assert.match(kayak('tips').textContent, /venstre side/)
   assert.ok(!kayak('leaderboard').hidden)
   await kayak('leaderboard').onclick()
   assert.ok(get('ranks').open && !get('kayakRanks').hidden && get('kayakRoute').hidden)
@@ -2143,12 +2189,23 @@ test('Kajakk ved Vuku · start, pause, retur, ny tur, målgang og videre til fot
   assert.ok(kayak('leaderboard').hidden)
   tick(30, 150)
   assert.ok(kayak('watch').hidden)
+  const zone = kayak('steering')
+  kayak('stick').getBoundingClientRect = () => ({ width: 110 })
+  const turn = () => Number(zone.getAttribute('aria-valuenow'))
+  const finger = { pointerId: 2, clientX: 170, clientY: 282, preventDefault() {} }
+  zone.onpointerdown(finger)
+  zone.onpointermove({ ...finger, clientX: 190 })
+  const gentle = turn()
+  assert.ok(gentle > 0 && gentle < 50)
+  tick(3)
   key('m', true)
   key('m', false)
   assert.ok(!get('journal').open)
   rotate(390, 844)
   rotate(844, 390)
   assert.equal(kayak('title').textContent, 'Pause')
+  assert.equal(turn(), 0)
+  assert.match(kayak('summary').textContent, /venstre side/)
   kayak('exit').onclick()
   tick(24)
   assert.ok(!get('hud').hidden && !bag().kayak)
@@ -2158,6 +2215,11 @@ test('Kajakk ved Vuku · start, pause, retur, ny tur, målgang og videre til fot
   kayak('race').onclick()
   assert.ok(!kayak('watch').hidden)
   kayak('paddle').onpointerdown({ pointerId: 4, preventDefault() {} })
+  zone.onpointerdown(finger)
+  zone.onpointermove({ ...finger, clientX: 190 })
+  assert.equal(turn(), gentle)
+  zone.onpointercancel(finger)
+  assert.equal(turn(), 0)
   for (let i = 0; i < 1200 && kayak('veil').hidden; i++) tick(1, 150)
   assert.ok(!kayak('veil').hidden && !kayak('land').hidden)
   assert.ok(bag().kayak > 5000 && bag().kayak < 22000)
