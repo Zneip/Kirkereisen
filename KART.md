@@ -118,6 +118,12 @@ Spillet viser 26 ulike elvenavn. N50-elvene i kartpakken mangler navn. Vi sammen
 
 Strømretningen er et anslag fra elvas form og terrenghøydene. Algoritmen følger hver sammenhengende elv mot et lavpunkt, med større vekt på midten av brede løp. Hastighet, farger og forekomsten av hoppende fisk er visuelle valg for spillet.
 
+### Ytterøy rundt
+
+[Regattaen](README.md#ytterøy-rundt) starter ved ferjekaia på Ytterøy. Båten ligger i vannet ved `[-140, -153.1]`, øst for ferja. Vandreren kan gå om bord innen 4,6 spillmeter. [Prøven](src/trials.js) starter på land ved `[-140, -156.4]`.
+
+[Banen](src/regatta/race.js) har start og mål ved `[-142, -128]`. Den går først østover og deretter mot klokka rundt øya. De 15 portene er 17 spillmeter brede. [Bøyene](src/regatta/model.js) vises også fra land. [Testene](tests/regatta.test.mjs) sjekker hele portbredden, vannet mellom portene og at banen omslutter Ytterøy kirke én gang.
+
 ### Kajakk på Verdalselva
 
 [Kajakken](src/kayak/vuku.js) flyter på nedsiden av brua ved Vuku kirke, ved `[562.1, -42.25]`. Handlingen vises innen 3,65 spillmeter når vandreren stopper. Ved målgang kan spilleren gå i land øst for målporten. Spillet sjekker at bredden og det første skrittet mot Verdalsøra kapell er fri. Hvis hele bredden er blokkert, går turen tilbake til Vuku.

@@ -12,7 +12,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v))
 const displayName = (s) => s.poi || sites.indexOf(s) + 1
 const markerClass = (s, found) => (found.has(s.id) ? 'visited' : s.poi ? 'extra' : '')
 const status = (s, found) => (found.has(s.id) ? 'Besøkt' : 'Ikke besøkt') +
-  (s.id === 'vuku' ? ' · Kajakk ved brua' : '')
+  (s.id === 'vuku' ? ' · Kajakk ved brua' : s.id === 'ytteroy' ? ' · Regatta ved ferjekaia' : '')
 const middle = (group) =>
   group.reduce((p, s) => [p[0] + s.x / group.length, p[1] + s.z / group.length], [0, 0])
 const gap = ([x, z], [u, v]) => Math.hypot(x - u, z - v)

@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.62.1" />
+    <meta name="application-name" content="Kirkereisen 0.63.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -3254,6 +3254,102 @@
         #victory{padding:2px 6px;margin:4px 0}
         #victory svg{width:39px}
       }
+      /* Ytterøy rundt */
+      #regatta {
+        --navy:#092f47;
+        --gold:#ffce50;
+        --panel:#082d43ed;
+        --safe:max(14px,env(safe-area-inset-left),env(safe-area-inset-right));
+        --sea-gap:max(12px,env(safe-area-inset-bottom));
+        position:fixed;inset:0;z-index:900;touch-action:none;color:#fff9e8;
+        font:700 clamp(14px,1.55vw,20px)/1.3 system-ui,sans-serif;
+        font-variant-numeric:tabular-nums;
+      }
+      #regatta *{box-sizing:border-box;-webkit-user-select:none;touch-action:none}
+      #regatta [hidden],#regatta[hidden]{display:none!important}
+      #regatta button{background:var(--navy);color:inherit;font-weight:800;min-height:42px;
+        border-radius:14px;box-shadow:inset 0 0 0 1px #fff3,0 3px 0 #061e3199}
+      #regatta .sailGo{background:var(--gold);color:var(--navy);box-shadow:inset 0 2px #fff3a4,0 4px #c3752f}
+      #regatta button:active{transform:translateY(2px)}
+      #sailIntro,#sailVeil,#sailHud,#sailHelm{position:absolute;inset:0}
+      #sailIntro{display:flex;align-items:center;padding:0 max(var(--safe),5.5vw);
+        background:linear-gradient(90deg,#041f35f5,#09283fc9 32%,#062b4220 65%,transparent)}
+      #sailIntro article{width:min(49vw,615px)}
+      #regatta .sailKicker{display:flex;align-items:center;gap:10px;text-transform:uppercase;letter-spacing:.15em;
+        font-size:.82em;font-weight:850;color:var(--gold)}
+      .sailKicker svg{width:2.5em;height:1.7em}
+      #sailIntro h1{font-size:min(6.85vw,12vh,88px);font-weight:950;color:#fff9e8;letter-spacing:-.062em;
+        margin:.14em 0 .2em;line-height:1.04;text-shadow:0 3px #09233042}
+      #sailIntro p,#sailPanel p{font-weight:550;font-size:1em;line-height:1.43;margin:1em 0;max-width:27em}
+      #sailIntro strong,#sailBest{color:#ffe7a1}
+      #sailStart{padding:.8em 1.55em;min-height:48px;font-size:1.09em}
+      #sailBest{font-size:.87em;margin:1.4em 0 0}
+      #sailExit{position:absolute;top:max(13px,env(safe-area-inset-top));right:var(--safe)}
+      #sailHud{pointer-events:none;background:linear-gradient(#06284140,transparent 23%,transparent 76%,#03263a4a)}
+      #regatta .sailBox{background:var(--panel);border:1px solid #fff4;border-radius:17px;box-shadow:0 2px 6px #04152533}
+      #sailChart{position:absolute;top:12px;left:var(--safe);width:clamp(114px,19vw,194px);overflow:hidden}
+      #sailChart svg{display:block;width:100%;padding:4px}
+      #sailChart div{display:flex;justify-content:space-between;align-items:center;font-size:.86em;padding:4px 10px 6px}
+      #sailPlace,#sailHeading strong,#windSpeed,#sailStage,#sailTrimLabel{color:var(--gold)}
+      #sailHeading{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;
+        gap:10px;align-items:center;padding:7px 16px 7px 9px;white-space:nowrap;font-weight:800}
+      #sailHeading small{display:block;font-size:.87em;color:#effffc}
+      #sailArrow{width:2.5em;height:2.5em;display:block;border-radius:50%;background:#1b5368}
+      #sailSignal{position:absolute;top:24%;left:50%;transform:translateX(-50%);
+        text-align:center;white-space:nowrap;text-shadow:0 2px 4px #002337,0 0 9px #001825;
+        font-size:1.24em;font-weight:900}
+      #sailCountdown{position:absolute;left:50%;top:37%;transform:translate(-50%,-50%);font-size:clamp(48px,13vh,106px);
+        font-weight:950;color:var(--gold);text-shadow:0 5px #04263d}
+      #sailPause{position:absolute;top:12px;right:var(--safe);width:46px;height:46px;display:grid;place-items:center;padding:0;border-radius:50%!important}
+      #sailHelm{right:50%;pointer-events:auto;cursor:grab}
+      #sailStick{position:absolute;display:grid;place-items:center;top:calc(100% - var(--sea-gap) - clamp(58px,15vh,82px));
+        left:calc(var(--safe) + clamp(65px,18vh,98px));width:clamp(104px,26vh,138px);aspect-ratio:1;
+        transform:translate(-50%,-50%);background:#082b42a8;box-shadow:inset 0 0 10px #002e4080,0 2px 5px #03152944;
+        border:2px solid #fff9dfc7;border-radius:50%;pointer-events:none}
+      #sailStick svg{width:90%;fill:none;stroke:#fffadc;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+      #sailStick b{position:absolute;width:40%;aspect-ratio:1;display:grid;place-items:center;
+        border-radius:50%;background:var(--gold);color:#72491c;font-size:20px;box-shadow:inset 0 -3px #a1642466,0 3px 5px #06253680}
+      #sailInstruments{position:absolute;bottom:var(--sea-gap);left:50%;transform:translateX(-50%);
+        display:flex;align-items:center;gap:10px;padding:6px 13px 6px 6px;white-space:nowrap}
+      #sailWind{position:relative;border:1px solid #c1f6ff7a;border-radius:50%;width:3.45em;height:3.45em;background:#144c65}
+      #sailWind svg{display:block;width:100%}
+      #windDial{position:absolute;inset:0}
+      #sailInstruments small{display:block;font-size:.77em}
+      #sailSpeed{font-size:1.12em}
+      #sailTrim{position:absolute;bottom:var(--sea-gap);right:var(--safe);width:clamp(166px,25vw,258px);
+        padding:7px 12px 3px;pointer-events:auto}
+      #sailTrim div{display:flex;align-items:center;justify-content:space-between}
+      #regatta #sailAuto{padding:4px 10px;min-height:35px;font-size:.88em;box-shadow:inset 0 0 0 1px #ffffff59;border-radius:10px}
+      #regatta #sailAuto[aria-pressed=true]{background:#147551;color:#edffde}
+      #sailTrack{position:relative;height:43px;margin:0 12px}
+      #sailTrack:before{content:'';background:#9ad6db7d;position:absolute;left:0;right:0;height:6px;border-radius:4px}
+      #sailIdeal{position:absolute;width:7px;height:30px;transform:translateX(-50%);background:var(--gold);border-radius:4px}
+      #sailSheet{position:absolute;left:-12px;width:calc(100% + 24px);height:43px;appearance:none;-webkit-appearance:none;
+        margin:0;padding:0;cursor:ew-resize;background:transparent}
+      #sailSheet::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:24px;height:24px;border:3px solid white;
+        border-radius:50%;box-shadow:0 2px 5px #031d344d;background:#168ea0}
+      #sailSheet::-moz-range-thumb{width:18px;height:18px;border:3px solid white;border-radius:50%;background:#168ea0}
+      #sailVeil{display:grid;place-items:center;background:#051f3670}
+      #sailPanel{text-align:center;background:#082e46f7;padding:clamp(14px,4vh,36px) 20px;border-radius:24px;
+        box-shadow:0 7px 32px #01213466;width:min(90vw,495px)}
+      #sailPanel h2{font-size:clamp(26px,6vh,44px);margin:.15em 0;font-weight:900;letter-spacing:-.045em}
+      #sailPanel p{margin:12px auto 18px;white-space:pre-line}
+      #sailPanel button{margin:3px;padding:9px 15px}
+      @media(max-height:400px),(max-width:700px){
+        #sailIntro{padding-left:max(4vw,var(--safe))}
+        #sailIntro p{margin:.68em 0}
+        #sailBest{margin-top:1em}
+        #sailIntro article{width:52vw}
+        #sailSignal{top:25%}
+        #sailChart div{padding:2px 7px 6px}
+        #sailInstruments{font-size:13px;gap:6px;padding:4px 9px 4px 4px}
+        #sailTrim{padding:6px 10px 1px}
+      }
+      @media(max-width:630px){
+        #sailHeading{font-size:13px}
+        #sailInstruments{left:47%}
+        #sailIntro h1{font-size:7vw}
+      }
     </style>
   </head>
   <body>
@@ -3894,6 +3990,63 @@
       </div>
       <div id="driveGhost" hidden></div>
     </dialog>
+    <section id="regatta" hidden aria-label="Ytterøy rundt">
+      <div id="sailIntro">
+        <article>
+          <div class="sailKicker">
+            <svg viewBox="0 0 52 34" aria-hidden="true"><path fill="#fff7df" d="M1 26 17 1v25zM20 0l22 26H20z"/>
+              <path fill="#ffb81a" d="M0 28h49l-8 6H8zM20 6l13 10H20z"/></svg>
+            Fjordregatta
+          </div>
+          <h1>Ytterøy rundt</h1>
+          <strong>15 porter · 3 båter · 1 runde</strong>
+          <p id="sailTips"></p>
+          <button id="sailStart" class="sailGo">Start regatta</button>
+          <div id="sailBest"></div>
+        </article>
+        <button id="sailExit">‹ Til kaia</button>
+      </div>
+      <div id="sailHud" hidden>
+        <div id="sailChart" class="sailBox">
+          <svg viewBox="-400 -246 382 282" aria-label="Løypekart">
+            <path d="M-359 -29L-351 -53L-319 -87L-309 -113L-311 -135L-299 -157L-289 -161L-287 -167L-283 -167L-283 -161L-269 -163L-259 -151L-243 -159L-205 -161L-179 -173L-163 -173L-155 -183L-111 -205L-93 -197L-75 -205L-75 -199L-83 -197L-83 -187L-71 -185L-73 -169L-107 -139L-119 -141L-129 -153L-157 -153L-161 -165L-167 -167L-179 -155L-185 -129L-205 -113L-217 -115L-219 -107L-231 -101L-247 -77L-259 -71L-259 -65L-269 -65L-277 -59L-297 -59L-299 -37L-317 -21L-317 -15L-357 -15L-361 -29Z" fill="#86bd7a" stroke="#fff1bd" stroke-width="4"/>
+            <path id="sailRoute" fill="none" stroke="#fffbeaab" stroke-dasharray="9 7" stroke-width="4"/>
+            <circle id="sailNext" r="13" fill="none" stroke="#ffd353" stroke-width="6"/>
+            <circle id="sailDot1" r="8" fill="#53efcc"/><circle id="sailDot2" r="8" fill="#c7a2ff"/>
+            <path id="sailDot0" fill="#ff6e35" stroke="#fff" stroke-width="3" d="M17 0-10-9-6 0-10 9Z"/>
+          </svg>
+          <div><b id="sailPlace"></b><span id="sailTime"></span></div>
+        </div>
+        <div id="sailHeading" class="sailBox">
+          <svg id="sailArrow" viewBox="0 0 40 40" aria-hidden="true"><path fill="#ffd358" d="M20 4 32 32 20 26 8 32Z"/></svg>
+          <span><strong id="sailTarget"></strong><small id="sailRange"></small></span>
+        </div>
+        <div id="sailSignal"></div><div id="sailCountdown"></div>
+        <div id="sailHelm" role="slider" tabindex="0" aria-label="Ror" aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
+          <div id="sailStick"><svg viewBox="0 0 100 32"><path d="M13 7 5 16l8 9m74-18 8 9-8 9"/></svg><b id="sailKnob">≡</b></div>
+        </div>
+        <div id="sailInstruments" class="sailBox">
+          <div id="sailWind" aria-label="Vind i forhold til baugen">
+            <svg viewBox="0 0 50 50"><path d="M25 10Q34 19 31 36H19Q16 19 25 10Z" fill="#fff8dc"/></svg>
+            <svg id="windDial" viewBox="0 0 50 50"><path d="M18 3h14l-7 10Z" fill="#ffbf37"/></svg>
+          </div>
+          <div><b id="sailSpeed"></b><small id="windSpeed"></small></div>
+        </div>
+        <div id="sailTrim" class="sailBox">
+          <div><label for="sailSheet" id="sailTrimLabel">Seil</label><button id="sailAuto" aria-pressed="true">Auto</button></div>
+          <div id="sailTrack"><i id="sailIdeal"></i><input id="sailSheet" aria-label="Seilvinkel" type="range" min="8" max="82" value="32"/></div>
+        </div>
+        <button id="sailPause" aria-label="Pause">
+          <svg width="22" height="22" viewBox="0 0 22 22"><path d="M7 4v14M15 4v14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div id="sailVeil" hidden>
+        <article id="sailPanel">
+          <strong id="sailStage"></strong><h2 id="sailTitle"></h2><p id="sailResult"></p>
+          <button id="sailResume" class="sailGo">Fortsett</button><button id="sailRestart">Ny start</button><button id="sailBack">Til kaia</button>
+        </article>
+      </div>
+    </section>
     <dialog id="farm" aria-labelledby="farmTitle">
       <div id="farmPad"><div id="farmStick" hidden><div id="farmKnob"></div></div></div>
       <header>

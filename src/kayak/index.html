@@ -363,6 +363,15 @@
         width: 20%;
         height: 24%;
       }
+      #forward {
+        position: absolute;
+        left: 40%;
+        top: 3%;
+        transform: rotate(90deg);
+      }
+      #steering.forward #forward {
+        color: var(--sun);
+      }
       #stick svg:last-child {
         transform: rotate(180deg);
       }
@@ -677,10 +686,11 @@
         </div>
         <output id="feedback"></output>
         <div id="count"></div>
-        <div id="steering" role="slider" tabindex="0" aria-label="Sving kajakken"
+        <div id="steering" role="slider" tabindex="0" aria-label="Sving kajakken og skyv opp for å padle"
           aria-valuemin="-100" aria-valuemax="100" aria-valuenow="0">
           <div id="stick" aria-hidden="true">
             <svg><use href="#chevron" /></svg>
+            <svg id="forward"><use href="#chevron" /></svg>
             <div id="knob"></div>
             <svg><use href="#chevron" /></svg>
           </div>

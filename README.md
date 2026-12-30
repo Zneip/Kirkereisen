@@ -1,6 +1,16 @@
 # Kirkereisen · Fra Frosta til Vera
 
-En lokal, spillbar 3D-skisse av Frosta, Levanger og Verdal. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
+[Spill Kirkereisen 0.63.0](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
+
+## Ytterøy rundt
+
+Ta ferja fra Levanger og gå noen skritt østover langs kaia på Ytterøy. Trykk på seilbåten eller **E**. Du kan også velge **På tur → Ytterøy rundt** i prøvemenyen eller [gå rett til start lokalt](dist/kontroll/Regatta.html).
+
+- **Seil mot Bris og Svale.** Følg den gule pila og seil mellom rødt og grønt flagg. Det er 15 porter rundt øya. Den siste er startlinja. Kartet viser alle tre båtene og neste port.
+- **Styr med én hånd.** Dra til siden på venstre skjermhalvdel. Slipp for å rette opp roret. På tastatur bruker du ← og → eller A og D.
+- **Fang vinden.** Den lille gule trekanten ved fartsmåleren viser hvor vinden kommer fra. Mister du fart i motvind, seil på skrå mot vinden og bytt side underveis. Sjøbrisen øker utover dagen. Se om du finner sundet hvor det blåser ekstra godt.
+- **Juster seilet.** Auto passer seilet for deg. For litt ekstra fart kan du selv følge det gule merket med skyveren eller W og S. Trykk på Auto eller mellomrom for å bytte tilbake.
+- **Prøv igjen.** Sitter du fast på grunn, starter du ved sist passerte port. Klokka fortsetter å gå. Du kan ta pause, starte på nytt eller gå tilbake til kaia. Hovedspillet lagrer din beste tid. I prøvemenyen beholder du rekorden bare til du går ut av prøven.
 
 ## Kajakk på Verdalselva
 
@@ -8,8 +18,9 @@ I [Kirkereisen](https://reise.kirkepass.no/) flyter en oransje kajakk ved brua n
 
 Velg **Elveløp** for en konkurranse på 464 spillmeter fra Vuku til Verdalsøra, eller **Rolig tur** for samme elv uten porter og tidtaking.
 
-- **Sving** ved å sette tommelen på venstre halvdel av skjermen og dra til siden. Styrespaken flytter seg dit du trykker. Dra litt for å finjustere kursen, lenger for en krapp sving. Slipp for å sentrere spaken. Kajakken glir litt videre i den gamle retningen, så begynn svingen tidlig. På tastatur bruker du ← og → eller A og D.
-- **Padle** med mellomrom, W, ↑ eller knappen på høyre side. Slipp for å ta en krapp sving. Strømmen fører deg videre. Padleren senker åra automatisk ved begge bruene.
+- **Padle med én hånd.** Sett tommelen på venstre skjermhalvdel og skyv opp for å padle. Dra skrått for å svinge samtidig. Før spaken tilbake i høyde med startpunktet for å svinge uten å padle. Slipp for å sentrere spaken.
+- **Sving** ved å dra litt til siden for å finjustere kursen, lenger for en krapp sving. Kajakken glir litt videre i den gamle retningen, så begynn svingen tidlig. På tastatur bruker du ← og → eller A og D.
+- **Padle** med knappen på høyre side hvis du foretrekker å bruke begge tomlene. På tastatur bruker du mellomrom, W eller ↑. Slipp for å ta en krapp sving. Strømmen fører deg videre. Padleren senker åra automatisk ved begge bruene.
 - **Sikt mellom de rødhvite stengene.** Hver av de 23 portene du bommer på gir to sekunder i tillegg. De ni blå pilfeltene gir ekstra fart. Stein og drivtømmer bremser deg.
 - **Pause** med P, Esc eller pauseknappen. Du kan fortsette, starte på nytt eller gå til menyen. Klokka stopper også når du bytter fane.
 
@@ -370,7 +381,7 @@ I skogen kan du skimte en gammel gruvegang. Følg skinnene og se etter gullglimt
 
 ## Prøvemeny
 
-Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 60 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Under **Lokale** kan du starte ved Sabine og Gudlaug eller en av de andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler**, **Plukk bringebær** og **Kollektmester**. I den siste prøven går du fram til mynt nummer 500 og kan teste medaljen og gavevalget. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
+Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 69 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Velg **På tur → Ytterøy rundt** eller **På tur → Padle kajakk** for å teste styringen uten å endre reisen. Under **Lokale** kan du starte ved Sabine og Gudlaug eller en av de andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler**, **Plukk bringebær** og **Kollektmester**. I den siste prøven går du fram til mynt nummer 500 og kan teste medaljen og gavevalget. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
 
 Under **Maskiner** har Selmar og Kåre hver sine knapper fra 1 til 41. Trykk på nummeret for å prøve brettet. Når du går tilbake med krysset eller **Fullfør**, er det siste brettet markert i gull. Selve prøven påvirker ikke reisen. Endringer du lagrer i redigeringen, blir en del av spillet.
 

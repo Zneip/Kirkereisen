@@ -5,6 +5,7 @@ import { inventory } from './collection.js'
 import { flightLog } from './flight/log.js'
 import { bestRuns } from './runs.js'
 import { kayakLog } from './kayak/log.js'
+import { bestRegatta } from './regatta/log.js'
 import { quote } from './market.js'
 
 const union = (a = [], b = []) => [...new Set([...a, ...b])]
@@ -127,6 +128,7 @@ export function mergeJourneys(local, cloud) {
     summits: union(a.summits, b.summits),
     runs: bestRuns(a.runs, b.runs),
     ...kayakLog(a, b),
+    regatta: bestRegatta(a.regatta, b.regatta),
     flight: flightLog(gameDay, a.flight, b.flight),
     pilgrims: {
       safe: union(a.pilgrims.safe, b.pilgrims.safe),

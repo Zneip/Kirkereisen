@@ -21,12 +21,12 @@ export function kayakSession({ root, renderer, models, pack, walk }) {
     note = 0
   const controls = kayakControls($, () => mode === 'race')
   const touch = globalThis.matchMedia?.('(pointer: coarse)').matches
-  const touchTip = 'Dra på venstre side for å svinge. Hold Padle for fart.'
+  const touchTip = 'Dra opp på venstre side for å padle. Dra skrått for å svinge samtidig.'
   text('distance', finish + ' m')
   text(
     'tips',
-    (touch ? touchTip : 'Sving med ← →. Hold mellomrom for fart.') +
-      ' Slipp før krappe svinger. Blå piler gir fart. Bom gir +' + missCost + ' s.' +
+    (touch ? touchTip : 'Sving med ← →. Hold mellomrom for fart. Slipp før krappe svinger.') +
+      ' Blå piler gir fart. Bom gir +' + missCost + ' s.' +
       (walk ? ' Bare løp uten bom teller på topplisten.' : ''),
   )
   function screen(next) {

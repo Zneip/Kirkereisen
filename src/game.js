@@ -29,6 +29,7 @@ import { orchard } from './fruit.js'
 import { collection } from './collection.js'
 import { summitFlights, clearRamp } from './flight/summits.js'
 import { riverTrips, landingSpot, byKayak } from './kayak/vuku.js'
+import { regatta } from './regatta/session.js'
 import { kayakTarget } from './kayak/log.js'
 import { gameSound } from './sound.js'
 import { churchSite, pickupPop } from './pop.js'
@@ -308,11 +309,12 @@ async function play() {
     free,
     localModels,
   )
-  let airfields, kayaking
+  let airfields, kayaking, regattaRace
   function paused() {
     return (
       airfields?.active ||
       kayaking?.active ||
+      regattaRace?.active ||
       (farmTrial && $('farmChoices').open) ||
       $('welcome').open ||
       $('cabinDesign').open ||
@@ -527,7 +529,7 @@ async function play() {
     )
     const work = grove.nearbyTree(forest.nearbyTree(pos))
     actions = {
-      local: onLand() && !race.active && kayaking?.prompt(pos),
+      local: onLand() && !race.active && (kayaking?.prompt(pos) ?? regattaRace?.prompt(pos)),
       ferry: departures[dockIndex(pos)],
       work,
       bridge,
@@ -575,6 +577,7 @@ async function play() {
       height = canvas.clientHeight || innerHeight
     if (width <= height) {
       kayaking?.pause()
+      regattaRace?.pause()
       tasks.wash.stop()
       tasks.local.farm.stop()
       screens.stop()
@@ -804,7 +807,7 @@ async function play() {
     { passive: false },
   )
   addEventListener('keydown', (e) => {
-    if (airfields?.active || kayaking?.active) return
+    if (airfields?.active || kayaking?.active || regattaRace?.active) return
     const k = e.key.toLowerCase()
     if (
       $('welcome').open ||
@@ -1269,11 +1272,12 @@ async function play() {
       quality.restart()
     }
     if (!document.hidden) saves.tick(ms)
-    if (kayaking?.active) {
+    const onWater = kayaking?.active ? kayaking : regattaRace?.active ? regattaRace : null
+    if (onWater) {
       sound.update(pos, rig.heading, pack.s, null, false, true, null, null)
       renderer.info.reset()
-      kayaking.frame(dt, lastWidth, lastHeight)
-      if (!journey && !saves.closed && !document.hidden) progress?.tick(seconds, kayaking.racing)
+      onWater.frame(dt, lastWidth, lastHeight)
+      if (!journey && !saves.closed && !document.hidden) progress?.tick(seconds, onWater.racing)
       quality.restart()
       frameTimes.length = 0
       sample = 0
@@ -1407,6 +1411,7 @@ async function play() {
     const [x, z] = pos
     airfields?.update(pos, now)
     kayaking?.update(pos, now)
+    regattaRace?.update(pos, now)
     const bob = Math.sin(now * 2) * 0.045
     const floor = travel ? bob + carDeck : rowing ? waterHeight(x, z) : ui.walkFloor(x, z)
     hero.root.position.set(x, floor + 0.025, z)
@@ -1465,6 +1470,39 @@ async function play() {
     if (help.pending && lastCamera && !paused() && !journey) help.offer()
     lastCamera = camera
   }
+  if (!farmTrial) regattaRace = regatta({
+    $, scene, explorer: explorerLibrary, pack, sound, clock,
+    blocked: () => document.hidden || rotate.open || $('otherTab').open || saves.closed || pack.board.open,
+    enter() {
+      release()
+      hideActions()
+      pickups.replaceChildren()
+      $('hud').hidden = true
+      hero.root.visible = false
+      terrain.fade.clear()
+    },
+    draw(camera, b, dt) {
+      const point = [b.x, b.z]
+      now += dt
+      waterMat.uniforms.time.value = now
+      waterMat.uniforms.hullScale.value = 0.36
+      waterMat.uniforms.ferryPose.value.set(b.x, b.z, -Math.cos(b.angle), -Math.sin(b.angle))
+      waterMat.uniforms.wake.value = Math.min(1, b.speed / 7)
+      refreshView(camera, ...point)
+      clock.update(dt, point, -0.54, camera)
+      terrain.prepareView(camera)
+      scheduleShadow(dt * 1000, point, pack.s, clock.time)
+      renderer.render(scene, camera)
+    },
+    leave() {
+      hero.root.visible = true
+      $('hud').hidden = false
+      lastX = Infinity
+      prev = 0
+      release()
+      renderer.shadowMap.needsUpdate = renderer.shadowMap.enabled
+    },
+  })
   if (!farmTrial) kayaking = riverTrips({
     $, scene, renderer, models: [explorerLibrary, churches, verdalsora], pack,
     blocked: () => document.hidden || rotate.open || $('otherTab').open || saves.closed || pack.board.open,
@@ -1504,6 +1542,7 @@ async function play() {
   if (document.body.dataset?.preview)
     preview(typeof WALK_TRIAL !== 'undefined' && WALK_TRIAL && document.body.dataset.preview === 'Hårskallen'
       ? airfields.initial : document.body.dataset.preview)
+  if (document.body.dataset?.preview === 'Ytterøy rundt') regattaRace?.prompt(pos)?.run()
   await warmShaders(renderer, scene, sun, icons, samples)
   requestAnimationFrame(frame)
 }

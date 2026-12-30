@@ -2,9 +2,11 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.62.1 på nett
+## Start her · Kirkereisen 0.63.0 på nett
 
-**Kajakken har fått [styrespak på mobil](README.md#kajakk-på-verdalselva).** Åpne [nettspillet](https://reise.kirkepass.no/) og velg **Topplister → Kajakk → Vis vei** for å finne brua ved Vuku kirke. Dra på venstre side for å svinge og hold «Padle» med høyre tommel. Se [endring og tester](#styrespak-for-kajakk-i-0621).
+**[Spill Kirkereisen 0.63.0](https://reise.kirkepass.no/)** og seil [Ytterøy rundt](README.md#ytterøy-rundt) fra ferjekaia på Ytterøy. Ved Vuku kirke kan du [padle og svinge med én tommel](README.md#kajakk-på-verdalselva). Skyv opp for å padle og skrått opp for å svinge samtidig. «Padle» er fortsatt tilgjengelig.
+
+For en rask mobiltest velger du **På tur → Ytterøy rundt** eller **På tur → Padle kajakk** i [prøvemenyen](README.md#prøvemeny). Fra den vanlige reisen viser **Topplister → Kajakk → Vis vei** veien til brua. Se [regatta og tester](#ytterøy-rundt) og [kajakkstyringen](#padling-med-én-hånd).
 
 Gårdsoppdragene på Frosta, Skogn og Vinne og den nye styringen hos Per og Bjørn er med i hovedspillet. Se [kjøretips](README.md#traktor-og-plenklipping-i-0620), [oppdrag](OPPDRAG.md#traktor) og [overlevering](#gårdsoppdrag-og-plenklipping-i-0620).
 
@@ -20,7 +22,7 @@ Ved brua i Vuku starter [kajakk på Verdalselva](README.md#kajakk-på-verdalselv
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.62.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.63.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 ### Gårdsoppdrag og plenklipping i 0.62.0
 
@@ -28,6 +30,19 @@ I 0.62.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 k
 - [Styringen](src/drive-controls.js) brukes også fra du finner klipperen hos Per eller Bjørn. [Kameraet](src/camera.js) følger føreren, og knappen for hele plenen finnes fortsatt. [Gårdsprøven](https://supple-cipher-24yp.here.now/gard.html) er separat.
 - [Oppdragslagringen](src/jobs.js) tar vare på utført arbeid, last og traktorens plassering i `worked`, `load` og `pose`. [Dagsoppdrag](src/daily.js) gir 20 sølvmynter per gård etter parkering ved blå P. Samme jorder og radplasseringer brukes ved omspill. Eldre reiser trenger ingen konvertering. [Statistikken](src/activity-data.js) har tre nye oppdrag til slutt. Oppdater [Cloudflare-tjenesten](cloud/activity.mjs) før nettspillet, slik at den godtar alle tre.
 - 344 spilltester, 52 [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. Se [gårder og plen](tests/gard.test.mjs), [Vinne](tests/vinne.test.mjs), [lagring og utbetaling](tests/tractor.test.mjs) og [kajakk](tests/kayak.test.mjs). Sjekket alle fem kjøreturer i nettleser med mobilmål. Ingen fysisk telefon eller ekte topplisteresultater ble brukt i sluttkontrollen.
+
+### Ytterøy rundt
+
+- Nytt i 0.63.0 sammen med [padling med én hånd](#padling-med-én-hånd). Versjonen står i [spillmalen](src/index.html), [pakken](package.json) og [låsefilen](package-lock.json). [Nettbygget](web-build.mjs) har 63 filer. Spillkoden, startfilen og manifestet er endret siden 0.62.1. Følg [publiseringsreglene](../../AGENTS.md).
+- Kjør `npm run build` for [spillet](dist/Spill.html) og [snarveien](dist/kontroll/Regatta.html). Velg «På tur → Ytterøy rundt» i [prøvemenyen](src/trials.js) eller gå til seilbåten øst for ferja på Ytterøy. [Kartet](src/atlas.js) nevner regattaen ved Ytterøy kirke. Se [plassering og løype](KART.md#ytterøy-rundt).
+- [Spillet](src/game.js) beholder fjorden og terrenget. [Båter, seil og bøyer](src/regatta/model.js) bruker samme scene. [Styring og kamera](src/regatta/session.js) samarbeider med [instrumentene](src/index.html). [Vinden](src/regatta/race.js) følger [spilldøgnet](src/daylight.js), med lokale kast, le og sterkere vind i sundet. Alle tre båtene har samme vær. Båtene kan passere gjennom hverandre.
+- [Samlingen](src/collection.js) lagrer personlig rekord i `bag.regatta` i hundredeler etter 15 porter. [Synk](src/merge-journey.js) velger [raskeste gyldige tid](src/regatta/log.js). Eldre lagringer starter med null. Prøver lagrer ingenting permanent. Ingen offentlig regattaliste eller endring i tjenestene.
+- 350 tester uten berøring, sju utvalgte [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. [Regattatestene](tests/regatta.test.mjs) dekker bane, vind, trim, grunnstøting og plassering. [Reisetestene](tests/travel.test.mjs) dekker lagring og synk. Berøringstesten fulgte pila hele runden og sjekket rekorden etter retur til kaia. Alle tre båtene fullførte uten grunnstøting ved 80 simulerte starttidspunkt gjennom døgnet. Start og seilas er prøvd i nettleser ved 740 × 360 og 568 × 320. Ingen fysisk mobiltest.
+
+### Padling med én hånd
+
+- [Styrespaken](src/kayak/controls.js) starter padling når tommelen skyves opp 32 % av fullt utslag og slipper ved retur til 16 %. Sideutslag styrer som før, også på skrå. [Pil opp](src/kayak/index.html) og [mobilhjelpen](src/kayak/session.js) viser funksjonen. «Padle» og tastatur virker som før. Lagring, toppliste, [løype og bruer](KART.md#kajakk-på-verdalselva) er uendret.
+- Tre [berøringstester](tests/touch.test.mjs), tolv [kajakktester](tests/kayak.test.mjs) og sju [byggkontroller](tests/web-check.mjs) besto. Med én simulert berøring traff padleren alle 23 porter og ni stryk uten kollisjoner ved tre spakstørrelser. Ingen fysisk mobiltest.
 
 ### Styrespak for kajakk i 0.62.1
 

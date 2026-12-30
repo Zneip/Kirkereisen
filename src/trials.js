@@ -1,4 +1,5 @@
 import { landing, destinations } from './world.js'
+import { dock as regattaDock } from './regatta/race.js'
 import { courses } from './flight/courses.js'
 import { trailStart } from './flight/ramp.js'
 import { memorial } from './stiklestad.js'
@@ -55,6 +56,7 @@ export const trials = [
     ['Svenskegrensa', 'Jämtlandsvegen', 'tree', [1232, 228], 1.08, {}],
     ['Stiklestad 2030', 'Les om jubileet', 'memorial', [memorial[0] - 1.9, memorial[1] + 2.7], -0.44, {}],
     ['Padle kajakk', 'Vuku kirke · Verdalselva', 'kayak', [565.48, -42.68], -0.68, {}, false, 163],
+    ['Ytterøy rundt', 'Seil regatta · ferjekaia', 'regatta', regattaDock, Math.PI, {}, false, 185],
     ...courses.map(c => [
       'Fly fra ' + c.peak.name, c.level + ' · ' + c.rings + ' ringer', 'peak',
       trailStart(c), c.start.yaw, { summits: [c.peak.id] }, false,
@@ -228,6 +230,7 @@ export const trials = [
 )
 
 const art = {
+  regatta: '<path fill="#147498" d="M4 45H61L50 57H16Z"/><path fill="#fc681c" d="M26 4 56 41H26Z"/><path fill="#fff5d8" stroke="#174c70" stroke-width="2" d="M21 10V41H5Z"/><path stroke="#ffdd64" stroke-width="5" d="M26 34H48"/>',
   kayak: '<path fill="none" stroke="#268eac" stroke-width="4" d="M3 46q7-6 14 0t14 0 14 0 15 0M7 55q7-6 14 0t14 0 14 0"/><path fill="#fc8826" stroke="#b84514" stroke-width="2" d="M2 28Q32 5 62 28Q32 51 2 28Z"/><ellipse cx="32" cy="28" rx="10" ry="6" fill="#123649"/><path stroke="#113851" stroke-width="3" d="M14 9l36 38"/><path stroke="#ffc129" stroke-linecap="round" stroke-width="8" d="M12 7l6 6m28 30 6 6"/>',
   lawn: '<path fill="#417c42" d="M7 54L1 25L19 41L17 9L34 41L49 7L44 42L62 26L55 54Z"/><path fill="#8bb933" d="M7 55L10 31L25 46L33 12L38 45L60 33L54 55Z"/><path stroke="#35603d" stroke-width="5" stroke-linecap="round" d="M9 55H55"/>',
   mower:

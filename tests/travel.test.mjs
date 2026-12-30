@@ -30,6 +30,18 @@ import { churchTrees, openPresent } from '../src/christmas.js'
 
 const origin = new URL(gameUrl).origin
 
+test('Reisen tar vare på raskeste regatta rundt Ytterøy uten å kreve ny lagring', () => {
+  const a = trip(), b = trip()
+  delete a.bag.regatta
+  assert.equal(unbox(a).bag.regatta, 0)
+  b.bag.regatta = 14352
+  assert.equal(mergeJourneys(a, b).bag.regatta, 14352)
+  a.bag.regatta = 13654
+  assert.equal(mergeJourneys(a, b).bag.regatta, 13654)
+  assert.equal(mergeJourneys(b, a).bag.regatta, 13654)
+  for (const regatta of [1, -10, 1.5, Infinity, '13750']) assert.equal(inventory({ regatta }).regatta, 0)
+})
+
 test('Reisen beholder den beste kajakktida ved synk og tåler lagringer uten kajakk', () => {
   const a = trip(), b = trip()
   delete a.bag.kayak

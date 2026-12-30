@@ -1,0 +1,324 @@
+import * as T from 'three'
+import { runTime } from '../runs.js'
+import { markers, wakes, yacht } from './model.js'
+import {
+  advance,
+  bearing,
+  berth,
+  clamp,
+  course,
+  finished,
+  gates,
+  launch,
+  names,
+  nearYacht,
+  pilot,
+  place,
+  range,
+  step,
+  target,
+  trim,
+  wrap,
+} from './race.js'
+
+const windText = (n) => n.toFixed(1).replace('.', ',')
+const degrees = (angle) => (angle * 180) / Math.PI
+const setPoint = (el, x, z, angle = 0) =>
+  el.setAttribute('transform', 'translate(' + x + ' ' + z + ') rotate(' + degrees(angle) + ')')
+
+export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter, leave, draw }) {
+  const camera = new T.PerspectiveCamera(52, 1, 0.06, 144)
+  const fleet = [yacht(0, explorer)]
+  const icon = fleet[0].root.clone()
+  icon.rotation.y = 1.14
+  const mark = markers(scene)
+  scene.add(fleet[0].root)
+  const moored = { ...launch(), x: berth[0], z: berth[1], angle: Math.PI, boom: 0.19 }
+  const helm = $('sailHelm'),
+    stick = $('sailStick'),
+    sheet = $('sailSheet')
+  const keys = new Set()
+  let mode = null,
+    boats,
+    finger,
+    yaw,
+    time = 0,
+    delay = 0,
+    lag = 0,
+    message = '',
+    until = 0
+  let lastWidth, lastHeight, foam
+  const text = (id, s) => {
+    if ($(id).textContent !== s) $(id).textContent = s
+  }
+  const help = globalThis.matchMedia?.('(pointer: coarse)').matches
+    ? 'Dra på venstre side for å styre. Seil mellom flaggene. Følg den gule pila.'
+    : 'Styr med ← → eller A og D. Følg den gule pila mellom flaggene.'
+  text('sailTips', help + ' Auto passer seilet. Dra skyveren til det gule merket for ekstra fart.')
+  $('sailRoute').setAttribute('d', 'M' + course.map((p) => p.join(' ')).join('L') + 'Z')
+
+  function center() {
+    finger = null
+    stick.style.left = stick.style.top = ''
+    $('sailKnob').style.transform = ''
+    helm.setAttribute('aria-valuenow', '0')
+  }
+  function screen(next) {
+    keys.clear()
+    center()
+    mode = next
+    $('regatta').hidden = !mode
+    $('sailIntro').hidden = mode !== 'intro'
+    $('sailHud').hidden = mode !== 'race'
+    $('sailVeil').hidden = mode !== 'pause' && mode !== 'finish'
+    $('sailResume').hidden = mode !== 'pause'
+    lastWidth = 0
+  }
+  function start() {
+    if (blocked()) return
+    boats = names.map((_, id) => launch(id, clock.time))
+    delay = 3
+    lag = until = 0
+    yaw = boats[0].angle
+    screen('race')
+  }
+  function pause() {
+    if (mode !== 'race') return
+    screen('pause')
+    text('sailStage', 'Ytterøy rundt')
+    text('sailTitle', 'Pause')
+    text(
+      'sailResult',
+      help +
+        '\nGul trekant viser hvor vinden kommer fra. Kryss fram og tilbake i motvind. Juster seilet med skyveren eller W og S.',
+    )
+  }
+  function resume() {
+    if (mode !== 'pause' || blocked()) return
+    delay = Math.max(1.3, delay)
+    screen('race')
+  }
+  function finish() {
+    screen('finish')
+    const b = boats[0],
+      cs = Math.round(b.seconds * 100)
+    const best = !pack.s.regatta || cs < pack.s.regatta
+    if (best) {
+      pack.s.regatta = cs
+      pack.save()
+    }
+    sound.cue('dock')
+    text('sailStage', place(boats) + '. plass · ' + gates.length + ' av ' + gates.length + ' porter')
+    text('sailTitle', runTime(cs))
+    text(
+      'sailResult',
+      (best ? 'Ny personlig rekord!' : 'Personlig rekord  ' + runTime(pack.s.regatta)) +
+        '\n' +
+        boats
+          .slice(1)
+          .map(
+            (r) => names[r.id] + '  ' + (finished(r) ? runTime(Math.round(r.seconds * 100)) : 'på fjorden'),
+          )
+          .join('   ·   '),
+    )
+  }
+  function close() {
+    if (!mode) return
+    screen(null)
+    for (const m of fleet) m.root.visible = false
+    foam([])
+    mark(...berth, time)
+    leave()
+  }
+  const action = {
+    model: 'Yacht',
+    figure: icon,
+    speaker: berth,
+    text: 'Ytterøy rundt',
+    detail: 'Seil regatta · E',
+    run() {
+      if (mode || blocked()) return
+      enter()
+      while (fleet.length < names.length) {
+        const model = yacht(fleet.length, explorer)
+        scene.add(model.root)
+        fleet.push(model)
+      }
+      boats = names.map((_, id) => launch(id, clock.time))
+      boats[0].boom = -0.82
+      foam ??= wakes(scene)
+      text(
+        'sailBest',
+        pack.s.regatta ? 'Personlig rekord  ' + runTime(pack.s.regatta) : 'Seil mot Bris og Svale',
+      )
+      screen('intro')
+    },
+  }
+  $('sailStart').onclick = $('sailRestart').onclick = start
+  $('sailPause').onclick = pause
+  $('sailResume').onclick = resume
+  $('sailExit').onclick = $('sailBack').onclick = close
+  $('sailAuto').onclick = () => {
+    if (mode === 'race') boats[0].auto = !boats[0].auto
+  }
+  sheet.oninput = () => {
+    if (mode !== 'race') return
+    boats[0].auto = false
+    boats[0].sail = Number(sheet.value)
+  }
+  helm.onpointerdown = (e) => {
+    if (mode !== 'race' || finger || e.button > 0) return
+    e.preventDefault()
+    helm.setPointerCapture(e.pointerId)
+    finger = { id: e.pointerId, x: e.clientX, value: 0 }
+    stick.style.left = e.clientX + 'px'
+    stick.style.top = e.clientY + 'px'
+  }
+  helm.onpointermove = (e) => {
+    if (finger?.id !== e.pointerId) return
+    if (e.pointerType === 'mouse' && !e.buttons) return center()
+    const dx = e.clientX - finger.x
+    finger.value = Math.sign(dx) * clamp((Math.abs(dx) - 4) / 38, 0, 1)
+  }
+  helm.onpointerup =
+    helm.onpointercancel =
+    helm.onlostpointercapture =
+      (e) => {
+        if (finger?.id === e.pointerId) center()
+      }
+  helm.oncontextmenu = (e) => e.preventDefault()
+  addEventListener('keydown', (e) => {
+    if (!mode || blocked() || e.ctrlKey || e.altKey || e.metaKey) return
+    if (e.code === 'Escape' || e.code === 'KeyP') {
+      if (e.repeat) return
+      if (mode === 'race') pause()
+      else if (mode === 'pause') resume()
+      else close()
+    } else if (
+      mode === 'race' &&
+      ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(
+        e.code,
+      )
+    ) {
+      e.preventDefault()
+      if (e.code === 'Space' && !e.repeat) $('sailAuto').onclick()
+      keys.add(e.code)
+    }
+  })
+  addEventListener('keyup', (e) => keys.delete(e.code))
+  addEventListener('blur', pause)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) pause()
+  })
+
+  function hud(b) {
+    const { relative, ideal, speed } = trim(b)
+    const g = target(b)
+    const rotation = wrap(bearing(b) - b.angle)
+    text('sailTime', runTime(Math.round(b.seconds * 100)))
+    text('sailPlace', place(boats) + '/3')
+    text('sailTarget', b.passed === gates.length ? 'Mål' : 'Port ' + b.passed + '/' + gates.length)
+    text('sailRange', Math.round(range(b)) + ' m')
+    text('sailSpeed', windText(b.speed) + ' kn')
+    text('windSpeed', 'Vind ' + windText(speed) + ' m/s')
+    text('sailTrimLabel', 'Seil ' + Math.round(b.sail) + '°')
+    text('sailCountdown', delay > 0 ? String(Math.ceil(delay)) : b.seconds < 0.7 ? 'Seil!' : '')
+    text(
+      'sailSignal',
+      b.grounded
+        ? 'På grunn!'
+        : b.seconds < until
+          ? message
+          : Math.abs(relative) < 0.52
+            ? 'Motvind · kryss på skrå'
+            : Math.abs(rotation) > 2.1
+              ? 'Snu mot porten'
+              : '',
+    )
+    $('sailArrow').style.transform = 'rotate(' + rotation + 'rad)'
+    $('windDial').style.transform = 'rotate(' + relative + 'rad)'
+    $('sailIdeal').style.left = ((ideal - 8) / 74) * 100 + '%'
+    if (Number(sheet.value) !== Math.round(b.sail)) sheet.value = String(Math.round(b.sail))
+    $('sailAuto').setAttribute('aria-pressed', String(b.auto))
+    setPoint($('sailNext'), g.x, g.z)
+    for (const r of boats) setPoint($('sailDot' + r.id), r.x, r.z, r.angle)
+  }
+  const key = (a, b) => Number(keys.has(a) || keys.has(b))
+  function update(dt) {
+    const b = boats[0]
+    const x = key('ArrowRight', 'KeyD') - key('ArrowLeft', 'KeyA') || finger?.value || 0
+    const adjust = key('ArrowDown', 'KeyS') - key('ArrowUp', 'KeyW')
+    $('sailKnob').style.transform = 'translateX(' + x * 75 + '%)'
+    helm.setAttribute('aria-valuenow', String(Math.round(x * 100)))
+    const wait = Math.min(delay, dt)
+    delay -= wait
+    if (wait && !delay && !b.seconds) sound.cue('depart')
+    lag += dt - wait
+    while (lag >= step && !finished(b)) {
+      const gate = b.passed,
+        grounded = b.grounded
+      advance(b, x * (0.5 + 0.5 * Math.abs(x)), adjust)
+      for (let i = 1; i < boats.length; i++) advance(boats[i], pilot(boats[i]))
+      lag -= step
+      if (finished(b)) return finish()
+      if (gate !== b.passed || (grounded > 1.4 && !b.grounded)) {
+        message = gate !== b.passed ? 'Gjennom port ' + gate + '!' : 'Tilbake ved forrige port'
+        until = b.seconds + 1.4
+        if (gate !== b.passed) sound.cue('coin')
+      }
+    }
+    hud(b)
+  }
+  function frame(dt, w, h) {
+    if (blocked()) return pause()
+    if ((mode === 'pause' || mode === 'finish') && w === lastWidth && h === lastHeight) return
+    const intro = mode === 'intro'
+    const b = boats[0]
+    if (intro || mode === 'race') time += dt
+    if (mode === 'race') update(dt)
+    if (w !== lastWidth || h !== lastHeight) {
+      lastWidth = w
+      lastHeight = h
+      camera.clearViewOffset()
+      camera.aspect = w / h
+      if (intro) camera.setViewOffset(w, h, -w * 0.206, 0, w, h)
+      camera.updateProjectionMatrix()
+    }
+    for (const r of boats) {
+      const m = fleet[r.id]
+      m.root.visible = !intro || !r.id
+      if (m.root.visible) m.pose(r, trim(r).from, time)
+    }
+    foam(boats, time)
+    mark(b.x, b.z, time, intro || finished(b) ? -1 : b.passed % gates.length)
+    if (intro) {
+      const angle = 1.11 + Math.sin(time * 0.21) * 0.11
+      camera.position.set(b.x + Math.cos(angle) * 8.1, 2.85, b.z + Math.sin(angle) * 8.1)
+      camera.lookAt(b.x, 1.95, b.z)
+    } else {
+      yaw += wrap(b.angle - yaw) * (1 - Math.exp(-dt * 5))
+      const dx = Math.cos(yaw),
+        dz = Math.sin(yaw)
+      camera.position.set(b.x - 12 * dx + 3 * dz, 5.4, b.z - 12 * dz - 3 * dx)
+      camera.lookAt(b.x + dx * 4.8, 0.23, b.z + dz * 4.8)
+    }
+    draw(camera, b, mode === 'race' ? dt : 0)
+  }
+  return {
+    get active() {
+      return !!mode
+    },
+    get racing() {
+      return mode === 'race'
+    },
+    prompt: (p) => (nearYacht(p) ? action : null),
+    update([x, z], t) {
+      const ship = fleet[0]
+      ship.root.visible = Math.hypot(x - berth[0], z - berth[1]) < 100
+      if (ship.root.visible) ship.pose(moored, 1.1, t)
+      mark(x, z, t)
+    },
+    frame,
+    pause,
+  }
+}
