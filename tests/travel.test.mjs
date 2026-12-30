@@ -20,6 +20,7 @@ import { alreadyPaid, recordFlight } from '../src/flight/log.js'
 import { courses } from '../src/flight/courses.js'
 import { mergeJourneys } from '../src/merge-journey.js'
 import { kayakTarget } from '../src/kayak/log.js'
+import { regattaTarget } from '../src/regatta/log.js'
 import { newPlayer } from '../src/rankings.js'
 import { shops } from '../src/market.js'
 import { start, landing, destinations } from '../src/world.js'
@@ -39,6 +40,8 @@ test('Reisen tar vare på raskeste regatta rundt Ytterøy uten å kreve ny lagri
   a.bag.regatta = 13654
   assert.equal(mergeJourneys(a, b).bag.regatta, 13654)
   assert.equal(mergeJourneys(b, a).bag.regatta, 13654)
+  const point = waypoint(start, view, 0, regattaTarget)
+  assert.equal(resume(point, () => true).focus, regattaTarget)
   for (const regatta of [1, -10, 1.5, Infinity, '13750']) assert.equal(inventory({ regatta }).regatta, 0)
 })
 

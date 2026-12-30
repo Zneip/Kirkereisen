@@ -1,10 +1,12 @@
 # Kirkereisen · Fra Frosta til Vera
 
-[Spill Kirkereisen 0.63.1](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
+[Spill Kirkereisen 0.63.2](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
 ## Ytterøy rundt
 
-Ta ferja fra Levanger og gå noen skritt østover langs kaia på Ytterøy. Trykk på seilbåten eller **E**. Du kan også velge **På tur → Ytterøy rundt** i prøvemenyen eller [gå rett til start lokalt](dist/kontroll/Regatta.html).
+Ta ferja fra Levanger til Ytterøy. Seilbåten ligger utenfor den lille odden vest for ferjekaia. Velg **Topplister → Regatta → Vis vei** for å finne den.
+
+Stopp ved båten og trykk på **Ytterøy rundt** eller **E**. Du kan også velge **På tur → Ytterøy rundt** i prøvemenyen eller [gå rett til start lokalt](dist/kontroll/Regatta.html).
 
 - **Seil mot Bris og Svale.** Følg den gule pila og seil mellom rødt og grønt flagg. Det er 15 porter rundt øya. Den siste er startlinja. Kartet viser alle tre båtene og neste port.
 - **Lytt til fjorden.** Vinden følger kursen og skvulpet øker med farten. Du hører en klokke når du passerer en port. Høyttaleren øverst til høyre slår [lyden](LYD.md#ytterøy-rundt) av og på både på sjøen og på land.
@@ -12,6 +14,7 @@ Ta ferja fra Levanger og gå noen skritt østover langs kaia på Ytterøy. Trykk
 - **Fang vinden.** Den lille gule trekanten ved fartsmåleren viser hvor vinden kommer fra. Mister du fart i motvind, seil på skrå mot vinden og bytt side underveis. Sjøbrisen øker utover dagen. Se om du finner sundet hvor det blåser ekstra godt.
 - **Juster seilet.** Auto passer seilet for deg. For litt ekstra fart kan du selv følge det gule merket med skyveren eller W og S. Trykk på Auto eller mellomrom for å bytte tilbake.
 - **Prøv igjen.** Sitter du fast på grunn, starter du ved sist passerte port. Klokka fortsetter å gå. Du kan ta pause, starte på nytt eller gå tilbake til kaia. Hovedspillet lagrer din beste tid. I prøvemenyen beholder du rekorden bare til du går ut av prøven.
+- **Sjekk topplista.** Trykk på pokalen ved start eller etter målgang for å se din beste tid. Nettspillet viser de ti raskeste spillerne som deler resultater. Bare din beste tid gjennom alle 15 portene teller. Like tider gir delt plass. Prøvespill gir ingen plassering.
 
 ## Kajakk på Verdalselva
 
@@ -365,7 +368,7 @@ Frosta sentrum, Levanger og Verdalsøra har hver sin fiskehandel og gullsmed. Tr
 
 - Fiskehandleren gir **én mynt per kilo**. Selger du 2,6 kg, får du to mynter og har 600 gram til gode hos alle tre fiskehandlerne. Fangstene teller fortsatt i rekordboka. Eldre lagringer har antall og rekorder, så bare ny fangst går i kurven.
 - Gullsmeden gir **én mynt per gullklump**. Tallet ved gullmerket viser hvor mange klumper du fant. I samlingen ser du hvor mange du har i sekken. Gull fra eldre spill er allerede vekslet.
-- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer, fisk, løp, [hangglider](#hangglider-i-0610) og [kajakk](#kajakk-på-verdalselva). Myntlista teller både kollektpenger og sølvmynter, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
+- Trykk **Topplister** i samlingen for å se de ti beste på mynter, kollekt, sauer, fisk, løp, [hangglider](#hangglider-i-0610), [kajakk](#kajakk-på-verdalselva) og [regatta](#ytterøy-rundt). Myntlista teller både kollektpenger og sølvmynter, også dem du har gitt bort. Kollektlista teller beløpet du har gitt. Spillets gaver er symbolske.
 - Under **Topplister → Fisk** ser du rekorden for hver art. Trykk på en art for å se plassering, kallenavn og vekt for opptil ti fiskere. Bare spillerens tyngste fisk av hver art teller. Like tunge fisk gir delt plassering. Flere lister kan være åpne samtidig.
 
 Bryteren under **Start spillet** og **Hent reise** avgjør om kallenavn og resultater vises offentlig. Har du slått den av, kan du velge **Topplister → Kallenavn og deling → Bli med** senere. I samme meny kan du endre navnet når du deler, eller stoppe delingen. Tidligere resultater er fortsatt offentlige. Med reisekode kan du beholde samme spiller-ID i flere nettlesere. Prøvene gir ingen plassering. Den lokale spillfilen har personlige rekorder og butikker.

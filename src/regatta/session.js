@@ -73,6 +73,7 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     $('sailHud').hidden = mode !== 'race'
     $('sailVeil').hidden = mode !== 'pause' && mode !== 'finish'
     $('sailResume').hidden = mode !== 'pause'
+    $('sailFinishRanks').hidden = mode !== 'finish'
     lastWidth = 0
   }
   function start() {
@@ -159,6 +160,7 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
   $('sailPause').onclick = pause
   $('sailResume').onclick = resume
   $('sailExit').onclick = $('sailBack').onclick = close
+  $('sailLeaderboard').onclick = $('sailFinishRanks').onclick = () => pack.board.openRegatta()
   $('sailAuto').onclick = () => {
     if (mode === 'race') boats[0].auto = !boats[0].auto
   }

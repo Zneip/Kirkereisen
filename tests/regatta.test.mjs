@@ -1,7 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { waterKind } from '../src/hydrology.js'
-import { landing, sites, walkable } from '../src/world.js'
+import { atFerry, dockIndex, islandAt, landing, piers, sites, walkable } from '../src/world.js'
+import { targetFor } from '../src/atlas.js'
+import { regattaTarget } from '../src/regatta/log.js'
 import {
   launch,
   finished,
@@ -19,10 +21,23 @@ import {
   step,
 } from '../src/regatta/race.js'
 
-test('Ytterøy rundt starter ved ferjekaia, med 15 porter i fjorden og én hel runde om kirka', () => {
+test('Seilbåten ligger i vannet ved odden vest for ferja og kan nås fra land', () => {
+  assert.ok(berth[0] <= piers[1][0] - 9)
+  assert.deepEqual(dock, [regattaTarget.x, regattaTarget.z])
   assert.ok(walkable(dock) && nearYacht(dock))
-  assert.equal(waterKind(...berth), 1)
+  assert.ok(islandAt(dock) && dockIndex(dock) === -1)
+  assert.ok(nearYacht([-158.5, -157]))
+  for (let x = -2.4; x <= 2.2; x += 0.2)
+    for (let z = -0.94; z <= 0.94; z += 0.2) {
+      assert.equal(waterKind(berth[0] + x, berth[1] + z), 1)
+      assert.ok(!atFerry(berth[0] + x, berth[1] + z, 4))
+    }
   assert.ok(!nearYacht(landing(1)))
+  assert.deepEqual(targetFor(regattaTarget, landing(0)), { point: piers[0], label: 'Ferje til Ytterøy' })
+  assert.deepEqual(targetFor(regattaTarget, landing(1)), { point: dock, label: regattaTarget.name })
+})
+
+test('Ytterøy rundt har 15 porter i fjorden og én hel runde om kirka', () => {
   assert.equal(gates.length, 15)
   const church = sites.find((s) => s.id === 'ytteroy')
   const angle = (p) => Math.atan2(p.z - church.z, p.x - church.x)

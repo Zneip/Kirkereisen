@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.63.1" />
+    <meta name="application-name" content="Kirkereisen 0.63.2" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -2935,19 +2935,17 @@
       .rankBody { max-width: 770px; padding-top: clamp(12px, 3vh, 28px) }
       #rankTabs { padding: 0 0 12px }
       #rankTabs #rankTab5 { flex-grow: 1.4 }
-      #ranks[data-river=true] :is(#guideNav,#rankTabs), #ranks:not([data-river=true]) #riverTitle { display: none }
-      #riverTitle { font: bold 21px Georgia, serif; margin-right: auto }
-      #kayakRanks p { margin: 4px 0 10px; font-size: 14px; color: #466355 }
-      #kayakRanks .line { justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 0 0 10px }
-      #kayakBest { font-size: 15px; font-variant-numeric: tabular-nums }
-      #kayakRoute { background: #dceadb; color: #154337; min-height: 44px; padding: 6px 12px; border-radius: 12px; font-size: 14px; box-shadow: none }
-      @media (max-width:660px) {
+      #ranks[data-water=true] :is(#guideNav,#rankTabs), #ranks:not([data-water=true]) #waterTitle { display: none }
+      #waterTitle { font: bold 21px Georgia, serif; margin-right: auto }
+      .waterRanks p { margin: 4px 0 10px; font-size: 14px; color: #466355 }
+      .waterRanks .line { justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 0 0 10px }
+      .waterRanks strong { font-size: 15px; font-variant-numeric: tabular-nums }
+      .waterRanks button { background: #dceadb; color: #154337; min-height: 44px; padding: 6px 12px; border-radius: 12px; font-size: 14px; box-shadow: none }
+      @media (max-width:760px) {
         #rankTabs button { font-size: 14px; padding-inline: 3px }
       }
-      @media (max-width:530px) {
-        #rankTabs { display: grid; grid-template-columns: repeat(12,minmax(0,1fr)) }
-        #rankTabs button { grid-column: span 3 }
-        #rankTabs button:nth-last-child(-n+3) { grid-column: span 4 }
+      @media (max-width:620px) {
+        #rankTabs { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)) }
       }
       .chapter, .chapterBody details { scroll-margin-top: 8px }
       #compareInfo, #saveOptions { scroll-margin-top: 70px; cursor: pointer }
@@ -3285,6 +3283,11 @@
       #sailIntro p,#sailPanel p{font-weight:550;font-size:1em;line-height:1.43;margin:1em 0;max-width:27em}
       #sailIntro strong,#sailBest{color:#ffe7a1}
       #sailStart{padding:.8em 1.55em;min-height:48px;font-size:1.09em}
+      #sailIntroActions{display:flex;align-items:center;gap:10px}
+      #regatta .sailRanks{display:inline-flex;align-items:center;justify-content:center;gap:7px;
+        min-height:46px;padding:8px 13px;vertical-align:middle;box-shadow:inset 0 0 0 1px #ffe7a16b,0 3px #061e3199}
+      .sailRanks svg{width:21px;height:21px;stroke:var(--gold);stroke-width:1.9;fill:none;stroke-linecap:round;stroke-linejoin:round}
+      @media(max-width:560px){.sailRanks span{display:none}}
       #sailBest{font-size:.87em;margin:1.4em 0 0}
       #sailExit{position:absolute;top:max(13px,env(safe-area-inset-top));right:calc(var(--safe) + 56px)}
       #sailHud{pointer-events:none;background:linear-gradient(#06284140,transparent 23%,transparent 76%,#03263a4a)}
@@ -4005,7 +4008,14 @@
           <h1>Ytterøy rundt</h1>
           <strong>15 porter · 3 båter · 1 runde</strong>
           <p id="sailTips"></p>
-          <button id="sailStart" class="sailGo">Start regatta</button>
+          <div id="sailIntroActions">
+            <button id="sailStart" class="sailGo">Start regatta</button>
+            <button id="sailLeaderboard" class="sailRanks" aria-label="Toppliste" aria-haspopup="dialog">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path id="sailCup" d="M6 3h12v5q0 7-6 7T6 8ZM6 5H2q0 6 5 6m11-6h4q0 6-5 6m-5 4v5m-5 1h10"/>
+              </svg><span>Toppliste</span>
+            </button>
+          </div>
           <div id="sailBest"></div>
         </article>
         <button id="sailExit">‹ Til kaia</button>
@@ -4047,7 +4057,11 @@
       <div id="sailVeil" hidden>
         <article id="sailPanel">
           <strong id="sailStage"></strong><h2 id="sailTitle"></h2><p id="sailResult"></p>
-          <button id="sailResume" class="sailGo">Fortsett</button><button id="sailRestart">Ny start</button><button id="sailBack">Til kaia</button>
+          <button id="sailResume" class="sailGo">Fortsett</button>
+          <button id="sailFinishRanks" class="sailRanks" aria-label="Toppliste" aria-haspopup="dialog" hidden>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><use href="#sailCup"/></svg><span>Toppliste</span>
+          </button>
+          <button id="sailRestart">Ny start</button><button id="sailBack">Til kaia</button>
         </article>
       </div>
       <button id="sailSound" aria-label="Lyd" aria-pressed="true" title="Slå av lyden">
@@ -4201,7 +4215,7 @@
     </dialog>
     <dialog id="ranks" aria-label="Topplister" class="guidePage">
       <header id="ranksHeader" class="guideHead">
-        <strong id="riverTitle">Toppliste</strong>
+        <strong id="waterTitle">Toppliste</strong>
         <button id="rankClose" class="dismiss" aria-label="Lukk" title="Lukk">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
         </button>
@@ -4216,14 +4230,22 @@
         <button id="rankTab4">Løp</button>
         <button id="rankTab5">Hangglider</button>
         <button id="rankTab6">Kajakk</button>
+        <button id="rankTab7">Regatta</button>
       </nav>
       <div class="receipt">
         <div class="line"><h3 id="rankTitle"></h3><button id="rankReload">Oppdater</button></div>
-        <div id="kayakRanks" hidden>
+        <div id="kayakRanks" class="waterRanks" hidden>
           <p>De ti raskeste fra Vuku til Verdalsøra. Beste sluttid teller, med 2 sekunder i tillegg per bom.</p>
           <div class="line">
             <strong id="kayakBest"></strong>
             <button id="kayakRoute">Vis vei til kajakken ved Vuku kirke</button>
+          </div>
+        </div>
+        <div id="regattaRanks" class="waterRanks" hidden>
+          <p>De ti raskeste rundt Ytterøy. Din beste tid gjennom alle 15 portene teller.</p>
+          <div class="line">
+            <strong id="regattaBest"></strong>
+            <button id="regattaRoute">Vis vei til seilbåten vest for ferjekaia</button>
           </div>
         </div>
         <table id="rankTable" aria-labelledby="rankTitle"><tbody id="rankRows"></tbody></table>

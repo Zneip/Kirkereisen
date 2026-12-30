@@ -2,9 +2,11 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.63.1 på nett
+## Start her · Kirkereisen 0.63.2 på nett
 
-**[Spill Kirkereisen 0.63.1](https://reise.kirkepass.no/)** og hør [vinden, seilene, sjøsprøyten og måkene](LYD.md#ytterøy-rundt) i regattaen. Lydknappen øverst til høyre følger valget på land. Se [endring og tester](#lyd-i-regattaen).
+**[Spill Kirkereisen 0.63.2](https://reise.kirkepass.no/)** med [toppliste for Ytterøy rundt](#toppliste-for-ytterøy-rundt). Finn båten ved odden vest for ferjekaia med **Topplister → Regatta → Vis vei**. Trykk på pokalen ved start eller mål for å se tidene. [Prøv regattaen lokalt](dist/kontroll/Regatta.html).
+
+I regattaen hører du [vinden, seilene, sjøsprøyten og måkene](LYD.md#ytterøy-rundt). Lydknappen øverst til høyre følger valget på land. Se [endring og tester](#lyd-i-regattaen).
 
 Seil [Ytterøy rundt](README.md#ytterøy-rundt) fra ferjekaia på Ytterøy. Ved Vuku kirke kan du [padle og svinge med én tommel](README.md#kajakk-på-verdalselva). Skyv opp for å padle og skrått opp for å svinge samtidig. «Padle» er fortsatt tilgjengelig.
 
@@ -24,7 +26,7 @@ Topplistene bruker nå **beste sluttid med tillegg**. Hver bom koster to sekunde
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.63.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.63.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 ### Gårdsoppdrag og plenklipping i 0.62.0
 
@@ -32,6 +34,13 @@ I 0.63.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 k
 - [Styringen](src/drive-controls.js) brukes også fra du finner klipperen hos Per eller Bjørn. [Kameraet](src/camera.js) følger føreren, og knappen for hele plenen finnes fortsatt. [Gårdsprøven](https://supple-cipher-24yp.here.now/gard.html) er separat.
 - [Oppdragslagringen](src/jobs.js) tar vare på utført arbeid, last og traktorens plassering i `worked`, `load` og `pose`. [Dagsoppdrag](src/daily.js) gir 20 sølvmynter per gård etter parkering ved blå P. Samme jorder og radplasseringer brukes ved omspill. Eldre reiser trenger ingen konvertering. [Statistikken](src/activity-data.js) har tre nye oppdrag til slutt. Oppdater [Cloudflare-tjenesten](cloud/activity.mjs) før nettspillet, slik at den godtar alle tre.
 - 344 spilltester, 52 [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. Se [gårder og plen](tests/gard.test.mjs), [Vinne](tests/vinne.test.mjs), [lagring og utbetaling](tests/tractor.test.mjs) og [kajakk](tests/kayak.test.mjs). Sjekket alle fem kjøreturer i nettleser med mobilmål. Ingen fysisk telefon eller ekte topplisteresultater ble brukt i sluttkontrollen.
+
+### Toppliste for Ytterøy rundt
+
+- Nytt i 0.63.2 er en egen fane for [Regatta](README.md#ytterøy-rundt) i [Topplister](src/rankings.js). [Pokalene](src/index.html) ved start og mål åpner lista uten å avslutte [seiløkta](src/regatta/session.js). De ti raskeste spillerne vises med én tid hver og delt plass ved lik tid.
+- [Båtplassen](KART.md#ytterøy-rundt) er flyttet vest for ferja. [Kartet](src/atlas.js), [prøven](src/trials.js), [veiviseren](src/game.js) og [lagret reisemål](src/checkpoint.js) bruker den nye plasseringen. [Startlinja og de 15 portene](src/regatta/race.js) er uendret.
+- [Samlingen](src/collection.js) bruker fortsatt `bag.regatta` i hundredeler. Tidligere [gyldige rekorder](src/regatta/log.js) kan deles med eksisterende delingsvalg. Prøver sender ingen tider. [Nettbygget](web-build.mjs) inkluderer [skjemaet](src/site-data.json) med valgfritt felt `regattaytteroy` som `.herenow/data.json`. Eldre signerte resultater er fortsatt gyldige.
+- 356 spilltester, åtte utvalgte [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. Sjekket [deling med simulert tjeneste](tests/market.test.mjs), [båtplass](tests/regatta.test.mjs), [gjenopptatt reise](tests/travel.test.mjs), ferjetur og en hel regatta. I nettleser ved 568 × 320 og 740 × 360 er pokal, kart, fane og «Vis vei» kontrollert. Spillet kan lese eksisterende resultater fra felleslista. Ingen testtider ble sendt inn. Fysisk telefon er ikke testet.
 
 ### Sluttider med tillegg
 
@@ -48,9 +57,9 @@ I 0.63.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 k
 ### Ytterøy rundt
 
 - Nytt i 0.63.0 sammen med [padling med én hånd](#padling-med-én-hånd). Versjonen står i [spillmalen](src/index.html), [pakken](package.json) og [låsefilen](package-lock.json). [Nettbygget](web-build.mjs) har 63 filer. Spillkoden, startfilen og manifestet er endret siden 0.62.1. Følg [publiseringsreglene](../../AGENTS.md).
-- Kjør `npm run build` for [spillet](dist/Spill.html) og [snarveien](dist/kontroll/Regatta.html). Velg «På tur → Ytterøy rundt» i [prøvemenyen](src/trials.js) eller gå til seilbåten øst for ferja på Ytterøy. [Kartet](src/atlas.js) nevner regattaen ved Ytterøy kirke. Se [plassering og løype](KART.md#ytterøy-rundt).
+- Kjør `npm run build` for [spillet](dist/Spill.html) og [snarveien](dist/kontroll/Regatta.html). Velg «På tur → Ytterøy rundt» i [prøvemenyen](src/trials.js) eller gå til seilbåten på Ytterøy. [Kartet](src/atlas.js) nevner regattaen ved Ytterøy kirke. Se [plassering og løype](KART.md#ytterøy-rundt).
 - [Spillet](src/game.js) beholder fjorden og terrenget. [Båter, seil og bøyer](src/regatta/model.js) bruker samme scene. [Styring og kamera](src/regatta/session.js) samarbeider med [instrumentene](src/index.html). [Vinden](src/regatta/race.js) følger [spilldøgnet](src/daylight.js), med lokale kast, le og sterkere vind i sundet. Alle tre båtene har samme vær. Båtene kan passere gjennom hverandre.
-- [Samlingen](src/collection.js) lagrer personlig rekord i `bag.regatta` i hundredeler etter 15 porter. [Synk](src/merge-journey.js) velger [raskeste gyldige tid](src/regatta/log.js). Eldre lagringer starter med null. Prøver lagrer ingenting permanent. Ingen offentlig regattaliste eller endring i tjenestene.
+- [Samlingen](src/collection.js) lagrer personlig rekord i `bag.regatta` i hundredeler etter 15 porter. [Synk](src/merge-journey.js) velger [raskeste gyldige tid](src/regatta/log.js). Eldre lagringer starter med null. Prøver lagrer ingenting permanent. I 0.63.0 var regattatiden bare en personlig rekord.
 - 350 tester uten berøring, sju utvalgte [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. [Regattatestene](tests/regatta.test.mjs) dekker bane, vind, trim, grunnstøting og plassering. [Reisetestene](tests/travel.test.mjs) dekker lagring og synk. Berøringstesten fulgte pila hele runden og sjekket rekorden etter retur til kaia. Alle tre båtene fullførte uten grunnstøting ved 80 simulerte starttidspunkt gjennom døgnet. Start og seilas er prøvd i nettleser ved 740 × 360 og 568 × 320. Ingen fysisk mobiltest.
 
 ### Padling med én hånd

@@ -10,7 +10,7 @@ import { rankings } from './rankings.js'
 import { flightCoins, flightLog, recordFlight } from './flight/log.js'
 import { bestRuns } from './runs.js'
 import { kayakField, kayakLog } from './kayak/log.js'
-import { bestRegatta } from './regatta/log.js'
+import { bestRegatta, regattaField, validRegattaTime } from './regatta/log.js'
 import { readGameDay, changeRound, complete, readDaily, repeatCoins, firstFindCoins, takeMower } from './daily.js'
 import { dailyPanel } from './daily-panel.js'
 import { worldFarms, sheepByField } from './farm-sites.js'
@@ -239,6 +239,7 @@ export function leaderboardScores(s) {
     ...s.runs,
     ...s.flight.ranked,
     ...(s.kayak ? { [kayakField]: s.kayak } : {}),
+    ...(validRegattaTime(s.regatta) ? { [regattaField]: s.regatta } : {}),
     ...Object.fromEntries(fishIds.map((id) => [id.toLowerCase(), s.fish[id].weight])),
   }
 }

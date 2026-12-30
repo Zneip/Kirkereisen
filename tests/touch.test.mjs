@@ -616,6 +616,18 @@ test('Berøring fra Levanger til Ytterøy og tilbake med skjermrotasjon undervei
   assert.equal(get('arrow').hidden, false)
 
   get('view').onclick()
+  await get('openRanks').onclick()
+  get('rankTab7').onclick()
+  get('regattaRoute').onclick()
+  tick(3)
+  assert.equal(get('next').textContent, 'Seilbåt på Ytterøy')
+  const regattaDock = trials.flat().find(t => t.title === 'Ytterøy rundt').pos
+  const shore = [landing(1), [-149, -158.5], [-158, -158.5], regattaDock]
+  follow(shore)
+  tick(23)
+  assert.equal(get('localTitle').textContent, 'Ytterøy rundt')
+  assert.ok(ferry.hidden && !get('localIcon').hidden)
+  follow(shore.reverse())
   const path = [landing(1), ...roads[7]]
   follow(path)
   assert.equal(get('mainCount').textContent, '3 / 14')
@@ -2134,6 +2146,10 @@ test('Ytterøy rundt · styrespak, trim, pause, ny start, retur og rekord etter 
   get('localIcon').onclick()
   tick(2)
   assert.ok(get('hud').hidden && !get('sailIntro').hidden)
+  await get('sailLeaderboard').onclick()
+  assert.ok(get('ranks').open && !get('regattaRanks').hidden && get('regattaRoute').hidden)
+  get('rankClose').onclick()
+  assert.ok(!get('ranks').open && !get('sailIntro').hidden)
   get('sailStart').onclick()
   tick(3)
   const helm = get('sailHelm')
@@ -2183,6 +2199,11 @@ test('Ytterøy rundt · styrespak, trim, pause, ny start, retur og rekord etter 
   assert.match(get('sailStage').textContent, /15 av 15/)
   assert.ok(bag().regatta > 7000)
   const time = get('sailTitle').textContent
+  assert.equal(get('sailFinishRanks').hidden, false)
+  await get('sailFinishRanks').onclick()
+  assert.ok(get('ranks').open && get('regattaBest').textContent.includes(time))
+  get('rankClose').onclick()
+  assert.ok(!get('sailVeil').hidden && !get('ranks').open)
   get('sailBack').onclick()
   tick(24)
   assert.deepEqual(pose(), dock)

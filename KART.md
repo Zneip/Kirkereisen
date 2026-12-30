@@ -120,7 +120,7 @@ Strømretningen er et anslag fra elvas form og terrenghøydene. Algoritmen følg
 
 ### Ytterøy rundt
 
-[Regattaen](README.md#ytterøy-rundt) starter ved ferjekaia på Ytterøy. Båten ligger i vannet ved `[-140, -153.1]`, øst for ferja. Vandreren kan gå om bord innen 4,6 spillmeter. [Prøven](src/trials.js) starter på land ved `[-140, -156.4]`.
+[Seilbåten](src/regatta/race.js) ligger i vannet ved `[-158.5, -153.15]` utenfor odden 10,5 spillmeter vest for ferjerampa på Ytterøy. Vandreren kan gå om bord innen 4,6 spillmeter. [Vis vei](src/regatta/log.js) og [prøven](src/trials.js) bruker samme punkt på land ved `[-158.35, -157.1]`. Fra fastlandet går veien via ferja i Levanger. [Reisen](src/checkpoint.js) husker målet om du tar en pause underveis.
 
 [Banen](src/regatta/race.js) har start og mål ved `[-142, -128]`. Den går først østover og deretter mot klokka rundt øya. De 15 portene er 17 spillmeter brede. [Bøyene](src/regatta/model.js) vises også fra land. [Testene](tests/regatta.test.mjs) sjekker hele portbredden, vannet mellom portene og at banen omslutter Ytterøy kirke én gang.
 

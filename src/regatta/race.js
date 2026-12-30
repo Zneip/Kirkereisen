@@ -1,11 +1,12 @@
 import { shoreDistance, waterKind } from '../hydrology.js'
 import { atFerry, roadMesh } from '../world.js'
 import { cycleSeconds } from '../daylight.js'
+import { regattaTarget } from './log.js'
 
 // Coordinates on the same fjord as the ferry. x is east, z is south.
 // Start and finish outside the harbour, away from the ferry ramp.
-export const berth = [-140, -153.1]
-export const dock = [-140, -156.4]
+export const berth = [-158.5, -153.15]
+export const dock = [regattaTarget.x, regattaTarget.z]
 export const nearYacht = ([x, z]) => Math.hypot(x - berth[0], z - berth[1]) < 4.6
 export const course = [
   [-142, -128],

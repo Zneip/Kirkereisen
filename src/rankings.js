@@ -6,6 +6,7 @@ import { shopWeight } from './market.js'
 import { courses as flights } from './flight/courses.js'
 import { flightFields, flightTime, validFlightTime } from './flight/log.js'
 import { kayakField, kayakTarget, validKayakTime } from './kayak/log.js'
+import { regattaField, regattaTarget, validRegattaTime } from './regatta/log.js'
 import { summitTarget } from './landmarks.js'
 import { courses, runFields, runTime, startTarget, validTime } from './runs.js'
 
@@ -42,6 +43,7 @@ export function validScore(d) {
     courses.every(c => d[c.id] === undefined || validTime(c, d[c.id])) &&
     flights.every(c => d[c.scoreField] === undefined || validFlightTime(c, d[c.scoreField])) &&
     (d[kayakField] === undefined || validKayakTime(d[kayakField])) &&
+    (d[regattaField] === undefined || validRegattaTime(d[regattaField])) &&
     d.gifts <= d.coins &&
     d.gifts % 10 === 0
   )
@@ -58,6 +60,7 @@ function payload(d) {
   if (flightFields.some(f => d[f] !== undefined))
     record.push('Hangglider 1', ...flightFields.map(f => d[f] ?? 0))
   if (d[kayakField] !== undefined) record.push('Kajakk 1', d[kayakField])
+  if (d[regattaField] !== undefined) record.push('Ytterøy rundt 1', d[regattaField])
   return new TextEncoder().encode(JSON.stringify(record))
 }
 // Only voluntary encrypted travel backups include the private signing key.
@@ -98,7 +101,7 @@ export async function verified(d) {
 // Here.now keeps the submitted records. The newest signature supplies the
 // player's name. Keep one personal best across successive snapshots.
 export function standings(rows, field, limit = 10) {
-  const timed = runFields.includes(field) || flightFields.includes(field) || field === kayakField
+  const timed = runFields.includes(field) || flightFields.includes(field) || field === kayakField || field === regattaField
   const seen = new Map()
   for (const row of rows) {
     let best = seen.get(row.player)
@@ -121,8 +124,13 @@ export const readResults = (get) => readRecords(endpoint, verified, get)
 export function visibleResults(rows, changes) {
   return rows.filter((r) => !changes.get(r.player)?.removed)
 }
-const labels = ['Mynter', 'Kollekt', 'Sauer', 'Fisk', 'Løp', 'Hangglider', 'Kajakk']
+const labels = ['Mynter', 'Kollekt', 'Sauer', 'Fisk', 'Løp', 'Hangglider', 'Kajakk', 'Regatta']
 const kayakTab = labels.indexOf('Kajakk')
+const regattaTab = labels.indexOf('Regatta')
+const waterRaces = {
+  [kayakTab]: { id: 'kayak', field: kayakField, target: kayakTarget },
+  [regattaTab]: { id: 'regatta', field: regattaField, target: regattaTarget },
+}
 const titles = [
   'Flest mynter totalt',
   'Flest mynter gitt i kollekt',
@@ -131,6 +139,7 @@ const titles = [
   'Raskeste løp',
   'Raskeste ringløp',
   'Kajakk på Verdalselva',
+  'Ytterøy rundt',
 ]
 export function rankings(ui, getScore, testing) {
   const { $, release, note } = ui
@@ -142,7 +151,7 @@ export function rankings(ui, getScore, testing) {
   let profile = null,
     rows = null,
     tab = 0,
-    onRiver = false,
+    onWater = false,
     requestId = 0,
     timer,
     pending = null,
@@ -242,20 +251,21 @@ export function rankings(ui, getScore, testing) {
     const fish = tab === 3
     const runs = tab === 4
     const gliding = tab === 5
-    const kayaking = tab === kayakTab
+    const waterRace = waterRaces[tab]
     $('rankTable').hidden = fish || runs || gliding || !rows
     $('fishRanks').hidden = !fish || !rows
     $('runRanks').hidden = !runs
     $('flightRanks').hidden = !gliding
-    $('kayakRanks').hidden = !kayaking
+    for (const race of Object.values(waterRaces)) $(race.id + 'Ranks').hidden = race !== waterRace
     $('rankEmpty').hidden = true
-    if (kayaking) {
-      const personal = getScore()[kayakField]
-      $('kayakBest').textContent = personal
+    if (waterRace) {
+      const { id, field } = waterRace
+      const personal = getScore()[field]
+      $(id + 'Best').textContent = personal
         ? 'Din beste tid · ' + runTime(personal)
         : 'Du har ingen sluttid ennå.'
-      $('kayakRoute').hidden = onRiver || !!ui.racing?.()
-      const top = standings(rows ?? [], kayakField)
+      $(id + 'Route').hidden = onWater || !!ui.racing?.()
+      const top = standings(rows ?? [], field)
       $('rankRows').replaceChildren(...rankedRows(top, runTime))
       $('rankEmpty').hidden = !rows || top.length !== 0
       return
@@ -426,23 +436,24 @@ export function rankings(ui, getScore, testing) {
       tab = i
       render()
     }
-  $('kayakRoute').onclick = () => {
-    if (onRiver || ui.racing?.()) return
-    panel.close()
-    ui.navigate(kayakTarget)
-  }
-  function openBoard(fromRiver) {
+  for (const race of Object.values(waterRaces))
+    $(race.id + 'Route').onclick = () => {
+      if (onWater || ui.racing?.()) return
+      panel.close()
+      ui.navigate(race.target)
+    }
+  function openBoard(raceTab) {
     release()
-    onRiver = fromRiver
-    panel.setAttribute('data-river', String(onRiver))
-    if (onRiver) {
-      tab = kayakTab
+    onWater = raceTab !== undefined
+    panel.setAttribute('data-water', String(onWater))
+    if (onWater) {
+      tab = raceTab
       panel.showModal()
     } else openPage($, panel)
     $('rankScroll').scrollTop = 0
     return refresh()
   }
-  $('openRanks').onclick = () => openBoard(false)
+  $('openRanks').onclick = () => openBoard()
   $('rankClose').onclick = () => panel.close()
   $('rankReload').onclick = refresh
   if (online) {
@@ -491,7 +502,8 @@ export function rankings(ui, getScore, testing) {
     get open() {
       return panel.open
     },
-    openKayak: () => openBoard(true),
+    openKayak: () => openBoard(kayakTab),
+    openRegatta: () => openBoard(regattaTab),
     named,
     get waiting() {
       return required && !testing() && !named()

@@ -6,6 +6,7 @@ import { inventory, leaderboardScores, silverCoins, totalCoins, record, give } f
 import { shops, shopAt, quote, sellCatch, sellGold, oreTotal } from '../src/market.js'
 import { courses as flights, defaults } from '../src/flight/courses.js'
 import { kayakField, kayakTarget } from '../src/kayak/log.js'
+import { regattaField, regattaTarget } from '../src/regatta/log.js'
 import { fishIds, species } from '../src/species.js'
 import {
   nickname,
@@ -145,6 +146,7 @@ function mockBoard(t) {
     focus() {},
     close() { this.open = false },
     children: [],
+    prepend(...items) { this.children.unshift(...items) },
     append(...items) { this.children.push(...items) },
     replaceChildren(...items) { this.children = items },
     setAttribute(key, value) { this[key] = value },
@@ -153,7 +155,7 @@ function mockBoard(t) {
     },
   })
   const $ = (id) => {
-    if (!nodes.has(id)) nodes.set(id, element())
+    if (!nodes.has(id)) nodes.set(id, { ...element(), id })
     return nodes.get(id)
   }
   for (const [name, value] of Object.entries({
@@ -363,6 +365,72 @@ test('Kajakk viser topp ti, én tid per spiller, delt plass, egen tid og veien t
   await board.openKayak()
   assert.ok($('ranks').open && !$('kayakRanks').hidden && $('kayakRoute').hidden)
   assert.equal(writes.length, 13)
+})
+
+test('Regatta kan deles sammen med eldre løp, fly- og kajakktider uten å endre gamle resultater', async () => {
+  const fields = JSON.parse(readFileSync('src/site-data.json')).collections.scores.fields
+  assert.deepEqual(fields[regattaField], { type: 'integer', minimum: 5000, maximum: 8640000 })
+  const player = { ...(await newPlayer()), nick: 'Vind' }
+  const previous = { ...stats, runstiklestad: 4415, flyhaar: 3117, [kayakField]: 7052 }
+  const old = await signedScore(player, previous)
+  const current = await signedScore(player, { ...previous, [regattaField]: 13312 })
+  assert.ok(await verified(old) && await verified(current))
+  assert.ok(!await verified({ ...old, [regattaField]: 13312 }))
+  assert.ok(!await verified({ ...current, [regattaField]: 13311 }))
+  assert.ok(!await verified({ ...current, [regattaField]: undefined }))
+  assert.ok(!(regattaField in leaderboardScores(inventory())))
+  for (const bad of [0, 4999, 7300.5, '12300', 8640001])
+    await assert.rejects(signedScore(player, { ...stats, [regattaField]: bad }))
+})
+
+test('Regatta viser ti spillere, delt plass og vei til båten. Prøvespill deler ingen tider', async (t) => {
+  const { $, saved, writes } = mockBoard(t)
+  const me = { ...(await newPlayer()), nick: 'Ada', paused: false }
+  saved.set('kirkereisen.toppliste.v1', JSON.stringify(me))
+  const bag = inventory({ regatta: 12564 })
+  let trial = true, racing = false
+  const goals = []
+  const board = rankings({ $, release() {}, racing: () => racing, navigate: target => goals.push(target) },
+    () => leaderboardScores(bag), () => trial)
+  await board.openRegatta()
+  assert.ok(!$('regattaRanks').hidden && $('kayakRanks').hidden && $('regattaRoute').hidden)
+  assert.equal($('rankTitle').textContent, 'Ytterøy rundt')
+  assert.ok(!$('rankEmpty').hidden && !writes.length)
+  $('rankClose').onclick()
+  trial = false
+  await board.openRegatta()
+  assert.equal(writes.length, 1)
+  assert.equal(writes[0][regattaField], 12564)
+  assert.equal($('rankTab7')['aria-pressed'], 'true')
+  assert.match($('regattaBest').textContent, /2:05,64/)
+  writes.push(await signedScore({ ...me, nick: 'Før' }, { ...stats, [regattaField]: 13321 }))
+  for (let i = 0; i < 11; i++)
+    writes.push(await signedScore({ ...(await newPlayer()), nick: 'Bris ' + i },
+      { ...stats, [regattaField]: 12564 + i }))
+  await $('rankReload').onclick()
+  const rows = $('rankRows').children
+  assert.equal(rows.length, 10)
+  assert.deepEqual(rows.slice(0, 3).map(row => row.children.map(td => td.textContent)), [
+    ['1.', 'Ada (du)', '2:05,64'], ['1.', 'Bris 0', '2:05,64'], ['3.', 'Bris 1', '2:05,65'],
+  ])
+  assert.ok(!$('rankTable').hidden && $('rankEmpty').hidden)
+  $('rankClose').onclick()
+  await board.openKayak()
+  assert.ok($('regattaRanks').hidden && !$('kayakRanks').hidden)
+  assert.equal($('rankRows').children.length, 0)
+  $('rankClose').onclick()
+  // The route button is available only from the book, outside a race.
+  await $('openRanks').onclick()
+  racing = true
+  $('rankTab7').onclick()
+  assert.ok($('regattaRoute').hidden)
+  $('regattaRoute').onclick()
+  assert.deepEqual(goals, [])
+  racing = false
+  $('rankTab7').onclick()
+  assert.ok(!$('regattaRoute').hidden)
+  $('regattaRoute').onclick()
+  assert.deepEqual(goals, [regattaTarget])
 })
 
 test('Fisketoppen viser opptil ti fiskere per art, delt plass, egen rekord og tomme lister', async (t) => {

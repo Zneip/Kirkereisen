@@ -30,6 +30,8 @@ import { collection } from './collection.js'
 import { summitFlights, clearRamp } from './flight/summits.js'
 import { riverTrips, landingSpot, byKayak } from './kayak/vuku.js'
 import { regatta } from './regatta/session.js'
+import { regattaTarget } from './regatta/log.js'
+import { nearYacht } from './regatta/race.js'
 import { kayakTarget } from './kayak/log.js'
 import { gameSound } from './sound.js'
 import { churchSite, pickupPop } from './pop.js'
@@ -1387,9 +1389,10 @@ async function play() {
       if (focus?.cabin && (focus.x !== pack.s.cabin?.x || focus.z !== pack.s.cabin?.z)) focus = house.target
       if (focus?.peak && atSummit(pos, peaks.find((p) => p.id === focus.peak))) {
         focus = null
-      } else if (focus?.custom && (focus === kayakTarget ? byKayak(pos) : near(pos, focus))) {
+      } else if (focus?.custom && atDestination(pos, focus)) {
         if (focus === tingTarget) note('Velkommen til Tinghaugen')
         else if (focus === kayakTarget) note('Stopp ved brua og velg «Padle kajakk»')
+        else if (focus === regattaTarget) note('Stopp ved seilbåten og velg «Ytterøy rundt»')
         else if (focus.startLine) note('Du er ved startlinjen på ' + focus.startLine)
         else if (focus.cabin) note('Velkommen til ' + focus.name)
         else if (!focus.town && !guiding(pack.s.pilgrims, focus)) note('Du er framme ved kartpunktet')
@@ -1469,6 +1472,11 @@ async function play() {
     // Let the browser present the first landscape frame before pausing for help.
     if (help.pending && lastCamera && !paused() && !journey) help.offer()
     lastCamera = camera
+  }
+  function atDestination(point, goal) {
+    if (goal === kayakTarget) return byKayak(point)
+    if (goal === regattaTarget) return nearYacht(point)
+    return near(point, goal)
   }
   if (!farmTrial) regattaRace = regatta({
     $, scene, explorer: explorerLibrary, pack, sound, clock,
