@@ -23,6 +23,8 @@ export const harbors = [
   port('tautra', 'Tautra', -851.5, 394, 0, -1),
 ]
 export const knownPort = (p, visited) => p === base || visited.includes(p.id)
+// A three-quarter view keeps the mast clear of the player and action buttons.
+export const dockView = p => Math.atan2(p.dx, -p.dz) + 0.78
 export const portTarget = p => p === base ? regattaTarget :
   { custom: true, pier: p.id, x: p.x, z: p.z, name: 'Brygge · ' + p.name, radius: 2.5 }
 export const discoveries = (ids) =>
@@ -36,7 +38,7 @@ export function jettyAt(x, z) {
   })
 }
 
-export function boarding(point, visited) {
-  return harbors.find(p => knownPort(p, visited) &&
+export function boarding(point) {
+  return harbors.find(p =>
     Math.hypot(point[0] - p.berth[0], point[1] - p.berth[1]) < (p === base ? 4.6 : 6.6))
 }

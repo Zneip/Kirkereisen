@@ -1,5 +1,6 @@
 import { landing, destinations } from './world.js'
 import { dock as regattaDock } from './regatta/race.js'
+import { base, dockView, harbors } from './regatta/harbors.js'
 import { courses } from './flight/courses.js'
 import { trailStart } from './flight/ramp.js'
 import { memorial } from './stiklestad.js'
@@ -25,6 +26,8 @@ const trialLogs = [
 // Stand a little to one side so the speech button leaves the face visible.
 const beside = ([x, z], dx = -2.47) => [x + dx, z + 1.37]
 const beforeCoin = [places.coins[0][0], places.coins[0][1] + 2.48]
+const quay = harbors.find(p => p.id === 'levanger')
+// Register new playtests here so they appear in Admin in the main app.
 export const trials = [
   [
     ['Klipp plenen', 'Kjør i striper', 'lawn', [269, -129.35], 0, { per: 'mowing' }],
@@ -38,6 +41,8 @@ export const trials = [
     }],
   ],
   [
+    ['Seil fritt', 'Fra Ytterøy · 9 brygger', 'regatta', regattaDock, dockView(base), {}, false, 185, 'intro'],
+    ['Seil fra Levanger', 'Start til fots på brygga', 'regatta', [quay.x, quay.z], dockView(quay), {}, false, 185, 'shore'],
     ['Finn gull', 'Bruk hakka', 'gold', [71.81, 56.8], 0.14, {}],
     ['Ta ferja', 'Til Ytterøy', 'boat', landing(0), 0.46, {}],
     ['Fisk i fjorden', 'Følg med på duppen', 'fish', [-4, -13], 0.4, {}],
@@ -56,8 +61,7 @@ export const trials = [
     ['Svenskegrensa', 'Jämtlandsvegen', 'tree', [1232, 228], 1.08, {}],
     ['Stiklestad 2030', 'Les om jubileet', 'memorial', [memorial[0] - 1.9, memorial[1] + 2.7], -0.44, {}],
     ['Padle kajakk', 'Vuku kirke · Verdalselva', 'kayak', [565.48, -42.68], -0.68, {}, false, 163],
-    ['Ytterøy rundt', 'Vest for ferjekaia', 'regatta', regattaDock, Math.PI, {}, false, 185],
-    ['Seil fritt', 'Oppdag åtte brygger', 'regatta', regattaDock, Math.PI, {}, false, 185],
+    ['Ytterøy rundt', 'Vest for ferjekaia', 'regatta', regattaDock, dockView(base), {}, false, 185, 'shore'],
     ...courses.map(c => [
       'Fly fra ' + c.peak.name, c.level + ' · ' + c.rings + ' ringer', 'peak',
       trailStart(c), c.start.yaw, { summits: [c.peak.id] }, false,
@@ -217,8 +221,9 @@ export const trials = [
       { pilgrims: { safe: [0, 2, 3, 4, 5, 6, 7, 8], following: [1] } }],
   ],
 ].map((rows) =>
-  rows.map(([title, detail, icon, pos, yaw, bag, explore, daytime = 0]) => ({
+  rows.map(([title, detail, icon, pos, yaw, bag, explore, daytime = 0, sailing]) => ({
     title,
+    sailing,
     detail,
     icon,
     pos,

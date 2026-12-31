@@ -1621,7 +1621,7 @@ test('Kulpen har plass til dupp og hopp. Begge artene har høyere minstevekt', (
   assert.ok(spot.rapids && framing(spot).scale > 0.5)
   const rig = followCamera()
   rig.resize(844, 390)
-  rig.restore({ yaw: trials[1][6].yaw, tilt: 0.21, distance: 5.05 })
+  rig.restore({ yaw: trials[1].find(t => t.title === 'Skjækerfossen').yaw, tilt: 0.21, distance: 5.05 })
   const view = rig.update(fishingBank, 0.1, false)
   for (const value of [0.1, 0.91]) {
     const rng = () => value

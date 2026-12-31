@@ -33,6 +33,7 @@ import { regatta } from './regatta/session.js'
 import { regattaTarget } from './regatta/log.js'
 import { nearYacht } from './regatta/race.js'
 import { pierDeck } from './regatta/piers.js'
+import { dockView } from './regatta/harbors.js'
 import { kayakTarget } from './kayak/log.js'
 import { gameSound } from './sound.js'
 import { churchSite, pickupPop } from './pop.js'
@@ -313,6 +314,8 @@ async function play() {
     localModels,
   )
   let airfields, kayaking, regattaRace, pendingSailTrial = false
+  let sailingTrial = false
+  const freeSailing = () => sailingTrial
   function paused() {
     return (
       airfields?.active ||
@@ -378,7 +381,7 @@ async function play() {
       ui.changed?.()
     },
   })
-  ui.walkFloor = (x,z) => Math.max(surface(x,z), pierDeck(x,z), forest.deck(x,z), house.deck(x,z), house.steps(x,z), airfields?.deck(x,z) ?? -Infinity)
+  ui.walkFloor = (x,z) => Math.max(surface(x,z), sailingTrial ? pierDeck(x,z) : -Infinity, forest.deck(x,z), house.deck(x,z), house.steps(x,z), airfields?.deck(x,z) ?? -Infinity)
   const race = races(scene, ui, pack, pos, () => onLand() && !paused() && !house.active && !house.building && !house.furnishing)
   ui.racing = () => race.active
   ui.onFerry = () => !!travel
@@ -546,7 +549,7 @@ async function play() {
   rotate.addEventListener('cancel', (event) => event.preventDefault())
   const screens = atlas({
     fields: ui.fields,
-    ports: () => pack.s.harbors,
+    freeSailing,
     cabin: () => house.target,
     openMap,
     pos,
@@ -896,7 +899,7 @@ async function play() {
   const key = (...a) => Number(a.some((k) => keys.has(k)))
   function free(x, z) {
     if (inside(pack.s.cabin, x, z, .18) || house.blocks(x,z)) return false
-    if (Number.isFinite(pierDeck(x,z))) return true
+    if (sailingTrial && Number.isFinite(pierDeck(x,z))) return true
     if (Number.isFinite(house.deck(x,z)) || Number.isFinite(airfields?.deck(x,z))) return true
     return Number.isFinite(forest.deck(x, z)) || (!grove.blocks(x, z) && navigable(blocked, x, z))
   }
@@ -1039,7 +1042,8 @@ async function play() {
   )
 
   function swapTrial(trial) {
-    pendingSailTrial = trial?.title === 'Seil fritt'
+    sailingTrial = !!trial?.sailing
+    pendingSailTrial = trial?.sailing === 'intro'
     race.cancel()
     if (trial && !journey) saves.leave()
     release()
@@ -1397,7 +1401,7 @@ async function play() {
         if (focus === tingTarget) note('Velkommen til Tinghaugen')
         else if (focus === kayakTarget) note('Stopp ved brua og velg «Padle kajakk»')
         else if (focus === regattaTarget) note('Stopp ved seilbåten og velg «Ytterøy rundt»')
-        else if (focus.pier) note('Stopp ved brygga og velg «Seil videre»')
+        else if (focus.pier) note('Stopp ved brygga og trykk på seilbåten')
         else if (focus.startLine) note('Du er ved startlinjen på ' + focus.startLine)
         else if (focus.cabin) note('Velkommen til ' + focus.name)
         else if (!focus.town && !guiding(pack.s.pilgrims, focus)) note('Du er framme ved kartpunktet')
@@ -1489,7 +1493,7 @@ async function play() {
     return near(point, goal)
   }
   if (!farmTrial) regattaRace = regatta({
-    $, scene, explorer: explorerLibrary, pack, sound, clock,
+    $, scene, explorer: explorerLibrary, pack, sound, clock, freeSailing,
     blocked: () => document.hidden || rotate.open || $('otherTab').open || saves.closed || pack.board.open,
     enter() {
       release()
@@ -1519,7 +1523,7 @@ async function play() {
       prev = 0
       release()
       if (port) {
-        const yaw = Math.atan2(port.dx, -port.dz)
+        const yaw = dockView(port)
         pos.splice(0, 2, port.x, port.z)
         rig.face(yaw, 0.18)
         hero.root.rotation.y = Math.PI - yaw

@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { runInNewContext } from 'node:vm'
 import { createHash } from 'node:crypto'
+import { trials } from '../src/trials.js'
 const files = JSON.parse(readFileSync('dist/nett-filer.json', 'utf8'))
 const read = (name) => readFileSync('dist/nett/' + name)
 const page = read('index.html').toString()
@@ -24,6 +25,23 @@ test('Den lokale HTML-malen åpner det ferdige spillet, uten omdirigering i bygg
   const game = readFileSync('dist/Spill.html', 'utf8')
   assert.ok(game.includes('/* Three.js') && !game.includes('<!--BUNDLE-->'))
   assert.ok(!game.includes('id="local-launch"') && !page.includes('id="local-launch"'))
+})
+
+test('Spillprøvene finnes i Admin i hovedappen, og nettbygget åpner den vanlige reisen', () => {
+  const registered = new Set(trials.flat().map(t => t.title))
+  const game = read(files.find(f => /^spill-.*\.js$/.test(f))).toString()
+  assert.doesNotMatch(page, /<body[^>]*data-preview/)
+  assert.match(page, /id="trialPin"/)
+  for (const i of trials.keys()) assert.ok(page.includes('id="trialTab' + i + '"'))
+  for (const title of ['Seil fritt', 'Seil fra Levanger']) {
+    assert.ok(registered.has(title) && game.includes(title), title)
+  }
+  // A local shortcut to a playtest must also have an entry in the main app.
+  for (const script of ['build.mjs', 'web-build.mjs']) {
+    const source = readFileSync(script, 'utf8')
+    for (const [, title] of source.matchAll(/data-preview="([^"']+)"/g))
+      assert.ok(registered.has(title), 'Legg prøven i src/trials.js · ' + title)
+  }
 })
 
 test('Startknappene følger kallenavnfeltet og valget om offentlige topplister står nederst', () => {

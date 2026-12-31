@@ -6,7 +6,9 @@ import { targetFor } from '../src/atlas.js'
 import { regattaTarget } from '../src/regatta/log.js'
 import { base, boarding, harbors, jettyAt, portTarget } from '../src/regatta/harbors.js'
 import { approach, castOff, fairway, navigatorFor, nearbyPier, sail } from '../src/regatta/cruise.js'
-import { pierDeck } from '../src/regatta/piers.js'
+import { jetties, pierDeck } from '../src/regatta/piers.js'
+import { yacht } from '../src/regatta/model.js'
+import { Group, Scene } from 'three'
 import {
   launch,
   finished,
@@ -45,8 +47,7 @@ test('Bryggene har farbart vann, sammenhengende dekke, gangbar strand og riktig 
   for (const p of harbors) {
     const land = [p.x, p.z]
     assert.ok(walkable(land))
-    assert.equal(boarding(land, []), p === base ? p : undefined)
-    assert.equal(boarding(land, [p.id]), p)
+    assert.equal(boarding(land), p)
     assert.equal(waterKind(...p.berth), 1)
     assert.ok(!fairway(...p.berth))
     assert.ok(fairway(...approach(p)))
@@ -60,6 +61,30 @@ test('Bryggene har farbart vann, sammenhengende dekke, gangbar strand og riktig 
     }
     assert.deepEqual(targetFor(portTarget(p), land).point, land)
   }
+})
+
+test('Én tom båt ved hver brygge til fots, også når to brygger er i sikte samtidig', () => {
+  const scene = new Scene(), explorer = new Group(), head = new Group()
+  head.name = 'Head'
+  explorer.add(head)
+  const model = yacht(0, explorer)
+  const show = jetties(scene, model.mooring())
+  const boats = scene.children.filter(o => o.isGroup)
+  assert.equal(boats.length, harbors.length)
+  assert.ok(model.root.getObjectByName('Head'))
+  for (const p of harbors) {
+    show(p.x, p.z, 1, true, true)
+    const here = boats.filter(o => o.visible && o.position.x === p.berth[0] && o.position.z === p.berth[1])
+    assert.equal(here.length, 1, p.name)
+    assert.ok(!here[0].getObjectByName('Head'))
+    assert.equal(here[0].children[0].geometry, model.root.children[0].geometry)
+  }
+  show(base.x, base.z, 2, true, true)
+  assert.ok(boats.filter(b => b.visible).length >= 2)
+  show(base.x, base.z, 3, false, true)
+  assert.equal(boats.some(b => b.visible), false)
+  show(base.x, base.z, 4, true, false)
+  assert.equal(scene.children.filter(o => o.visible).length, 1)
 })
 
 test('Sjøkartet viser seilbar rute begge veier mellom alle ni brygger', () => {

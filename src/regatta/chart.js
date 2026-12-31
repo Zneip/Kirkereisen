@@ -71,7 +71,7 @@ export function chart($, origin, visited, resume) {
     if (pier !== origin) departed = true
     return departed || b.grounded ? pier : null
   }
-  function hud(b) {
+  function hud(b, look) {
     const pier = destination(b)
     if (guide && (!last || distanceTo(b, last) > 5 || (route.length > 1 && distanceTo(b, route[0]) < 3))) {
       last = [b.x, b.z]
@@ -79,7 +79,7 @@ export function chart($, origin, visited, resume) {
       if (route.length > 1 && distanceTo(b, route[0]) < 2) route.shift()
     }
     const target = route[0]
-    const delta = target ? wrap(Math.atan2(target[1] - b.z, target[0] - b.x) - b.angle) : 0
+    const delta = target ? wrap(Math.atan2(target[1] - b.z, target[0] - b.x) - b.angle - look) : 0
     mini.setAttribute('viewBox', [b.x - 127, b.z - 88, 254, 176].join(' '))
     $('sailLocalBoat').setAttribute('transform', heading(b))
     $('sailLocalRoute').setAttribute('d', path([[b.x, b.z], ...route]))

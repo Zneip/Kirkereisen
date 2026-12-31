@@ -5,6 +5,7 @@ import { base, boarding, harbors, knownPort } from './harbors.js'
 import { castOff, sail } from './cruise.js'
 import { chart, progress } from './chart.js'
 import { jetties } from './piers.js'
+import { sailLook } from './look.js'
 import {
   advance,
   bearing,
@@ -29,15 +30,15 @@ const degrees = (angle) => (angle * 180) / Math.PI
 const setPoint = (el, x, z, angle = 0) =>
   el.setAttribute('transform', 'translate(' + x + ' ' + z + ') rotate(' + degrees(angle) + ')')
 
-export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter, leave, draw }) {
+export function regatta({ $, scene, explorer, pack, sound, clock, freeSailing, blocked, enter, leave, draw }) {
   const camera = new T.PerspectiveCamera(52, 1, 0.06, 144)
   const fleet = [yacht(0, explorer)]
   const icon = fleet[0].root.clone()
   icon.rotation.y = 1.14
   const mark = markers(scene)
-  const showPiers = jetties(scene)
+  const showPiers = jetties(scene, fleet[0].mooring())
+  fleet[0].root.visible = false
   scene.add(fleet[0].root)
-  const moored = { ...launch(), x: berth[0], z: berth[1], angle: Math.PI, boom: 0.19 }
   const helm = $('sailHelm'),
     stick = $('sailStick'),
     sheet = $('sailSheet')
@@ -52,12 +53,13 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     message = '',
     until = 0
   let lastWidth, lastHeight, foam, cruise, origin
+  const look = sailLook($, () => mode === 'race' && freeSailing())
   const text = (id, s) => {
     if ($(id).textContent !== s) $(id).textContent = s
   }
-  const steering = globalThis.matchMedia?.('(pointer: coarse)').matches
-    ? 'Dra på venstre side for å styre.'
-    : 'Styr med ← → eller A og D.'
+  const touch = globalThis.matchMedia?.('(pointer: coarse)').matches
+  const steering = touch ? 'Styr på venstre side.' : 'Styr med ← → eller A og D.'
+  const view = touch ? 'Dra på høyre side for å se deg rundt.' : 'Se deg rundt med musa eller IJKL. Trykk C for å se fram.'
   const help = steering + ' Følg den gule pila mellom flaggene.'
   $('sailRoute').setAttribute('d', 'M' + course.map((p) => p.join(' ')).join('L') + 'Z')
 
@@ -70,11 +72,13 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
   function screen(next) {
     keys.clear()
     center()
+    look.stop()
     if (next !== 'intro' && next !== 'race') sound.sail(null)
     mode = next
     $('regatta').hidden = !mode
     $('sailIntro').hidden = mode !== 'intro'
     $('sailHud').hidden = mode !== 'race'
+    $('sailLook').hidden = !freeSailing()
     $('sailAtlas').hidden = mode !== 'chart'
     $('sailChart').hidden = !!cruise
     $('sailOpenMap').hidden = !cruise
@@ -91,6 +95,7 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
   }
   function start() {
     if (blocked()) return
+    look.reset(true)
     cruise = null
     boats = names.map((_, id) => launch(id, clock.time))
     delay = 3
@@ -98,14 +103,23 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     yaw = boats[0].angle
     screen('race')
   }
+  function discover(port) {
+    if (knownPort(port, pack.s.harbors)) return ''
+    pack.s.harbors.push(port.id)
+    pack.save()
+    const all = pack.s.harbors.length === harbors.length - 1
+    return (all ? 'Alle bryggene funnet!' : 'Ny brygge') + ' · ' + port.name + ' · ' + progress(pack.s.harbors)
+  }
   function depart(port) {
-    if (blocked()) return
+    if (blocked() || !freeSailing()) return
+    look.reset(true)
     origin = port
     boats = [castOff(port, clock.time)]
     yaw = boats[0].angle
+    const fresh = discover(port)
     cruise = chart($, port, pack.s.harbors, resume)
     delay = lag = 0
-    message = 'Velg en brygge på sjøkartet'
+    message = fresh || 'Velg en brygge på sjøkartet'
     until = 4
     for (const m of fleet) m.root.visible = false
     screen('race')
@@ -119,16 +133,9 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     if (!cruise || mode !== 'race' || blocked()) return
     const p = cruise.destination(boats[0])
     if (!p) return
-    const fresh = !knownPort(p, pack.s.harbors)
-    if (fresh) {
-      pack.s.harbors.push(p.id)
-      pack.save()
-    }
+    const fresh = discover(p)
     sound.cue('dock')
-    const title = !fresh ? 'I land ved ' + p.name :
-      (pack.s.harbors.length === harbors.length - 1 ? 'Alle bryggene funnet!' : 'Ny brygge') +
-      ' · ' + p.name + ' · ' + progress(pack.s.harbors)
-    close(p, title)
+    close(p, fresh || 'I land ved ' + p.name)
   }
   function pause() {
     if (mode !== 'race') return
@@ -137,8 +144,9 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     text('sailTitle', 'Pause')
     text(
       'sailResult',
-      cruise ? 'Velg en brygge på sjøkartet eller seil hvor du vil. Trykk «Legg til» nær brygga for å gå i land. Du kan seile videre fra brygger du har besøkt.' : help +
-        '\nGul trekant viser hvor vinden kommer fra. Kryss fram og tilbake i motvind. Juster seilet med skyveren eller W og S.',
+      cruise ? steering + ' ' + view + '\nVelg en brygge på kartet eller seil hvor du vil. Trykk «Legg til» for å gå i land.' :
+        help + (freeSailing() ? ' ' + view : '') +
+        '\nGul trekant viser hvor vinden kommer fra. Kryss i motvind. Juster seilet med skyveren eller W og S.',
     )
   }
   function resume() {
@@ -185,7 +193,7 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     figure: icon,
     speaker: berth,
     text: 'Ytterøy rundt',
-    detail: 'Regatta eller fri seiling · E',
+    detail: 'Seil regatta · E',
     run(port = base, preview = false) {
       if (mode || blocked()) return
       enter()
@@ -198,12 +206,13 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
       }
       boats = names.map((_, id) => launch(id, clock.time))
       boats[0].boom = -0.82
+      $('sailFree').hidden = !freeSailing()
       $('sailIntroActions').hidden = preview
       text('sailHeadline', preview ? 'Fri seiling' : 'Ytterøy rundt')
       text('sailSubtitle', preview ? 'Fra Ytterøy · 8 nye brygger' : '15 porter · 3 båter · 1 runde')
       text('sailTips', preview
-        ? steering + ' Velg en brygge på sjøkartet og trykk «Legg til» når du er nær.'
-        : help + ' Auto passer seilet.')
+        ? steering + ' ' + view + ' Trykk «Legg til» nær brygga.'
+        : help + (freeSailing() ? ' ' + view : ' Auto passer seilet. Dra skyveren til det gule merket for ekstra fart.'))
       text('sailPortCount', progress(pack.s.harbors) + ' brygger')
       text(
         'sailBest',
@@ -263,6 +272,10 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
       if (mode === 'race') pause()
       else if (mode === 'pause' || mode === 'chart') resume()
       else close()
+    } else if (mode === 'race' && freeSailing() && ['KeyI', 'KeyJ', 'KeyK', 'KeyL', 'KeyC'].includes(e.code)) {
+      e.preventDefault()
+      if (e.code === 'KeyC') look.reset()
+      else keys.add(e.code)
     } else if (
       mode === 'race' &&
       ['KeyA', 'KeyD', 'KeyW', 'KeyS', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(
@@ -283,14 +296,14 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
   function hud(b) {
     const { relative, ideal, speed } = trim(b)
     const rotation = cruise ? 0 : wrap(bearing(b) - b.angle)
-    const port = cruise?.hud(b)
+    const port = cruise?.hud(b, look.angle)
     if (!cruise) {
       const g = target(b)
       text('sailTime', runTime(Math.round(b.seconds * 100)))
       text('sailPlace', place(boats) + '/3')
       text('sailTarget', b.passed === gates.length ? 'Mål' : 'Port ' + b.passed + '/' + gates.length)
       text('sailRange', Math.round(range(b)) + ' m')
-      $('sailArrow').style.transform = 'rotate(' + rotation + 'rad)'
+      $('sailArrow').style.transform = 'rotate(' + wrap(rotation - look.angle) + 'rad)'
       setPoint($('sailNext'), g.x, g.z)
       for (const r of boats) setPoint($('sailDot' + r.id), r.x, r.z, r.angle)
     }
@@ -317,6 +330,7 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
   }
   const key = (a, b) => Number(keys.has(a) || keys.has(b))
   function update(dt) {
+    look.update(dt, keys)
     const b = boats[0]
     const x = key('ArrowRight', 'KeyD') - key('ArrowLeft', 'KeyA') || finger?.value || 0
     const adjust = key('ArrowDown', 'KeyS') - key('ArrowUp', 'KeyW')
@@ -377,17 +391,14 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     }
     foam(boats, time)
     mark(b.x, b.z, time, intro || finished(b) ? -1 : b.passed % gates.length, !!cruise)
-    showPiers(b.x, b.z)
+    showPiers(b.x, b.z, time, false, freeSailing())
     if (intro) {
       const angle = 1.11 + Math.sin(time * 0.21) * 0.11
       camera.position.set(b.x + Math.cos(angle) * 8.1, 2.85, b.z + Math.sin(angle) * 8.1)
       camera.lookAt(b.x, 1.95, b.z)
     } else {
       yaw += wrap(b.angle - yaw) * (1 - Math.exp(-dt * 5))
-      const dx = Math.cos(yaw),
-        dz = Math.sin(yaw)
-      camera.position.set(b.x - 12 * dx + 3 * dz, 5.4, b.z - 12 * dz - 3 * dx)
-      camera.lookAt(b.x + dx * 4.8, 0.23, b.z + dz * 4.8)
+      look.position(camera, b, yaw)
     }
     draw(camera, b, mode === 'race' ? dt : 0)
   }
@@ -400,29 +411,14 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
       return mode === 'race'
     },
     prompt(pos) {
-      const p = boarding(pos, pack.s.harbors)
-      if (!p) return null
-      if (p === base) return action
-      return { ...action, text: 'Seil videre', detail: p.name + ' · E', speaker: p.berth, run: () => action.run(p) }
+      const p = boarding(pos)
+      if (!p || (p !== base && !freeSailing())) return null
+      if (p === base) return freeSailing() ? { ...action, detail: 'Regatta eller fri seiling · E' } : action
+      const text = knownPort(p, pack.s.harbors) ? 'Seil videre' : 'Seil fritt'
+      return { ...action, text, detail: p.name + ' · E', speaker: p.berth, run: () => action.run(p) }
     },
     update([x, z], t) {
-      const ship = fleet[0]
-      showPiers(x, z)
-      let nearest = 100, port
-      for (const p of harbors) {
-        const d = Math.hypot(x - p.berth[0], z - p.berth[1])
-        if (d < nearest && knownPort(p, pack.s.harbors)) {
-          port = p
-          nearest = d
-        }
-      }
-      ship.root.visible = !!port
-      if (port) {
-        moored.x = port.berth[0]
-        moored.z = port.berth[1]
-        moored.angle = port.angle + Math.PI / 2
-        ship.pose(moored, 1.1, t)
-      }
+      showPiers(x, z, t, true, freeSailing())
       mark(x, z, t)
     },
     frame,

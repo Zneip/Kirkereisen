@@ -122,7 +122,9 @@ Strømretningen er et anslag fra elvas form og terrenghøydene. Algoritmen følg
 
 [Sjøkartet](src/regatta/chart.js) viser ni brygger. Utgangspunktet ligger vest for ferja på Ytterøy. Du kan oppdage to andre brygger på øya og én ved hvert av stedene Levanger, Verdalsøra, Skogn, Ekne, Frosta og Tautra. [Bryggene](src/regatta/harbors.js) er plassert for spillet. Landpunktet er starten på gangbanen, og seilbåten ligger på tvers ved enden. [Bryggemodellene](src/regatta/piers.js) bruker samme høyder som vandreren. [Spillverdenen](src/world.js) regner også den ytterste delen av brygga som en del av øya den tilhører.
 
-[Veiviseren](src/regatta/cruise.js) beregner ruter i fjorden med svingrom ved grunner, ferjer og brygger. Pila peker mot neste etappe. Spillerens ror styrer båten. Ved en grunnstøting langt fra brygga kan båten rygge ut i eget kjølvann. [Kartet på land](src/atlas.js) viser avgangsbrygga og besøkte brygger når du zoomer inn. [Reisen](src/checkpoint.js) husker valgt brygge som reisemål.
+I [seilprøvene i Admin](README.md#fri-seiling) viser [kartet på land](src/atlas.js) alle ni bryggene når du zoomer inn. Hver brygge har en tom seilbåt. Du kan gå om bord også ved første besøk. Bare hovedbrygga på Ytterøy er kjent fra start. De øvrige teller som oppdaget både ved avreise og ved ilandstigning. Besøkene varer til du bytter eller avslutter prøven.
+
+[Veiviseren](src/regatta/cruise.js) beregner ruter i fjorden med svingrom ved grunner, ferjer og brygger. Pila følger [kameravinkelen](src/regatta/look.js) og peker mot neste etappe. Bare roret styrer kursen. Ved en grunnstøting langt fra brygga kan båten rygge ut i eget kjølvann.
 
 ### Ytterøy rundt
 

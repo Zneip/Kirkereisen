@@ -1,16 +1,17 @@
 # Kirkereisen · Fra Frosta til Vera
 
-[Spill Kirkereisen 0.63.2](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
+[Spill Kirkereisen 0.63.3](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
 ## Fri seiling
 
-**[Prøv fri seiling på mobil](https://supple-cipher-24yp.here.now/seiling.html)**. Snu telefonen på langs og trykk **Seil fritt**. Du har hele fjorden å utforske uten porter, konkurrenter eller tidtaking. Prøven er separat fra nettspillet 0.63.2 og lagres ikke. Last siden på nytt for å begynne på nytt.
+Åpne [Kirkereisen](https://reise.kirkepass.no/) med telefonen på langs. Trykk på **kirkesymbolet nederst til venstre**, tast adminkoden og velg **På tur**. **Seil fritt** starter på Ytterøy. Med **Seil fra Levanger** står du på land og kan gå rett om bord. Seil så lenge du vil uten porter, konkurrenter eller tidtaking.
 
-I den nye spillkoden kan du også velge **På tur → Seil fritt** i prøvemenyen eller gå til [seilbåten på Ytterøy](#ytterøy-rundt). [Prøv seilingen lokalt](dist/kontroll/Regatta.html).
+Fri seiling er en [adminprøve](#prøvemeny). Bryggebesøkene gjelder bare i prøven. For å avslutte går du i land, trykker på kirkesymbolet og velger **Tilbake til reisen**. [Regattaen på Ytterøy](#ytterøy-rundt) er fortsatt åpen i vanlig spill.
 
+- **Se deg rundt.** Styr med venstre tommel. Dra på høyre side for å se til siden, bakover, opp eller ned. Slipp for å beholde utsikten og trykk **Se fram** for å se langs kursen igjen. På tastaturet bruker du **I, J, K, L** og **C**. Kameraet virker også i regattaprøven.
 - **Finn en brygge.** Trykk på **Sjøkart** eller **M**. Båten venter mens du leser kartet. Velg et nummer på kartet eller et navn i lista. Følg den gule pila, eller velg **Fri kurs** og utforsk på egen hånd. Ytterøy øst er en kort første tur.
 - **Gå i land.** Når du nærmer deg en brygge, senker båten farten. Trykk **Legg til** eller **E**. Du kan gå på land og utforske som vanlig. Med **Pause** kan du også gå tilbake til brygga du dro fra.
-- **Seil videre.** De åtte nye bryggene blir merket som besøkt etter første ilandstigning. Zoom inn i det vanlige kartet for å finne dem igjen. Gå tilbake til en besøkt brygge og velg **Seil videre**. Regattaen starter fortsatt på Ytterøy. I hovedspillet husker reisen hvilke brygger du har funnet. I prøvemenyen gjelder funnene bare for prøven.
+- **Seil fra land.** En båt venter ved hver av de ni bryggene. Zoom inn på kartet til fots for å finne dem. De åtte nye bryggene blir merket som besøkt første gang du går om bord eller legger til der. Velg **Seil videre** for å dra ut igjen.
 
 ## Ytterøy rundt
 
@@ -395,7 +396,7 @@ I skogen kan du skimte en gammel gruvegang. Følg skinnene og se etter gullglimt
 
 ## Prøvemeny
 
-Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 69 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Velg **På tur → Ytterøy rundt** eller **På tur → Padle kajakk** for å teste styringen uten å endre reisen. Under **Lokale** kan du starte ved Sabine og Gudlaug eller en av de andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler**, **Plukk bringebær** og **Kollektmester**. I den siste prøven går du fram til mynt nummer 500 og kan teste medaljen og gavevalget. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
+Trykk på **kirkesymbolet nederst til venstre** og tast adminkoden i nettutgaven. I den lokale spillfilen åpnes prøvene direkte uten tilgang til administrasjon. Velg blant 71 prøver under **Oppdrag**, **På tur**, **Funn**, **Butikker** og **Lokale**. Finn [seilprøvene](#fri-seiling) øverst under **På tur**. Velg **På tur → Ytterøy rundt** eller **På tur → Padle kajakk** for å teste styringen uten å endre reisen. Under **Lokale** kan du starte ved Sabine og Gudlaug eller en av de andre oppdragsgiverne, hente klipperen til Bjørn, starte på plenen hans eller levere fisk til Stian. Under **Funn** kan du prøve **Plukk epler**, **Plukk bringebær** og **Kollektmester**. I den siste prøven går du fram til mynt nummer 500 og kan teste medaljen og gavevalget. Trykk for eksempel **Klipp plenen** for å stå klar med klipperen, eller **Bygg bru** for å starte med tre nok til ei bru.
 
 Under **Maskiner** har Selmar og Kåre hver sine knapper fra 1 til 41. Trykk på nummeret for å prøve brettet. Når du går tilbake med krysset eller **Fullfør**, er det siste brettet markert i gull. Selve prøven påvirker ikke reisen. Endringer du lagrer i redigeringen, blir en del av spillet.
 

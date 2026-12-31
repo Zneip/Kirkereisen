@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.63.2" />
+    <meta name="application-name" content="Kirkereisen 0.63.3" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -3310,6 +3310,11 @@
       #sailHud:not([hidden]) ~ #sailSound{right:calc(var(--safe) + 56px)}
       #sailSound svg{width:26px;height:26px;pointer-events:none}
       #sailHelm{right:50%;pointer-events:auto;cursor:grab}
+      #sailLook{position:absolute;inset:0 0 0 50%;pointer-events:auto;cursor:grab}
+      #sailLook:active{cursor:grabbing}
+      #regatta #sailRecenter{position:absolute;right:var(--safe);top:calc(max(12px,env(safe-area-inset-top)) + 56px);
+        padding:0 13px;min-height:44px;display:flex;gap:6px;align-items:center;pointer-events:auto}
+      #sailRecenter svg{width:20px;height:20px;fill:none;stroke:var(--gold);stroke-width:2;stroke-linecap:round}
       #sailStick{position:absolute;display:grid;place-items:center;top:calc(100% - var(--sea-gap) - clamp(58px,15vh,82px));
         left:calc(var(--safe) + clamp(65px,18vh,98px));width:clamp(104px,26vh,138px);aspect-ratio:1;
         transform:translate(-50%,-50%);background:#082b42a8;box-shadow:inset 0 0 10px #002e4080,0 2px 5px #03152944;
@@ -4079,6 +4084,7 @@
         <button id="sailExit">‹ Til kaia</button>
       </div>
       <div id="sailHud" hidden>
+        <div id="sailLook" hidden></div>
         <div id="sailChart" class="sailBox">
           <svg viewBox="-400 -246 382 282" aria-label="Løypekart">
             <path d="M-359 -29L-351 -53L-319 -87L-309 -113L-311 -135L-299 -157L-289 -161L-287 -167L-283 -167L-283 -161L-269 -163L-259 -151L-243 -159L-205 -161L-179 -173L-163 -173L-155 -183L-111 -205L-93 -197L-75 -205L-75 -199L-83 -197L-83 -187L-71 -185L-73 -169L-107 -139L-119 -141L-129 -153L-157 -153L-161 -165L-167 -167L-179 -155L-185 -129L-205 -113L-217 -115L-219 -107L-231 -101L-247 -77L-259 -71L-259 -65L-269 -65L-277 -59L-297 -59L-299 -37L-317 -21L-317 -15L-357 -15L-361 -29Z" fill="#86bd7a" stroke="#fff1bd" stroke-width="4"/>
@@ -4121,6 +4127,10 @@
           <div><label for="sailSheet" id="sailTrimLabel">Seil</label><button id="sailAuto" aria-pressed="true">Auto</button></div>
           <div id="sailTrack"><i id="sailIdeal"></i><input id="sailSheet" aria-label="Seilvinkel" type="range" min="8" max="82" value="32"/></div>
         </div>
+        <button id="sailRecenter" class="sailBox" hidden title="Se fram (C)">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 1 1 2 6M4 5v6h6"/></svg>
+          Se fram
+        </button>
         <button id="sailPause" aria-label="Pause">
           <svg width="22" height="22" viewBox="0 0 22 22"><path d="M7 4v14M15 4v14" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"/></svg>
         </button>

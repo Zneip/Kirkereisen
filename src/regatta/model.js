@@ -173,7 +173,14 @@ export function yacht(id, explorer) {
     crew.rotation.z = b.heel * 1.42
     pennant.rotation.y = b.angle - windFrom + 0.12 * Math.sin(phase * 4)
   }
-  return { root, pose }
+  // Only the sailing boat carries the player. Copies share the hull and sail meshes.
+  function mooring() {
+    pose({ x: 0, z: 0, angle: 0, heel: 0, boom: 0.19 }, 1.1, 0)
+    const boat = new T.Group()
+    for (const part of root.children) if (part !== crew) boat.add(part.clone())
+    return boat
+  }
+  return { root, pose, mooring }
 }
 
 function buoy(color) {

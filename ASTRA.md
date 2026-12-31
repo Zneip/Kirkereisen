@@ -2,11 +2,13 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.63.2 på nett
+## Start her · Kirkereisen 0.63.3 på nett
 
-**[Mobilprøve · Fri seiling](https://supple-cipher-24yp.here.now/seiling.html)** ligger på den separate testadressen. Snu telefonen på langs og trykk **Seil fritt**. Prøv [åtte nye brygger](README.md#fri-seiling) uten å endre reisen. Hovedspillet på nett kjører fortsatt 0.63.2. Se [brygger, lagring og tester](#fri-seiling).
+Åpne [Kirkereisen](https://reise.kirkepass.no/) på mobilen og trykk på **kirkesymbolet nederst til venstre → Admin → På tur**. Velg **Seil fra Levanger** for å starte på land eller **Seil fritt** for å dra fra Ytterøy. [Seilprøvene](README.md#fri-seiling) har båt ved alle ni brygger og fri kamerastyring. Se [endringer, lagring og tester](#fri-seiling).
 
-**[Spill Kirkereisen 0.63.2](https://reise.kirkepass.no/)** med [toppliste for Ytterøy rundt](#toppliste-for-ytterøy-rundt). Finn båten ved odden vest for ferjekaia med **Topplister → Regatta → Vis vei**. Trykk på pokalen ved start eller mål for å se tidene. [Prøv regattaen lokalt](dist/kontroll/Regatta.html).
+**Alle nye prøver skal inn i Admin på hovedappen.** Registrer dem i [src/trials.js](src/trials.js) og test i [prøvemenyen](README.md#prøvemeny) med mobilmål. Hold funksjonene i prøvemodus til lansering. Bruk vanlig nettbygg og kontroller at **Tilbake til reisen** gjenoppretter riktig spiller. Separate testadresser brukes bare etter ønske.
+
+**[Spill Kirkereisen 0.63.3](https://reise.kirkepass.no/)** med [toppliste for Ytterøy rundt](#toppliste-for-ytterøy-rundt). Finn båten ved odden vest for ferjekaia med **Topplister → Regatta → Vis vei**. Trykk på pokalen ved start eller mål for å se tidene. [Prøv regattaen lokalt](dist/kontroll/Regatta.html).
 
 I regattaen hører du [vinden, seilene, sjøsprøyten og måkene](LYD.md#ytterøy-rundt). Lydknappen øverst til høyre følger valget på land. Se [endring og tester](#lyd-i-regattaen).
 
@@ -28,7 +30,7 @@ Topplistene bruker nå **beste sluttid med tillegg**. Hver bom koster to sekunde
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.63.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.63.3 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 ### Gårdsoppdrag og plenklipping i 0.62.0
 
@@ -38,6 +40,13 @@ I 0.63.2 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 k
 - 344 spilltester, 52 [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. Se [gårder og plen](tests/gard.test.mjs), [Vinne](tests/vinne.test.mjs), [lagring og utbetaling](tests/tractor.test.mjs) og [kajakk](tests/kayak.test.mjs). Sjekket alle fem kjøreturer i nettleser med mobilmål. Ingen fysisk telefon eller ekte topplisteresultater ble brukt i sluttkontrollen.
 
 ### Fri seiling
+
+- **0.63.3** gir [Admin → På tur](src/trials.js) to valg øverst. «Seil fritt» starter med en kort innføring. «Seil fra Levanger» plasserer spilleren til fots med utsikt til båten. «Ytterøy rundt» lar deg prøve det nye kameraet i regattaen. [Spillet](src/game.js) slår på bryggene, [kartmerkene](src/atlas.js) og kameraet bare i disse prøvene. Vanlige spillere har fortsatt regattaen på Ytterøy.
+- [Bryggene](src/regatta/piers.js) har hver sin tomme [seilbåt](src/regatta/model.js) når du er på land. Båtene deler geometri. [Alle ni startstedene](KART.md#fri-seiling) virker fra første besøk. [Kameraet](src/regatta/look.js) følger en egen finger på høyre halvdel av skjermen. **Se fram** i [spillvisningen](src/index.html) eller **C** retter kameraet opp. [Pila på sjøen](src/regatta/chart.js) tar hensyn til utsikten.
+- [Seiløkta](src/regatta/session.js) teller en ny brygge ved avreise eller ilandstigning. I prøven er `bag.harbors` midlertidig. Prøven endrer verken den lagrede reisen eller topplistene. Ingen nye lagringsfelt eller endringer i datatjenestene i denne versjonen.
+- 362 spilltester, ti utvalgte [berøringstester](tests/touch.test.mjs) og åtte [byggkontroller](tests/web-check.mjs) besto. Kontrollerte [båtplasseringer og ruter](tests/regatta.test.mjs), to samtidige fingre, retur, kodekontroll med simulert tjeneste, regatta, kajakk, kart og ferje. Prøvd lokalt i nettleser ved 568 × 320 og 844 × 390. Ingen fysisk telefon eller ekte adminkode ble brukt. Den gamle testadressen er uendret og viser den forrige prøven.
+
+#### Tidligere separat mobilprøve
 
 - [Mobilprøven 0.63.2-seiling.1](https://supple-cipher-24yp.here.now/seiling.html) bygges med `npm run seiling`. [Byggeskriptet](seiling-build.mjs) bruker [nettbygget](web-build.mjs) med `data-preview="Seil fritt"`. De 61 filene i `dist/seiling-filer.json` supplerer de øvrige prøvene på `supple-cipher-24yp`. Bevar eksisterende filer ved senere oppdateringer. Ingen endring i hovedspillets publiserte filer eller datatjenester.
 - I [prøvemenyen](src/trials.js) finnes **På tur → Seil fritt** ved siden av «Ytterøy rundt». Samme prøve starter via direktelenken etter første bilde i liggende format. Åpning av sjøkartet og skjermrotasjon er kontrollert på nett i mobilformat. [Berøringstestene](tests/touch.test.mjs) dekker begge inngangene, liggende format, retur til regattaen og bevaring av reisen. Alle 72 tidligere filer på testadressen er uendret. Fem nye filer ble lagt til.

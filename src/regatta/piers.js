@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { bake, box, part } from '../kayak/model.js'
 import { surface } from '../world.js'
-import { harbors, jettyAt } from './harbors.js'
+import { base, harbors, jettyAt } from './harbors.js'
 
 const atHeight = (p, u) =>
   -0.05 + (surface(p.x, p.z) + 0.14) * Math.max(0, 1 - Math.max(0, u) / (p.length - 1))
@@ -52,10 +52,30 @@ function pier(p, i) {
   return mesh
 }
 
-export function jetties(scene) {
-  const models = harbors.map(pier)
-  scene.add(...models)
-  return (x, z) => {
-    for (const m of models) m.visible = Math.hypot(m.position.x - x, m.position.z - z) < 155
+export function jetties(scene, template) {
+  const models = harbors.map(p => {
+    const boat = template.clone()
+    boat.position.set(p.berth[0], -0.54, p.berth[1])
+    boat.rotation.set(0, -Math.PI - p.angle, 0, 'YXZ')
+    boat.visible = false
+    scene.add(boat)
+    return { p, boat, dock: null }
+  })
+  return (x, z, t, ashore, enabled) => {
+    for (let i = 0; i < models.length; i++) {
+      const m = models[i], { p, boat } = m
+      const near = Math.hypot(p.x - x, p.z - z) < 155
+      if (near && enabled && !m.dock) {
+        m.dock = pier(p, i)
+        scene.add(m.dock)
+      }
+      if (m.dock) m.dock.visible = near && enabled
+      boat.visible = near && ashore && (enabled || p === base)
+      if (!boat.visible) continue
+      const phase = t * 2.6 + i
+      boat.position.y = -0.54 + 0.047 * Math.sin(phase)
+      boat.rotation.x = 0.035 * Math.sin(phase + 1)
+      boat.rotation.z = 0.024 * Math.sin(t * 1.73 + i)
+    }
   }
 }
