@@ -130,7 +130,7 @@ Zoom inn på [kartet på land](src/atlas.js) for å finne de ni bryggene. Hver b
 
 ### Ytterøy rundt
 
-Du kan velge [regatta eller fri seiling](README.md#fri-seiling) ved alle ni bryggene. Fra Ytterøy øst, Ytterøy vest og de seks bryggene ellers i fjorden fører [veiviseren](src/regatta/cruise.js) deg til startlinja i sjøen. Det gule flagget på [sjøkartet](src/regatta/chart.js) er et eget mål. Velger du brygge nummer 1, går ruta til land ved ferjekaia i stedet. Nedtellingen utløses når båten er mellom bøyene og høyst en halv båtlengde fra startlinja. Bruk av Auto på vei dit teller med i [regattaklassen](README.md#ytterøy-rundt). Klokka starter etter nedtellingen.
+Du kan velge [regatta eller fri seiling](README.md#fri-seiling) ved alle ni bryggene. Fra Ytterøy øst, Ytterøy vest og de seks bryggene ellers i fjorden fører [veiviseren](src/regatta/cruise.js) deg til startlinja i sjøen. Det gule flagget på [sjøkartet](src/regatta/chart.js) er et eget mål. Velger du brygge nummer 1, går ruta til land ved ferjekaia i stedet. Når båten er mellom bøyene og høyst en halv båtlengde fra startlinja, slås Auto av og nedtellingen begynner. Bare bruk av Auto fra startsignalet til mål avgjør [regattaklassen](README.md#ytterøy-rundt).
 
 [Seilbåten](src/regatta/race.js) ligger i vannet ved `[-158.35, -153.15]` utenfor odden drøyt ti spillmeter vest for ferjerampa på Ytterøy. Vandreren kan gå om bord innen 4,6 spillmeter. [Vis vei](src/regatta/log.js) og [prøven](src/trials.js) bruker samme punkt på land ved `[-158.35, -157.1]`. Fra fastlandet går veien via ferja i Levanger. [Reisen](src/checkpoint.js) husker målet om du tar en pause underveis.
 

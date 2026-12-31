@@ -2324,7 +2324,22 @@ async function visitHarbor(trial) {
   assert.equal(get('sailTarget').textContent, 'Port 1/15')
 }
 
-test('Ytterøy rundt · fra Levanger via sjøkartet til nedtelling uten å ta tiden på seilasen dit', async () => {
+function finishRegatta(get, tick) {
+  const helm = get('sailHelm')
+  const finger = { pointerId: 8, clientX: 100, clientY: 300, preventDefault() {} }
+  helm.onpointerdown(finger)
+  // Follow the on-screen arrow, without moving the boat directly.
+  for (let j = 0; j < 1900 && get('sailVeil').hidden; j++) {
+    const angle = parseFloat(get('sailArrow').style.transform.slice(7))
+    const turn = Math.min(1, Math.abs(angle) * 1.5)
+    const dx = Math.sign(angle) * (4 + 38 * (Math.sqrt(0.25 + 2 * turn) - 0.5))
+    helm.onpointermove({ ...finger, clientX: finger.clientX + dx })
+    tick(1, 150)
+  }
+  assert.match(get('sailStage').textContent, /15 av 15/)
+}
+
+test('Ytterøy rundt · Auto fra Levanger til start og manuell regatta til mål', async () => {
   const { get, tick, rotate, pose, bag } = await startGame([], { coins: [0], regatta: 13500 }, {}, null, null,
     { preview: 'Seil fra Levanger' })
   rotate(740, 360)
@@ -2341,9 +2356,12 @@ test('Ytterøy rundt · fra Levanger via sjøkartet til nedtelling uten å ta ti
   assert.match(get('sailLocalBoat').getAttribute('transform'), /^translate\(8 -25/)
   assert.equal(get('sailAuto').getAttribute('aria-pressed'), 'false')
   get('sailAuto').onclick()
-  get('sailAuto').onclick()
+  tick(3)
+  assert.equal(get('sailAuto').getAttribute('aria-pressed'), 'true')
+  assert.doesNotMatch(get('sailSignal').textContent, /Autoseil-lista/)
   get('sailPause').onclick()
-  assert.match(get('sailStage').textContent, /Til regattastart · Autoseil/)
+  assert.equal(get('sailStage').textContent, 'Til regattastart · Fra Levanger')
+  assert.match(get('sailResult').textContent, /Auto slås av ved startlinja/)
   get('sailRestart').onclick()
   assert.ok(!get('sailVeil').hidden && get('sailChart').hidden)
   get('sailResume').onclick()
@@ -2358,6 +2376,7 @@ test('Ytterøy rundt · fra Levanger via sjøkartet til nedtelling uten å ta ti
   get('sailRaceCourse').onclick()
   tick(2)
   assert.equal(get('sailTarget').textContent, 'Regattastart')
+  assert.equal(get('sailAuto').getAttribute('aria-pressed'), 'true')
   const helm = get('sailHelm')
   const finger = { pointerId: 7, clientX: 100, clientY: 200, preventDefault() {} }
   helm.onpointerdown(finger)
@@ -2372,7 +2391,8 @@ test('Ytterøy rundt · fra Levanger via sjøkartet til nedtelling uten å ta ti
   assert.ok(frames > 100 && !get('sailChart').hidden && get('sailOpenMap').hidden)
   assert.equal(get('sailTarget').textContent, 'Port 1/15')
   assert.equal(get('sailCountdown').textContent, '3')
-  assert.equal(get('sailClass').textContent, 'Autoseil')
+  assert.equal(get('sailClass').textContent, 'Manuell')
+  assert.match(get('sailSignal').textContent, /Auto slått av/)
   assert.equal(get('sailAuto').getAttribute('aria-pressed'), 'false')
   assert.equal(get('sailTime').textContent, '0:00,00')
   assert.equal(helm.getAttribute('aria-valuenow'), '0')
@@ -2380,7 +2400,14 @@ test('Ytterøy rundt · fra Levanger via sjøkartet til nedtelling uten å ta ti
   assert.equal(get('sailTime').textContent, '0:00,00')
   tick(24, 150)
   assert.match(get('sailTime').textContent, /^0:0[12],/)
-  get('sailPause').onclick()
+  assert.equal(get('sailClass').textContent, 'Manuell')
+  assert.doesNotMatch(get('sailSignal').textContent, /Autoseil-lista/)
+  finishRegatta(get, tick)
+  assert.match(get('sailStage').textContent, /^Manuell/)
+  await get('sailFinishRanks').onclick()
+  assert.equal(get('regattaManual').getAttribute('aria-pressed'), 'true')
+  assert.ok(get('regattaBest').textContent.includes(get('sailTitle').textContent))
+  get('rankClose').onclick()
   assert.equal(get('sailBack').textContent, 'Tilbake til Levanger')
   get('sailBack').onclick()
   tick(24)
@@ -2424,6 +2451,7 @@ test('Ytterøy rundt · manuell runde, kort bruk av Auto og hel runde med Auto',
   assert.equal(helm.getAttribute('aria-valuenow'),'0')
   assert.equal(get('sailAuto').getAttribute('aria-pressed'),'true')
   assert.equal(get('sailClass').textContent, 'Autoseil')
+  assert.doesNotMatch(get('sailSignal').textContent, /Autoseil-lista/)
   assert.equal(get('sailTarget').textContent,'Port 2/15')
   rotate(390,844)
   rotate(844,390)
@@ -2446,19 +2474,14 @@ test('Ytterøy rundt · manuell runde, kort bruk av Auto og hel runde med Auto',
   tick(2)
   assert.ok(!get('sailIntro').hidden)
   get('sailStart').onclick()
-  function finishLap() {
-    helm.onpointerdown(finger)
-    // Follow the on-screen arrow, without moving the boat directly.
-    for (let j = 0; j < 1900 && get('sailVeil').hidden; j++) {
-      const angle = parseFloat(get('sailArrow').style.transform.slice(7))
-      const turn = Math.min(1, Math.abs(angle) * 1.5)
-      const dx = Math.sign(angle) * (4 + 38 * (Math.sqrt(0.25 + 2 * turn) - 0.5))
-      helm.onpointermove({ ...finger, clientX: finger.clientX + dx })
-      tick(1, 150)
-    }
-    assert.match(get('sailStage').textContent, /15 av 15/)
-  }
-  finishLap()
+  // Trying Auto during the countdown is reversible before the gun.
+  get('sailAuto').onclick()
+  tick(4, 150)
+  assert.match(get('sailSignal').textContent, /Auto ved start/)
+  get('sailAuto').onclick()
+  tick(2)
+  assert.equal(get('sailClass').textContent, 'Manuell')
+  finishRegatta(get, tick)
   assert.match(get('sailStage').textContent, /^Manuell/)
   const manual = bag().regattaManual
   assert.ok(manual > 7000 && !bag().regatta)
@@ -2476,7 +2499,13 @@ test('Ytterøy rundt · manuell runde, kort bruk av Auto og hel runde med Auto',
   tick(1)
   assert.equal(get('sailAuto').getAttribute('aria-pressed'), 'false')
   assert.equal(get('sailClass').textContent, 'Autoseil')
-  finishLap()
+  assert.equal(get('sailSignal').textContent, 'Runden teller på Autoseil-lista')
+  get('sailPause').onclick()
+  assert.match(get('sailStage').textContent, /Autoseil/)
+  get('sailResume').onclick()
+  tick(16, 150)
+  assert.match(get('sailSignal').textContent, /Autoseil-lista/)
+  finishRegatta(get, tick)
   assert.match(get('sailStage').textContent, /^Autoseil/)
   assert.equal(bag().regattaManual, manual)
   assert.ok(bag().regatta > 7000)
@@ -2490,7 +2519,10 @@ test('Ytterøy rundt · manuell runde, kort bruk av Auto og hel runde med Auto',
   window.emit('keyup', { key: ' ', code: 'Space' })
   tick(2)
   assert.equal(get('sailAuto').getAttribute('aria-pressed'), 'true')
-  finishLap()
+  assert.doesNotMatch(get('sailSignal').textContent, /Autoseil-lista/)
+  tick(24, 150)
+  assert.match(get('sailSignal').textContent, /Autoseil-lista/)
+  finishRegatta(get, tick)
   assert.match(get('sailStage').textContent, /^Autoseil/)
   assert.equal(bag().regattaManual, manual)
   assert.ok(bag().regatta <= partial)

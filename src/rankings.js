@@ -269,8 +269,8 @@ export function rankings(ui, getScore, testing) {
         $('regattaManual').setAttribute('aria-pressed', String(!autoList))
         $('regattaAuto').setAttribute('aria-pressed', String(autoList))
         $('regattaRule').textContent = autoList
-          ? 'De ti raskeste med Auto på hele eller deler av turen. Tidligere rekorder er med her.'
-          : 'De ti raskeste uten Auto fra brygga til mål. Beste tid per spiller teller.'
+          ? 'De ti raskeste med Auto i hele eller deler av regattaen. Eldre rekorder er med her.'
+          : 'De ti raskeste uten Auto fra startsignal til mål. Du kan bruke Auto på vei til start.'
       }
       const personal = getScore()[field]
       $(id + 'Best').textContent = personal

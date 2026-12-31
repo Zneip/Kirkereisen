@@ -2,9 +2,9 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.64.0 på nett
+## Start her · Kirkereisen 0.64.1 på nett
 
-Åpne [Kirkereisen](https://reise.kirkepass.no/) på mobilen. **Topplister → Regatta** har nå to lister. **Manuell** er standard. Slår du på Auto én gang fra brygga til mål, teller runden i **Autoseil**. Se [regattaklasser, lagring og tester](#to-regattaklasser).
+Åpne [Kirkereisen](https://reise.kirkepass.no/) på mobilen og velg **Admin → På tur → Seil fra Levanger**. Velg **Seil regatta** og seil til start med Auto på. Båten går over til **Manuell** ved flaggene. Bare bruk av Auto fra startsignalet til mål teller i **Autoseil**. Prøven lagrer ingen tider på topplistene. Se [regattaklasser, lagring og tester](#to-regattaklasser).
 
 **Alle nye prøver skal inn i Admin på hovedappen.** Registrer dem i [src/trials.js](src/trials.js) og test i [prøvemenyen](README.md#prøvemeny) med mobilmål. Hold funksjonene i prøvemodus til lansering. Bruk vanlig nettbygg og kontroller at **Tilbake til reisen** gjenoppretter riktig spiller. Separate testadresser brukes bare etter ønske.
 
@@ -30,12 +30,15 @@ Topplistene bruker nå **beste sluttid med tillegg**. Hver bom koster to sekunde
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.64.0 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.64.1 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 ### To regattaklasser
 
+- **0.64.1** skiller seilasen til [startlinja](KART.md#ytterøy-rundt) fra den tidtatte runden. [Seiløkta](src/regatta/session.js) slår av Auto ved flaggene. Et valg under nedtellingen kan endres fram til startsignalet. Deretter teller selv et kort trykk. [Båten](src/regatta/race.js) husker dette gjennom pause og grunnstøting. [Det gule varslet](src/index.html) får fire sekunder foran portmeldinger. [Topplistene](src/rankings.js) forklarer regelen. Se [spillerveiledningen](README.md#ytterøy-rundt).
+- Lagring, signaturer og tidligere tider er uendret. Historiske tider har ingen informasjon om når Auto ble brukt. 364 spilltester, ni utvalgte [berøringstester](tests/touch.test.mjs) og åtte byggkontroller besto. Testet blant annet seilasen fra Levanger med Auto, omvalg før start og [begge listene](tests/market.test.mjs). Varslet er kontrollert i nettleser ved 568 × 320. Ingen kjente avvik. Fysisk telefon er ikke testet.
+
 - **0.64.0** åpner [fri seiling](README.md#fri-seiling), fritt kamera og regatta fra alle [bryggene](src/regatta/piers.js) i [hovedspillet](src/game.js) og på [kartet](src/atlas.js). Reise og synk husker oppdagede brygger. [Adminprøver](src/trials.js) er fortsatt midlertidige.
-- [Båten](src/regatta/race.js) starter manuelt. [Seiløkta](src/regatta/session.js) husker selv en kort aktivering av Auto, også på vei til [start](KART.md#ytterøy-rundt). Klokka starter etter nedtellingen. Ny start nullstiller klassen. [Skjermen](src/index.html) viser klassen under minikartet og ved mål. Pokalen åpner riktig [toppliste](src/rankings.js).
+- I 0.64.0 telte bruk av Auto også på vei til start. [Skjermen](src/index.html) viser klassen under minikartet og ved mål. Pokalen åpner riktig [toppliste](src/rankings.js).
 - [Samlingen](src/collection.js) og [synkroniseringen](src/merge-journey.js) beholder raskeste tid i hundredeler separat for `regattaManual` og `regatta`. [Resultatfeltene](src/regatta/log.js) er henholdsvis `regattamanuell` og `regattaytteroy`. Kun det første er nytt i [dataskjemaet](src/site-data.json). Eldre resultater beholder signaturen og vises i Autoseil fordi Auto var på ved start og spillet manglet historikk for seiltrim.
 - 364 spilltester, ni utvalgte [berøringstester](tests/touch.test.mjs) og åtte byggkontroller besto. Testene dekker hele runder, kort bruk av Auto, [deling og sortering](tests/market.test.mjs), [synk](tests/travel.test.mjs) og adskilte bryggebesøk i prøve og vanlig spill. Sjekket i nettleser ved 568 × 320 og 844 × 390. Ingen kjente avvik. Ingen fysisk telefon eller innsending av testtider på nett.
 

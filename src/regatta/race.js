@@ -77,6 +77,7 @@ export function launch(id = 0, startTime = 0) {
     sail: 32,
     auto: id !== 0,
     usedAuto: false,
+    autoNoticeUntil: 0,
     passed: 1,
     seconds: 0,
     grounded: 0,

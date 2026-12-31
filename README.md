@@ -1,6 +1,6 @@
 # Kirkereisen · Fra Frosta til Vera
 
-[Spill Kirkereisen 0.64.0](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
+[Spill Kirkereisen 0.64.1](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
 ## Fri seiling
 
@@ -26,11 +26,12 @@ Stopp ved båten og trykk på **Ytterøy rundt** eller **E**. Du kan også velge
 - **Styr med én hånd.** Dra til siden på venstre skjermhalvdel. Slipp for å rette opp roret. På tastatur bruker du ← og → eller A og D.
 - **Fang vinden.** Den lille gule trekanten ved fartsmåleren viser hvor vinden kommer fra. Mister du fart i motvind, seil på skrå mot vinden og bytt side underveis. Sjøbrisen øker utover dagen. Se om du finner sundet hvor det blåser ekstra godt.
 - **Juster seilet.** Du starter manuelt. Følg det gule merket med skyveren eller W og S. Trykk på **Auto** eller mellomrom for å la båten justere seilet. Når du justerer seilet selv igjen, slås Auto av.
-- **Se hvilken klasse du seiler i.** Under minikartet står det **Manuell** så lenge du har justert seilet selv hele turen. Slår du på Auto én eneste gang, også på vei til start, teller runden i **Autoseil**. Bare tiden etter nedtellingen teller.
+- **Bruk gjerne Auto på vei til start.** Når du når flaggene ved Ytterøy, slår båten av Auto og starter nedtellingen i **Manuell**. Du kan prøve Auto under nedtellingen og slå det av før startsignalet.
+- **Følg med på klassen under minikartet.** Er Auto på ved startsignalet eller brukes underveis i regattaen, vises «Runden teller på Autoseil-lista». Selv om du justerer seilet manuelt igjen, blir runden stående i **Autoseil**.
 - **Prøv igjen.** Sitter du fast på grunn, starter du ved sist passerte port. Klokka fortsetter å gå. Du kan ta pause, starte på nytt eller gå tilbake til kaia. **Ny start** gir et nytt forsøk i Manuell.
 - **Sjekk topplistene.** Trykk på pokalen eller velg **Topplister → Regatta** og bytt mellom **Manuell** og **Autoseil**. Ved mål åpner pokalen lista for klassen du seilte i. De ti raskeste i hver klasse vises. Bare din beste tid gjennom alle 15 portene per klasse teller. Like tider gir delt plass. Prøvespill gir ingen plassering.
 
-I eldre versjoner startet båten med Auto på. Spillet lagret bare sluttiden, så tidligere rekorder ligger under **Autoseil**.
+Før versjon 0.64.0 startet båten med Auto på. Spillet lagret bare sluttiden, så de rekordene ligger under **Autoseil**. I 0.64.0 telte også Auto på vei til start. De tidene beholder plasseringen sin.
 
 ## Kajakk på Verdalselva
 

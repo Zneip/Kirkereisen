@@ -30,7 +30,7 @@ const degrees = (angle) => (angle * 180) / Math.PI
 const setPoint = (el, x, z, angle = 0) =>
   el.setAttribute('transform', 'translate(' + x + ' ' + z + ') rotate(' + degrees(angle) + ')')
 
-const raceClass = b => b.usedAuto ? 'Autoseil' : 'Manuell'
+const raceClass = b => b.usedAuto || b.auto ? 'Autoseil' : 'Manuell'
 
 export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter, leave, draw }) {
   const camera = new T.PerspectiveCamera(52, 1, 0.06, 144)
@@ -105,15 +105,11 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
       fleet.push(model)
     }
     boats = names.map((_, id) => launch(id, clock.time))
-    // At the flags we reset the timer, but it is still the same trip.
-    if (approach) {
-      boats[0].auto = approach.auto
-      boats[0].usedAuto = approach.usedAuto
-      boats[0].sail = approach.sail
-    }
+    // Start a fresh manual race even if Auto brought us to the flags.
+    if (approach && !approach.auto) boats[0].sail = approach.sail
     delay = 3
     lag = 0
-    message = 'På startlinja · Ytterøy rundt'
+    message = approach?.auto ? 'Auto slått av · Manuell start' : 'På startlinja · Ytterøy rundt'
     until = approach ? 0.6 : 0
     yaw = boats[0].angle
     screen('race')
@@ -155,12 +151,11 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     if (mode !== 'race') return
     screen('pause')
     const trip = cruise?.toStart ? 'Til regattastart' : 'Fri seiling'
-    text('sailStage', cruise && !cruise.toStart ? trip + ' · Fra ' + origin.name :
-      (cruise ? trip : 'Ytterøy rundt') + ' · ' + raceClass(boats[0]))
+    text('sailStage', cruise ? trip + ' · Fra ' + origin.name : 'Ytterøy rundt · ' + raceClass(boats[0]))
     text('sailTitle', 'Pause')
     text(
       'sailResult',
-      cruise?.toStart ? 'Seil mellom flaggene ved Ytterøy. Tiden starter etter nedtellingen. Velg «Fri kurs» på sjøkartet for å avbryte.' :
+      cruise?.toStart ? 'Seil mellom flaggene ved Ytterøy. Auto slås av ved startlinja. Bare seilingen etter nedtellingen teller på topplista.' :
       cruise ? steering + ' ' + view + '\nVelg en brygge på kartet eller seil hvor du vil. Trykk «Legg til» for å gå i land.' :
         help + ' ' + view +
         '\nGul trekant viser hvor vinden kommer fra. Kryss i motvind. Juster seilet med skyveren eller W og S.',
@@ -225,10 +220,9 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
       text('sailSubtitle', away
         ? 'Fra ' + origin.name + ' · ' + Math.round(distanceTo(boats[0], course[0])) + ' m til start'
         : preview ? 'Fra Ytterøy · 8 nye brygger' : '15 porter · 3 båter · 1 runde')
-      const tip = away ? 'Følg pila til start ved Ytterøy. Tiden starter etter nedtellingen.' :
-        steering + ' Dra seilet til det gule merket.'
-      text('sailTips', preview ? steering + ' ' + view + ' Trykk «Legg til» nær brygga.' :
-        tip + ' Bruker du Auto underveis, teller turen i Autoseil.')
+      const tip = away ? 'Følg pila til Ytterøy. Du kan bruke Auto fram til startlinja. Der slås Auto av.' :
+        steering + ' Dra seilet til det gule merket. Bruker du Auto etter startsignalet, teller runden i Autoseil.'
+      text('sailTips', preview ? steering + ' ' + view + ' Trykk «Legg til» nær brygga.' : tip)
       text('sailPortCount', progress(pack.s.harbors) + ' brygger')
       const records = []
       if (pack.s.regattaManual) records.push('Manuell ' + runTime(pack.s.regattaManual))
@@ -254,18 +248,17 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
   $('sailExit').onclick = $('sailBack').onclick = () => close()
   $('sailLeaderboard').onclick = () => pack.board.openRegatta()
   $('sailFinishRanks').onclick = () => pack.board.openRegatta(boats[0].usedAuto)
+  function recordAuto(b) {
+    if (!b.auto || b.usedAuto) return
+    b.usedAuto = true
+    b.autoNoticeUntil = b.seconds + 4
+  }
   $('sailAuto').onclick = () => {
     if (mode !== 'race') return
     const b = boats[0]
     b.auto = !b.auto
-    // Count even a brief activation between two frames or during countdown.
-    if (b.auto && !b.usedAuto) {
-      b.usedAuto = true
-      if (!cruise || cruise.toStart) {
-        message = 'Denne turen teller i Autoseil'
-        until = b.seconds + 2.5
-      }
-    }
+    // A tap between frames counts once the gun has gone, including on resume.
+    if (!cruise && (!delay || b.seconds > 0)) recordAuto(b)
   }
   sheet.oninput = () => {
     if (mode !== 'race') return
@@ -345,8 +338,13 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     text('windSpeed', 'Vind ' + windText(speed) + ' m/s')
     text('sailTrimLabel', 'Seil ' + Math.round(b.sail) + '°')
     text('sailCountdown', cruise ? '' : delay > 0 ? String(Math.ceil(delay)) : b.seconds < 0.7 ? 'Seil!' : '')
+    // Give the change of leaderboard priority over transient gate messages.
+    const notice = b.seconds < b.autoNoticeUntil
+    $('sailSignal').toggleAttribute('data-ranking', notice)
     text(
       'sailSignal',
+      notice ? 'Runden teller på Autoseil-lista' :
+      !cruise && delay && !b.seconds && b.auto ? 'Auto ved start gir Autoseil' :
       port ? '' : b.grounded
         ? cruise ? 'Grunt vann · Sving ut' : 'På grunn!'
         : b.seconds < until
@@ -372,7 +370,10 @@ export function regatta({ $, scene, explorer, pack, sound, clock, blocked, enter
     helm.setAttribute('aria-valuenow', String(Math.round(x * 100)))
     const wait = Math.min(delay, dt)
     delay -= wait
-    if (wait && !delay && !b.seconds) sound.cue('regattaStart')
+    if (wait && !delay && !b.seconds) {
+      sound.cue('regattaStart')
+      recordAuto(b)
+    }
     lag += dt - wait
     const steer = x * (0.5 + 0.5 * Math.abs(x))
     if (cruise) {
