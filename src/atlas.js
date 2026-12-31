@@ -260,7 +260,7 @@ export function popupPosition([x, y], width, height, bounds, marker = 'site') {
   }
 }
 
-export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cabin = () => null, freeSailing = () => false, travelBlocked = () => false }) {
+export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cabin = () => null, travelBlocked = () => false }) {
   const dialog = $('journal'),
     map = $('map'),
     choice = $('choice'),
@@ -384,7 +384,7 @@ export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cab
     el.textContent = port === base ? 'Seiling · Ytterøy' : 'Brygge · ' + port.name
     el.className = 'landmark pierPin'
     el.onclick = () => select(portTarget(port), false)
-    landmarks.push({ point: port.berth, scale: 1.35, el, port })
+    landmarks.push({ point: port.berth, scale: 1.35, el })
   }
   function placeChoice([x, y], w, h, credit) {
     // Panning past the marker hides its actions until the marker reappears.
@@ -504,11 +504,7 @@ export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cab
         boxes.push([cx - width / 2, t, cx + width / 2, t + 18])
       }
     })
-    for (const { point, scale, el, port } of landmarks) {
-      if (port && !freeSailing()) {
-        el.hidden = true
-        continue
-      }
+    for (const { point, scale, el } of landmarks) {
       const [x, y] = view.screen(point),
         w = el.textContent.length * 3.78 + 10
       const pos = [

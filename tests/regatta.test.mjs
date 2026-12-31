@@ -94,18 +94,18 @@ test('Én tom båt ved hver brygge til fots, også når to brygger er i sikte sa
   assert.equal(boats.length, harbors.length)
   assert.ok(model.root.getObjectByName('Head'))
   for (const p of harbors) {
-    show(p.x, p.z, 1, true, true)
+    show(p.x, p.z, 1, true)
     const here = boats.filter(o => o.visible && o.position.x === p.berth[0] && o.position.z === p.berth[1])
     assert.equal(here.length, 1, p.name)
     assert.ok(!here[0].getObjectByName('Head'))
     assert.equal(here[0].children[0].geometry, model.root.children[0].geometry)
   }
-  show(base.x, base.z, 2, true, true)
+  show(base.x, base.z, 2, true)
   assert.ok(boats.filter(b => b.visible).length >= 2)
-  show(base.x, base.z, 3, false, true)
+  show(base.x, base.z, 3, false)
   assert.equal(boats.some(b => b.visible), false)
-  show(base.x, base.z, 4, true, false)
-  assert.equal(scene.children.filter(o => o.visible).length, 1)
+  show(base.x, base.z, 4, true)
+  assert.ok(boats[0].visible && boats[1].visible)
 })
 
 test('Sjøkartet viser seilbar rute begge veier mellom alle ni brygger', () => {
@@ -184,9 +184,12 @@ test('Ytterøy rundt har 15 porter i fjorden og én hel runde om kirka', () => {
 
 test('Tre seilbåter klarer hele runden uten grunnstøting. Ferdige båter beholder plass og tid', () => {
   const fleet = [0, 1, 2].map((id) => launch(id))
+  assert.deepEqual(fleet.map(b => b.auto), [false, true, true])
+  for (const p of harbors) assert.equal(castOff(p).auto, false)
   for (const b of fleet) {
     let previous = 1
     for (let i = 0; i < 240 / step && !finished(b); i++) {
+      if (!b.auto) b.sail = trim(b).ideal
       advance(b, pilot(b))
       assert.ok(b.passed === previous || b.passed === previous + 1)
       assert.ok(openWater(b.x, b.z))

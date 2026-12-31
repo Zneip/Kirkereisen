@@ -314,8 +314,6 @@ async function play() {
     localModels,
   )
   let airfields, kayaking, regattaRace, pendingSailTrial = false
-  let sailingTrial = false
-  const freeSailing = () => sailingTrial
   function paused() {
     return (
       airfields?.active ||
@@ -381,7 +379,7 @@ async function play() {
       ui.changed?.()
     },
   })
-  ui.walkFloor = (x,z) => Math.max(surface(x,z), sailingTrial ? pierDeck(x,z) : -Infinity, forest.deck(x,z), house.deck(x,z), house.steps(x,z), airfields?.deck(x,z) ?? -Infinity)
+  ui.walkFloor = (x,z) => Math.max(surface(x,z), pierDeck(x,z), forest.deck(x,z), house.deck(x,z), house.steps(x,z), airfields?.deck(x,z) ?? -Infinity)
   const race = races(scene, ui, pack, pos, () => onLand() && !paused() && !house.active && !house.building && !house.furnishing)
   ui.racing = () => race.active
   ui.onFerry = () => !!travel
@@ -549,7 +547,6 @@ async function play() {
   rotate.addEventListener('cancel', (event) => event.preventDefault())
   const screens = atlas({
     fields: ui.fields,
-    freeSailing,
     cabin: () => house.target,
     openMap,
     pos,
@@ -899,7 +896,7 @@ async function play() {
   const key = (...a) => Number(a.some((k) => keys.has(k)))
   function free(x, z) {
     if (inside(pack.s.cabin, x, z, .18) || house.blocks(x,z)) return false
-    if (sailingTrial && Number.isFinite(pierDeck(x,z))) return true
+    if (Number.isFinite(pierDeck(x,z))) return true
     if (Number.isFinite(house.deck(x,z)) || Number.isFinite(airfields?.deck(x,z))) return true
     return Number.isFinite(forest.deck(x, z)) || (!grove.blocks(x, z) && navigable(blocked, x, z))
   }
@@ -1042,7 +1039,6 @@ async function play() {
   )
 
   function swapTrial(trial) {
-    sailingTrial = !!trial?.sailing
     pendingSailTrial = trial?.sailing === 'intro'
     race.cancel()
     if (trial && !journey) saves.leave()
@@ -1493,7 +1489,7 @@ async function play() {
     return near(point, goal)
   }
   if (!farmTrial) regattaRace = regatta({
-    $, scene, explorer: explorerLibrary, pack, sound, clock, freeSailing,
+    $, scene, explorer: explorerLibrary, pack, sound, clock,
     blocked: () => document.hidden || rotate.open || $('otherTab').open || saves.closed || pack.board.open,
     enter() {
       release()

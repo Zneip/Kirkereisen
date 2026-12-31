@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { bake, box, part } from '../kayak/model.js'
 import { surface } from '../world.js'
-import { base, harbors, jettyAt } from './harbors.js'
+import { harbors, jettyAt } from './harbors.js'
 
 const atHeight = (p, u) =>
   -0.05 + (surface(p.x, p.z) + 0.14) * Math.max(0, 1 - Math.max(0, u) / (p.length - 1))
@@ -61,16 +61,16 @@ export function jetties(scene, template) {
     scene.add(boat)
     return { p, boat, dock: null }
   })
-  return (x, z, t, ashore, enabled) => {
+  return (x, z, t, ashore) => {
     for (let i = 0; i < models.length; i++) {
       const m = models[i], { p, boat } = m
       const near = Math.hypot(p.x - x, p.z - z) < 155
-      if (near && enabled && !m.dock) {
+      if (near && !m.dock) {
         m.dock = pier(p, i)
         scene.add(m.dock)
       }
-      if (m.dock) m.dock.visible = near && enabled
-      boat.visible = near && ashore && (enabled || p === base)
+      if (m.dock) m.dock.visible = near
+      boat.visible = near && ashore
       if (!boat.visible) continue
       const phase = t * 2.6 + i
       boat.position.y = -0.54 + 0.047 * Math.sin(phase)

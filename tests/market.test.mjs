@@ -6,7 +6,7 @@ import { inventory, leaderboardScores, silverCoins, totalCoins, record, give } f
 import { shops, shopAt, quote, sellCatch, sellGold, oreTotal } from '../src/market.js'
 import { courses as flights, defaults } from '../src/flight/courses.js'
 import { kayakField, kayakTarget } from '../src/kayak/log.js'
-import { regattaField, regattaTarget } from '../src/regatta/log.js'
+import { manualRegattaField, regattaField, regattaTarget } from '../src/regatta/log.js'
 import { fishIds, species } from '../src/species.js'
 import {
   nickname,
@@ -370,6 +370,7 @@ test('Kajakk viser topp ti, én tid per spiller, delt plass, egen tid og veien t
 test('Regatta kan deles sammen med eldre løp, fly- og kajakktider uten å endre gamle resultater', async () => {
   const fields = JSON.parse(readFileSync('src/site-data.json')).collections.scores.fields
   assert.deepEqual(fields[regattaField], { type: 'integer', minimum: 5000, maximum: 8640000 })
+  assert.deepEqual(fields[manualRegattaField], fields[regattaField])
   const player = { ...(await newPlayer()), nick: 'Vind' }
   const previous = { ...stats, runstiklestad: 4415, flyhaar: 3117, [kayakField]: 7052 }
   const old = await signedScore(player, previous)
@@ -379,15 +380,23 @@ test('Regatta kan deles sammen med eldre løp, fly- og kajakktider uten å endre
   assert.ok(!await verified({ ...current, [regattaField]: 13311 }))
   assert.ok(!await verified({ ...current, [regattaField]: undefined }))
   assert.ok(!(regattaField in leaderboardScores(inventory())))
-  for (const bad of [0, 4999, 7300.5, '12300', 8640001])
+  assert.ok(!(manualRegattaField in leaderboardScores(inventory({ regatta: 13312 }))))
+  const manual = await signedScore(player, { ...previous, [manualRegattaField]: 13312 })
+  assert.ok(await verified(manual))
+  assert.ok(!await verified({ ...manual, proof: current.proof }))
+  assert.ok(!await verified({ ...manual, [manualRegattaField]: 13311 }))
+  assert.ok(!await verified({ ...current, [manualRegattaField]: 13312 }))
+  for (const bad of [0, 4999, 7300.5, '12300', 8640001]) {
     await assert.rejects(signedScore(player, { ...stats, [regattaField]: bad }))
+    await assert.rejects(signedScore(player, { ...stats, [manualRegattaField]: bad }))
+  }
 })
 
 test('Regatta viser ti spillere, delt plass og vei til båten. Prøvespill deler ingen tider', async (t) => {
   const { $, saved, writes } = mockBoard(t)
   const me = { ...(await newPlayer()), nick: 'Ada', paused: false }
   saved.set('kirkereisen.toppliste.v1', JSON.stringify(me))
-  const bag = inventory({ regatta: 12564 })
+  const bag = inventory({ regatta: 12564, regattaManual: 14903 })
   let trial = true, racing = false
   const goals = []
   const board = rankings({ $, release() {}, racing: () => racing, navigate: target => goals.push(target) },
@@ -401,9 +410,15 @@ test('Regatta viser ti spillere, delt plass og vei til båten. Prøvespill deler
   await board.openRegatta()
   assert.equal(writes.length, 1)
   assert.equal(writes[0][regattaField], 12564)
+  assert.equal(writes[0][manualRegattaField], 14903)
   assert.equal($('rankTab7')['aria-pressed'], 'true')
+  assert.equal($('regattaManual')['aria-pressed'], 'true')
+  assert.match($('regattaBest').textContent, /2:29,03/)
+  $('regattaAuto').onclick()
+  assert.equal($('regattaManual')['aria-pressed'], 'false')
   assert.match($('regattaBest').textContent, /2:05,64/)
-  writes.push(await signedScore({ ...me, nick: 'Før' }, { ...stats, [regattaField]: 13321 }))
+  writes.push(await signedScore({ ...me, nick: 'Før' }, { ...stats, [regattaField]: 13321, [manualRegattaField]: 15100 }))
+  writes.push(await signedScore({ ...(await newPlayer()), nick: 'Fokk' }, { ...stats, [manualRegattaField]: 12501 }))
   for (let i = 0; i < 11; i++)
     writes.push(await signedScore({ ...(await newPlayer()), nick: 'Bris ' + i },
       { ...stats, [regattaField]: 12564 + i }))
@@ -414,6 +429,14 @@ test('Regatta viser ti spillere, delt plass og vei til båten. Prøvespill deler
     ['1.', 'Ada (du)', '2:05,64'], ['1.', 'Bris 0', '2:05,64'], ['3.', 'Bris 1', '2:05,65'],
   ])
   assert.ok(!$('rankTable').hidden && $('rankEmpty').hidden)
+  $('regattaManual').onclick()
+  assert.deepEqual($('rankRows').children.map(row => row.children.map(td => td.textContent)), [
+    ['1.', 'Fokk', '2:05,01'], ['2.', 'Ada (du)', '2:29,03'],
+  ])
+  $('rankClose').onclick()
+  await board.openRegatta(true)
+  assert.equal($('regattaAuto')['aria-pressed'], 'true')
+  assert.equal($('rankRows').children.length, 10)
   $('rankClose').onclick()
   await board.openKayak()
   assert.ok($('regattaRanks').hidden && !$('kayakRanks').hidden)

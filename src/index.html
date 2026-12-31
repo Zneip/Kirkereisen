@@ -2,7 +2,7 @@
 <html lang="nb">
   <head>
     <meta charset="utf-8" />
-    <meta name="application-name" content="Kirkereisen 0.63.5" />
+    <meta name="application-name" content="Kirkereisen 0.64.0" />
     <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Kirkereisen · Fra Frosta til Vera</title>
@@ -2942,6 +2942,9 @@
       .waterRanks .line { justify-content: space-between; flex-wrap: wrap; gap: 6px; margin: 0 0 10px }
       .waterRanks strong { font-size: 15px; font-variant-numeric: tabular-nums }
       .waterRanks button { background: #dceadb; color: #154337; min-height: 44px; padding: 6px 12px; border-radius: 12px; font-size: 14px; box-shadow: none }
+      #regattaRanks .classes { display: flex; gap: 4px; margin: 6px 0; padding: 4px; background: #e3ecdf; border-radius: 15px }
+      #regattaRanks .classes button { flex: 1; background: transparent }
+      #regattaRanks .classes button[aria-pressed=true] { color: #fff9e8; background: #155544 }
       @media (max-width:760px) {
         #rankTabs button { font-size: 14px; padding-inline: 3px }
       }
@@ -3296,6 +3299,7 @@
       #sailChart{position:absolute;top:12px;left:var(--safe);width:clamp(114px,19vw,194px);overflow:hidden}
       #sailChart svg{display:block;width:100%;padding:4px}
       #sailChart div{display:flex;justify-content:space-between;align-items:center;font-size:.86em;padding:4px 10px 6px}
+      #sailClass{display:block;text-align:center;padding:0 4px 6px;color:var(--gold);font-size:.83em}
       #sailPlace,#sailHeading strong,#windSpeed,#sailStage,#sailTrimLabel{color:var(--gold)}
       #sailHeading{position:absolute;top:12px;left:50%;transform:translateX(-50%);display:flex;
         gap:10px;align-items:center;padding:7px 16px 7px 9px;white-space:nowrap;font-weight:800}
@@ -4089,7 +4093,7 @@
         <button id="sailExit">‹ Til kaia</button>
       </div>
       <div id="sailHud" hidden>
-        <div id="sailLook" hidden></div>
+        <div id="sailLook"></div>
         <div id="sailChart" class="sailBox">
           <svg viewBox="-400 -246 382 282" aria-label="Løypekart">
             <path d="M-359 -29L-351 -53L-319 -87L-309 -113L-311 -135L-299 -157L-289 -161L-287 -167L-283 -167L-283 -161L-269 -163L-259 -151L-243 -159L-205 -161L-179 -173L-163 -173L-155 -183L-111 -205L-93 -197L-75 -205L-75 -199L-83 -197L-83 -187L-71 -185L-73 -169L-107 -139L-119 -141L-129 -153L-157 -153L-161 -165L-167 -167L-179 -155L-185 -129L-205 -113L-217 -115L-219 -107L-231 -101L-247 -77L-259 -71L-259 -65L-269 -65L-277 -59L-297 -59L-299 -37L-317 -21L-317 -15L-357 -15L-361 -29Z" fill="#86bd7a" stroke="#fff1bd" stroke-width="4"/>
@@ -4099,6 +4103,7 @@
             <path id="sailDot0" fill="#ff6e35" stroke="#fff" stroke-width="3" d="M17 0-10-9-6 0-10 9Z"/>
           </svg>
           <div><b id="sailPlace"></b><span id="sailTime"></span></div>
+          <b id="sailClass"></b>
         </div>
         <div id="sailHeading" class="sailBox">
           <button id="sailChoose" aria-label="Velg brygge eller regattastart på sjøkartet" hidden></button>
@@ -4129,7 +4134,7 @@
           <div><b id="sailSpeed"></b><small id="windSpeed"></small></div>
         </div>
         <div id="sailTrim" class="sailBox">
-          <div><label for="sailSheet" id="sailTrimLabel">Seil</label><button id="sailAuto" aria-pressed="true">Auto</button></div>
+          <div><label for="sailSheet" id="sailTrimLabel">Seil</label><button id="sailAuto" aria-label="Autoseil" aria-pressed="false">Auto</button></div>
           <div id="sailTrack"><i id="sailIdeal"></i><input id="sailSheet" aria-label="Seilvinkel" type="range" min="8" max="82" value="32"/></div>
         </div>
         <button id="sailRecenter" class="sailBox" hidden title="Se fram (C)">
@@ -4362,7 +4367,11 @@
           </div>
         </div>
         <div id="regattaRanks" class="waterRanks" hidden>
-          <p>De ti raskeste rundt Ytterøy. Din beste tid gjennom alle 15 portene teller.</p>
+          <div class="classes" role="group" aria-label="Regattaklasse">
+            <button id="regattaManual" aria-pressed="true">Manuell</button>
+            <button id="regattaAuto" aria-pressed="false">Autoseil</button>
+          </div>
+          <p id="regattaRule"></p>
           <div class="line">
             <strong id="regattaBest"></strong>
             <button id="regattaRoute">Vis vei til seilbåten vest for ferjekaia</button>

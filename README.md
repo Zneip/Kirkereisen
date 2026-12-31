@@ -1,14 +1,14 @@
 # Kirkereisen · Fra Frosta til Vera
 
-[Spill Kirkereisen 0.63.5](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
+[Spill Kirkereisen 0.64.0](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
 ## Fri seiling
 
-Åpne [Kirkereisen](https://reise.kirkepass.no/) med telefonen på langs. Trykk på **kirkesymbolet nederst til venstre**, tast adminkoden og velg **På tur**. **Seil fritt** starter på Ytterøy. Med **Seil fra Levanger** står du ved seilbrygga øst for ferjekaia og kan seile rett nordover. Seil så lenge du vil uten porter, konkurrenter eller tidtaking.
+Åpne [Kirkereisen](https://reise.kirkepass.no/) med telefonen på langs. Gå om bord ved en av [de ni bryggene](KART.md#fri-seiling) og velg **Seil fritt**. I Levanger finner du båten øst for ferjekaia. Seil så lenge du vil uten porter, konkurrenter eller tidtaking.
 
-Fri seiling er en [adminprøve](#prøvemeny). Bryggebesøkene gjelder bare i prøven. For å avslutte går du i land, trykker på kirkesymbolet og velger **Tilbake til reisen**. [Regattaen på Ytterøy](#ytterøy-rundt) er fortsatt åpen i vanlig spill.
+Reisen husker bryggene du oppdager. Vil du bare øve, kan du velge **Seil fritt**, **Seil fra Levanger** eller **Ytterøy rundt** i [prøvemenyen](#prøvemeny). **Tilbake til reisen** henter fram den vanlige reisen uten å lagre det du gjorde i prøven.
 
-- **Se deg rundt.** Styr med venstre tommel. Dra på høyre side for å se til siden, bakover, opp eller ned. Slipp for å beholde utsikten og trykk **Se fram** for å se langs kursen igjen. På tastaturet bruker du **I, J, K, L** og **C**. Kameraet virker også i regattaprøven.
+- **Se deg rundt.** Styr med venstre tommel. Dra på høyre side for å se til siden, bakover, opp eller ned. Slipp for å beholde utsikten og trykk **Se fram** for å se langs kursen igjen. På tastaturet bruker du **I, J, K, L** og **C**. Kameraet virker også i regattaen.
 - **Finn en brygge.** Trykk på **Sjøkart** eller **M**. Båten venter mens du leser kartet. Velg et nummer på kartet eller et navn i lista. Følg den gule pila, eller velg **Fri kurs** og utforsk på egen hånd. Ytterøy øst er en kort første tur.
 - **Gå i land.** Når du nærmer deg en brygge, senker båten farten. Trykk **Legg til** eller **E**. Du kan gå på land og utforske som vanlig. Med **Pause** kan du også gå tilbake til brygga du dro fra.
 - **Seil fra land.** Alle ni bryggene tilbyr både regatta og fri seiling. Zoom inn på kartet til fots for å finne dem. De åtte nye bryggene blir merket som besøkt første gang du drar ut eller legger til der. Velg **Seil videre** for å dra ut igjen.
@@ -25,9 +25,12 @@ Stopp ved båten og trykk på **Ytterøy rundt** eller **E**. Du kan også velge
 - **Lytt til fjorden.** Vinden følger kursen og skvulpet øker med farten. Du hører en klokke når du passerer en port. Høyttaleren øverst til høyre slår [lyden](LYD.md#ytterøy-rundt) av og på både på sjøen og på land.
 - **Styr med én hånd.** Dra til siden på venstre skjermhalvdel. Slipp for å rette opp roret. På tastatur bruker du ← og → eller A og D.
 - **Fang vinden.** Den lille gule trekanten ved fartsmåleren viser hvor vinden kommer fra. Mister du fart i motvind, seil på skrå mot vinden og bytt side underveis. Sjøbrisen øker utover dagen. Se om du finner sundet hvor det blåser ekstra godt.
-- **Juster seilet.** Auto passer seilet for deg. For litt ekstra fart kan du selv følge det gule merket med skyveren eller W og S. Trykk på Auto eller mellomrom for å bytte tilbake.
-- **Prøv igjen.** Sitter du fast på grunn, starter du ved sist passerte port. Klokka fortsetter å gå. Du kan ta pause, starte på nytt eller gå tilbake til kaia. Hovedspillet lagrer din beste tid. I prøvemenyen beholder du rekorden bare til du går ut av prøven.
-- **Sjekk topplista.** Trykk på pokalen ved start eller etter målgang for å se din beste tid. Nettspillet viser de ti raskeste spillerne som deler resultater. Bare din beste tid gjennom alle 15 portene teller. Like tider gir delt plass. Prøvespill gir ingen plassering.
+- **Juster seilet.** Du starter manuelt. Følg det gule merket med skyveren eller W og S. Trykk på **Auto** eller mellomrom for å la båten justere seilet. Når du justerer seilet selv igjen, slås Auto av.
+- **Se hvilken klasse du seiler i.** Under minikartet står det **Manuell** så lenge du har justert seilet selv hele turen. Slår du på Auto én eneste gang, også på vei til start, teller runden i **Autoseil**. Bare tiden etter nedtellingen teller.
+- **Prøv igjen.** Sitter du fast på grunn, starter du ved sist passerte port. Klokka fortsetter å gå. Du kan ta pause, starte på nytt eller gå tilbake til kaia. **Ny start** gir et nytt forsøk i Manuell.
+- **Sjekk topplistene.** Trykk på pokalen eller velg **Topplister → Regatta** og bytt mellom **Manuell** og **Autoseil**. Ved mål åpner pokalen lista for klassen du seilte i. De ti raskeste i hver klasse vises. Bare din beste tid gjennom alle 15 portene per klasse teller. Like tider gir delt plass. Prøvespill gir ingen plassering.
+
+I eldre versjoner startet båten med Auto på. Spillet lagret bare sluttiden, så tidligere rekorder ligger under **Autoseil**.
 
 ## Kajakk på Verdalselva
 

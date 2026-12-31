@@ -10,7 +10,7 @@ import { rankings } from './rankings.js'
 import { flightCoins, flightLog, recordFlight } from './flight/log.js'
 import { bestRuns } from './runs.js'
 import { kayakField, kayakLog } from './kayak/log.js'
-import { bestRegatta, regattaField, validRegattaTime } from './regatta/log.js'
+import { bestRegatta, manualRegattaField, regattaField, validRegattaTime } from './regatta/log.js'
 import { discoveries } from './regatta/harbors.js'
 import { readGameDay, changeRound, complete, readDaily, repeatCoins, firstFindCoins, takeMower } from './daily.js'
 import { dailyPanel } from './daily-panel.js'
@@ -172,6 +172,7 @@ export function inventory(raw = {}) {
     runs: bestRuns(raw?.runs),
     ...kayakLog(raw),
     regatta: bestRegatta(raw?.regatta),
+    regattaManual: bestRegatta(raw?.regattaManual),
     harbors: discoveries(raw?.harbors),
     flight,
     gifts: savedGifts(raw?.gifts, totalCoins({ coins, borge, ...tasks, daily, gold, ore, soldGrams, grove, summits, pilgrims, presents, flight })),
@@ -242,6 +243,7 @@ export function leaderboardScores(s) {
     ...s.flight.ranked,
     ...(s.kayak ? { [kayakField]: s.kayak } : {}),
     ...(validRegattaTime(s.regatta) ? { [regattaField]: s.regatta } : {}),
+    ...(validRegattaTime(s.regattaManual) ? { [manualRegattaField]: s.regattaManual } : {}),
     ...Object.fromEntries(fishIds.map((id) => [id.toLowerCase(), s.fish[id].weight])),
   }
 }

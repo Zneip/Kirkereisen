@@ -124,13 +124,13 @@ I Levanger ligger seilbrygga øst for ferjekaia, på samme side av elva som kirk
 
 [Sjøkartet](src/regatta/chart.js) viser ni brygger. Utgangspunktet ligger vest for ferja på Ytterøy. Du kan oppdage to andre brygger på øya og én ved hvert av stedene Levanger, Verdalsøra, Skogn, Ekne, Frosta og Tautra. [Bryggene](src/regatta/harbors.js) er plassert for spillet. Landpunktet er starten på gangbanen, og seilbåten ligger på tvers ved enden. [Bryggemodellene](src/regatta/piers.js) bruker samme høyder som vandreren. [Spillverdenen](src/world.js) regner også den ytterste delen av brygga som en del av øya den tilhører.
 
-I [seilprøvene i Admin](README.md#fri-seiling) viser [kartet på land](src/atlas.js) alle ni bryggene når du zoomer inn. Hver brygge har en tom seilbåt. Du kan gå om bord også ved første besøk. Bare hovedbrygga på Ytterøy er kjent fra start. De øvrige teller som oppdaget både ved avreise og ved ilandstigning. Besøkene varer til du bytter eller avslutter prøven.
+Zoom inn på [kartet på land](src/atlas.js) for å finne de ni bryggene. Hver brygge har en tom seilbåt. Du kan gå om bord også ved første besøk. Bare hovedbrygga på Ytterøy er kjent fra start. De øvrige teller som oppdaget både ved avreise og ved ilandstigning. [Reisen](src/merge-journey.js) husker oppdagelsene på tvers av enheter. Besøk i [adminprøvene](README.md#prøvemeny) varer bare ut prøven.
 
 [Veiviseren](src/regatta/cruise.js) beregner ruter i fjorden med svingrom ved grunner, ferjer og brygger. Pila følger [kameravinkelen](src/regatta/look.js) og peker mot neste etappe. Bare roret styrer kursen. Ved en grunnstøting langt fra brygga kan båten rygge ut i eget kjølvann.
 
 ### Ytterøy rundt
 
-I [seilprøvene](README.md#fri-seiling) kan du velge regatta ved alle ni bryggene. Fra Ytterøy øst, Ytterøy vest og de seks bryggene ellers i fjorden fører [veiviseren](src/regatta/cruise.js) deg til startlinja i sjøen. Det gule flagget på [sjøkartet](src/regatta/chart.js) er et eget mål. Velger du brygge nummer 1, går ruta til land ved ferjekaia i stedet. Nedtellingen utløses når båten er mellom bøyene og høyst en halv båtlengde fra startlinja.
+Du kan velge [regatta eller fri seiling](README.md#fri-seiling) ved alle ni bryggene. Fra Ytterøy øst, Ytterøy vest og de seks bryggene ellers i fjorden fører [veiviseren](src/regatta/cruise.js) deg til startlinja i sjøen. Det gule flagget på [sjøkartet](src/regatta/chart.js) er et eget mål. Velger du brygge nummer 1, går ruta til land ved ferjekaia i stedet. Nedtellingen utløses når båten er mellom bøyene og høyst en halv båtlengde fra startlinja. Bruk av Auto på vei dit teller med i [regattaklassen](README.md#ytterøy-rundt). Klokka starter etter nedtellingen.
 
 [Seilbåten](src/regatta/race.js) ligger i vannet ved `[-158.35, -153.15]` utenfor odden drøyt ti spillmeter vest for ferjerampa på Ytterøy. Vandreren kan gå om bord innen 4,6 spillmeter. [Vis vei](src/regatta/log.js) og [prøven](src/trials.js) bruker samme punkt på land ved `[-158.35, -157.1]`. Fra fastlandet går veien via ferja i Levanger. [Reisen](src/checkpoint.js) husker målet om du tar en pause underveis.
 

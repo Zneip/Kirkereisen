@@ -6,7 +6,7 @@ import { shopWeight } from './market.js'
 import { courses as flights } from './flight/courses.js'
 import { flightFields, flightTime, validFlightTime } from './flight/log.js'
 import { kayakField, kayakTarget, validKayakTime } from './kayak/log.js'
-import { regattaField, regattaTarget, validRegattaTime } from './regatta/log.js'
+import { manualRegattaField, regattaField, regattaTarget, validRegattaTime } from './regatta/log.js'
 import { summitTarget } from './landmarks.js'
 import { courses, runFields, runTime, startTarget, validTime } from './runs.js'
 
@@ -44,6 +44,7 @@ export function validScore(d) {
     flights.every(c => d[c.scoreField] === undefined || validFlightTime(c, d[c.scoreField])) &&
     (d[kayakField] === undefined || validKayakTime(d[kayakField])) &&
     (d[regattaField] === undefined || validRegattaTime(d[regattaField])) &&
+    (d[manualRegattaField] === undefined || validRegattaTime(d[manualRegattaField])) &&
     d.gifts <= d.coins &&
     d.gifts % 10 === 0
   )
@@ -61,6 +62,7 @@ function payload(d) {
     record.push('Hangglider 1', ...flightFields.map(f => d[f] ?? 0))
   if (d[kayakField] !== undefined) record.push('Kajakk 1', d[kayakField])
   if (d[regattaField] !== undefined) record.push('Ytterøy rundt 1', d[regattaField])
+  if (d[manualRegattaField] !== undefined) record.push('Ytterøy rundt manuell 1', d[manualRegattaField])
   return new TextEncoder().encode(JSON.stringify(record))
 }
 // Only voluntary encrypted travel backups include the private signing key.
@@ -101,7 +103,8 @@ export async function verified(d) {
 // Here.now keeps the submitted records. The newest signature supplies the
 // player's name. Keep one personal best across successive snapshots.
 export function standings(rows, field, limit = 10) {
-  const timed = runFields.includes(field) || flightFields.includes(field) || field === kayakField || field === regattaField
+  const timed = runFields.includes(field) || flightFields.includes(field) ||
+    field === kayakField || field === regattaField || field === manualRegattaField
   const seen = new Map()
   for (const row of rows) {
     let best = seen.get(row.player)
@@ -129,7 +132,7 @@ const kayakTab = labels.indexOf('Kajakk')
 const regattaTab = labels.indexOf('Regatta')
 const waterRaces = {
   [kayakTab]: { id: 'kayak', field: kayakField, target: kayakTarget },
-  [regattaTab]: { id: 'regatta', field: regattaField, target: regattaTarget },
+  [regattaTab]: { id: 'regatta', field: manualRegattaField, target: regattaTarget },
 }
 const titles = [
   'Flest mynter totalt',
@@ -152,6 +155,7 @@ export function rankings(ui, getScore, testing) {
     rows = null,
     tab = 0,
     onWater = false,
+    autoList = false,
     requestId = 0,
     timer,
     pending = null,
@@ -259,7 +263,15 @@ export function rankings(ui, getScore, testing) {
     for (const race of Object.values(waterRaces)) $(race.id + 'Ranks').hidden = race !== waterRace
     $('rankEmpty').hidden = true
     if (waterRace) {
-      const { id, field } = waterRace
+      const { id } = waterRace
+      const field = tab === regattaTab && autoList ? regattaField : waterRace.field
+      if (tab === regattaTab) {
+        $('regattaManual').setAttribute('aria-pressed', String(!autoList))
+        $('regattaAuto').setAttribute('aria-pressed', String(autoList))
+        $('regattaRule').textContent = autoList
+          ? 'De ti raskeste med Auto på hele eller deler av turen. Tidligere rekorder er med her.'
+          : 'De ti raskeste uten Auto fra brygga til mål. Beste tid per spiller teller.'
+      }
       const personal = getScore()[field]
       $(id + 'Best').textContent = personal
         ? 'Din beste tid · ' + runTime(personal)
@@ -436,14 +448,20 @@ export function rankings(ui, getScore, testing) {
       tab = i
       render()
     }
+  for (const id of ['regattaManual', 'regattaAuto'])
+    $(id).onclick = () => {
+      autoList = id === 'regattaAuto'
+      render()
+    }
   for (const race of Object.values(waterRaces))
     $(race.id + 'Route').onclick = () => {
       if (onWater || ui.racing?.()) return
       panel.close()
       ui.navigate(race.target)
     }
-  function openBoard(raceTab) {
+  function openBoard(raceTab, usedAuto = false) {
     release()
+    autoList = usedAuto
     onWater = raceTab !== undefined
     panel.setAttribute('data-water', String(onWater))
     if (onWater) {
@@ -503,7 +521,7 @@ export function rankings(ui, getScore, testing) {
       return panel.open
     },
     openKayak: () => openBoard(kayakTab),
-    openRegatta: () => openBoard(regattaTab),
+    openRegatta: usedAuto => openBoard(regattaTab, usedAuto),
     named,
     get waiting() {
       return required && !testing() && !named()

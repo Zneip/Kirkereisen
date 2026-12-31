@@ -48,15 +48,25 @@ test('Oppdagede brygger slås sammen uten duplikater og gamle reiser starter med
 test('Reisen tar vare på raskeste regatta rundt Ytterøy uten å kreve ny lagring', () => {
   const a = trip(), b = trip()
   delete a.bag.regatta
+  delete a.bag.regattaManual
+  assert.equal(unbox(a).bag.regattaManual, 0)
   assert.equal(unbox(a).bag.regatta, 0)
   b.bag.regatta = 14352
+  assert.equal(unbox(b).bag.regattaManual, 0)
   assert.equal(mergeJourneys(a, b).bag.regatta, 14352)
   a.bag.regatta = 13654
+  a.bag.regattaManual = 16140
+  b.bag.regattaManual = 14900
+  assert.equal(mergeJourneys(a, b).bag.regattaManual, 14900)
+  assert.equal(mergeJourneys(b, a).bag.regattaManual, 14900)
   assert.equal(mergeJourneys(a, b).bag.regatta, 13654)
   assert.equal(mergeJourneys(b, a).bag.regatta, 13654)
   const point = waypoint(start, view, 0, regattaTarget)
   assert.equal(resume(point, () => true).focus, regattaTarget)
-  for (const regatta of [1, -10, 1.5, Infinity, '13750']) assert.equal(inventory({ regatta }).regatta, 0)
+  for (const regatta of [1, -10, 1.5, Infinity, '13750']) {
+    assert.equal(inventory({ regatta }).regatta, 0)
+    assert.equal(inventory({ regattaManual: regatta }).regattaManual, 0)
+  }
 })
 
 test('Reisen beholder den beste kajakktida ved synk og tåler lagringer uten kajakk', () => {
