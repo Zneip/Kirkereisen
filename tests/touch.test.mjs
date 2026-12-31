@@ -1981,7 +1981,7 @@ test('Prøvemenyen krever kode, styrer klipperen relativt til kjøreretningen og
   tick(24)
   assert.deepEqual(bag(), original)
   choose(1, trials[1].findIndex(t => t.title === 'Seil fra Levanger'))
-  assert.deepEqual(pose().slice(0, 2), [-13, -37])
+  assert.deepEqual(pose().slice(0, 2), [8, -16])
   assert.equal(get('localTitle').textContent, 'Seil fritt')
   click('localIcon')
   tick(4)

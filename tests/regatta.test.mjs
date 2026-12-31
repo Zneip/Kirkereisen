@@ -1,7 +1,8 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { waterKind } from '../src/hydrology.js'
-import { atFerry, dockIndex, islandAt, landing, piers, sites, walkable } from '../src/world.js'
+import { atFerry, dockIndex, ferryPosition, islandAt, landing, piers, sites, walkable } from '../src/world.js'
+import { halfLength, rampLength } from '../src/ferry.js'
 import { targetFor } from '../src/atlas.js'
 import { regattaTarget } from '../src/regatta/log.js'
 import { base, boarding, harbors, jettyAt, portTarget } from '../src/regatta/harbors.js'
@@ -40,6 +41,26 @@ test('Seilbåten ligger i vannet ved odden vest for ferja og kan nås fra land',
   assert.ok(!nearYacht(landing(1)))
   assert.deepEqual(targetFor(regattaTarget, landing(0)), { point: piers[0], label: 'Ferje til Ytterøy' })
   assert.deepEqual(targetFor(regattaTarget, landing(1)), { point: dock, label: regattaTarget.name })
+})
+
+test('Levanger har fri seilbrygge og utseiling øst for hele fergeleia', () => {
+  const p = harbors.find(p => p.id === 'levanger')
+  assert.equal(dockIndex([p.x, p.z]), -1)
+  assert.equal(boarding(landing(0)), undefined)
+  const b = castOff(p, 185)
+  const path = [[p.x, p.z], p.berth, approach(p)]
+  for (let i = 0; i < 6 / step; i++) {
+    sail(b, 0)
+    assert.ok(!b.grounded)
+    if (i % 10 === 0) path.push([b.x, b.z])
+  }
+  assert.ok(b.z < p.z - 20)
+  // Include room for the ferry to swing its bow and the yacht to lie broadside.
+  const clearance = Math.hypot(halfLength + rampLength, 2.04) + 2.6 + 3
+  for (let i = 0; i <= 1000; i++) {
+    const [x, z] = ferryPosition(i / 1000)
+    for (const [u, v] of path) assert.ok(Math.hypot(u - x, v - z) > clearance)
+  }
 })
 
 test('Bryggene har farbart vann, sammenhengende dekke, gangbar strand og riktig øytilhørighet', () => {

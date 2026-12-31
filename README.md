@@ -1,10 +1,10 @@
 # Kirkereisen · Fra Frosta til Vera
 
-[Spill Kirkereisen 0.63.3](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
+[Spill Kirkereisen 0.63.4](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
 ## Fri seiling
 
-Åpne [Kirkereisen](https://reise.kirkepass.no/) med telefonen på langs. Trykk på **kirkesymbolet nederst til venstre**, tast adminkoden og velg **På tur**. **Seil fritt** starter på Ytterøy. Med **Seil fra Levanger** står du på land og kan gå rett om bord. Seil så lenge du vil uten porter, konkurrenter eller tidtaking.
+Åpne [Kirkereisen](https://reise.kirkepass.no/) med telefonen på langs. Trykk på **kirkesymbolet nederst til venstre**, tast adminkoden og velg **På tur**. **Seil fritt** starter på Ytterøy. Med **Seil fra Levanger** står du ved seilbrygga øst for ferjekaia og kan seile rett nordover. Seil så lenge du vil uten porter, konkurrenter eller tidtaking.
 
 Fri seiling er en [adminprøve](#prøvemeny). Bryggebesøkene gjelder bare i prøven. For å avslutte går du i land, trykker på kirkesymbolet og velger **Tilbake til reisen**. [Regattaen på Ytterøy](#ytterøy-rundt) er fortsatt åpen i vanlig spill.
 

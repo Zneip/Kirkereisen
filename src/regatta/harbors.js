@@ -15,7 +15,7 @@ export const harbors = [
   base,
   port('east', 'Ytterøy øst', -98, -152, 0, 1),
   port('west', 'Ytterøy vest', -301.5, -54, 1, 0),
-  port('levanger', 'Levanger', -13, -37, 1, 0),
+  port('levanger', 'Levanger', 8, -16, 0, -1),
   port('verdalsora', 'Verdalsøra', 189, -130, 0, -1),
   port('skogn', 'Skogn', -105, 53, -1, 0),
   port('ekne', 'Ekne', -317.5, 77.5, 0, -1),

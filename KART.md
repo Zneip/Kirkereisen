@@ -120,6 +120,8 @@ Strømretningen er et anslag fra elvas form og terrenghøydene. Algoritmen følg
 
 ### Fri seiling
 
+I Levanger ligger seilbrygga øst for ferjekaia, på samme side av elva som kirka. [Landpunktet](src/regatta/harbors.js) er `[8, -16]`. Båten ligger ved `[8, -21.5]` og seiler ut mot nord, godt klar av [fergeruta](src/world.js).
+
 [Sjøkartet](src/regatta/chart.js) viser ni brygger. Utgangspunktet ligger vest for ferja på Ytterøy. Du kan oppdage to andre brygger på øya og én ved hvert av stedene Levanger, Verdalsøra, Skogn, Ekne, Frosta og Tautra. [Bryggene](src/regatta/harbors.js) er plassert for spillet. Landpunktet er starten på gangbanen, og seilbåten ligger på tvers ved enden. [Bryggemodellene](src/regatta/piers.js) bruker samme høyder som vandreren. [Spillverdenen](src/world.js) regner også den ytterste delen av brygga som en del av øya den tilhører.
 
 I [seilprøvene i Admin](README.md#fri-seiling) viser [kartet på land](src/atlas.js) alle ni bryggene når du zoomer inn. Hver brygge har en tom seilbåt. Du kan gå om bord også ved første besøk. Bare hovedbrygga på Ytterøy er kjent fra start. De øvrige teller som oppdaget både ved avreise og ved ilandstigning. Besøkene varer til du bytter eller avslutter prøven.
