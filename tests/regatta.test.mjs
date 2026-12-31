@@ -6,7 +6,7 @@ import { halfLength, rampLength } from '../src/ferry.js'
 import { targetFor } from '../src/atlas.js'
 import { regattaTarget } from '../src/regatta/log.js'
 import { base, boarding, harbors, jettyAt, portTarget } from '../src/regatta/harbors.js'
-import { approach, castOff, fairway, navigatorFor, nearbyPier, sail } from '../src/regatta/cruise.js'
+import { approach, atStartLine, castOff, fairway, navigatorFor, navigatorTo, nearbyPier, sail } from '../src/regatta/cruise.js'
 import { jetties, pierDeck } from '../src/regatta/piers.js'
 import { yacht } from '../src/regatta/model.js'
 import { Group, Scene } from 'three'
@@ -124,6 +124,33 @@ test('Sjøkartet viser seilbar rute begge veier mellom alle ni brygger', () => {
         c = z
       }
     }
+  }
+})
+
+test('Regattastart krever ankomst mellom flaggene fra hver av de åtte andre bryggene', () => {
+  const g = gates[0]
+  const guide = navigatorTo([g.x, g.z])
+  assert.ok(atStartLine(launch()))
+  assert.ok(!atStartLine({ x: g.x - g.dz * 9, z: g.z + g.dx * 9 }))
+  assert.ok(!atStartLine({ x: g.x + g.dx * 5, z: g.z + g.dz * 5 }))
+  for (const p of harbors.slice(1)) {
+    const b = castOff(p, 185)
+    assert.ok(!atStartLine(b))
+    let route = [], last
+    for (let i = 0; i < 600 / step && !atStartLine(b); i++) {
+      const near = point => Math.hypot(point[0] - b.x, point[1] - b.z)
+      if (!last || near(last) > 5 || (route.length > 1 && near(route[0]) < 3)) {
+        last = [b.x, b.z]
+        route = guide(b)
+        if (route.length > 1 && near(route[0]) < 2) route.shift()
+      }
+      assert.ok(route.length, p.name)
+      const [x, z] = route[0]
+      sail(b, 1.5 * wrap(Math.atan2(z - b.z, x - b.x) - b.angle))
+      assert.ok(!b.grounded, p.name)
+    }
+    assert.ok(atStartLine(b), p.name)
+    assert.equal(b.passed, 1)
   }
 })
 

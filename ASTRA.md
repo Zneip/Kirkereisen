@@ -2,13 +2,13 @@
 
 Målet er å la brukeren styre med vanlige norske beskjeder. Ta ansvar for modellering, eksport, koding, prøvespilling og korte visuelle sammenligninger. Brukeren har installert Blender og trenger ingen erfaring med verktøyet. Denne mappen er selvstendig og kan flyttes ut av Kirkepass.
 
-## Start her · Kirkereisen 0.63.4 på nett
+## Start her · Kirkereisen 0.63.5 på nett
 
-Åpne [Kirkereisen](https://reise.kirkepass.no/) på mobilen og trykk på **kirkesymbolet nederst til venstre → Admin → På tur**. Velg **Seil fra Levanger** for å starte ved den nye brygga øst for ferjekaia eller **Seil fritt** for å dra fra Ytterøy. [Seilprøvene](README.md#fri-seiling) har båt ved alle ni brygger og fri kamerastyring. Se [endringer, lagring og tester](#fri-seiling).
+Åpne [Kirkereisen](https://reise.kirkepass.no/) på mobilen. Trykk på **kirkesymbolet nederst til venstre → Admin → På tur → Seil fra Levanger**. Velg seilbåten og **Seil regatta** eller **Seil fritt**. Alle ni bryggene i [seilprøven](README.md#fri-seiling) har begge valg. Fra de åtte andre bryggene må du seile til start ved Ytterøy før nedtellingen. Se [endringer, lagring og tester](#fri-seiling).
 
 **Alle nye prøver skal inn i Admin på hovedappen.** Registrer dem i [src/trials.js](src/trials.js) og test i [prøvemenyen](README.md#prøvemeny) med mobilmål. Hold funksjonene i prøvemodus til lansering. Bruk vanlig nettbygg og kontroller at **Tilbake til reisen** gjenoppretter riktig spiller. Separate testadresser brukes bare etter ønske.
 
-**[Spill Kirkereisen 0.63.4](https://reise.kirkepass.no/)** med [toppliste for Ytterøy rundt](#toppliste-for-ytterøy-rundt). Finn båten ved odden vest for ferjekaia med **Topplister → Regatta → Vis vei**. Trykk på pokalen ved start eller mål for å se tidene. [Prøv regattaen lokalt](dist/kontroll/Regatta.html).
+**[Spill Kirkereisen 0.63.5](https://reise.kirkepass.no/)** med [toppliste for Ytterøy rundt](#toppliste-for-ytterøy-rundt). Finn båten ved odden vest for ferjekaia med **Topplister → Regatta → Vis vei**. Trykk på pokalen ved start eller mål for å se tidene. [Prøv regattaen lokalt](dist/kontroll/Regatta.html).
 
 I regattaen hører du [vinden, seilene, sjøsprøyten og måkene](LYD.md#ytterøy-rundt). Lydknappen øverst til høyre følger valget på land. Se [endring og tester](#lyd-i-regattaen).
 
@@ -30,7 +30,7 @@ Topplistene bruker nå **beste sluttid med tillegg**. Hver bom koster to sekunde
 | Endre kirker, lyd eller appikon | [KIRKER.md](KIRKER.md), [LYD.md](LYD.md) og [APP-IKON.md](APP-IKON.md) |
 | Finne bakgrunnen for spillvalgene eller lage film | [SPILLPLAN.md](SPILLPLAN.md) og [filmoppskriften](lansering/README.md) |
 
-I 0.63.4 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
+I 0.63.5 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 kollektmynter og 56 vanlige sauer. Diamantsauen lagres separat. **Bevar ID-ene** når du flytter funn. Det er indeksen i [funn.json](src/funn.json) som avgjør om spilleren allerede har hentet en mynt eller sau. Bevar også tre- og steinplasseringer som brukes av gamle lagringer.
 
 ### Gårdsoppdrag og plenklipping i 0.62.0
 
@@ -40,6 +40,10 @@ I 0.63.4 har kartet 14 kirker og kapeller, 7 andre besøksmål, 10 varder, 500 k
 - 344 spilltester, 52 [berøringstester](tests/touch.test.mjs) og sju byggkontroller besto. Se [gårder og plen](tests/gard.test.mjs), [Vinne](tests/vinne.test.mjs), [lagring og utbetaling](tests/tractor.test.mjs) og [kajakk](tests/kayak.test.mjs). Sjekket alle fem kjøreturer i nettleser med mobilmål. Ingen fysisk telefon eller ekte topplisteresultater ble brukt i sluttkontrollen.
 
 ### Fri seiling
+
+- **0.63.5** gir begge valg ved alle ni bryggene i [Admin → På tur](README.md#fri-seiling). [Seiløkta](src/regatta/session.js) starter direkte fra hovedbrygga. Fra de åtte andre bryggene styrer spilleren selv til [startlinja ved Ytterøy](KART.md#ytterøy-rundt). [Kartet på land](src/atlas.js), [knappene](src/index.html) og [sjøkartet](src/regatta/chart.js) viser valgene. «Fri kurs» eller et bryggevalg avbryter veivisningen til regattaen.
+- [Veiviseren](src/regatta/cruise.js) bruker samme startpunkt som banen. Bare [startbøyene](src/regatta/model.js) vises på vei dit. Mellom flaggene stiller tre båter opp med nullstilt klokke og tre sekunders nedtelling. Turen dit gir ingen regattatid. Ingen endringer i lagring eller topplister. Vanlig spill har fortsatt sin opprinnelige start på Ytterøy.
+- 364 spilltester, åtte utvalgte [berøringstester](tests/touch.test.mjs) og åtte byggkontroller besto. [Rutetesten](tests/regatta.test.mjs) dekker alle åtte avreisesteder. I tillegg nådde 32 simulerte turer start uten grunnstøting ved fire ulike starttidspunkter. Sjekket valg, kart og flagg i nettleser ved 568 × 320 og 844 × 390. Ingen kjente avvik. Fysisk telefon er ikke testet.
 
 - **0.63.4** flytter [seilbrygga i Levanger](src/regatta/harbors.js) øst for ferjekaia og retter utseilingen nordover. [Admin → På tur → Seil fra Levanger](README.md#fri-seiling), kartene og veiviseren bruker samme [nye plassering](KART.md#fri-seiling). Fergeruta, brygge-ID-en og lagringen er uendret. Prøven er fortsatt midlertidig.
 - [Ny test](tests/regatta.test.mjs) sjekker klaring til hele fergeruta ved brygga og under utseiling. 363 spilltester, sju utvalgte [berøringstester](tests/touch.test.mjs) og åtte byggkontroller besto. Åtte simulerte turer mellom Levanger og Ytterøy kom fram uten grunnstøting. Sjekket avstand og avreise lokalt i nettleser ved 844 × 390. Ingen kjente avvik. Fysisk telefon er ikke testet.

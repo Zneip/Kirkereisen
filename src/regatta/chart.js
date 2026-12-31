@@ -1,13 +1,19 @@
 import { base, harbors, knownPort } from './harbors.js'
-import { chartBox, distanceTo, nearbyPier, navigatorFor, seaChart } from './cruise.js'
-import { wrap } from './race.js'
+import { chartBox, distanceTo, nearbyPier, navigatorFor, navigatorTo, seaChart } from './cruise.js'
+import { course, wrap } from './race.js'
 
 const heading = b => 'translate(' + b.x + ' ' + b.z + ') rotate(' + (b.angle * 180 / Math.PI) + ')'
 const path = points => points.length ? 'M' + points.map(p => p.join(' ')).join('L') : ''
 export const progress = visited => visited.length + '/' + (harbors.length - 1)
+const start = { name: 'Regattastart', point: course[0] }
+// Offset the pennant into open water so both nearby island pins stay tappable.
+const startMark = large => '<g data-start transform="translate(' + start.point.join(' ') + ') scale(' +
+  (large ? 1 : 0.35) + ')"><path d="M0 0L26 60V8" fill="none" stroke="#082d43" stroke-width="6"/>' +
+  '<circle r="10" fill="#ffda5c" stroke="#082d43" stroke-width="4"/>' +
+  '<path fill="#ffda5c" stroke="#082d43" stroke-width="4" d="M26 8H90L77 28L90 48H26Z"/></g>'
 
 // North is up on both charts. The inset follows the yacht, the full chart pauses the trip.
-export function chart($, origin, visited, resume) {
+export function chart($, origin, visited, resume, toStart = false) {
   const { terrain } = seaChart()
   const mini = $('sailLocalMap'), full = $('sailSeaMap')
   const paper = ['#9ac581', '#8ddad7', '#288aae'].map((fill, i) =>
@@ -20,22 +26,28 @@ export function chart($, origin, visited, resume) {
       (large ? '<text y="12" text-anchor="middle" font-size="36" font-weight="900" fill="' +
         (known ? '#fff' : '#123247') + '">' + (i + 1) + '</text>' : '') + '</g>'
   }).join('')
-  $('sailLocalCoast').innerHTML = paper + symbols(false)
+  $('sailLocalCoast').innerHTML = paper + symbols(false) + startMark(false)
   $('sailSeaCoast').innerHTML = paper
-  $('sailSeaPins').innerHTML = symbols(true)
+  $('sailSeaPins').innerHTML = symbols(true) + startMark(true)
   full.setAttribute('viewBox', chartBox)
   $('sailDiscoveries').textContent = progress(visited) + ' oppdaget'
   $('sailFreeCount').textContent = progress(visited)
   let goal, guide, last, route = [], departed = false
-  function choose(p) {
+  function setGoal(p) {
     goal = p
-    guide = p ? navigatorFor(p) : null
+    guide = p === start ? navigatorTo(start.point) : p && navigatorFor(p)
     last = null
     route = []
+  }
+  if (toStart) setGoal(start)
+  function choose(p) {
+    setGoal(p)
     resume()
   }
   $('sailClearCourse').onclick = () => choose(null)
+  $('sailRaceCourse').onclick = () => choose(start)
   full.onclick = e => {
+    if (e.target.closest('[data-start]')) return choose(start)
     const transform = full.getScreenCTM()
     if (!transform) return
     const { x, y } = new DOMPoint(e.clientX, e.clientY).matrixTransform(transform.inverse())
@@ -53,13 +65,17 @@ export function chart($, origin, visited, resume) {
     $('sailSeaBoat').setAttribute('transform', heading(b))
     $('sailSeaRoute').setAttribute('d', path([[b.x, b.z], ...route]))
     $('sailClearCourse').hidden = !goal
+    $('sailRaceCourse').setAttribute('aria-pressed', String(goal === start))
+    $('sailMapHint').textContent = goal === start
+      ? 'Følg pila til flaggene. Velg en brygge for å avbryte.'
+      : 'Velg en brygge eller seil til regattastart.'
     $('sailPorts').replaceChildren(...harbors.map((p, i) => {
       const btn = document.createElement('button')
       const known = knownPort(p, visited)
       btn.setAttribute('aria-pressed', String(goal === p))
       btn.setAttribute('data-known', String(known))
       btn.innerHTML = '<b>' + (i + 1) + '</b><span>' + p.name + '<small>' +
-        (p === base ? 'Regatta' : known ? 'Besøkt' : 'Ny') + ' · ' + Math.round(distanceTo(b, p.berth)) +
+        (p === base ? 'Brygge' : known ? 'Besøkt' : 'Ny') + ' · ' + Math.round(distanceTo(b, p.berth)) +
         ' m</small></span>'
       btn.onclick = () => choose(p)
       return btn
@@ -69,7 +85,7 @@ export function chart($, origin, visited, resume) {
   function destination(b) {
     const pier = nearbyPier(b)
     if (pier !== origin) departed = true
-    return departed || b.grounded ? pier : null
+    return goal !== start && (departed || b.grounded) ? pier : null
   }
   function hud(b, look) {
     const pier = destination(b)
@@ -91,10 +107,11 @@ export function chart($, origin, visited, resume) {
       $('sailArrow').style.display = target ? '' : 'none'
       $('sailArrow').style.transform = 'rotate(' + delta + 'rad)'
       $('sailTarget').textContent = goal?.name ?? 'Fri seiling'
-      $('sailRange').textContent = !goal ? 'Velg brygge' : target
-        ? Math.round(distanceTo(b, goal.berth)) + ' m · Bytt mål' : 'Søk åpent vann'
+      $('sailRange').textContent = !goal ? 'Velg mål' : !target ? 'Søk åpent vann' :
+        goal === start ? Math.round(distanceTo(b, start.point)) + ' m · Ytterøy' :
+          Math.round(distanceTo(b, goal.berth)) + ' m · Bytt mål'
     }
     return pier
   }
-  return { open, hud, destination }
+  return { open, hud, destination, get toStart() { return goal === start } }
 }

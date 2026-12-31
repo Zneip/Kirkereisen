@@ -1,6 +1,6 @@
 # Kirkereisen · Fra Frosta til Vera
 
-[Spill Kirkereisen 0.63.4](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
+[Spill Kirkereisen 0.63.5](https://reise.kirkepass.no/). Utforsk Frosta, Levanger og Verdal i 3D. Finn **14 kirker og kapeller** og **7 ekstra interessepunkter**. Kirkereisen er et arbeidsnavn.
 
 ## Fri seiling
 
@@ -11,7 +11,9 @@ Fri seiling er en [adminprøve](#prøvemeny). Bryggebesøkene gjelder bare i pr�
 - **Se deg rundt.** Styr med venstre tommel. Dra på høyre side for å se til siden, bakover, opp eller ned. Slipp for å beholde utsikten og trykk **Se fram** for å se langs kursen igjen. På tastaturet bruker du **I, J, K, L** og **C**. Kameraet virker også i regattaprøven.
 - **Finn en brygge.** Trykk på **Sjøkart** eller **M**. Båten venter mens du leser kartet. Velg et nummer på kartet eller et navn i lista. Følg den gule pila, eller velg **Fri kurs** og utforsk på egen hånd. Ytterøy øst er en kort første tur.
 - **Gå i land.** Når du nærmer deg en brygge, senker båten farten. Trykk **Legg til** eller **E**. Du kan gå på land og utforske som vanlig. Med **Pause** kan du også gå tilbake til brygga du dro fra.
-- **Seil fra land.** En båt venter ved hver av de ni bryggene. Zoom inn på kartet til fots for å finne dem. De åtte nye bryggene blir merket som besøkt første gang du går om bord eller legger til der. Velg **Seil videre** for å dra ut igjen.
+- **Seil fra land.** Alle ni bryggene tilbyr både regatta og fri seiling. Zoom inn på kartet til fots for å finne dem. De åtte nye bryggene blir merket som besøkt første gang du drar ut eller legger til der. Velg **Seil videre** for å dra ut igjen.
+- **Seil til start.** Velg **Seil regatta** og følg den gule pila til startlinja ved Ytterøy. Når du er mellom flaggene, stiller båtene opp og teller ned fra tre. Bare runden rundt øya tas på tid. Fra hovedbrygga på Ytterøy går **Start regatta** rett til nedtellingen.
+- **Bytt underveis.** Velg **Regattastart** eller det gule flagget på sjøkartet mens du seiler fritt. Du kan ombestemme deg fram til startlinja ved å velge **Fri kurs** eller en brygge. Etter løpet kan du dra tilbake til brygga der du gikk om bord.
 
 ## Ytterøy rundt
 

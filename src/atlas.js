@@ -290,7 +290,7 @@ export function atlas({ openMap, found, pos, fields, choose, visit, onClose, cab
     $('title').textContent = s.name
     if (blocked) $('status').textContent = blocked
     else if (s.cabin) $('status').textContent = 'Hytta mi · ' + pointInfo(s, pos)
-    else if (s.pier) $('status').textContent = 'Seil fritt · ' + distanceText([s.x, s.z], pos)
+    else if (s.pier) $('status').textContent = 'Regatta eller fri seiling · ' + distanceText([s.x, s.z], pos)
     else if (s.custom) $('status').textContent = pointInfo(s, pos)
     else
       $('status').textContent =

@@ -220,12 +220,13 @@ export function markers(scene) {
   )
   scene.add(marks)
   return (x, z, t, current = -1, cruising = false) => {
-    marks.visible = !cruising
-    if (cruising) return
+    // Only the start gate is active on the untimed sail to the race.
+    marks.visible = !cruising || current === 0
+    if (!marks.visible) return
     arrow.visible = false
     for (const [i, g] of gates.entries()) {
       const distance = Math.hypot(x - g.x, z - g.z)
-      const visible = distance < (i === current ? 150 : 94)
+      const visible = (!cruising || i === current) && distance < (i === current ? 150 : 94)
       for (const obj of pairs[i]) {
         obj.visible = visible
         if (visible) obj.position.y = -0.53 + 0.06 * Math.sin(t * 2.6 + i)

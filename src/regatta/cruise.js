@@ -1,10 +1,16 @@
 import { atFerry, zone } from '../world.js'
-import { clearSea, driveBoat, launch, step } from './race.js'
+import { clearSea, driveBoat, gates, launch, step } from './race.js'
 import { harbors } from './harbors.js'
 
 export const distanceTo = (b, [x, z]) => Math.hypot(x - b.x, z - b.z)
 export const approach = p => [p.berth[0] + 4 * p.dx, p.berth[1] + 4 * p.dz]
 export const nearbyPier = b => harbors.find(p => distanceTo(b, p.berth) < 12)
+
+// Allow half a hull length on either side of the line between the buoys.
+export function atStartLine(b) {
+  const g = gates[0], x = b.x - g.x, z = b.z - g.z
+  return Math.abs(x * g.dx + z * g.dz) <= 2.5 && Math.abs(z * g.dx - x * g.dz) <= g.radius
+}
 
 // Keep the bow clear of the jetty and shoreline, including around the ferry ramps.
 export function fairway(x, z) {
@@ -103,11 +109,12 @@ function clearLine([x, z], [u, v], allow = channel) {
   return true
 }
 
+export const navigatorFor = port => navigatorTo(approach(port))
+
 // Flood out from the destination once. Reuse the field if the player detours
 // or tacks against the wind. It only guides the arrow, never the rudder.
-export function navigatorFor(port) {
+export function navigatorTo(end) {
   const { water } = seaChart()
-  const end = approach(port)
   const queue = new Int32Array(count), next = new Int32Array(count).fill(-1)
   const goal = cell(end)
   queue[0] = next[goal] = goal
